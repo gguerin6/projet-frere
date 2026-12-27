@@ -1,0 +1,13 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Essai du paquet d'intégration</title><style>html,body{margin:0;height:100%;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/_vendor/build/three.module.min.js","three/addons/":"/_vendor/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const base=new URLSearchParams(location.search).get('base'),{chargerMaison}=await import(base+'examples/three-chargement.js');
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(innerWidth,innerHeight);document.body.append(R.domElement);R.toneMapping=THREE.AgXToneMapping;
+const S=new THREE.Scene();S.background=new THREE.Color(0xbfd4e2);const amb=new THREE.HemisphereLight(0xffffff,0x9a8f80,2.2),sun=new THREE.DirectionalLight(0xfff0d8,3);sun.position.set(6,20,18);S.add(amb,sun);
+const cam=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.04,300);const m={};
+window.charger=async(placement,o={})=>{window.M?.dispose();window.M=await chargerMaison({THREE,GLTFLoader,base,placement,...o});S.add(M.racine);amb.visible=sun.visible=!o.lumierePrecalculee;R.toneMappingExposure=o.lumierePrecalculee?4.4:1;return Object.keys(M.parId).length};
+// p et q en repère maison, passés par la seule transformation de placement
+window.voir=(p,q)=>{M.racine.updateMatrixWorld(true);const t=([x,y,z])=>M.racine.localToWorld(new THREE.Vector3(x,z,-y));cam.position.copy(t(p));cam.up.set(0,1,0);cam.lookAt(t(q));M.maj(0);R.render(S,cam);return R.info.render.calls};
+window.THREE=THREE;window.pret=true;
+</script>

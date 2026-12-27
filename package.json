@@ -1,0 +1,24 @@
+{
+ "name": "house-interior",
+ "version": "1.0.0",
+ "private": true,
+ "description": "Intérieur du 1798 route des Launes (Beuil) : modèle paramétrique, application autonome et paquet d'intégration",
+ "scripts": {
+  "start": "python3 scripts/servir.py",
+  "start:original": "python3 scripts/servir.py --original",
+  "build:geometry": "python3 pipeline/geometrie.py",
+  "build:data": "python3 pipeline/donnees.py",
+  "build:web": "python3 pipeline/web.py",
+  "build:glb": "python3 pipeline/glb.py",
+  "ids": "python3 scripts/identifiants.py",
+  "ids:sync": "python3 scripts/identifiants.py --sync",
+  "validate": "python3 scripts/valider.py",
+  "validate:full": "python3 scripts/valider.py --complet",
+  "compare:original": "python3 scripts/compare_site.py",
+  "status": "python3 scripts/etat.py",
+  "export:source": "python3 scripts/publier.py --source",
+  "export:integration": "python3 scripts/publier.py --integration",
+  "export:full": "python3 scripts/publier.py --complet"
+ },
+ "devDependencies": { "gltf-validator": "2.0.0-dev.3.10" }
+}

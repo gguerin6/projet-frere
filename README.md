@@ -1,0 +1,13 @@
+# Intérieur du 1798 en 3D
+
+Visite à la première personne d'un projet d'aménagement : deux logements, garage et combles, au 1798 route des Launes à Beuil.
+
+```
+npm start                 # puis http://127.0.0.1:8000 (Python 3 et numpy, pillow, scipy)
+npm run start:original    # la version publiée, à l'identique, sans rien installer
+npm run validate          # contrôles du modèle
+```
+
+Aucune connexion n'est nécessaire à l'exécution : three.js est inclus. Installation complète : `pip install -r requirements.txt`, puis `npm install` pour le validateur glTF. Blender (`bpy`) ne sert qu'à modifier la géométrie ou la lumière.
+
+Reprendre le projet : `HANDOVER.md`. Travailler avec Claude Code : `CLAUDE.md` est lu automatiquement, prompts prêts dans `PROMPTS.md`.

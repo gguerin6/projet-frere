@@ -1,0 +1,6 @@
+node_modules/
+.cache/
+__pycache__/
+standalone/site/
+exports/
+dist/

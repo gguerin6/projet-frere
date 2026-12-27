@@ -1,0 +1,136 @@
+import sys,os
+sys.path.insert(0,os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'core','model'))
+from plan import *
+from PIL import Image
+Image.MAX_IMAGE_PIXELS=None
+O=RACINE+'/.cache/';os.makedirs(O+'t',exist_ok=True)
+def l2s(x): x=np.clip(x,0,1);return np.where(x<=.0031308,12.92*x,1.055*x**(1/2.4)-.055)
+def s2l(x): return np.where(x<=.04045,x/12.92,((x+.055)/1.055)**2.4)
+TEX={}
+def prep(m):
+    M=MAT[m];t=M['tex'];M['col']=tuple(c*M['gain'] for c in M['col'])
+    if t:
+        key=t.replace(':','_').replace('ph_','')
+        if M.get('files'): src=M['files'].get('diff');sz=512
+        elif t.startswith('art'): src=D+'art/'+t+'.png';sz=512
+        else: src=f'{D}textures/{t}/Diffuse.jpg';sz=1024
+        if src:
+            n=key+('_g' if M['tint'] else '')
+            if n not in TEX:
+                im=Image.open(src).convert('RGB').resize((sz,sz if not t.startswith('art') else 384),Image.LANCZOS) if not M['tint'] else Image.open(src).convert('RGB').resize((512,512),Image.LANCZOS)
+                if M['tint']:
+                    a=s2l(np.asarray(im)/255.).mean(2);a=a/a.mean()*.6;im=Image.fromarray((l2s(np.repeat(a[...,None],3,2))*255).astype('uint8'))
+                im.save(O+f't/{n}.png');TEX[n]=1
+            M['map']=n
+            if M['tint']: M['col']=tuple(c/.6 for c in M['col'])
+    t=M['nor']
+    if t and t!='none':
+        src=M['files'].get('nor') if M.get('files') else f'{D}textures/{t}/nor_gl.jpg'
+        if src and os.path.exists(src):
+            n=t.replace(':','_').replace('ph_','')+'_n'
+            if n not in TEX: Image.open(src).convert('RGB').resize((512,512) if M.get('files') or t in('rough_linen','poly_wool_herringbone','painted_plaster_wall') else (1024,1024),Image.LANCZOS).save(O+f't/{n}.png');TEX[n]=1
+            M['nmap']=n
+    if M.get('files') and 'arm' in M['files']:
+        a=np.asarray(Image.open(M['files']['arm']).convert('RGB').resize((64,64)))/255.;M['rough']=round(float(np.median(a[...,1])),2);M['metal']=round(float(np.median(a[...,2])),2) if a[...,2].mean()>.05 else 0
+used={p['mat'] for p in patches}|{q[0] for v in dense.values() for q in v}|{'miroir','verre'}
+for m in used: prep(m)
+IMG={}
+def bmat(m):
+    if m in bpy.data.materials: return bpy.data.materials[m]
+    M=MAT[m];b=bpy.data.materials.new(m);b.use_nodes=True;nt=b.node_tree;p=next(n for n in nt.nodes if n.type=='BSDF_PRINCIPLED')
+    p.inputs['Roughness'].default_value=max(M['rough'],.05);p.inputs['Metallic'].default_value=M['metal']
+    if 'map' in M:
+        if M['map'] not in IMG: IMG[M['map']]=bpy.data.images.load(O+f"t/{M['map']}.png")
+        t=nt.nodes.new('ShaderNodeTexImage');t.image=IMG[M['map']]
+        uv=nt.nodes.new('ShaderNodeUVMap');uv.uv_map='u0';nt.links.new(uv.outputs[0],t.inputs[0])
+        x=nt.nodes.new('ShaderNodeVectorMath');x.operation='MULTIPLY';x.inputs[1].default_value=M['col'][:3];nt.links.new(t.outputs[0],x.inputs[0]);nt.links.new(x.outputs[0],p.inputs['Base Color'])
+    else: p.inputs['Base Color'].default_value=(*M['col'][:3],1)
+    if M['emit']: p.inputs['Emission Color'].default_value=(*M['col'][:3],1);p.inputs['Emission Strength'].default_value=M['emit']*.8
+    if M['kind']=='voile':
+        tr=nt.nodes.new('ShaderNodeBsdfTranslucent');tr.inputs[0].default_value=(.85,.83,.78,1);mx=nt.nodes.new('ShaderNodeMixShader');mx.inputs[0].default_value=.45
+        out=next(n for n in nt.nodes if n.type=='OUTPUT_MATERIAL');nt.links.new(p.outputs[0],mx.inputs[1]);nt.links.new(tr.outputs[0],mx.inputs[2]);nt.links.new(mx.outputs[0],out.inputs[0])
+    return b
+sc=bpy.context.scene
+for o in list(bpy.data.objects): bpy.data.objects.remove(o)
+RES=dict(G=1024,A=2048,B=2048,C=2048,X=1536)
+def pack(ps,R,pad=3):
+    order=sorted(range(len(ps)),key=lambda i:-min(1e9,ps[i]['h2']))
+    def tryd(d):
+        x=y=sh=0;pos={}
+        for i in order:
+            w=max(2,math.ceil(ps[i]['w2']*d)+1)+pad;h=max(2,math.ceil(ps[i]['h2']*d)+1)+pad
+            if x+w>R: y+=sh;x=0;sh=0
+            if w>R or y+h>R: return None
+            pos[i]=(x,y,w-pad,h-pad);x+=w;sh=max(sh,h)
+        return pos
+    lo,hi=2,400
+    for _ in range(22):
+        m=(lo+hi)/2
+        if tryd(m): lo=m
+        else: hi=m
+    return tryd(lo),lo
+ARCH={};DENSE={}
+def mk(name,V_,Fc,mats,mi,uv0,uv1=None):
+    me=bpy.data.meshes.new(name);me.from_pydata(V_,[],Fc)
+    for m in mats: me.materials.append(bmat(m))
+    me.polygons.foreach_set('material_index',mi)
+    l=me.uv_layers.new(name='u0');l.data.foreach_set('uv',np.asarray(uv0,'f').ravel())
+    if uv1 is not None: l=me.uv_layers.new(name='u1');l.data.foreach_set('uv',np.asarray(uv1,'f').ravel())
+    me.update();o=bpy.data.objects.new(name,me);sc.collection.objects.link(o);return o
+def build():
+    for z in 'GABCX':
+        ps=[p for p in patches if p['zone']==z and p['T']]
+        for p in ps: 
+            p['tr']=p['h']>p['w'];s=p['lm'];a,b=p['w']*s,p['h']*s;p['w2'],p['h2']=(b,a) if p['tr'] else (a,b)
+        R=RES[z];pos,d=pack(ps,R);print(z,len(ps),'densité',round(d),'px/m')
+        Vs=[];Fs=[];mi=[];u0=[];u1=[];mats=sorted({p['mat'] for p in ps});base=0
+        for i,p in enumerate(ps):
+            x,y,w,h=pos[i];W_,H_=max(p['w'],1e-6),max(p['h'],1e-6);L=[]
+            for a,b in p['l']:
+                a/=W_;b/=H_
+                if p['tr']: a,b=b,a
+                L.append(((x+.5+a*(w-1))/R,(y+.5+b*(h-1))/R))
+            p['u1']=L;Vs+=p['P']
+            for t in p['T']: Fs.append(tuple(base+k for k in t));mi.append(mats.index(p['mat']));u0+=[p['uv'][k] for k in t];u1+=[L[k] for k in t]
+            base+=len(p['P'])
+        ARCH[z]=(mk('A_'+z,Vs,Fs,mats,mi,u0,u1),ps)
+    for k,L in dense.items():
+        mats=sorted({q[0] for q in L});Vs=[];Fs=[];mi=[];uv=[];b=0
+        piv=dyns[k]['pivot'] if k in dyns else (0,0,0)
+        for m,vs,fs,u,sm,ang in L:
+            Vs+=[tuple(v) for v in (np.asarray(vs)-piv)];Fs+=[tuple(b+i for i in f) for f in fs];mi+=[mats.index(m)]*len(fs);uv+=list(u);b+=len(vs)
+        o=mk('D_'+k,Vs,Fs,mats,mi,uv);o.data.polygons.foreach_set('use_smooth',[True]*len(o.data.polygons))
+        o.data.set_sharp_from_angle(angle=math.radians(42))
+        if k in dyns: 
+            o.location=piv;o.rotation_euler[2]=math.radians(dyns[k]['ang']) if dyns[k]['open'] else 0
+        DENSE[k]=o
+build()
+def lighting():
+    a=bpy.data.images.load(D+'hdri/lago_disola_2k.hdr');w,h=a.size;px=np.empty(w*h*4,'f');a.pixels.foreach_get(px);px=px.reshape(h,w,4)
+    lum=px[...,:3].mean(2);print('hdr moy',lum[h//2:].mean(),lum.max())
+    k=1/np.minimum(lum,8*np.median(lum[h//2:]))[h//2:].mean();px[...,:3]*=k;px[...,:3]=np.minimum(px[...,:3],7)
+    px=np.roll(px,int((.75-.70)*w),1);b=bpy.data.images.new('sky',w,h,float_buffer=True);b.pixels.foreach_set(px.ravel());b.pack()
+    W_=bpy.data.worlds.new('w');sc.world=W_;W_.use_nodes=True;nt=W_.node_tree;e=nt.nodes.new('ShaderNodeTexEnvironment');e.image=b
+    bg=next(n for n in nt.nodes if n.type=='BACKGROUND');nt.links.new(e.outputs[0],bg.inputs[0]);bg.inputs[1].default_value=1.15
+    W_.cycles.sampling_method='MANUAL';W_.cycles.sample_map_resolution=512
+    def L(n,t,loc,**k):
+        l=bpy.data.lights.new(n,t);o=bpy.data.objects.new(n,l);o.location=loc;sc.collection.objects.link(o)
+        for q,v in k.items(): setattr(l,q,v)
+        return o
+    s=L('sun','SUN',(0,0,20),energy=9,angle=.02,color=(1,.93,.82));el,az=math.radians(33),math.radians(22)
+    s.rotation_euler=V((math.sin(az)*math.cos(el),-math.cos(az)*math.cos(el),math.sin(el))).to_track_quat('Z','Y').to_euler()
+    for i,q in enumerate(lights):
+        if q['kind']=='area': L(f'l{i}','AREA',q['p'],shape='RECTANGLE',size=q['size'][0],size_y=q['size'][1],energy=q['power']*.55,color=q['col'])
+        elif q['kind']=='spot': L(f'l{i}','SPOT',q['p'],spot_size=2.1,spot_blend=.7,energy=q['power']*1.1,color=q['col'],shadow_soft_size=q['size'])
+        else: L(f'l{i}','POINT',q['p'],energy=q['power']*.55,color=q['col'],shadow_soft_size=q['size'])
+    # portails : guident l'échantillonnage du ciel
+    for a,b,c,d in S1+S2:
+        o=L('p','AREA',((a+b)/2,-.03,(c+d)/2),shape='RECTANGLE',size=b-a,size_y=d-c);o.data.cycles.is_portal=True;o.rotation_euler=(math.radians(90),0,0)
+lighting()
+sc.render.engine='CYCLES';C=sc.cycles;C.device='CPU';C.max_bounces=8;C.diffuse_bounces=6;C.glossy_bounces=2;C.transmission_bounces=2;C.sample_clamp_indirect=6;C.caustics_reflective=False;C.caustics_refractive=False
+sc.render.threads_mode='FIXED';sc.render.threads=2
+def shot(name,cam,at,fov=75,spp=48,res=(760,480),exp=2.2):
+    c=bpy.data.cameras.new('c');o=bpy.data.objects.new('c',c);sc.collection.objects.link(o);sc.camera=o;c.angle=math.radians(fov);c.clip_start=.05
+    o.location=cam;o.rotation_euler=(V(at)-V(cam)).to_track_quat('-Z','Y').to_euler()
+    C.samples=spp;C.use_denoising=True;C.adaptive_threshold=.05;sc.render.resolution_x,sc.render.resolution_y=res;sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast';sc.view_settings.exposure=exp
+    sc.render.filepath=name;sc.render.image_settings.file_format='JPEG';bpy.ops.render.render(write_still=True)

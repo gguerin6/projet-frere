@@ -1,0 +1,12 @@
+# Testé avec Python 3.13. Suffisant pour l'application, les données, les GLB et les exports :
+numpy==2.5.3
+pillow>=13.0
+scipy==1.18.1
+shapely==2.2.0
+jsonschema==4.26.0
+# Seulement pour modifier la géométrie ou la lumière (Python 3.13 pour cette version de bpy) :
+bpy==5.3.1 ; python_version == "3.13"
+opencv-python-headless==5.0.0.93
+oidn==0.2.1
+# Seulement pour les captures (avec Google Chrome) :
+playwright==1.63.0

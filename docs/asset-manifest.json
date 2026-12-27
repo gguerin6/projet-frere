@@ -1,0 +1,1020 @@
+{
+ "_genere": "scripts/inventaire_assets.py",
+ "assets": [
+  {
+   "id": "asset-concrete-floor-02",
+   "fichiers": [
+    "assets/textures/concrete_floor_02/Diffuse.jpg",
+    "assets/textures/concrete_floor_02/Rough.jpg",
+    "assets/textures/concrete_floor_02/nor_gl.jpg"
+   ],
+   "role": "matière photographiée",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/concrete_floor_02",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/concrete_floor_02 (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "rdc-sol"
+   ]
+  },
+  {
+   "id": "asset-concrete-wall-008",
+   "fichiers": [
+    "assets/textures/concrete_wall_008/Diffuse.jpg",
+    "assets/textures/concrete_wall_008/Rough.jpg",
+    "assets/textures/concrete_wall_008/nor_gl.jpg"
+   ],
+   "role": "matière photographiée",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/concrete_wall_008",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/concrete_wall_008 (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "ext-linteaux-n2",
+    "ext-toiture",
+    "rdc-cloison-garage",
+    "rdc-cloison-technique",
+    "rdc-plafond"
+   ]
+  },
+  {
+   "id": "asset-curly-teddy-natural",
+   "fichiers": [
+    "assets/textures/curly_teddy_natural/Diffuse.jpg",
+    "assets/textures/curly_teddy_natural/Rough.jpg",
+    "assets/textures/curly_teddy_natural/nor_gl.jpg"
+   ],
+   "role": "matière photographiée",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/curly_teddy_natural",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/curly_teddy_natural (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "combles-ch1-tapis",
+    "combles-ch2-tapis",
+    "combles-mezz-matelas",
+    "combles-mezz-tapis",
+    "n1-canape",
+    "n1-ch1-tapis",
+    "n1-ch2-tapis",
+    "n1-tapis-salon",
+    "n2-banquette",
+    "n2-canape",
+    "n2-tapis-salon"
+   ]
+  },
+  {
+   "id": "asset-granite-tile-03",
+   "fichiers": [
+    "assets/textures/granite_tile_03/Diffuse.jpg",
+    "assets/textures/granite_tile_03/Rough.jpg",
+    "assets/textures/granite_tile_03/nor_gl.jpg"
+   ],
+   "role": "matière photographiée",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/granite_tile_03",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/granite_tile_03 (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "ext-terrasse",
+    "n1-porte-fenetre-1",
+    "n1-porte-fenetre-2",
+    "n1-porte-fenetre-3",
+    "n1-porte-terrasse",
+    "n1-salle-eau--douche",
+    "n1-sol-entree",
+    "n1-sol-salle-eau",
+    "n2-salle-bain--douche",
+    "n2-seuil-entree",
+    "n2-sol-cellier",
+    "n2-sol-entree",
+    "n2-sol-salle-bain"
+   ]
+  },
+  {
+   "id": "asset-hinoki-planks",
+   "fichiers": [
+    "assets/textures/hinoki_planks/Diffuse.jpg",
+    "assets/textures/hinoki_planks/Rough.jpg",
+    "assets/textures/hinoki_planks/nor_gl.jpg"
+   ],
+   "role": "matière photographiée",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/hinoki_planks",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/hinoki_planks (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "combles-rampant-est",
+    "combles-rampant-ouest"
+   ]
+  },
+  {
+   "id": "asset-laminate-floor-02",
+   "fichiers": [
+    "assets/textures/laminate_floor_02/Diffuse.jpg",
+    "assets/textures/laminate_floor_02/Rough.jpg",
+    "assets/textures/laminate_floor_02/nor_gl.jpg"
+   ],
+   "role": "matière photographiée",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/laminate_floor_02",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/laminate_floor_02 (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "combles-sol",
+    "n1-sol-parquet",
+    "n2-sol-parquet"
+   ]
+  },
+  {
+   "id": "asset-long-white-tiles",
+   "fichiers": [
+    "assets/textures/long_white_tiles/Diffuse.jpg",
+    "assets/textures/long_white_tiles/Rough.jpg",
+    "assets/textures/long_white_tiles/nor_gl.jpg"
+   ],
+   "role": "matière photographiée",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/long_white_tiles",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/long_white_tiles (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "n1-cuisine--credence",
+    "n1-mur-nord",
+    "n1-mur-ouest",
+    "n1-salle-eau--wc",
+    "n2-cloison-cellier-est",
+    "n2-cloison-salle-bain-est",
+    "n2-cloison-salle-bain-sud",
+    "n2-cuisine--credence",
+    "n2-mur-nord",
+    "n2-salle-bain--wc"
+   ]
+  },
+  {
+   "id": "asset-oak-veneer-01",
+   "fichiers": [
+    "assets/textures/oak_veneer_01/Diffuse.jpg",
+    "assets/textures/oak_veneer_01/Rough.jpg",
+    "assets/textures/oak_veneer_01/nor_gl.jpg"
+   ],
+   "role": "matière photographiée",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/oak_veneer_01",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/oak_veneer_01 (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "combles-ch1-bureau",
+    "combles-ch1-chaise",
+    "combles-ch1-chevet-nord",
+    "combles-ch1-chevet-sud",
+    "combles-ch1-lit",
+    "combles-ch1-tableau-est",
+    "combles-ch1-tableau-sud",
+    "combles-ch2-chevet-est",
+    "combles-ch2-chevet-ouest",
+    "combles-ch2-etageres",
+    "combles-ch2-lit-140",
+    "combles-ch2-lit-90",
+    "combles-ch2-pateres",
+    "combles-ch2-tableau",
+    "combles-fenetre-toit-1-est",
+    "combles-fenetre-toit-1-ouest",
+    "combles-fenetre-toit-2-est",
+    "combles-fenetre-toit-2-ouest",
+    "combles-garde-corps",
+    "combles-lucarne",
+    "combles-mezz-bureau",
+    "combles-mezz-chaise",
+    "combles-panne-est",
+    "combles-panne-faitiere",
+    "combles-panne-ouest",
+    "combles-pied-droit-est",
+    "combles-pied-droit-ouest",
+    "combles-pignon-sud",
+    "combles-porte-chambre1",
+    "combles-porte-chambre1--vantail",
+    "combles-porte-chambre2",
+    "combles-porte-chambre2--vantail",
+    "ext-table-terrasse",
+    "n1-banc-entree",
+    "n1-buanderie",
+    "n1-buffet-cuisine",
+    "n1-canape",
+    "n1-ch1-chevet-nord",
+    "n1-ch1-chevet-sud",
+    "n1-ch1-lit",
+    "n1-ch1-penderie",
+    "n1-ch1-tableau",
+    "n1-ch2-bureau",
+    "n1-ch2-chaise",
+    "n1-ch2-chevet",
+    "n1-ch2-etagere",
+    "n1-ch2-lit",
+    "n1-ch2-penderie",
+    "n1-ch2-tableau",
+    "n1-claustra",
+    "n1-cuisine--etageres",
+    "n1-fenetre-est",
+    "n1-fenetre-nord",
+    "n1-porte-chambre1",
+    "n1-porte-chambre1--vantail",
+    "n1-porte-chambre2",
+    "n1-porte-chambre2--vantail",
+    "n1-porte-fenetre-1",
+    "n1-porte-fenetre-1--vantail-1",
+    "n1-porte-fenetre-1--vantail-2",
+    "n1-porte-fenetre-2",
+    "n1-porte-fenetre-2--vantail-1",
+    "n1-porte-fenetre-2--vantail-2",
+    "n1-porte-fenetre-3",
+    "n1-porte-fenetre-3--vantail-1",
+    "n1-porte-fenetre-3--vantail-2",
+    "n1-porte-salle-eau",
+    "n1-porte-salle-eau--vantail",
+    "n1-porte-terrasse",
+    "n1-porte-terrasse--vantail",
+    "n1-salle-eau--meuble-vasque",
+    "n1-salle-eau--wc",
+    "n1-table-repas--chaise-ne",
+    "n1-table-repas--chaise-no",
+    "n1-table-repas--chaise-se",
+    "n1-table-repas--chaise-so",
+    "n1-table-repas--plateau",
+    "n1-tableau-repas",
+    "n1-tableau-salon",
+    "n2-baie-nord-fixe",
+    "n2-banc-entree",
+    "n2-banquette",
+    "n2-canape",
+    "n2-cellier-armoire",
+    "n2-cellier-etageres",
+    "n2-cuisine--etageres",
+    "n2-escalier",
+    "n2-escalier-claire-voie",
+    "n2-fenetre-est",
+    "n2-fenetre-nord",
+    "n2-fenetre-sud-1",
+    "n2-fenetre-sud-2",
+    "n2-fenetre-sud-3",
+    "n2-pateres",
+    "n2-placard-escalier-1",
+    "n2-placard-escalier-2",
+    "n2-placard-escalier-3",
+    "n2-porte-cellier",
+    "n2-porte-cellier--vantail",
+    "n2-porte-entree",
+    "n2-porte-salle-bain",
+    "n2-porte-salle-bain--vantail",
+    "n2-salle-bain--meuble-vasque",
+    "n2-salle-bain--wc",
+    "n2-table-repas--chaise-n",
+    "n2-table-repas--chaise-ne",
+    "n2-table-repas--chaise-no",
+    "n2-table-repas--chaise-s",
+    "n2-table-repas--chaise-se",
+    "n2-table-repas--chaise-so",
+    "n2-table-repas--plateau",
+    "n2-tableau-repas",
+    "n2-tableau-salon",
+    "n2-tremie",
+    "rdc-banc",
+    "rdc-etabli",
+    "rdc-panneau-outils",
+    "rdc-porte-atelier-technique",
+    "rdc-porte-garage-atelier",
+    "rdc-ratelier-skis"
+   ]
+  },
+  {
+   "id": "asset-painted-plaster-wall",
+   "fichiers": [
+    "assets/textures/painted_plaster_wall/Diffuse.jpg",
+    "assets/textures/painted_plaster_wall/Rough.jpg",
+    "assets/textures/painted_plaster_wall/nor_gl.jpg"
+   ],
+   "role": "matière photographiée",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/painted_plaster_wall",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/painted_plaster_wall (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": []
+  },
+  {
+   "id": "asset-plastered-stone-wall",
+   "fichiers": [
+    "assets/textures/plastered_stone_wall/Diffuse.jpg",
+    "assets/textures/plastered_stone_wall/Rough.jpg",
+    "assets/textures/plastered_stone_wall/nor_gl.jpg"
+   ],
+   "role": "matière photographiée",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/plastered_stone_wall",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/plastered_stone_wall (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": []
+  },
+  {
+   "id": "asset-poly-wool-herringbone",
+   "fichiers": [
+    "assets/textures/poly_wool_herringbone/Diffuse.jpg",
+    "assets/textures/poly_wool_herringbone/Rough.jpg",
+    "assets/textures/poly_wool_herringbone/nor_gl.jpg"
+   ],
+   "role": "matière photographiée",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/poly_wool_herringbone",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/poly_wool_herringbone (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "combles-mezz-matelas",
+    "n1-canape",
+    "n2-canape"
+   ]
+  },
+  {
+   "id": "asset-rock-wall-10",
+   "fichiers": [
+    "assets/textures/rock_wall_10/Diffuse.jpg",
+    "assets/textures/rock_wall_10/Rough.jpg",
+    "assets/textures/rock_wall_10/nor_gl.jpg"
+   ],
+   "role": "matière photographiée",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/rock_wall_10",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/rock_wall_10 (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "ext-bucher"
+   ]
+  },
+  {
+   "id": "asset-rough-linen",
+   "fichiers": [
+    "assets/textures/rough_linen/Diffuse.jpg",
+    "assets/textures/rough_linen/Rough.jpg",
+    "assets/textures/rough_linen/nor_gl.jpg"
+   ],
+   "role": "matière photographiée",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/rough_linen",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/rough_linen (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "combles-ch1-chaise",
+    "combles-ch1-lit",
+    "combles-ch2-lit-140",
+    "combles-ch2-lit-90",
+    "combles-ch2-objets",
+    "combles-mezz-chaise",
+    "combles-mezz-livres",
+    "combles-mezz-matelas",
+    "n1-banc-entree",
+    "n1-buanderie",
+    "n1-canape",
+    "n1-ch1-lit",
+    "n1-ch2-chaise",
+    "n1-ch2-etagere",
+    "n1-ch2-lit",
+    "n1-rideaux-1",
+    "n1-rideaux-2",
+    "n1-rideaux-3",
+    "n1-salle-eau--seche-serviettes",
+    "n1-table-repas--chaise-ne",
+    "n1-table-repas--chaise-no",
+    "n1-table-repas--chaise-se",
+    "n1-table-repas--chaise-so",
+    "n2-banc-entree",
+    "n2-banquette",
+    "n2-banquette-objets",
+    "n2-rideaux-1",
+    "n2-rideaux-3",
+    "n2-salle-bain--seche-serviettes",
+    "n2-table-repas--chaise-n",
+    "n2-table-repas--chaise-ne",
+    "n2-table-repas--chaise-no",
+    "n2-table-repas--chaise-s",
+    "n2-table-repas--chaise-se",
+    "n2-table-repas--chaise-so"
+   ]
+  },
+  {
+   "id": "asset-slate-floor-02",
+   "fichiers": [
+    "assets/textures/slate_floor_02/Diffuse.jpg",
+    "assets/textures/slate_floor_02/Rough.jpg",
+    "assets/textures/slate_floor_02/nor_gl.jpg"
+   ],
+   "role": "matière photographiée",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/slate_floor_02",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/slate_floor_02 (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "n1-buanderie",
+    "n1-buffet-cuisine",
+    "n1-cuisine--plan-de-travail",
+    "n1-salle-eau--meuble-vasque",
+    "n2-cuisine--plan-de-travail",
+    "n2-salle-bain--meuble-vasque"
+   ]
+  },
+  {
+   "id": "asset-stone-wall-04",
+   "fichiers": [
+    "assets/textures/stone_wall_04/Diffuse.jpg",
+    "assets/textures/stone_wall_04/Rough.jpg",
+    "assets/textures/stone_wall_04/nor_gl.jpg"
+   ],
+   "role": "matière photographiée",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/stone_wall_04",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/stone_wall_04 (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "ext-facade-sud",
+    "n2-mur-ouest",
+    "rdc-mur-est",
+    "rdc-mur-nord",
+    "rdc-mur-ouest",
+    "rdc-mur-sud"
+   ]
+  },
+  {
+   "id": "asset-weathered-brown-planks",
+   "fichiers": [
+    "assets/textures/weathered_brown_planks/Diffuse.jpg",
+    "assets/textures/weathered_brown_planks/Rough.jpg",
+    "assets/textures/weathered_brown_planks/nor_gl.jpg"
+   ],
+   "role": "matière photographiée",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/weathered_brown_planks",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/weathered_brown_planks (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "ext-balcon",
+    "ext-bucher",
+    "ext-garages-voisins",
+    "ext-pignon-sud",
+    "ext-toiture",
+    "ext-volets-1",
+    "ext-volets-2",
+    "ext-volets-3",
+    "rdc-porte-garage"
+   ]
+  },
+  {
+   "id": "asset-wool-boucle",
+   "fichiers": [
+    "assets/textures/wool_boucle/Diffuse.jpg",
+    "assets/textures/wool_boucle/Rough.jpg",
+    "assets/textures/wool_boucle/nor_gl.jpg"
+   ],
+   "role": "matière photographiée",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/wool_boucle",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/wool_boucle (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "n1-canape",
+    "n2-canape"
+   ]
+  },
+  {
+   "id": "asset-cardboard-box-01",
+   "fichiers": [
+    "assets/models/cardboard_box_01/cardboard_box_01.bin",
+    "assets/models/cardboard_box_01/cardboard_box_01.gltf",
+    "assets/models/cardboard_box_01/textures/cardboard_box_01_arm_1k.jpg",
+    "assets/models/cardboard_box_01/textures/cardboard_box_01_diff_1k.jpg",
+    "assets/models/cardboard_box_01/textures/cardboard_box_01_nor_gl_1k.jpg"
+   ],
+   "role": "modèle 3D",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/cardboard_box_01",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/cardboard_box_01 (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "n2-cellier-etageres",
+    "rdc-cartons"
+   ]
+  },
+  {
+   "id": "asset-ceramic-vase-01",
+   "fichiers": [
+    "assets/models/ceramic_vase_01/ceramic_vase_01.bin",
+    "assets/models/ceramic_vase_01/ceramic_vase_01.gltf",
+    "assets/models/ceramic_vase_01/textures/ceramic_vase_01_arm_1k.jpg",
+    "assets/models/ceramic_vase_01/textures/ceramic_vase_01_diff_1k.jpg",
+    "assets/models/ceramic_vase_01/textures/ceramic_vase_01_nor_gl_1k.jpg"
+   ],
+   "role": "modèle 3D",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/ceramic_vase_01",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/ceramic_vase_01 (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "n1-buffet-objets",
+    "n1-cuisine--objets",
+    "n1-vase-meuble-tv",
+    "n2-banquette-objets",
+    "n2-cuisine--objets",
+    "n2-vases-meuble-bas"
+   ]
+  },
+  {
+   "id": "asset-ceramic-vase-02",
+   "fichiers": [
+    "assets/models/ceramic_vase_02/ceramic_vase_02.bin",
+    "assets/models/ceramic_vase_02/ceramic_vase_02.gltf",
+    "assets/models/ceramic_vase_02/textures/ceramic_vase_02_diff_1k.jpg",
+    "assets/models/ceramic_vase_02/textures/ceramic_vase_02_nor_gl_1k.jpg",
+    "assets/models/ceramic_vase_02/textures/ceramic_vase_02_rough_1k.jpg"
+   ],
+   "role": "modèle 3D",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/ceramic_vase_02",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/ceramic_vase_02 (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "combles-ch1-vase",
+    "combles-ch2-objets",
+    "n1-ch2-vase",
+    "n1-cuisine--objets",
+    "n1-objets-table-basse",
+    "n1-table-repas--vase",
+    "n2-cuisine--objets",
+    "n2-table-repas--vase",
+    "n2-vases-meuble-bas"
+   ]
+  },
+  {
+   "id": "asset-ceramic-vase-03",
+   "fichiers": [
+    "assets/models/ceramic_vase_03/ceramic_vase_03.bin",
+    "assets/models/ceramic_vase_03/ceramic_vase_03.gltf",
+    "assets/models/ceramic_vase_03/textures/ceramic_vase_03_diff_1k.jpg",
+    "assets/models/ceramic_vase_03/textures/ceramic_vase_03_nor_gl_1k.jpg",
+    "assets/models/ceramic_vase_03/textures/ceramic_vase_03_rough_1k.jpg"
+   ],
+   "role": "modèle 3D",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/ceramic_vase_03",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/ceramic_vase_03 (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "n1-salle-eau--objets",
+    "n2-salle-bain--objets"
+   ]
+  },
+  {
+   "id": "asset-coffee-table-round-01",
+   "fichiers": [
+    "assets/models/coffee_table_round_01/coffee_table_round_01.bin",
+    "assets/models/coffee_table_round_01/coffee_table_round_01.gltf",
+    "assets/models/coffee_table_round_01/textures/coffee_table_round_01_arm_1k.jpg",
+    "assets/models/coffee_table_round_01/textures/coffee_table_round_01_diff_1k.jpg",
+    "assets/models/coffee_table_round_01/textures/coffee_table_round_01_nor_gl_1k.jpg"
+   ],
+   "role": "modèle 3D",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/coffee_table_round_01",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/coffee_table_round_01 (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "n2-table-basse"
+   ]
+  },
+  {
+   "id": "asset-desk-lamp-arm-01",
+   "fichiers": [
+    "assets/models/desk_lamp_arm_01/desk_lamp_arm_01.bin",
+    "assets/models/desk_lamp_arm_01/desk_lamp_arm_01.gltf",
+    "assets/models/desk_lamp_arm_01/textures/desk_lamp_arm_01_arm_1k.jpg",
+    "assets/models/desk_lamp_arm_01/textures/desk_lamp_arm_01_diff_1k.jpg",
+    "assets/models/desk_lamp_arm_01/textures/desk_lamp_arm_01_nor_gl_1k.jpg"
+   ],
+   "role": "modèle 3D",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/desk_lamp_arm_01",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/desk_lamp_arm_01 (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "combles-ch1-lampe-bureau",
+    "combles-mezz-lampe-bureau",
+    "n1-ch2-lampe-bureau"
+   ]
+  },
+  {
+   "id": "asset-food-pears-asian-01",
+   "fichiers": [
+    "assets/models/food_pears_asian_01/food_pears_asian_01.bin",
+    "assets/models/food_pears_asian_01/food_pears_asian_01.gltf",
+    "assets/models/food_pears_asian_01/textures/food_pears_asian_01_arm_1k.jpg",
+    "assets/models/food_pears_asian_01/textures/food_pears_asian_01_diff_1k.jpg",
+    "assets/models/food_pears_asian_01/textures/food_pears_asian_01_nor_gl_1k.jpg"
+   ],
+   "role": "modèle 3D",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/food_pears_asian_01",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/food_pears_asian_01 (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "n1-buffet-objets",
+    "n2-cuisine--objets"
+   ]
+  },
+  {
+   "id": "asset-metal-tool-chest",
+   "fichiers": [
+    "assets/models/metal_tool_chest/metal_tool_chest.bin",
+    "assets/models/metal_tool_chest/metal_tool_chest.gltf",
+    "assets/models/metal_tool_chest/textures/metal_tool_chest_arm_1k.jpg",
+    "assets/models/metal_tool_chest/textures/metal_tool_chest_diff_1k.jpg",
+    "assets/models/metal_tool_chest/textures/metal_tool_chest_nor_gl_1k.jpg"
+   ],
+   "role": "modèle 3D",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/metal_tool_chest",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/metal_tool_chest (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "rdc-caisse-outils"
+   ]
+  },
+  {
+   "id": "asset-modern-arm-chair-01",
+   "fichiers": [
+    "assets/models/modern_arm_chair_01/modern_arm_chair_01.bin",
+    "assets/models/modern_arm_chair_01/modern_arm_chair_01.gltf",
+    "assets/models/modern_arm_chair_01/textures/modern_arm_chair_01_legs_arm_1k.jpg",
+    "assets/models/modern_arm_chair_01/textures/modern_arm_chair_01_legs_diff_1k.jpg",
+    "assets/models/modern_arm_chair_01/textures/modern_arm_chair_01_legs_nor_gl_1k.jpg",
+    "assets/models/modern_arm_chair_01/textures/modern_arm_chair_01_pillow_arm_1k.jpg",
+    "assets/models/modern_arm_chair_01/textures/modern_arm_chair_01_pillow_diff_1k.jpg",
+    "assets/models/modern_arm_chair_01/textures/modern_arm_chair_01_pillow_nor_gl_1k.jpg"
+   ],
+   "role": "modèle 3D",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/modern_arm_chair_01",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/modern_arm_chair_01 (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "n2-fauteuil"
+   ]
+  },
+  {
+   "id": "asset-modern-coffee-table-01",
+   "fichiers": [
+    "assets/models/modern_coffee_table_01/modern_coffee_table_01.bin",
+    "assets/models/modern_coffee_table_01/modern_coffee_table_01.gltf",
+    "assets/models/modern_coffee_table_01/textures/modern_coffee_table_01_diff_1k.jpg",
+    "assets/models/modern_coffee_table_01/textures/modern_coffee_table_01_nor_gl_1k.jpg",
+    "assets/models/modern_coffee_table_01/textures/modern_coffee_table_01_rough_1k.jpg"
+   ],
+   "role": "modèle 3D",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/modern_coffee_table_01",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/modern_coffee_table_01 (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "n1-table-basse"
+   ]
+  },
+  {
+   "id": "asset-modern-wooden-cabinet",
+   "fichiers": [
+    "assets/models/modern_wooden_cabinet/modern_wooden_cabinet.bin",
+    "assets/models/modern_wooden_cabinet/modern_wooden_cabinet.gltf",
+    "assets/models/modern_wooden_cabinet/textures/modern_wooden_cabinet_arm_1k.jpg",
+    "assets/models/modern_wooden_cabinet/textures/modern_wooden_cabinet_diff_1k.jpg",
+    "assets/models/modern_wooden_cabinet/textures/modern_wooden_cabinet_nor_gl_1k.jpg"
+   ],
+   "role": "modèle 3D",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/modern_wooden_cabinet",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/modern_wooden_cabinet (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "n1-meuble-tv",
+    "n2-meuble-bas"
+   ]
+  },
+  {
+   "id": "asset-potted-plant-01",
+   "fichiers": [
+    "assets/models/potted_plant_01/potted_plant_01.bin",
+    "assets/models/potted_plant_01/potted_plant_01.gltf",
+    "assets/models/potted_plant_01/textures/potted_plant_01_leaves_diff_1k.jpg",
+    "assets/models/potted_plant_01/textures/potted_plant_01_leaves_nor_gl_1k.jpg",
+    "assets/models/potted_plant_01/textures/potted_plant_01_leaves_rough_1k.jpg",
+    "assets/models/potted_plant_01/textures/potted_plant_01_pot_diff_1k.jpg",
+    "assets/models/potted_plant_01/textures/potted_plant_01_pot_nor_gl_1k.jpg",
+    "assets/models/potted_plant_01/textures/potted_plant_01_pot_rough_1k.jpg"
+   ],
+   "role": "modèle 3D",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/potted_plant_01",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/potted_plant_01 (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "n2-plante"
+   ]
+  },
+  {
+   "id": "asset-potted-plant-02",
+   "fichiers": [
+    "assets/models/potted_plant_02/potted_plant_02.bin",
+    "assets/models/potted_plant_02/potted_plant_02.gltf",
+    "assets/models/potted_plant_02/textures/potted_plant_02_leaves_diff_1k.jpg",
+    "assets/models/potted_plant_02/textures/potted_plant_02_leaves_nor_gl_1k.jpg",
+    "assets/models/potted_plant_02/textures/potted_plant_02_leaves_rough_1k.jpg",
+    "assets/models/potted_plant_02/textures/potted_plant_02_pot_diff_1k.jpg",
+    "assets/models/potted_plant_02/textures/potted_plant_02_pot_nor_gl_1k.jpg",
+    "assets/models/potted_plant_02/textures/potted_plant_02_pot_rough_1k.jpg"
+   ],
+   "role": "modèle 3D",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/potted_plant_02",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/potted_plant_02 (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "n1-plante"
+   ]
+  },
+  {
+   "id": "asset-potted-plant-04",
+   "fichiers": [
+    "assets/models/potted_plant_04/potted_plant_04.bin",
+    "assets/models/potted_plant_04/potted_plant_04.gltf",
+    "assets/models/potted_plant_04/textures/potted_plant_04_arm_1k.jpg",
+    "assets/models/potted_plant_04/textures/potted_plant_04_diff_1k.jpg",
+    "assets/models/potted_plant_04/textures/potted_plant_04_nor_gl_1k.jpg"
+   ],
+   "role": "modèle 3D",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/potted_plant_04",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/potted_plant_04 (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "combles-ch2-objets",
+    "combles-mezz-plante",
+    "n1-buffet-objets",
+    "n1-cuisine--objets",
+    "n1-plante-table",
+    "n2-cuisine--objets"
+   ]
+  },
+  {
+   "id": "asset-steel-frame-shelves-01",
+   "fichiers": [
+    "assets/models/steel_frame_shelves_01/steel_frame_shelves_01.bin",
+    "assets/models/steel_frame_shelves_01/steel_frame_shelves_01.gltf",
+    "assets/models/steel_frame_shelves_01/textures/steel_frame_shelves_01_arm_1k.jpg",
+    "assets/models/steel_frame_shelves_01/textures/steel_frame_shelves_01_diff_1k.jpg",
+    "assets/models/steel_frame_shelves_01/textures/steel_frame_shelves_01_nor_gl_1k.jpg"
+   ],
+   "role": "modèle 3D",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/steel_frame_shelves_01",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/steel_frame_shelves_01 (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "rdc-etagere-metal-1",
+    "rdc-etagere-metal-2"
+   ]
+  },
+  {
+   "id": "asset-wicker-basket-01",
+   "fichiers": [
+    "assets/models/wicker_basket_01/textures/wicker_basket_01_arm_1k.jpg",
+    "assets/models/wicker_basket_01/textures/wicker_basket_01_diff_1k.jpg",
+    "assets/models/wicker_basket_01/textures/wicker_basket_01_nor_gl_1k.jpg",
+    "assets/models/wicker_basket_01/wicker_basket_01.bin",
+    "assets/models/wicker_basket_01/wicker_basket_01.gltf"
+   ],
+   "role": "modèle 3D",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/wicker_basket_01",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/wicker_basket_01 (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "n1-buanderie",
+    "n2-cellier-etageres",
+    "rdc-panier"
+   ]
+  },
+  {
+   "id": "asset-wooden-bowl-01",
+   "fichiers": [
+    "assets/models/wooden_bowl_01/textures/wooden_bowl_01_arm_1k.jpg",
+    "assets/models/wooden_bowl_01/textures/wooden_bowl_01_diff_1k.jpg",
+    "assets/models/wooden_bowl_01/textures/wooden_bowl_01_nor_gl_1k.jpg",
+    "assets/models/wooden_bowl_01/wooden_bowl_01.bin",
+    "assets/models/wooden_bowl_01/wooden_bowl_01.gltf"
+   ],
+   "role": "modèle 3D",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/wooden_bowl_01",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/wooden_bowl_01 (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "n1-buffet-objets",
+    "n1-objets-table-basse",
+    "n2-bol",
+    "n2-cuisine--objets"
+   ]
+  },
+  {
+   "id": "asset-wooden-crate-01",
+   "fichiers": [
+    "assets/models/wooden_crate_01/textures/wooden_crate_01_arm_1k.jpg",
+    "assets/models/wooden_crate_01/textures/wooden_crate_01_diff_1k.jpg",
+    "assets/models/wooden_crate_01/textures/wooden_crate_01_nor_gl_1k.jpg",
+    "assets/models/wooden_crate_01/wooden_crate_01.bin",
+    "assets/models/wooden_crate_01/wooden_crate_01.gltf"
+   ],
+   "role": "modèle 3D",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/wooden_crate_01",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/wooden_crate_01 (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "rdc-caisse-bois"
+   ]
+  },
+  {
+   "id": "asset-wooden-cutting-board",
+   "fichiers": [
+    "assets/models/wooden_cutting_board/textures/wooden_cutting_board_arm_1k.jpg",
+    "assets/models/wooden_cutting_board/textures/wooden_cutting_board_diff_1k.jpg",
+    "assets/models/wooden_cutting_board/textures/wooden_cutting_board_nor_gl_1k.jpg",
+    "assets/models/wooden_cutting_board/wooden_cutting_board.bin",
+    "assets/models/wooden_cutting_board/wooden_cutting_board.gltf"
+   ],
+   "role": "modèle 3D",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/wooden_cutting_board",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/wooden_cutting_board (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "n1-buffet-objets",
+    "n2-cuisine--objets"
+   ]
+  },
+  {
+   "id": "asset-wooden-display-shelves-01",
+   "fichiers": [
+    "assets/models/wooden_display_shelves_01/textures/wooden_display_shelves_01_arm_1k.jpg",
+    "assets/models/wooden_display_shelves_01/textures/wooden_display_shelves_01_diff_1k.jpg",
+    "assets/models/wooden_display_shelves_01/textures/wooden_display_shelves_01_nor_gl_1k.jpg",
+    "assets/models/wooden_display_shelves_01/wooden_display_shelves_01.bin",
+    "assets/models/wooden_display_shelves_01/wooden_display_shelves_01.gltf"
+   ],
+   "role": "modèle 3D",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/wooden_display_shelves_01",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/wooden_display_shelves_01 (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "combles-mezz-bibliotheque-1",
+    "combles-mezz-bibliotheque-2"
+   ]
+  },
+  {
+   "id": "asset-wooden-lantern-01",
+   "fichiers": [
+    "assets/models/wooden_lantern_01/textures/wooden_lantern_01_arm_1k.jpg",
+    "assets/models/wooden_lantern_01/textures/wooden_lantern_01_diff_1k.jpg",
+    "assets/models/wooden_lantern_01/textures/wooden_lantern_01_glass_arm_1k.jpg",
+    "assets/models/wooden_lantern_01/textures/wooden_lantern_01_glass_diff_1k.jpg",
+    "assets/models/wooden_lantern_01/textures/wooden_lantern_01_glass_nor_gl_1k.jpg",
+    "assets/models/wooden_lantern_01/textures/wooden_lantern_01_nor_gl_1k.jpg",
+    "assets/models/wooden_lantern_01/wooden_lantern_01.bin",
+    "assets/models/wooden_lantern_01/wooden_lantern_01.gltf"
+   ],
+   "role": "modèle 3D",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/wooden_lantern_01",
+   "licence": "CC0 1.0",
+   "recuperation": "api.polyhaven.com/files/wooden_lantern_01 (résolution 1k), voir original/pipeline/telecharge_assets.py",
+   "objets": [
+    "rdc-lanterne"
+   ]
+  },
+  {
+   "id": "asset-lago-disola",
+   "fichiers": [
+    "assets/hdri/lago_disola_2k.hdr",
+    "assets/hdri/lago_disola_4096.png"
+   ],
+   "role": "ciel visible (4096 px, réduit depuis l’image tonemappée) et éclairage du précalcul (HDR 2k)",
+   "origine": "Poly Haven",
+   "url": "https://polyhaven.com/a/lago_disola",
+   "licence": "CC0 1.0",
+   "objets": []
+  },
+  {
+   "id": "asset-art1",
+   "fichiers": [
+    "assets/art/art1.png"
+   ],
+   "role": "tableau",
+   "origine": "généré par assets/art/genere_tableaux.py",
+   "licence": "création du projet",
+   "objets": [
+    "combles-ch2-tableau",
+    "n1-tableau-salon",
+    "n2-tableau-salon"
+   ]
+  },
+  {
+   "id": "asset-art2",
+   "fichiers": [
+    "assets/art/art2.png"
+   ],
+   "role": "tableau",
+   "origine": "généré par assets/art/genere_tableaux.py",
+   "licence": "création du projet",
+   "objets": [
+    "combles-ch1-tableau-est",
+    "n1-ch1-tableau",
+    "n1-tableau-repas",
+    "n2-tableau-repas"
+   ]
+  },
+  {
+   "id": "asset-art3",
+   "fichiers": [
+    "assets/art/art3.png"
+   ],
+   "role": "tableau",
+   "origine": "généré par assets/art/genere_tableaux.py",
+   "licence": "création du projet",
+   "objets": [
+    "combles-ch1-tableau-sud",
+    "n1-ch2-tableau"
+   ]
+  },
+  {
+   "id": "asset-three",
+   "fichiers": [
+    "standalone/vendor/three/LICENSE",
+    "standalone/vendor/three/build/three.module.min.js",
+    "standalone/vendor/three/examples/jsm/loaders/GLTFLoader.js",
+    "standalone/vendor/three/examples/jsm/objects/Reflector.js",
+    "standalone/vendor/three/examples/jsm/utils/BufferGeometryUtils.js"
+   ],
+   "role": "three.js 0.170.0, exécution hors ligne",
+   "origine": "npm three@0.170.0",
+   "url": "https://www.npmjs.com/package/three/v/0.170.0",
+   "licence": "MIT",
+   "objets": []
+  },
+  {
+   "id": "asset-lidar",
+   "fichiers": [
+    "original/source-data/survey/IGNF_LIDAR-HD_MNS_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93.bil",
+    "original/source-data/survey/IGNF_LIDAR-HD_MNT_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93.bil",
+    "original/source-data/survey/wMNS.bil",
+    "original/source-data/survey/wMNT.bil"
+   ],
+   "role": "altitudes LiDAR (MNS et MNT) autour de la maison",
+   "origine": "IGN LiDAR HD, Géoplateforme",
+   "licence": "Licence Ouverte Etalab 2.0",
+   "objets": []
+  },
+  {
+   "id": "asset-cadastre",
+   "fichiers": [
+    "original/source-data/survey/bat.json.gz",
+    "original/source-data/survey/par.json.gz"
+   ],
+   "role": "bâtiments et parcelles de la commune 06016, sans aucun nom",
+   "origine": "cadastre.data.gouv.fr",
+   "licence": "Licence Ouverte Etalab 2.0",
+   "objets": []
+  }
+ ],
+ "absents": [
+  {
+   "nom": "Images Google Street View",
+   "raison": "servaient seulement aux mesures ; droits d’usage : non redistribuées, jamais enregistrées dans le projet",
+   "reste": "points relevés et angles de prise de vue dans original/source-data/survey/fit.py"
+  },
+  {
+   "nom": "Plans, croquis et photos de l’intérieur",
+   "raison": "aucun n’a été fourni"
+  },
+  {
+   "nom": "Précalculs bruts de lumière (LA.npy…)",
+   "raison": "180 Mo, bruités",
+   "reste": "versions finales dans core/lighting ; refaire avec pipeline/bake.py"
+  },
+  {
+   "nom": "Polices",
+   "raison": "aucune embarquée : « Instrument Sans » si présente, sinon police du système"
+  }
+ ]
+}

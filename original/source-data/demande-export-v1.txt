@@ -1,0 +1,2043 @@
+Export intégral, reprise autonome et intégration évolutive de la modélisation intérieure dans un village 3D open world
+
+1. Contexte et objectifs généraux
+
+Je souhaite exporter l’intégralité du travail réalisé dans cette conversation concernant la modélisation de l’intérieur de la maison, dont la dernière version est actuellement disponible sous la forme d’un artefact Claude.
+
+Considère cette demande comme une passation technique, fonctionnelle, architecturale et graphique exhaustive.
+
+L’export doit répondre à deux cas d’utilisation distincts et complémentaires.
+
+Cas d’utilisation A — Reprise et développement autonome du projet intérieur
+
+Je souhaite pouvoir importer le projet dans une nouvelle session Claude Code afin de :
+
+Reproduire fidèlement la dernière version de l’artefact.
+Reprendre l’intégralité du travail réalisé.
+Conserver toutes les informations communiquées au cours de cette conversation.
+Corriger et améliorer la modélisation intérieure.
+Modifier les dimensions, le mobilier, les matériaux et les aménagements.
+Améliorer considérablement le réalisme.
+Ajouter de nouvelles fonctionnalités.
+Refaire entièrement certaines parties du modèle si nécessaire.
+Poursuivre le développement pendant une durée indéterminée.
+Cette nouvelle session ne disposera pas nécessairement d’un accès à la conversation originale, aux pièces jointes initiales ou à l’historique des versions de l’artefact.
+
+Cas d’utilisation B — Intégration dans un village 3D open world existant
+
+Je dispose également d’un autre projet, déjà largement développé, qui représente le village dans un environnement 3D de type open world.
+
+Ce projet permet actuellement de se déplacer dans le village et de visualiser l’extérieur des bâtiments, mais ne dispose pas encore de la modélisation intérieure de cette maison.
+
+Je souhaite intégrer notre modélisation intérieure dans ce projet existant afin de permettre à l’utilisateur :
+
+De se déplacer librement dans le village.
+De s’approcher de la maison concernée.
+D’y pénétrer naturellement par une entrée cohérente avec sa représentation extérieure.
+De circuler librement dans les différentes pièces.
+D’emprunter les escaliers et d’accéder aux différents niveaux modélisés.
+De visualiser les aménagements intérieurs.
+D’interagir avec les objets prévus à cet effet.
+De regarder vers l’extérieur depuis les ouvertures lorsque cela est techniquement possible.
+De ressortir de la maison et de reprendre sa navigation dans le village.
+L’objectif est de privilégier une expérience immersive et spatialement cohérente, idéalement sans transition perceptible entre l’extérieur et l’intérieur.
+
+Le projet du village existe déjà. Il ne faut pas le reconstruire ni présumer des technologies qu’il utilise.
+
+Cas d’utilisation C — Réintégrations successives après des évolutions importantes
+
+Le projet intérieur continuera à évoluer indépendamment du projet du village.
+
+Il pourra faire l’objet de modifications considérables, notamment :
+
+Corrections des dimensions.
+Refontes architecturales.
+Réorganisation complète des pièces.
+Modification ou ajout de niveaux.
+Modification des ouvertures.
+Refonte des escaliers.
+Remplacement du mobilier.
+Ajout de nouveaux assets.
+Amélioration du photoréalisme.
+Refonte des matériaux et textures.
+Ajout d’animations et d’interactions.
+Changements techniques importants.
+Refonte complète de l’application autonome.
+Changement éventuel de moteur de rendu.
+Il devra rester possible de transmettre une nouvelle version complète du modèle intérieur au projet du village et de l’y réintégrer sans reconstruire manuellement l’ensemble de la maison.
+
+Cette exigence doit être prise en compte dès maintenant dans la conception du modèle, de son architecture et de son mécanisme de distribution.
+
+2. Indépendance absolue des environnements
+
+Les deux projets pourront être développés :
+
+Dans des sessions Claude Code différentes.
+Avec des comptes Claude différents.
+Sur des ordinateurs différents.
+Sur des systèmes d’exploitation différents.
+Par des utilisateurs différents.
+À des dates différentes.
+Avec des historiques de conversation totalement indépendants.
+Avec des rythmes de développement différents.
+Il ne faut supposer aucun partage automatique de contexte, de mémoire, de conversation ou de fichiers locaux.
+
+Le mécanisme de transfert doit fonctionner indépendamment de Claude et de Claude Code.
+
+Toutes les informations nécessaires à la reprise ou à l’intégration doivent être contenues dans les fichiers, les assets, les métadonnées et la documentation exportés.
+
+Pour le moment, la distribution doit exclusivement reposer sur des archives ZIP partageables manuellement.
+
+Ne mets en place aucun dépôt Git distant, service de synchronisation, registre de packages ou infrastructure cloud.
+
+L’utilisation éventuelle de Git local pour le développement et le suivi des modifications reste autorisée.
+
+3. Principes fondamentaux de conception
+
+La priorité absolue est la conservation maximale :
+
+Des informations.
+Des données.
+Du code source.
+Des assets.
+Des décisions.
+De la précision géométrique.
+Des fonctionnalités.
+Des contraintes architecturales.
+De la qualité visuelle.
+Du contexte historique.
+Ne te limite surtout pas à un résumé de la conversation ou à une description de l’artefact.
+
+Préserve une copie exacte de l’existant avant toute transformation.
+
+Distingue clairement :
+
+Le modèle architectural et géométrique de référence.
+Les données, mesures et contraintes architecturales.
+Les assets graphiques et modèles 3D.
+Les matériaux et textures.
+Les règles de construction et de génération.
+Les fonctionnalités de visualisation.
+Les fonctionnalités d’interaction.
+L’interface utilisateur de l’application autonome.
+Les éléments spécifiques à l’intégration open world.
+La documentation et le contexte historique.
+Le modèle de la maison doit pouvoir être exploité indépendamment de l’interface utilisateur de l’artefact actuel.
+
+Ne rends pas le modèle architectural inutilement dépendant d’un moteur de rendu, d’une bibliothèque graphique ou d’une interface spécifique.
+
+4. Récupération exhaustive du contexte de la conversation
+
+Exploite l’intégralité du contexte auquel tu as accès, notamment :
+
+Les premiers échanges.
+Les informations communiquées par l’utilisateur.
+Les mesures.
+Les plans.
+Les photographies.
+Les pièces jointes.
+Les descriptions.
+Les corrections successives.
+Les anciennes versions de l’artefact.
+Les décisions validées.
+Les demandes non encore implémentées.
+Reconstitue toutes les informations utiles, y compris celles qui ne figurent pas directement dans le code source.
+
+Documente notamment :
+
+L’objectif initial.
+Le contexte réel de la maison.
+Les besoins exprimés.
+Les contraintes architecturales.
+Les préférences esthétiques et fonctionnelles.
+Les choix d’aménagement.
+Les décisions explicitement validées.
+Les corrections demandées.
+Les erreurs identifiées.
+Les solutions testées puis abandonnées.
+Les raisons des décisions importantes.
+Les compromis réalisés.
+Les règles à respecter impérativement.
+Les informations incertaines.
+Les demandes en attente.
+Les éventuelles contradictions entre les différentes étapes de la conversation.
+Accorde une attention particulière aux corrections successives.
+
+Les futures sessions ne doivent pas réintroduire des erreurs déjà corrigées ni remettre arbitrairement en question des décisions validées.
+
+En cas de contradiction, identifie la dernière décision validée et conserve également l’historique pertinent.
+
+Distingue systématiquement :
+
+Les demandes explicites de l’utilisateur.
+Les décisions validées par l’utilisateur.
+Les propositions de Claude.
+Les hypothèses non validées.
+Les approximations techniques.
+Si certaines informations sont devenues inaccessibles en raison de la longueur de la conversation ou des limites de ton environnement, signale-le explicitement.
+
+5. Export intégral du code source
+
+Exporte l’intégralité du code source de la dernière version de l’artefact :
+
+Tous les fichiers sources.
+Composants.
+Fonctions.
+Classes.
+Constantes.
+Variables.
+Styles CSS.
+Thèmes.
+Éléments d’interface.
+Moteur de rendu 2D et/ou 3D.
+Algorithmes de génération géométrique.
+Algorithmes de positionnement.
+Transformations.
+Gestion des caméras.
+Gestion des perspectives.
+Gestion des interactions.
+Gestion des états.
+Paramètres de configuration.
+Dépendances et versions.
+Scripts de génération.
+Shaders éventuels.
+Ressources embarquées dans le code.
+Si l’artefact repose sur un fichier monolithique, conserve une copie exacte de ce fichier original.
+
+Ne remplace aucune portion de code par des commentaires du type « reste du code inchangé », « code existant » ou « à compléter ».
+
+Documente les éventuelles dépendances spécifiques à l’environnement Claude Artifacts.
+
+Fournis les fichiers nécessaires à une exécution locale autonome lorsque cela est possible :
+
+Fichiers de configuration.
+Déclarations des dépendances.
+Versions des dépendances.
+Fichiers de verrouillage.
+Scripts de lancement.
+Scripts de compilation.
+Instructions d’installation.
+Ne profite pas de cet export pour modifier arbitrairement, simplifier ou refactoriser le résultat actuel.
+
+Si des adaptations sont nécessaires pour rendre le projet exécutable localement, conserve le code original intact et documente séparément les adaptations.
+
+6. Modèle architectural et géométrique exhaustif
+
+Extrais toutes les informations géométriques et architecturales disponibles, notamment :
+
+Dimensions générales du bâtiment.
+Emprise au sol.
+Dimensions extérieures connues.
+Dimensions de chaque niveau.
+Surfaces de chaque niveau.
+Dimensions de chaque pièce.
+Surfaces de chaque pièce.
+Hauteurs sous plafond.
+Hauteurs entre niveaux.
+Épaisseurs des murs.
+Longueurs des murs.
+Positions des murs.
+Murs porteurs.
+Cloisons.
+Planchers.
+Plafonds.
+Portes.
+Fenêtres.
+Baies vitrées.
+Autres ouvertures.
+Sens d’ouverture des portes.
+Escaliers.
+Marches.
+Paliers.
+Trémies.
+Poteaux.
+Poutres.
+Renfoncements.
+Mansardes éventuelles.
+Pentes de toiture.
+Différences de hauteur.
+Contraintes structurelles.
+Coordonnées exactes.
+Orientations.
+Rotations.
+Volumes.
+Géométries.
+Relations entre les différents éléments architecturaux.
+Conserve autant que possible la représentation paramétrique du modèle, et pas uniquement sa représentation sous forme de maillages 3D.
+
+Pour chaque donnée, distingue explicitement :
+
+Mesure réelle communiquée par l’utilisateur.
+Information extraite d’un document ou d’un plan.
+Information déduite d’une photographie.
+Valeur calculée.
+Estimation.
+Hypothèse.
+Valeur arbitraire utilisée uniquement pour les besoins de la simulation.
+Conserve les données brutes originales et leur provenance lorsque celle-ci est connue.
+
+Ne réduis pas la précision numérique des données.
+
+Exporte les informations dans un format structuré, lisible, documenté et exploitable automatiquement, de préférence JSON.
+
+Définis des schémas de validation lorsque cela est pertinent.
+
+Les données architecturales doivent pouvoir être modifiées ultérieurement sans devoir reconstruire manuellement l’intégralité de la scène.
+
+7. Source de vérité unique
+
+Le projet intérieur doit être la source de vérité de la modélisation architecturale et des assets de la maison.
+
+Identifie explicitement les fichiers de référence et les fichiers dérivés.
+
+Les fichiers de référence doivent notamment permettre de définir :
+
+L’architecture.
+Les dimensions.
+Les niveaux.
+Les pièces.
+Les murs.
+Les ouvertures.
+Les escaliers.
+Le mobilier.
+Les matériaux.
+Les transformations.
+Les contraintes.
+Les points d’ancrage.
+Les interactions.
+Les modèles GLB/glTF et autres exports de distribution doivent, autant que possible, être générés à partir de ces données de référence.
+
+Ne fais pas du fichier GLB l’unique source de vérité si cela entraîne la perte des données paramétriques, des contraintes ou de la provenance des mesures.
+
+Évite la duplication manuelle des données.
+
+Lorsque plusieurs fichiers représentent les mêmes informations, documente clairement :
+
+Le fichier faisant autorité.
+Les fichiers générés.
+Les règles de génération.
+La procédure de régénération.
+Le projet du village ne doit pas devenir une seconde source de vérité de la géométrie intérieure.
+
+8. Système de coordonnées et référentiel spatial
+
+Cette partie est particulièrement importante pour l’intégration dans le village.
+
+Documente précisément :
+
+L’unité de mesure originale.
+L’origine du modèle.
+Les axes X, Y et Z.
+L’axe vertical.
+Les conventions de rotation.
+Le sens positif des rotations.
+Le caractère direct ou indirect du système de coordonnées.
+Les transformations locales et globales.
+L’échelle.
+Les facteurs de conversion.
+Les coordonnées des niveaux.
+Les hauteurs des planchers.
+La boîte englobante du modèle.
+Les conventions d’orientation du bâtiment.
+Définis un référentiel local documenté, stable et indépendant du moteur de rendu, idéalement exprimé en mètres.
+
+Fournis les transformations permettant de passer du référentiel original au référentiel d’export.
+
+Le référentiel local doit rester stable au fil des évolutions du modèle.
+
+Ne recentre pas automatiquement le modèle en fonction de sa boîte englobante à chaque export.
+
+Une modification du mobilier ou de l’emprise du bâtiment ne doit pas déplacer arbitrairement l’origine de la maison.
+
+Si un changement de référentiel devient indispensable, documente précisément la transformation entre l’ancien et le nouveau référentiel.
+
+Ne crée pas de coordonnées géographiques ou d’orientations réelles fictives si elles ne sont pas connues.
+
+L’intégration dans le village doit pouvoir être effectuée au moyen d’une transformation explicite de translation, de rotation et, si nécessaire, d’échelle, sans devoir modifier individuellement les coordonnées des objets.
+
+9. Points d’ancrage et raccordement à l’extérieur
+
+Identifie les points d’ancrage architecturaux utilisables pour aligner l’intérieur avec la représentation extérieure de la maison dans le village.
+
+Notamment :
+
+Seuil de la porte d’entrée principale.
+Entrées secondaires.
+Angles extérieurs du bâtiment lorsqu’ils sont connus.
+Centres et contours des ouvertures.
+Niveau du sol de chaque étage.
+Orientation de la façade principale.
+Points de référence fixes.
+Éventuels raccordements au terrain.
+Pour chaque point d’ancrage, fournis :
+
+Identifiant permanent.
+Description.
+Coordonnées locales.
+Orientation.
+Dimensions pertinentes.
+Niveau associé.
+Précision.
+Niveau de confiance.
+Provenance.
+Éventuelles contraintes de raccordement.
+Distingue les points d’ancrage réellement connus des points proposés pour faciliter l’intégration.
+
+Préserve leurs identifiants au fil des versions.
+
+Si un point d’ancrage est déplacé, supprimé ou remplacé, documente ce changement afin que le projet du village puisse adapter son intégration.
+
+10. Identifiants persistants
+
+Attribue des identifiants uniques et persistants aux éléments architecturaux, graphiques et fonctionnels.
+
+Cela concerne notamment :
+
+La maison elle-même.
+Les niveaux.
+Les pièces.
+Les murs.
+Les cloisons.
+Les ouvertures.
+Les portes.
+Les fenêtres.
+Les escaliers.
+Les points d’ancrage.
+Le mobilier.
+Les équipements.
+Les objets interactifs.
+Les groupes de géométrie.
+Les assets réutilisables.
+Un objet existant doit conserver son identifiant lorsqu’il change de dimensions, de position, de géométrie ou d’apparence, tant qu’il représente le même élément logique.
+
+Ne génère pas de nouveaux identifiants aléatoires à chaque export.
+
+Prévois une gestion explicite des :
+
+Nouveaux objets.
+Objets modifiés.
+Objets supprimés.
+Objets remplacés.
+Objets fusionnés.
+Objets divisés.
+Identifiants dépréciés.
+Correspondances entre anciens et nouveaux identifiants.
+Ne réutilise pas arbitrairement l’identifiant d’un objet supprimé pour un autre objet sans relation.
+
+Ces identifiants doivent permettre au projet du village de conserver ses références malgré des évolutions importantes du modèle intérieur.
+
+11. Export 3D interopérable
+
+En complément du code source et des données structurées, fournis, si techniquement possible, une représentation 3D indépendante de l’application actuelle.
+
+Privilégie :
+
+glTF 2.0.
+GLB.
+Éventuellement OBJ avec ses matériaux et textures comme format complémentaire.
+Le format GLB est particulièrement intéressant pour disposer d’un modèle transportable regroupant la géométrie, les matériaux et les textures compatibles.
+
+L’export doit préserver autant que possible :
+
+Géométrie complète.
+Hiérarchie de scène.
+Identifiants.
+Noms des objets.
+Transformations.
+Dimensions.
+Échelles.
+Points de pivot.
+Matériaux.
+Textures.
+Coordonnées UV.
+Normales.
+Transparence.
+Propriétés PBR.
+Animations éventuelles.
+Objets mobiles.
+Objets articulés.
+Ne fusionne pas inutilement tous les objets dans un maillage unique.
+
+Il doit rester possible de sélectionner, modifier, remplacer, masquer ou animer individuellement les éléments importants.
+
+Prévois, lorsque cela est pertinent :
+
+Un modèle complet de la maison.
+Une représentation par étage.
+Une représentation distincte de la structure architecturale.
+Une représentation distincte du mobilier.
+Des modèles séparés pour les objets réutilisables.
+Des groupes permettant de masquer certaines parties de la maison.
+Des géométries spécifiques aux collisions.
+Des versions optimisées pour le rendu open world.
+Évite toutefois de multiplier inutilement les fichiers redondants si un modèle unique correctement structuré permet d’obtenir les mêmes fonctionnalités.
+
+Si tu ne peux pas générer directement les fichiers GLB ou glTF, fournis un script d’export complet permettant à Claude Code de les générer localement.
+
+Si la modélisation actuelle ne repose pas sur une véritable scène 3D, indique-le explicitement et préserve toutes les données nécessaires à sa conversion ultérieure.
+
+Ne prétends pas avoir généré ou validé un modèle 3D si ce n’est pas le cas.
+
+12. Séparation entre modèle et application
+
+Prépare une architecture permettant de distinguer les éléments suivants.
+
+Noyau du modèle
+
+Il contient les données de référence :
+
+Architecture.
+Géométrie.
+Niveaux.
+Pièces.
+Ouvertures.
+Mobilier.
+Matériaux.
+Transformations.
+Contraintes.
+Points d’ancrage.
+Interactions.
+Générateur de scène
+
+Il permet de construire la scène 3D à partir du noyau du modèle sans dépendre inutilement de l’interface utilisateur.
+
+Application autonome
+
+Elle conserve les fonctionnalités actuelles de l’artefact :
+
+Visualisation.
+Navigation.
+Interactions.
+Réglages.
+Interface utilisateur.
+Fonctionnalités d’aménagement.
+Fonctionnalités d’édition éventuelles.
+Interface d’intégration
+
+Elle permet à une application 3D externe de charger ou d’instancier la maison sans importer l’intégralité de l’interface utilisateur actuelle.
+
+Documente les dépendances qui empêchent actuellement cette séparation.
+
+Ne modifie pas destructivement le code original pour effectuer cette séparation.
+
+Si une adaptation est nécessaire, conserve l’original et produis une version distincte.
+
+13. Compatibilité avec l’enveloppe extérieure existante
+
+Le projet du village dispose déjà de sa propre représentation extérieure de la maison.
+
+L’intégration de l’intérieur ne doit pas créer de doublons ou d’incohérences avec cette enveloppe.
+
+Identifie et distingue :
+
+Murs extérieurs.
+Faces intérieures des murs extérieurs.
+Cloisons intérieures.
+Planchers.
+Plafonds.
+Toiture.
+Façades.
+Menuiseries.
+Portes.
+Fenêtres.
+Éléments visibles depuis l’extérieur.
+Éléments exclusivement intérieurs.
+Fournis des groupes ou des couches permettant, lorsque cela est possible, d’activer et de désactiver indépendamment ces éléments.
+
+Documente les risques suivants :
+
+Superposition de géométries.
+Z-fighting.
+Différences d’épaisseur des murs.
+Décalage des ouvertures.
+Incohérences entre les niveaux.
+Incompatibilité entre les hauteurs intérieures et extérieures.
+Différences d’échelle.
+Incohérences de toiture.
+Intersections indésirables.
+Décalage entre le seuil de la porte et le terrain extérieur.
+Incompatibilités de matériaux ou de rendu.
+Prévois plusieurs stratégies d’intégration possibles :
+
+Conservation de l’enveloppe extérieure existante et ajout des seuls éléments intérieurs.
+Remplacement sélectif de certaines parties de l’enveloppe extérieure.
+Utilisation d’un modèle architectural unifié lorsque cela est pertinent.
+Chargement d’une scène intérieure séparée avec transition depuis le monde extérieur.
+Privilégie une intégration spatiale continue et immersive lorsque cela est techniquement raisonnable.
+
+Ne choisis pas définitivement une stratégie sans connaître le projet du village.
+
+14. Navigation et circulation intérieure
+
+Pour permettre une utilisation dans un environnement open world, fournis les informations nécessaires à la navigation d’un personnage ou d’une caméra à la première personne.
+
+Identifie notamment :
+
+Surfaces praticables.
+Sols.
+Escaliers.
+Paliers.
+Passages.
+Seuils.
+Entrées.
+Sorties.
+Obstacles.
+Zones non accessibles.
+Volumes occupés par les murs.
+Volumes occupés par le mobilier.
+Différences de hauteur.
+Hauteurs libres de passage.
+Zones présentant des contraintes de circulation.
+Fournis, si possible :
+
+Géométries de collision simplifiées.
+Surfaces de navigation.
+Données permettant de générer un navmesh.
+Volumes de déclenchement.
+Points d’apparition.
+Points de transition.
+Zones d’interaction.
+Identifiants des portes et autres objets interactifs.
+Pour chaque entrée ou sortie, documente :
+
+Position.
+Orientation.
+Dimensions.
+Niveau.
+Direction d’entrée.
+Direction de sortie.
+Éventuelle animation.
+État ouvert ou fermé.
+Zone de déclenchement.
+Position de référence de la caméra ou du personnage.
+Pour les escaliers, conserve les informations permettant une circulation cohérente entre les niveaux.
+
+Distingue les géométries de rendu des géométries de collision.
+
+Ne présume pas des dimensions du personnage, du moteur physique ou du système de navigation du village.
+
+Fournis les informations nécessaires pour que ces éléments puissent être adaptés au projet destinataire.
+
+Ne prétends pas que les collisions ou la navigation ont été testées si elles ne l’ont pas été.
+
+15. Mobilier, équipements et objets interactifs
+
+Fournis un inventaire exhaustif de tous les objets présents dans la simulation :
+
+Mobilier.
+Électroménager.
+Équipements sanitaires.
+Éclairage.
+Décoration.
+Équipements techniques.
+Revêtements.
+Menuiseries.
+Autres éléments.
+Pour chaque objet, conserve autant que possible :
+
+Identifiant permanent.
+Nom.
+Catégorie.
+Niveau.
+Pièce de rattachement.
+Dimensions.
+Position.
+Rotation.
+Échelle.
+Point de pivot.
+Géométrie.
+Matériaux.
+Textures.
+Couleurs.
+Propriétés visuelles.
+Références commerciales éventuelles.
+Contraintes de positionnement.
+Relations hiérarchiques.
+Paramètres modifiables.
+Méthode de génération.
+Fichier source associé.
+Propriétés de collision.
+Caractère statique, mobile ou interactif.
+Pour les éléments mobiles, documente également :
+
+Axes de rotation.
+Articulations.
+Amplitudes de mouvement.
+États possibles.
+Animations.
+Conditions d’interaction.
+Conserve notamment les informations permettant d’animer ultérieurement les portes, fenêtres, placards et autres éléments ouvrants.
+
+Distingue la définition d’une interaction de son implémentation dans l’interface utilisateur actuelle.
+
+Le projet du village doit pouvoir réutiliser les informations fonctionnelles d’un objet interactif avec son propre système d’interaction.
+
+16. Assets et ressources originales
+
+Exporte toutes les ressources utilisées ou produites au cours du projet :
+
+Plans originaux.
+Documents cotés.
+Photographies.
+Images de référence.
+Captures d’écran.
+Textures.
+Modèles 3D.
+Fichiers SVG.
+Icônes.
+Polices.
+Ressources graphiques.
+Palettes de couleurs.
+Matériaux.
+Ressources d’éclairage.
+Données encodées en Base64.
+Géométries générées par programmation.
+Ressources externes.
+Pour chaque asset, précise :
+
+Identifiant.
+Nom du fichier.
+Origine.
+Format.
+Emplacement attendu.
+Rôle.
+Objets qui en dépendent.
+URL originale éventuelle.
+Licence ou restrictions connues.
+Méthode de génération ou de récupération.
+Privilégie la récupération des fichiers originaux plutôt que leur description ou leur approximation.
+
+Identifie explicitement les ressources auxquelles tu n’as plus accès.
+
+Fournis toutes les informations disponibles permettant de les récupérer ou de les reconstruire.
+
+Ne prétends pas avoir exporté un fichier auquel tu n’as pas accès.
+
+N’inclus dans les archives que les ressources dont la distribution est autorisée. Documente les éventuelles ressources devant être récupérées séparément.
+
+17. Matériaux, éclairage et rendu
+
+Documente et exporte :
+
+Matériaux de chaque surface.
+Couleurs exactes.
+Textures.
+Échelles de texture.
+Coordonnées UV.
+Rugosité.
+Métallicité.
+Transparence.
+Émissivité.
+Normal maps.
+Paramètres de réflexion.
+Paramètres d’éclairage.
+Ombres.
+Occlusion ambiante.
+Éventuels shaders spécifiques.
+Distingue les propriétés intrinsèques des matériaux des réglages propres au moteur de rendu de l’artefact.
+
+Le projet du village pourra disposer de son propre système :
+
+D’éclairage.
+De météo.
+De cycle jour/nuit.
+De gestion des ombres.
+De post-traitement.
+De gestion des réflexions.
+Évite de rendre le modèle intérieur dépendant d’un éclairage global incompatible avec celui du village.
+
+Identifie séparément :
+
+Sources lumineuses intérieures.
+Éclairage naturel.
+Éclairage global de démonstration.
+Éclairage propre à l’interface de visualisation.
+Matériaux émissifs.
+Éventuels éclairages précalculés.
+Documente les éléments pouvant être conservés et ceux devant être adaptés au moteur du projet destinataire.
+
+18. Performances dans un environnement open world
+
+Le modèle intérieur sera potentiellement intégré dans un environnement 3D beaucoup plus vaste.
+
+Fournis les informations disponibles concernant :
+
+Nombre d’objets.
+Nombre de maillages.
+Nombre de sommets.
+Nombre de triangles.
+Nombre de matériaux.
+Nombre et résolution des textures.
+Taille des assets.
+Coût de rendu estimé ou mesuré.
+Objets statiques et dynamiques.
+Géométries répétitives.
+Possibilités d’instanciation.
+Possibilités de chargement différé.
+Possibilités de déchargement.
+Possibilités de découpage par étage ou par pièce.
+Possibilités d’occlusion culling.
+Possibilités de niveaux de détail (LOD).
+Géométries de collision simplifiées.
+Prévois une organisation permettant, si le moteur destinataire le permet :
+
+De ne charger l’intérieur qu’à proximité de la maison.
+De ne rendre que les zones nécessaires.
+De libérer les ressources lorsque l’utilisateur s’éloigne.
+De conserver les performances du village.
+De maintenir une transition fluide entre l’extérieur et l’intérieur.
+Ne dégrade pas la qualité du modèle de référence pour effectuer ces optimisations.
+
+Toute version optimisée doit être dérivée du modèle original et clairement identifiée comme telle.
+
+Ne génère pas inutilement plusieurs versions optimisées avant de connaître les besoins réels du moteur destinataire.
+
+Distingue les performances réellement mesurées des simples estimations.
+
+19. Contrat d’intégration stable et versionné
+
+Définis un contrat d’intégration indépendant de l’implémentation interne du projet intérieur.
+
+Ce contrat doit notamment spécifier :
+
+Identifiant permanent du bâtiment.
+Version du modèle.
+Version du schéma de données.
+Version du contrat d’intégration.
+Formats des assets.
+Unités de mesure.
+Système de coordonnées.
+Origine locale.
+Conventions de rotation.
+Points d’ancrage.
+Identifiants des niveaux.
+Identifiants des pièces.
+Identifiants des ouvertures.
+Identifiants des objets interactifs.
+Groupes de géométrie.
+Organisation des collisions.
+Organisation des données de navigation.
+Définitions des interactions.
+Dépendances.
+Exigences de compatibilité.
+Capacités disponibles.
+Capacités non encore implémentées.
+Les changements internes du projet autonome ne doivent pas modifier inutilement ce contrat.
+
+Une refonte complète de l’application autonome doit pouvoir rester transparente pour le projet du village tant que le contrat d’intégration demeure compatible.
+
+Documente ce contrat sous une forme lisible par un développeur et sous une forme structurée exploitable automatiquement.
+
+Prévois des schémas de validation versionnés.
+
+20. Séparation des responsabilités entre les projets
+
+Responsabilités du projet intérieur
+
+Le projet intérieur est responsable de :
+
+La géométrie architecturale de référence.
+Les dimensions.
+Les pièces.
+Les niveaux.
+Les ouvertures.
+Le mobilier.
+Les matériaux.
+Les textures.
+Les objets interactifs.
+Les points d’ancrage locaux.
+Les données sources.
+La génération des exports.
+La documentation du modèle.
+Le maintien du contrat d’intégration.
+Responsabilités du projet du village
+
+Le projet du village est responsable de :
+
+La position de la maison dans le monde.
+Son orientation dans le village.
+Son raccordement au terrain.
+Son raccordement à l’enveloppe extérieure existante.
+Les adaptations spécifiques à son moteur de rendu.
+Le chargement dynamique.
+Les transitions intérieur/extérieur.
+L’intégration au système de navigation global.
+L’intégration au système de collisions global.
+L’intégration à l’éclairage global.
+Les interactions spécifiques au village.
+Les optimisations propres à l’environnement open world.
+Les adaptations spécifiques au village doivent être stockées séparément des fichiers importés.
+
+Elles doivent autant que possible survivre au remplacement du package intérieur par une nouvelle version.
+
+Le projet du village ne doit pas modifier directement les fichiers architecturaux importés pour stocker ses adaptations locales.
+
+Si une correction architecturale est nécessaire, elle doit être documentée afin de pouvoir être répercutée dans le projet intérieur de référence.
+
+21. Gestion des évolutions architecturales majeures
+
+Le système doit prévoir les cas où les futures évolutions du projet intérieur affectent son intégration extérieure.
+
+Exemples :
+
+Déplacement d’une porte d’entrée.
+Modification de l’emprise du bâtiment.
+Modification des hauteurs entre étages.
+Ajout ou suppression d’un niveau.
+Modification des escaliers.
+Modification des fenêtres.
+Modification de l’épaisseur des murs.
+Modification de la toiture.
+Changement du référentiel spatial.
+Ces changements doivent être identifiés comme susceptibles de nécessiter une adaptation du village.
+
+Fournis les informations permettant de comparer les anciennes et nouvelles versions et d’identifier précisément les éléments extérieurs concernés.
+
+Prévois une classification des changements :
+
+Changements visuels sans impact sur l’intégration.
+Changements géométriques internes.
+Changements affectant les collisions ou la navigation.
+Changements affectant les interactions.
+Changements affectant les points d’ancrage.
+Changements affectant l’enveloppe extérieure.
+Ruptures du contrat d’intégration.
+Ne promets pas une compatibilité automatique lorsqu’une modification architecturale rend physiquement incohérente l’enveloppe extérieure existante.
+
+Dans ce cas, le projet du village devra produire un diagnostic explicite et proposer une adaptation.
+
+22. Versionnement et compatibilité
+
+Adopte une stratégie de versionnement explicite, inspirée du Semantic Versioning.
+
+Distingue :
+
+La version du modèle.
+La version du schéma de données.
+La version du contrat d’intégration.
+La révision précise du code et des données.
+L’état courant de développement.
+La dernière version source exportée.
+La dernière version d’intégration exportée.
+Une évolution visuelle importante ne constitue pas nécessairement une rupture de compatibilité technique.
+
+À l’inverse, une modification mineure en apparence peut nécessiter une migration si elle modifie un point d’ancrage ou un identifiant utilisé par le village.
+
+Pour chaque publication, documente :
+
+Version publiée.
+Révision du modèle.
+Versions précédentes pertinentes.
+Nature des modifications.
+Modifications géométriques.
+Modifications architecturales.
+Modifications visuelles.
+Modifications fonctionnelles.
+Changements d’identifiants.
+Changements de points d’ancrage.
+Changements de référentiel.
+Changements de dépendances.
+Ruptures de compatibilité.
+Migrations nécessaires.
+Instructions de mise à jour.
+Ne réutilise jamais un même numéro de version du modèle pour deux états différents.
+
+Si une archive source et une archive d’intégration correspondent exactement au même état du modèle, elles doivent porter la même version du modèle.
+
+Si elles sont générées à des moments différents et correspondent à des états différents, elles doivent identifier précisément leurs versions et leurs révisions respectives.
+
+Prévois un mécanisme permettant de passer directement d’une ancienne version à une version récente, sans imposer l’installation successive de toutes les versions intermédiaires.
+
+Lorsque des migrations successives sont nécessaires, elles doivent pouvoir être exécutées à partir des informations incluses dans la dernière archive.
+
+23. Distribution exclusivement par archives ZIP
+
+Pour le moment, je souhaite utiliser exclusivement des archives ZIP partageables manuellement.
+
+Ne mets en place :
+
+Aucun dépôt Git distant.
+Aucun registre de packages.
+Aucun service de synchronisation.
+Aucune infrastructure de distribution distante.
+Aucune dépendance à un compte Claude commun.
+Prévois deux types d’archives complémentaires.
+
+Archive A — Package source complet
+
+Nom indicatif :
+
+house-source-vX.Y.Z.zip
+
+Cette archive est destinée à la reprise du développement autonome dans une nouvelle session Claude Code.
+
+Elle doit contenir :
+
+L’intégralité du code source.
+Une copie originale de l’artefact lorsque disponible.
+Les données architecturales modifiables.
+Les assets originaux.
+Les plans et photographies disponibles.
+Les matériaux et textures.
+Les modèles sources.
+Les dépendances déclarées et leurs versions.
+Les fichiers de configuration.
+Les scripts de génération.
+Les scripts d’export.
+Les scripts de validation.
+Les tests.
+La documentation technique.
+La documentation fonctionnelle.
+L’historique des décisions.
+Le contexte utile de la conversation.
+Les limitations connues.
+La feuille de route.
+Le fichier CLAUDE.md.
+Le contrat d’intégration.
+Les instructions permettant de générer les futures archives.
+Cette archive doit permettre de poursuivre le développement sans accès à la conversation originale ni aux archives précédentes.
+
+Archive B — Package d’intégration village
+
+Nom indicatif :
+
+house-integration-vX.Y.Z.zip
+
+Cette archive est destinée à être consommée par le projet open world.
+
+Elle doit contenir :
+
+Les modèles 3D nécessaires.
+Les géométries architecturales.
+Le mobilier.
+Les équipements.
+Les matériaux.
+Les textures.
+Les assets nécessaires au rendu.
+Les données architecturales utiles.
+Les données de collision disponibles.
+Les données de navigation disponibles.
+Les définitions des objets interactifs.
+Les animations disponibles.
+Les points d’ancrage.
+Les entrées et sorties.
+Les informations relatives aux portes, fenêtres et escaliers.
+Le référentiel spatial.
+Les unités et conventions de transformation.
+Les identifiants persistants.
+Les groupes de géométrie.
+Le contrat d’intégration.
+Les schémas de données.
+Le manifeste de version.
+Les notes de version cumulatives.
+Les informations de compatibilité.
+Les correspondances d’identifiants nécessaires.
+Les instructions de migration.
+Les instructions d’intégration et de mise à jour.
+Les captures de référence utiles.
+Les éventuels scripts nécessaires à l’exploitation du modèle.
+Cette archive doit être indépendante de l’interface utilisateur du projet intérieur.
+
+Elle ne doit pas contenir inutilement les éléments exclusivement destinés au développement de l’application autonome.
+
+Elle doit néanmoins contenir suffisamment de données et de documentation pour permettre une intégration intelligente, y compris après des évolutions majeures du modèle.
+
+24. Archives complètes, cumulatives et portables
+
+Chaque archive doit représenter un état complet du projet ou du modèle à une version donnée.
+
+Il ne doit jamais être nécessaire de récupérer toutes les archives précédentes pour exploiter la dernière version.
+
+Le projet du village doit notamment pouvoir passer directement d’une version 1.0.0 à une version 4.0.0, même si plusieurs années et de nombreuses évolutions séparent ces deux versions.
+
+Les archives ne doivent pas être de simples fichiers différentiels.
+
+Les éventuelles migrations nécessaires doivent être documentées et, lorsque cela est possible, automatisées.
+
+Les archives doivent fonctionner indépendamment :
+
+Du compte Claude.
+De la session Claude.
+De l’utilisateur.
+De l’ordinateur.
+Du système d’exploitation, dans la limite des technologies employées.
+Des chemins locaux.
+De l’historique des conversations.
+De l’accès aux versions précédentes.
+De l’accès à un dépôt Git distant.
+Utilise des chemins relatifs.
+
+Inclus les ressources nécessaires lorsque leur licence le permet.
+
+Identifie explicitement les dépendances externes, leurs versions et leurs modalités de récupération.
+
+N’inclus aucun secret, jeton d’accès, mot de passe, identifiant personnel inutile ou fichier de configuration confidentiel.
+
+Évite d’inclure les caches, dépendances installées, fichiers temporaires et fichiers générés redondants lorsqu’ils peuvent être reconstruits de manière fiable.
+
+Documente les éventuelles dépendances nécessitant une connexion Internet lors de l’installation.
+
+25. Manifeste de distribution
+
+Chaque archive publiée doit contenir un manifeste lisible automatiquement.
+
+Ce manifeste doit notamment inclure :
+
+Type d’archive.
+Identifiant permanent du bâtiment.
+Version du modèle.
+Version du schéma.
+Version du contrat d’intégration.
+Date de publication.
+Révision du modèle.
+Révision Git locale si disponible.
+Liste des fichiers.
+Taille des fichiers.
+Empreintes SHA-256.
+Formats utilisés.
+Dépendances.
+Système de coordonnées.
+Unités.
+Points d’ancrage.
+Boîte englobante.
+Niveaux disponibles.
+Capacités fonctionnelles.
+Compatibilités connues.
+Migrations nécessaires.
+Limitations connues.
+Résultats des validations réellement exécutées.
+Documente et versionne le schéma de ce manifeste.
+
+Prévois une méthode non circulaire de calcul des empreintes, notamment concernant le manifeste lui-même.
+
+Les manifestes doivent permettre de comparer automatiquement deux versions du modèle.
+
+26. Pipeline reproductible de génération des archives
+
+Mets en place, dans la mesure des capacités de ton environnement, des scripts permettant de générer automatiquement les archives à partir de l’état courant du projet intérieur.
+
+Par exemple, si la technologie utilisée le permet :
+
+npm run export:source
+
+npm run export:integration
+
+npm run export:full
+
+Ces commandes sont illustratives et doivent être adaptées au projet réel.
+
+Le processus doit pouvoir effectuer, selon le type d’export demandé :
+
+Validation des données architecturales.
+Validation des schémas.
+Vérification des identifiants persistants.
+Vérification du référentiel spatial.
+Vérification des points d’ancrage.
+Génération des modèles 3D.
+Collecte des assets.
+Génération des données de collision et de navigation disponibles.
+Génération des métadonnées d’intégration.
+Exécution des tests pertinents.
+Génération des manifestes.
+Génération des notes de version.
+Calcul des empreintes des fichiers.
+Génération des archives demandées.
+Vérification de l’intégrité des archives produites.
+Les archives doivent être déposées dans un dossier de distribution clairement identifié.
+
+Le processus doit être reproductible sur un autre ordinateur.
+
+Une publication ne doit pas être déclarée valide si les contrôles indispensables échouent.
+
+Les opérations non exécutables dans l’environnement Claude Artifacts doivent être fournies sous forme de scripts complets à exécuter ultérieurement dans Claude Code.
+
+27. Politique impérative d’export à la demande
+
+La génération des archives ZIP est une opération ponctuelle, déclenchée exclusivement à ma demande explicite.
+
+Le développement courant du projet intérieur ne doit entraîner aucune régénération automatique des archives de distribution.
+
+Cette règle prévaut sur toute instruction pouvant laisser entendre qu’un export doit être réalisé après chaque modification, amélioration, correction ou changement de version.
+
+La fin d’une tâche, la fin d’une session ou une modification importante du modèle ne constitue jamais une autorisation implicite de générer un export.
+
+Développement courant
+
+Pendant les sessions normales de développement :
+
+Modifie uniquement les fichiers nécessaires à la réalisation de mes demandes.
+Maintiens la cohérence du modèle architectural et des données sources.
+Préserve les identifiants persistants.
+Préserve le contrat d’intégration.
+Documente les éventuelles ruptures de compatibilité.
+Mets à jour uniquement les parties pertinentes de la documentation.
+Consigne succinctement les décisions importantes.
+Exécute uniquement les tests pertinents pour les modifications réalisées.
+En revanche, sauf demande explicite :
+
+Ne génère aucune archive ZIP.
+Ne régénère pas l’intégralité des modèles GLB/glTF de distribution.
+Ne recalcule pas toutes les empreintes SHA-256.
+Ne reconstruis pas les manifestes complets de distribution.
+Ne régénère pas toutes les captures de référence.
+Ne réalise pas d’audit exhaustif du projet.
+Ne réécris pas intégralement la documentation.
+Ne relis pas systématiquement l’ensemble des fichiers du projet.
+Ne reconstitue pas l’historique complet des décisions.
+Ne publie pas de nouvelle version de distribution.
+Cette restriction ne doit pas empêcher la génération des éléments strictement nécessaires au fonctionnement courant de l’application autonome.
+
+Commande EXPORT COMPLET
+
+Cette commande déclenche exclusivement à ma demande :
+
+La consolidation de la documentation.
+La mise à jour du contexte de passation.
+La validation complète du modèle.
+La génération des exports 3D.
+La collecte des assets.
+La mise à jour des manifestes.
+La génération des notes de version.
+Les contrôles d’intégrité.
+La génération des deux archives :
+
+house-source-vX.Y.Z.zip
+house-integration-vX.Y.Z.zip
+Il s’agit de l’opération la plus exhaustive.
+
+Elle ne doit être exécutée que lorsque je demande explicitement un export complet.
+
+Commande EXPORT INTÉGRATION VILLAGE
+
+Cette commande déclenche uniquement les opérations nécessaires à la génération d’une nouvelle archive complète destinée au projet du village 3D :
+
+Modèles 3D.
+Assets nécessaires.
+Matériaux et textures.
+Métadonnées d’intégration.
+Points d’ancrage.
+Collisions et navigation.
+Contrat d’intégration.
+Manifeste.
+Notes de version pertinentes.
+Instructions de migration.
+Contrôles de compatibilité.
+Archive produite :
+
+house-integration-vX.Y.Z.zip
+
+Ne régénère pas l’archive source complète.
+
+Ne consolide pas inutilement l’ensemble du contexte historique de développement.
+
+Commande EXPORT SOURCE
+
+Cette commande déclenche uniquement la génération d’une archive permettant de reprendre le développement autonome du projet intérieur sur un autre ordinateur ou dans une autre session Claude Code.
+
+Archive produite :
+
+house-source-vX.Y.Z.zip
+
+Ne régénère pas les exports spécifiques au village, sauf lorsqu’ils sont indispensables à l’autonomie du projet source.
+
+Ces commandes représentent des intentions explicites. Une formulation équivalente et non ambiguë de ma part peut également déclencher l’opération correspondante.
+
+En l’absence de demande explicite, poursuis normalement le développement sans générer d’archive de distribution.
+
+28. Optimisation de la consommation de tokens
+
+La consommation de tokens doit être maîtrisée pendant toute la durée de vie du projet.
+
+Privilégie systématiquement les traitements déterministes réalisés par des scripts locaux plutôt que les opérations nécessitant une analyse ou une génération répétitive par Claude.
+
+Automatise notamment :
+
+La collecte des fichiers.
+La génération des archives ZIP.
+Le calcul des empreintes SHA-256.
+La validation des schémas JSON.
+La vérification des références aux assets.
+La comparaison des manifestes.
+La détection des identifiants supprimés ou modifiés.
+La génération des inventaires.
+La génération des modèles 3D.
+Les contrôles d’intégrité.
+Les statistiques techniques.
+La détection des fichiers modifiés.
+La comparaison des points d’ancrage.
+La comparaison des versions.
+Ne fais pas transiter inutilement le contenu des fichiers volumineux par le contexte de conversation.
+
+Utilise des scripts incrémentaux, des caches et des mécanismes de détection des changements lorsque cela est pertinent.
+
+Ne demande pas à Claude de réécrire manuellement des fichiers qui peuvent être générés automatiquement.
+
+Ne demande pas à Claude de relire l’intégralité du projet pour effectuer une modification locale.
+
+Privilégie une analyse ciblée des fichiers concernés.
+
+Les archives finales doivent néanmoins rester complètes, autonomes et cumulatives, même lorsque leur génération repose sur des traitements incrémentaux.
+
+Les scripts de génération doivent pouvoir être réutilisés sans nécessiter une nouvelle conception ou une nouvelle analyse exhaustive à chaque export.
+
+29. Suivi léger des modifications entre deux exports
+
+Entre deux exports, conserve un suivi incrémental et peu coûteux des modifications importantes.
+
+Ce suivi doit permettre d’identifier :
+
+Les fichiers modifiés.
+Les nouvelles fonctionnalités.
+Les corrections significatives.
+Les modifications architecturales.
+Les changements d’identifiants.
+Les changements de points d’ancrage.
+Les ruptures potentielles de compatibilité.
+Les décisions importantes de l’utilisateur.
+Les tâches restant à réaliser.
+Utilise les mécanismes locaux disponibles, notamment :
+
+Git local si pertinent.
+Journal de modifications.
+Métadonnées légères.
+Historique des décisions.
+Comparaison automatisée des données.
+Ne génère pas un rapport exhaustif après chaque modification.
+
+La consolidation de ces informations sera réalisée lors du prochain export demandé.
+
+Une modification du projet ne constitue pas automatiquement une nouvelle publication.
+
+Conserve les anciennes archives publiées comme des états immuables.
+
+Ne modifie pas une archive déjà distribuée pour y intégrer silencieusement des corrections.
+
+30. Mise à jour non destructive dans le village
+
+Prépare et documente un processus permettant au projet du village de remplacer une ancienne version de la maison par une nouvelle.
+
+Le processus doit idéalement :
+
+Identifier la version actuellement installée.
+Lire le manifeste de la nouvelle archive.
+Vérifier l’intégrité de l’archive.
+Vérifier l’identité du bâtiment.
+Vérifier la compatibilité des schémas.
+Vérifier la compatibilité du contrat d’intégration.
+Identifier les modifications importantes.
+Comparer les référentiels spatiaux.
+Comparer les points d’ancrage.
+Vérifier les identifiants référencés par le village.
+Identifier les éléments supprimés ou remplacés.
+Préserver la transformation de positionnement dans le monde.
+Préserver les adaptations spécifiques au village.
+Préserver les interactions compatibles.
+Appliquer les migrations nécessaires.
+Régénérer les données dérivées.
+Tester les collisions.
+Tester la navigation.
+Vérifier les raccordements entre intérieur et extérieur.
+Vérifier les performances.
+Vérifier l’absence de régression dans le reste du village.
+Permettre le retour à la version précédente.
+La nouvelle version doit être préparée et validée avant de remplacer définitivement la version actuellement opérationnelle.
+
+En cas d’incompatibilité, le processus doit produire un diagnostic explicite plutôt que modifier arbitrairement la géométrie ou supprimer des fonctionnalités.
+
+Prévois notamment une séparation entre :
+
+Les fichiers importés et remplaçables.
+Les paramètres de positionnement dans le village.
+Les adaptations locales.
+Les surcharges propres au moteur du village.
+Les fichiers dérivés générés par le projet du village.
+Les adaptations locales ne doivent pas être écrasées lors d’une mise à jour compatible.
+
+Prévois une méthode de détection des adaptations locales devenues incompatibles avec une nouvelle version.
+
+31. État exact de la dernière version
+
+Documente précisément l’état du projet au moment du premier export :
+
+Dernière version de référence.
+Fonctionnalités opérationnelles.
+Fonctionnalités partiellement implémentées.
+Fonctionnalités manquantes.
+Bugs connus.
+Limitations techniques.
+Dette technique.
+Approximations géométriques.
+Approximations visuelles.
+Paramètres par défaut.
+État courant de la scène.
+Configuration des caméras.
+Éclairage.
+Environnement.
+Options d’affichage.
+Scénarios ou variantes d’aménagement existants.
+Fournis, si possible, des captures de référence :
+
+Vue générale.
+Vue du dessus.
+Vues par étage.
+Vues par pièce.
+Vues en perspective.
+Vues cotées.
+Vues depuis les entrées.
+Vues depuis les fenêtres.
+Vues des escaliers.
+États particuliers de l’interface.
+Fournis les paramètres des caméras correspondant à ces captures lorsqu’ils sont disponibles.
+
+Ces références doivent permettre de vérifier la fidélité des futures versions autonomes et de l’intégration dans le village.
+
+Ne génère pas systématiquement de nouvelles captures après chaque modification mineure.
+
+32. Documentation technique et fonctionnelle
+
+Produis une documentation permettant à Claude Code de comprendre rapidement et précisément le projet :
+
+Technologies utilisées.
+Architecture générale.
+Arborescence.
+Rôle de chaque fichier.
+Flux de données.
+Schémas de données.
+Fonctionnement du moteur de rendu.
+Génération des géométries.
+Gestion des transformations.
+Gestion des interactions.
+Conventions de développement.
+Dépendances.
+Procédure d’installation.
+Commandes de lancement.
+Procédure de compilation.
+Procédure de test.
+Procédure d’export 3D.
+Méthode de modification des éléments architecturaux.
+Méthode d’ajout ou de modification du mobilier.
+Méthode de génération des archives.
+Particularités techniques.
+Limitations connues.
+Distingue les documents de référence des documents générés automatiquement.
+
+Évite la duplication inutile des informations entre plusieurs fichiers.
+
+Prévois un point d’entrée documentaire concis permettant à une nouvelle session Claude Code de déterminer quels documents consulter selon la tâche demandée.
+
+La documentation doit être exhaustive dans son ensemble, mais sa consultation doit pouvoir être progressive et ciblée afin de limiter la consommation de tokens.
+
+33. Documentation spécifique à l’intégration open world
+
+Crée un document spécifiquement destiné à la session Claude Code qui gère le projet du village.
+
+Ce document doit être indépendant de la documentation de l’application autonome.
+
+Il doit expliquer :
+
+Ce que contient le modèle.
+Comment le charger.
+Comment l’instancier.
+Comment le positionner.
+Comment l’orienter.
+Comment gérer son échelle.
+Comment aligner les portes et fenêtres.
+Comment aligner les différents niveaux.
+Comment gérer l’enveloppe extérieure existante.
+Comment gérer les collisions.
+Comment gérer la navigation.
+Comment gérer les transitions intérieur/extérieur.
+Comment gérer les interactions.
+Comment adapter les matériaux.
+Comment adapter l’éclairage.
+Comment gérer le chargement dynamique.
+Comment éviter les régressions de performance.
+Comment installer une première version.
+Comment importer une nouvelle version.
+Comment comparer deux versions.
+Comment préserver les adaptations locales.
+Comment appliquer les migrations.
+Comment revenir à une version précédente.
+Fournis également un manifeste d’intégration structuré contenant les informations nécessaires à l’exploitation automatique du modèle.
+
+Lorsque des informations dépendent du moteur du village, indique les différentes possibilités et adaptations nécessaires plutôt que d’imposer une technologie.
+
+Ne reconstruis pas un nouveau village.
+
+Ne présume pas de l’architecture du projet existant.
+
+La session destinataire devra analyser son propre projet avant de choisir une stratégie d’intégration.
+
+Elle devra notamment éviter d’introduire inutilement un second moteur de rendu.
+
+34. Instructions persistantes pour Claude Code
+
+Crée un fichier CLAUDE.md général destiné à être lu automatiquement par Claude Code.
+
+Il doit notamment expliquer :
+
+L’objectif du projet.
+Les deux cas d’utilisation.
+L’existence du projet de village indépendant.
+L’architecture générale.
+Les fichiers faisant autorité.
+Les fichiers générés.
+Les règles de modification.
+Les conventions architecturales.
+Les identifiants persistants.
+Le référentiel spatial.
+Les points d’ancrage.
+Le contrat d’intégration.
+Les règles de compatibilité.
+Les procédures de test.
+Les procédures d’export.
+Les commandes explicites d’export.
+La politique de non-régénération automatique des archives.
+Les règles d’optimisation de la consommation de tokens.
+Les documents à consulter selon la nature de la tâche.
+Les futures sessions doivent notamment :
+
+Préserver les dimensions validées.
+Préserver les identifiants persistants.
+Respecter les décisions historiques.
+Ne pas réinventer ou simplifier arbitrairement la géométrie.
+Ne pas transformer une hypothèse en donnée certaine.
+Préserver les fonctionnalités existantes.
+Vérifier les régressions pertinentes.
+Maintenir les données de référence à jour.
+Documenter les modifications importantes.
+Demander une clarification lorsque des données indispensables sont manquantes.
+Ne générer les archives ZIP que sur demande explicite.
+Utiliser les scripts locaux plutôt que régénérer manuellement les livrables.
+Éviter les analyses exhaustives inutiles.
+Le fichier CLAUDE.md doit rester relativement concis et renvoyer vers des documents spécialisés pour les informations détaillées.
+
+Les règles essentielles doivent rester applicables :
+
+Après une nouvelle session Claude Code.
+Après une compression du contexte.
+Après un changement de compte Claude.
+Après un changement d’ordinateur.
+Après une restauration depuis une archive source.
+35. Feuilles de route
+
+Prépare deux feuilles de route distinctes.
+
+Feuille de route du projet intérieur
+
+Documente :
+
+Dernière tâche réalisée.
+Tâche en cours.
+Demandes en attente.
+Corrections nécessaires.
+Améliorations envisagées.
+Priorités.
+Dépendances.
+Points nécessitant une validation.
+Critères d’acceptation.
+Feuille de route d’intégration dans le village
+
+Documente :
+
+Préparation du modèle.
+Données d’intégration disponibles.
+Données manquantes.
+Vérifications nécessaires.
+Alignement intérieur/extérieur.
+Navigation.
+Collisions.
+Interactions.
+Éclairage.
+Performances.
+Mécanisme de mise à jour.
+Tests d’intégration.
+Critères d’acceptation.
+Distingue clairement les demandes explicites de l’utilisateur de tes propres suggestions.
+
+Ne considère pas les améliorations envisagées comme automatiquement validées.
+
+36. Organisation indicative du projet source
+
+Adapte l’arborescence aux technologies réellement utilisées, en t’inspirant de cette organisation :
+
+house-interior/
+
+├── CLAUDE.md
+
+├── README.md
+
+├── HANDOVER.md
+
+├── CHANGELOG.md
+
+├── TODO.md
+
+├── package.json
+
+│
+
+├── original/
+
+│   ├── artifact/
+
+│   └── source-data/
+
+│
+
+├── core/
+
+│   ├── data/
+
+│   │   ├── building.json
+
+│   │   ├── floors.json
+
+│   │   ├── rooms.json
+
+│   │   ├── walls.json
+
+│   │   ├── openings.json
+
+│   │   ├── stairs.json
+
+│   │   ├── measurements.json
+
+│   │   ├── furniture.json
+
+│   │   ├── materials.json
+
+│   │   ├── scene.json
+
+│   │   ├── anchors.json
+
+│   │   └── assumptions.json
+
+│   ├── geometry/
+
+│   └── schemas/
+
+│
+
+├── assets/
+
+│   ├── plans/
+
+│   ├── photos/
+
+│   ├── textures/
+
+│   ├── materials/
+
+│   ├── models/
+
+│   └── references/
+
+│
+
+├── standalone/
+
+│   └── src/
+
+│
+
+├── integration/
+
+│   └── open-world/
+
+│       ├── INTEGRATION.md
+
+│       ├── contract.json
+
+│       ├── coordinate-system.json
+
+│       ├── entry-points.json
+
+│       ├── scene-groups.json
+
+│       ├── migrations/
+
+│       └── examples/
+
+│
+
+├── scripts/
+
+│   ├── export/
+
+│   ├── validation/
+
+│   ├── comparison/
+
+│   └── build/
+
+│
+
+├── docs/
+
+│   ├── architecture.md
+
+│   ├── functional-specifications.md
+
+│   ├── decision-log.md
+
+│   ├── conversation-context.md
+
+│   ├── known-issues.md
+
+│   ├── asset-manifest.json
+
+│   ├── standalone-roadmap.md
+
+│   └── integration-roadmap.md
+
+│
+
+├── screenshots/
+
+├── tests/
+
+├── exports/
+
+└── dist/
+
+Cette arborescence est indicative.
+
+Ne modifie pas inutilement l’architecture originale pour t’y conformer.
+
+Ne crée pas artificiellement des fichiers vides pour donner une impression d’exhaustivité.
+
+Ne duplique pas inutilement les données de référence.
+
+Lorsque plusieurs fichiers représentent les mêmes informations, identifie clairement la source de vérité et les fichiers dérivés.
+
+Les anciennes archives de distribution ne doivent pas être incluses récursivement dans les nouvelles archives source.
+
+37. Organisation indicative de l’archive d’intégration
+
+L’archive d’intégration destinée au village doit disposer d’une organisation claire, par exemple :
+
+house-integration-vX.Y.Z/
+
+├── README.md
+
+├── INTEGRATION.md
+
+├── UPDATE.md
+
+├── CHANGELOG.md
+
+├── manifest.json
+
+├── contract.json
+
+│
+
+├── models/
+
+│   ├── house.glb
+
+│   ├── architecture/
+
+│   ├── furniture/
+
+│   └── floors/
+
+│
+
+├── assets/
+
+│   ├── textures/
+
+│   └── materials/
+
+│
+
+├── data/
+
+│   ├── building.json
+
+│   ├── floors.json
+
+│   ├── coordinate-system.json
+
+│   ├── anchors.json
+
+│   ├── entry-points.json
+
+│   ├── scene-groups.json
+
+│   ├── interactions.json
+
+│   └── identifiers.json
+
+│
+
+├── collisions/
+
+├── navigation/
+
+├── schemas/
+
+├── migrations/
+
+├── scripts/
+
+├── screenshots/
+
+└── validation/
+
+Adapte cette organisation aux besoins réels du modèle.
+
+N’inclus pas de fichiers fictifs ou vides pour simuler des fonctionnalités non implémentées.
+
+Documente explicitement les éléments indisponibles.
+
+38. Organisation recommandée côté village
+
+Fournis une recommandation permettant au projet du village de séparer les fichiers importés de ses adaptations propres.
+
+Par exemple :
+
+village-3d/
+
+└── buildings/
+
+    └── house-id/
+
+        ├── imported-model/
+
+        ├── installed-version.json
+
+        ├── placement.json
+
+        ├── overrides.json
+
+        ├── integration/
+
+        └── generated/
+
+Les responsabilités indicatives sont les suivantes :
+
+imported-model/ : fichiers issus de l’archive d’intégration, remplaçables lors des mises à jour.
+installed-version.json : identification de la version actuellement installée.
+placement.json : positionnement, orientation et transformation de la maison dans le village.
+overrides.json : adaptations locales compatibles avec le contrat d’intégration.
+integration/ : code spécifique au moteur et à l’architecture du village.
+generated/ : données dérivées, notamment collisions ou navigation spécifiques au village.
+Cette organisation est une recommandation, pas une obligation.
+
+La session Claude Code du village devra l’adapter à son architecture existante.
+
+39. Tests et contrôles d’intégrité
+
+Prévois des tests permettant de vérifier, lors des exports demandés :
+
+La validité des données.
+La validité des schémas.
+La présence des assets.
+La validité des modèles 3D.
+La cohérence des unités.
+La cohérence du référentiel spatial.
+La stabilité des identifiants.
+La cohérence des points d’ancrage.
+La cohérence des dimensions.
+La validité des collisions disponibles.
+La validité des données de navigation disponibles.
+L’absence de références cassées.
+La reproductibilité des exports.
+La compatibilité avec les versions précédentes du contrat d’intégration.
+L’intégrité des archives ZIP.
+Prévois également des tests d’intégration à exécuter dans le projet du village :
+
+Alignement avec l’enveloppe extérieure.
+Alignement des portes et fenêtres.
+Raccordement au terrain.
+Franchissement du seuil.
+Navigation intérieure.
+Circulation entre les étages.
+Collisions.
+Interactions.
+Éclairage.
+Visibilité vers l’extérieur.
+Sortie de la maison.
+Performances.
+Absence de régression dans le village.
+Distingue clairement :
+
+Les tests automatisés.
+Les contrôles manuels.
+Les tests réellement exécutés.
+Les tests non exécutés.
+Les tests restant à implémenter.
+Ne déclare pas une vérification réussie si tu n’as pas effectivement pu la réaliser.
+
+40. Audit d’exhaustivité du premier export
+
+Avant de terminer le premier export complet, effectue un audit en comparant les fichiers produits à la conversation et à la dernière version de l’artefact.
+
+Vérifie notamment :
+
+Présence de toutes les pièces.
+Présence de tous les niveaux.
+Présence de tous les objets.
+Conservation des dimensions.
+Conservation des transformations.
+Conservation des matériaux.
+Conservation des assets.
+Conservation des fonctionnalités.
+Cohérence des données structurées.
+Cohérence des systèmes de coordonnées.
+Présence des points d’ancrage.
+Présence des informations d’intégration.
+Déclaration des dépendances.
+Exhaustivité du code source.
+Documentation des décisions.
+Possibilité de reprise autonome.
+Possibilité d’intégration externe.
+Possibilité de régénération des exports.
+Présence des instructions persistantes destinées à Claude Code.
+Respect de la politique d’export à la demande.
+Fournis un rapport distinguant :
+
+Les éléments intégralement exportés.
+Les éléments partiellement exportés.
+Les éléments non récupérables.
+Les éléments nécessitant une intervention manuelle.
+Les éléments restant à implémenter dans Claude Code.
+Les vérifications réellement effectuées.
+Les vérifications restant à effectuer.
+Ne masque aucune limitation de ton environnement.
+
+41. Prompts de reprise et d’exploitation
+
+Inclus dans la documentation des prompts courts et autonomes destinés aux futures sessions Claude Code.
+
+Prévois notamment :
+
+Prompt de reprise du projet intérieur
+
+Il doit demander à Claude Code de :
+
+Analyser l’archive source.
+Lire les instructions de passation.
+Comprendre l’architecture.
+Identifier les dépendances et ressources manquantes.
+Reproduire fidèlement la dernière version de l’artefact.
+Vérifier les données et le rendu.
+Préserver le contrat d’intégration.
+Préserver les identifiants et points d’ancrage.
+Présenter un diagnostic de reprise.
+Poursuivre ensuite le développement sans générer automatiquement d’archives.
+Prompt de première intégration dans le village
+
+Il doit demander à Claude Code de :
+
+Analyser le projet du village existant.
+Identifier la représentation extérieure de la maison.
+Analyser l’archive d’intégration.
+Comparer les référentiels.
+Identifier les incompatibilités.
+Proposer une stratégie d’intégration.
+Préserver l’existant.
+Rendre l’intérieur visitable.
+Mettre en place un mécanisme de mise à jour reproductible.
+Documenter les adaptations spécifiques au village.
+Prompt de mise à jour dans le village
+
+Il doit demander à Claude Code de :
+
+Analyser une nouvelle archive d’intégration.
+Identifier la version actuellement installée.
+Comparer les versions.
+Vérifier les manifestes.
+Vérifier la compatibilité.
+Préserver les adaptations locales.
+Appliquer les migrations nécessaires.
+Intégrer la nouvelle version.
+Vérifier les collisions et la navigation.
+Vérifier les raccordements.
+Vérifier les performances.
+Permettre le retour à la version précédente.
+Prompts de publication
+
+Fournis également des formulations courtes correspondant aux trois opérations :
+
+EXPORT COMPLET.
+EXPORT SOURCE.
+EXPORT INTÉGRATION VILLAGE.
+Ces prompts doivent pouvoir être utilisés sans réexpliquer l’ensemble des exigences de ce document.
+
+42. Critères d’acceptation à long terme
+
+Le système sera considéré comme correctement conçu si le scénario suivant est réalisable :
+
+Le projet intérieur est exporté dans une première version.
+Une nouvelle session Claude Code reprend le projet intérieur à partir de l’archive source.
+Une autre session Claude Code intègre la maison dans le village à partir de l’archive d’intégration.
+Les deux sessions utilisent éventuellement des comptes Claude différents.
+Elles fonctionnent éventuellement sur des ordinateurs différents.
+L’utilisateur peut entrer dans la maison depuis le village.
+Le projet intérieur continue à évoluer indépendamment pendant plusieurs mois ou années.
+Des modifications architecturales, visuelles, fonctionnelles et techniques importantes sont apportées.
+Aucune archive ZIP n’est générée automatiquement pendant ces développements.
+Une nouvelle archive d’intégration complète est générée uniquement à la demande explicite de l’utilisateur.
+Seule cette nouvelle archive ZIP est transmise au responsable du projet du village.
+Celui-ci peut analyser les modifications sans disposer des conversations intermédiaires.
+Il peut vérifier leur compatibilité et intégrer directement la nouvelle version.
+Les adaptations spécifiques au village sont conservées autant que possible.
+Les éventuelles incompatibilités sont explicitement diagnostiquées.
+L’intérieur reste visitable.
+Un retour à la version précédente demeure possible.
+Le projet intérieur peut également être transféré vers un nouvel ordinateur au moyen d’une nouvelle archive source explicitement demandée.
+Ce scénario doit fonctionner sans partage de conversation, de mémoire Claude, de compte utilisateur, d’environnement local ou de service distant.
+
+Il ne doit pas nécessiter de double maintenance manuelle de la géométrie et des données architecturales.
+
+43. Exécution immédiate du premier export complet
+
+La présente demande constitue explicitement une demande d’EXPORT COMPLET INITIAL.
+
+Tu es donc autorisé à réaliser maintenant toutes les opérations nécessaires au premier export exhaustif.
+
+Dans la mesure des capacités de ton environnement :
+
+Récupère l’intégralité du code source accessible.
+Récupère toutes les données architecturales disponibles.
+Récupère les assets accessibles.
+Reconstitue le contexte historique utile.
+Préserve une copie originale de l’artefact.
+Prépare le modèle de référence.
+Prépare le contrat d’intégration.
+Prépare les scripts de génération et de validation.
+Prépare la documentation.
+Prépare les instructions persistantes pour Claude Code.
+Génère les modèles 3D interopérables si possible.
+Génère les deux archives ZIP.
+Effectue les contrôles réalisables.
+Fournis les liens de téléchargement.
+Fournis un rapport synthétique d’exhaustivité et de limitations.
+Les deux livrables attendus sont :
+
+house-source-v1.0.0.zip
+house-integration-v1.0.0.zip
+Adapte le numéro de version initial si une convention de versionnement pertinente existe déjà.
+
+Si ton environnement ne permet pas de générer directement une archive ZIP, produis des fichiers individuels téléchargeables ou, à défaut, des blocs de contenu complets clairement identifiés par leur chemin de destination.
+
+Si certaines opérations ne peuvent être réalisées que dans Claude Code, fournis les scripts complets et les instructions permettant de les exécuter localement.
+
+Si tu ne peux pas générer un véritable package d’intégration 3D, indique clairement son statut incomplet et les étapes nécessaires à sa finalisation.
+
+Ne présente pas une archive incomplète comme un package d’intégration opérationnel.
+
+Si les limites de génération ne permettent pas de tout produire en une seule réponse, procède par lots successifs, tiens à jour un manifeste des éléments déjà exportés et indique précisément ce qu’il reste à produire.
+
+Privilégie la création effective des fichiers plutôt que leur affichage intégral dans la conversation lorsque ton environnement le permet.
+
+Ne t’arrête pas à une proposition de plan d’export : réalise effectivement toutes les opérations possibles.
+
+La priorité absolue de ce premier export est l’exhaustivité, la fidélité, la portabilité et la pérennité du projet.
+
+Après ce premier export, la politique d’export exclusivement à la demande devra s’appliquer à toutes les futures sessions de développement.
+
