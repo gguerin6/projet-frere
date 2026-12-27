@@ -53,14 +53,55 @@ def cylindre(zone: str, m: str, p: tuple, q: tuple, r: float, seg: int = 16) -> 
     sweep(zone, m, [p, q], r, seg)
 
 
+def livre(zone: str, o: tuple, w: float, p: float, h: float, k: int, couche: float | None = None) -> None:
+    """livre relié : dos arrondi, plats et tranche ; k = reliure (0 à 63, texture projet_reliures) ; o = angle bas avant gauche, dos vers -y.
+    couche = angle en plan d'un livre posé à plat, o étant alors son centre au niveau de la table"""
+    e, c = 0.0022, 0.0035
+    # contour de la reliure en plan : plat gauche, dos arrondi, plat droit
+    n = 6
+    dehors = [(0, p)] + [(w / 2 - w / 2 * math.cos(pi * i / n), 0.006 - 0.006 * math.sin(pi * i / n)) for i in range(n + 1)] + [(w, p)]
+    dedans = [(e, p)] + [(w / 2 - (w / 2 - e) * math.cos(pi * i / n), 0.0085 - 0.006 * math.sin(pi * i / n)) for i in range(n + 1)] + [(w - e, p)]
+    m = len(dehors)
+    vs = [(x, y, 0) for x, y in dehors] + [(x, y, h) for x, y in dehors] + [(x, y, 0) for x, y in dedans] + [(x, y, h) for x, y in dedans]
+    u0, v0 = (k % 16) / 16, 0.75 - (k // 16) / 4
+    fs, uv = [], []
+    for i in range(m - 1):
+        dos = 0 < i < m - 2
+        fs.append((i, i + 1, m + i + 1, m + i))
+        a, b = ((i - 1) / n, i / n) if dos else (0.02, 0.05)
+        uv += [(u0 + (0.04 + 0.92 * a) / 16, v0 + 0.004), (u0 + (0.04 + 0.92 * b) / 16, v0 + 0.004), (u0 + (0.04 + 0.92 * b) / 16, v0 + 0.246), (u0 + (0.04 + 0.92 * a) / 16, v0 + 0.246)] if dos else [(u0 + 0.004, v0 + 0.01), (u0 + 0.006, v0 + 0.01), (u0 + 0.006, v0 + 0.24), (u0 + 0.004, v0 + 0.24)]
+        fs += [(2 * m + i + 1, 2 * m + i, 3 * m + i, 3 * m + i + 1), (m + i, m + i + 1, 3 * m + i + 1, 3 * m + i), (i + 1, i, 2 * m + i, 2 * m + i + 1)]
+        uv += [(u0 + 0.005, v0 + 0.02)] * 12
+    for a, b in ((0, 2 * m), (m - 1, 3 * m - 1)):
+        g = (a, a + m, b + m, b)
+        fs.append(g if a else g[::-1])
+        uv += [(u0 + 0.005, v0 + 0.02)] * 4
+    q = [(e, 0.007, c), (w - e, 0.007, c), (w - e, p - c, c), (e, p - c, c)]
+    bloc = [*q, *[(x, y, h - c) for x, y, _ in q]]
+    fb = [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    if couche is None:
+        pose = lambda P: xf(P, o)
+    else:  # à plat : l'épaisseur devient la hauteur
+        pose = lambda P: xf([(y - p / 2, z - h / 2, x) for x, y, z in P], o, couche)
+        add(zone, "couverture", pose([(w + 0.0003, 0.012, 0.002), (w + 0.0003, p - 0.001, 0.002), (w + 0.0003, p - 0.001, h - 0.002), (w + 0.0003, 0.012, h - 0.002)]), [(0, 1, 2, 3)], [((k % 2) / 2 + a / 2, b) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))])
+    add(zone, "reliures", pose(vs), fs, uv, ang=50)
+    add(zone, "pages", pose(bloc), fb, ang=30)
+
+
 def livres(zone: str, x0: float, x1: float, y: float, z: float, graine: int, prof: float = 0.16) -> None:
     """rangée de livres, tranches vers -y, dos des livres au nu y"""
     rnd = random.Random(graine)
     x = x0
+    if zone == "C":  # combles : boîtes planes, la lumière de cet étage est déjà calculée avec elles
+        while x < x1 - 0.03:
+            w, h = rnd.uniform(0.018, 0.042), rnd.uniform(0.17, 0.26)
+            box(zone, rnd.choice(["bleu", "rouge", "laquev", "laque", "linocre", "joint", "jaune"]), (x, y, z), (x + w, y + prof, z + h), skip="BN", lm=0.4)
+            x += w + 0.002
+        return
     while x < x1 - 0.03:
-        w, h = rnd.uniform(0.018, 0.042), rnd.uniform(0.17, 0.26)
-        box(zone, rnd.choice(["bleu", "rouge", "laquev", "laque", "linocre", "joint", "jaune"]), (x, y, z), (x + w, y + prof, z + h), skip="BN", lm=0.4)
-        x += w + 0.002
+        w, h, p = rnd.uniform(0.014, 0.040), rnd.uniform(0.18, 0.265), prof * rnd.uniform(0.80, 1.0)
+        livre(zone, (x, y + rnd.uniform(0, 0.012), z), w, p, h, rnd.randrange(64))
+        x += w + rnd.uniform(0.0006, 0.0025)
 
 
 # ---------------------------------------------------------------- cuisine
@@ -70,6 +111,7 @@ def _four(zone: str, a: float, b: float, y: float, z0: float, z1: float) -> None
     barre(zone, (a + 0.05, y - 0.04, z1 - 0.155), (b - 0.05, y - 0.04, z1 - 0.155), "inox", 0.009, 8)
     for q in (a + 0.08, b - 0.08):
         barre(zone, (q, y, z1 - 0.155), (q, y - 0.04, z1 - 0.155), "inox", 0.006)
+    serviette(zone, "linblanc", b - 0.42, b - 0.13, y - 0.04, z1 - 0.155, 0.37, 0.27, 0.0145, 3)  # torchon
     m = (a + b) / 2
     box(zone, "signal", (m - 0.035, y - 0.002, z1 - 0.065), (m + 0.035, y, z1 - 0.042), skip="N", lm=0.2)
     for q in (a + 0.09, b - 0.09):
@@ -258,6 +300,67 @@ def bouilloire(zone: str, x: float, y: float, z: float, m: str = "inox") -> None
     sweep(zone, "noir", [(x + 0.07, y, z + 0.17), (x + 0.13, y, z + 0.16), (x + 0.13, y, z + 0.06), (x + 0.078, y, z + 0.04)], 0.009, 6)
 
 
+def bouteille(zone: str, x: float, y: float, z: float, m: str = "laquev", h: float = 0.29, r: float = 0.036) -> None:
+    lathe(zone, m, [(r * 0.86, 0), (r, 0.006), (r, h * 0.60), (r * 0.86, h * 0.68), (r * 0.42, h * 0.78), (r * 0.36, h * 0.84), (r * 0.36, h * 0.955), (r * 0.44, h * 0.96), (r * 0.44, h * 0.985), (0.0001, h * 0.985)], (x, y, z), 24)
+    lathe(zone, "chene", [(r * 0.30, h * 0.985), (r * 0.30, h * 1.03), (0.0001, h * 1.03)], (x, y, z), 12)
+
+
+def bocal(zone: str, x: float, y: float, z: float, h: float = 0.15, r: float = 0.05, m: str = "ceram") -> None:
+    """pot à provisions, couvercle de bois"""
+    lathe(zone, m, [(r * 0.92, 0), (r, 0.006), (r, h * 0.94), (r * 0.95, h), (0.0001, h)], (x, y, z), 28)
+    lathe(zone, "chene", [(r * 0.97, h), (r * 0.99, h + 0.004), (r * 0.99, h + 0.016), (r * 0.92, h + 0.021), (0.0001, h + 0.021)], (x, y, z), 28)
+
+
+def moulin(zone: str, x: float, y: float, z: float) -> None:
+    lathe(zone, "chenefonce", [(0.027, 0), (0.028, 0.01), (0.022, 0.05), (0.019, 0.09), (0.026, 0.125), (0.027, 0.14), (0.018, 0.152), (0.023, 0.17), (0.021, 0.19), (0.008, 0.20), (0.0001, 0.203)], (x, y, z), 20)
+
+
+def savon(zone: str, x: float, y: float, z: float, m: str = "laquev") -> None:
+    """flacon à pompe, bec tourné vers -y"""
+    lathe(zone, m, [(0.030, 0), (0.033, 0.006), (0.033, 0.115), (0.026, 0.130), (0.011, 0.136), (0.011, 0.150), (0.0001, 0.150)], (x, y, z), 24)
+    sweep(zone, "noir", [(x, y, z + 0.150), (x, y, z + 0.176), (x, y - 0.012, z + 0.182), (x, y - 0.045, z + 0.178)], 0.0045, 8)
+
+
+def panier(zone: str, a: tuple, b: tuple, linge: str = "") -> None:
+    """panier d'osier légèrement évasé, bord roulé ; linge = matière de ce qui dépasse"""
+    (x0, y0, z0), (x1, y1, z1) = a, b
+    cx, cy, w, l, h = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2, z1 - z0
+    n, r = 8, min(w, l) * 0.42
+    coin = [(sx * (w - r) + r * math.cos(q), sy * (l - r) + r * math.sin(q)) for i, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))) for q in (pi / 2 * (i + k / n) for k in range(n + 1))]
+    d = [0.0]
+    for p, q in zip(coin, coin[1:] + coin[:1]):
+        d.append(d[-1] + math.hypot(p[0] - q[0], p[1] - q[1]))
+    N, s, e = len(coin), MAT["osier"]["scale"], 0.012
+    rang = [(0.86, 0.0), (0.93, h * 0.5), (0.985, h - 0.012), (0.985 - e / w, h - 0.012), (0.93 - e / w, h * 0.45), (0.87 - e / w, 0.02)]
+    vs = [(cx + x * k, cy + y * k, z0 + z) for k, z in rang for x, y in coin]
+    fs, uv = [], []
+    for j in range(len(rang) - 1):
+        for i in range(N):
+            i2 = (i + 1) % N
+            fs.append((j * N + i, j * N + i2, (j + 1) * N + i2, (j + 1) * N + i))
+            uv += [(d[i] / s, rang[j][1] / s), (d[i + 1] / s, rang[j][1] / s), (d[i + 1] / s, rang[j + 1][1] / s), (d[i] / s, rang[j + 1][1] / s)]
+    fs.append(tuple((len(rang) - 1) * N + i for i in range(N)))
+    uv += [(x / s, y / s) for x, y in coin]
+    add(zone, "osier", vs, fs, uv, ang=70)
+    bord = [(cx + x * 0.98, cy + y * 0.98, z1 - 0.010) for x, y in coin]
+    sweep(zone, "osier", bord + bord[:2], 0.010, 6)
+    if linge:
+        soft(zone, linge, (cx, cy, z1 - 0.035), (w * 1.62, l * 1.62, 0.09), 0.035, 0.010, 8)
+
+
+def gobelet(zone: str, x: float, y: float, z: float) -> None:
+    """gobelet de céramique et deux brosses à dents"""
+    lathe(zone, "ceram", [(0.031, 0), (0.034, 0.004), (0.036, 0.095), (0.033, 0.095), (0.031, 0.008), (0.0001, 0.008)], (x, y, z), 24)
+    for a, m in ((0.5, "chene"), (2.6, "blanc")):
+        c, s_ = math.cos(a), math.sin(a)
+        sweep(zone, m, [(x - 0.018 * c, y - 0.018 * s_, z + 0.012), (x + 0.026 * c, y + 0.026 * s_, z + 0.10), (x + 0.040 * c, y + 0.040 * s_, z + 0.178)], [0.0045, 0.0035, 0.004], 6)
+        soft(zone, "blanc", (x + 0.036 * c - 0.007 * s_, y + 0.036 * s_ + 0.007 * c, z + 0.165), (0.010, 0.012, 0.026), 0.003, 0, 3)
+
+
+def verre_eau(zone: str, x: float, y: float, z: float) -> None:
+    lathe(zone, "ceram", [(0.030, 0), (0.033, 0.003), (0.036, 0.085), (0.0345, 0.085), (0.0315, 0.006), (0.0001, 0.006)], (x, y, z), 28)
+
+
 def cafetiere(zone: str, x: float, y: float, z: float) -> None:
     rbox(zone, "noir", (x - 0.10, y - 0.12, z), (x + 0.10, y + 0.12, z + 0.03), 0.008)
     rbox(zone, "noir", (x - 0.10, y + 0.02, z + 0.03), (x + 0.10, y + 0.12, z + 0.34), 0.012)
@@ -274,8 +377,36 @@ def pot_ustensiles(zone: str, x: float, y: float, z: float) -> None:
 
 # ---------------------------------------------------------------- repas et séjour
 @gen
-def table_seule(zone, cx, cy, L, l, z, rz=0.0, m="chene", pieds="noir"):
-    """table rectangulaire, grand axe le long de x local"""
+def tasse(zone, x, y, z, rz=0.0, m="ceram"):
+    """tasse à café et sa soucoupe"""
+    lathe(zone, m, [(0.030, 0.0), (0.034, 0.002), (0.060, 0.008), (0.073, 0.014), (0.072, 0.016), (0.058, 0.011), (0.030, 0.006), (0.0001, 0.006)], (x, y, z), 32)
+    lathe(zone, m, [(0.022, 0.006), (0.026, 0.008), (0.034, 0.024), (0.039, 0.048), (0.0405, 0.066), (0.0385, 0.066), (0.036, 0.048), (0.031, 0.026), (0.020, 0.012), (0.0001, 0.011)], (x, y, z), 32)
+    lathe(zone, "cafe", [(0.0365, 0.052), (0.0001, 0.0522)], (x, y, z), 24)
+    c, s = math.cos(rz), math.sin(rz)
+    sweep(zone, m, [(x + c * r, y + s * r, z + h) for r, h in ((0.038, 0.056), (0.052, 0.058), (0.061, 0.048), (0.060, 0.034), (0.050, 0.024), (0.034, 0.024))], [0.0045, 0.0042, 0.004, 0.004, 0.0042, 0.0045], 8)
+
+
+@gen
+def table_ovale(zone, cx, cy, L, l=0.52, z=0.0, h=0.39, m="chene"):
+    """table basse ovale : plateau massif à chant arrondi, quatre pieds fuselés inclinés ; longueur selon x"""
+    n, seg, s = 2.7, 72, MAT[m]["scale"]
+    C = [(math.copysign(abs(math.cos(q)) ** (2 / n), math.cos(q)), math.copysign(abs(math.sin(q)) ** (2 / n), math.sin(q))) for q in (2 * pi * k / seg for k in range(seg))]
+    R = [(0.28, -0.030), (0.66, -0.030), (0.90, -0.030), (0.965, -0.029), (0.988, -0.024), (1.0, -0.015), (0.994, -0.006), (0.978, -0.0008), (0.955, 0.0), (0.80, 0.0), (0.55, 0.0), (0.28, 0.0)]
+    vs = [(cx + L / 2 * r * a, cy + l / 2 * r * b, z + h + dz) for r, dz in R for a, b in C]
+    fs = [(i * seg + k, i * seg + (k + 1) % seg, (i + 1) * seg + (k + 1) % seg, (i + 1) * seg + k) for i in range(len(R) - 1) for k in range(seg)]
+    fs += [tuple(range(seg))[::-1], tuple((len(R) - 1) * seg + k for k in range(seg))]
+    fs = plein(vs, fs)
+    add(zone, m, vs, fs, [((vs[q][1] + vs[q][2]) / s, vs[q][0] / s) for g in fs for q in g], ang=60)  # fil du bois dans la longueur
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            a, b = (cx + sx * L * 0.30, cy + sy * l * 0.27, z + h - 0.028), (cx + sx * L * 0.385, cy + sy * l * 0.37, z)
+            sweep(zone, m, [a, tuple((p + 3 * q) / 4 for p, q in zip(b, a)), tuple((p + q) / 2 for p, q in zip(a, b)), b], [0.021, 0.021, 0.018, 0.0115], 16)
+
+
+@gen
+def table_seule(zone, cx, cy, L, l, z, rz=0.0, m="chene", pieds="noir", chemin=""):
+    """table rectangulaire, grand axe le long de x local ; chemin = matière du chemin de table"""
+    deb = len(dense.get(cur[0] or zone, []))
     f = lambda x, y, h: tuple(xf([(x, y, h)], (cx, cy, z), rz)[0])
     a, b = f(-L / 2, -l / 2, 0.71), f(L / 2, l / 2, 0.75)
     part("plateau", "plateau", "mobilier")
@@ -283,6 +414,9 @@ def table_seule(zone, cx, cy, L, l, z, rz=0.0, m="chene", pieds="noir"):
     for sx in (-1, 1):
         for sy in (-1, 1):
             sweep(zone, pieds, [f(sx * (L / 2 - 0.14), sy * (l / 2 - 0.12), 0.71), f(sx * (L / 2 - 0.07), sy * (l / 2 - 0.08), 0)], 0.017, 8)
+    if chemin:
+        part("chemin", "chemin de table", "decoration")
+        jete(zone, chemin, deb, lambda c: f(*c), rz, (0.36, L + 0.30), (0, 0, pi / 2), 0.775, 40)
     part(None)
     solid(zone, a[0], a[1], b[0], b[1], 0, 0.8)
 
@@ -300,9 +434,9 @@ def banquette(zone, z, L, prof=0.45, m="linvert", n=None, dossier=True, bois="ch
     part("assise", "assise", "mobilier")
     for i in range(k):
         a, b = L * i / k, L * (i + 1) / k
-        soft(zone, m, ((a + b) / 2, -prof / 2 - 0.005, z + h - 0.035), (b - a - 0.012, prof - 0.02, 0.085), 0.028, 0.006, 10)
+        gonfle(zone, m, "assise", ((a + b) / 2, -prof / 2 - 0.005, z + h - 0.028), (b - a - 0.006, prof - 0.02, 0.10), mou=0.35, ganse=m)
         if dossier:
-            soft(zone, m, ((a + b) / 2, -0.055, z + h + 0.20), (b - a - 0.02, 0.10, 0.36), 0.04, 0.012, 10, rx=-0.10)
+            gonfle(zone, m, "dossier", ((a + b) / 2, -0.066, z + h + 0.215), (b - a - 0.012, 0.37, 0.125), rx=pi / 2 - 0.10, mou=0.45, ganse=m)
     part(None)
     solid(zone, 0, -prof, L, 0, 0, h)
 
@@ -347,9 +481,58 @@ def bibliotheque(zone, z, L, prof, H, colonnes=3, niveaux=(0.42, 0.80, 1.18, 1.5
 
 
 @gen
+def meuble_tele(zone, z, L, H, niche=1.20, m="chene", graine=5):
+    """meuble mural : caissons bas fermés, deux colonnes d'étagères, niche pour l'écran et étagère haute ; dos à y=0"""
+    c, e, zb, zn = (L - niche) / 2, 0.022, 0.43, 1.62
+    part("caissons", "caissons bas", "mobilier")
+    box(zone, m, (0, -0.37, z + zb - 0.03), (L, 0, z + zb), skip="N")
+    for x in (0, L - e):
+        box(zone, m, (x, -0.34, z), (x + e, 0, z + zb - 0.03), skip="NBT")
+    fond(zone, 0, L, z, z + zb - 0.03, -0.3395)
+    for i in range(3):
+        facade(zone, m, L * i / 3, L * (i + 1) / 3, z + 0.05, z + zb - 0.03, -0.36)
+    part("structure", "montants et étagères", "mobilier")
+    for x in (0, c - e, L - c, L - e):
+        box(zone, m, (x, -0.28, z + zb), (x + e, 0, z + H), skip="NB")
+    box(zone, m, (e, -0.28, z + H - e), (L - e, 0, z + H), skip="NEW")
+    box(zone, m, (c, -0.28, z + zn), (L - c, 0, z + zn + e), skip="NEW")
+    rect(zone, "chenefonce", (c, -0.004, z + zb), (1, 0, 0), (0, 0, 1), niche, zn - zb)
+    H_ = (0.80, 1.17, 1.54, 1.90)
+    for a in (e, L - c):
+        for h in H_:
+            box(zone, m, (a, -0.27, z + h), (a + c - 2 * e, 0, z + h + 0.02), skip="NEW")
+    part("livres", "livres et objets", "decoration")
+    rnd = random.Random(graine)
+    for k, a in enumerate((e, L - c)):
+        for i, h in enumerate((zb, *(v + 0.02 for v in H_[:-1]))):
+            if (i + k) % 3 == 2:
+                rbox(zone, rnd.choice(["linblanc", "laquev", "teddy"]), (a + 0.02, -0.24, z + h), (a + c - 2 * e - 0.02, -0.03, z + h + 0.17), 0.012)
+            else:
+                livres(zone, a + 0.012, a + (c - 2 * e) * rnd.uniform(0.62, 0.98), -0.23, z + h, graine * 17 + i * 5 + k, 0.17)
+    livres(zone, c + 0.05, c + 0.05 + niche * 0.36, -0.23, z + zn + e, graine + 90, 0.17)
+    part(None)
+    solid(zone, 0, -0.37, L, 0, 0, H)
+
+
+@gen
 def pouf(zone, x, y, z, l=0.45, m="linocre", h=0.40):
-    soft(zone, m, (x, y, z + h / 2 + 0.01), (l, l, h), 0.05, 0.02, 10)
-    solid(zone, x - l / 2, y - l / 2, x + l / 2, y + l / 2, 0, h)
+    """pouf rond à huit quartiers cousus, l de diamètre"""
+    r, seg = l / 2, 64
+    P = [(0.30, 0.0), (0.80, 0.0), (0.90, 0.03), (0.975, 0.14), (1.0, 0.36), (0.995, 0.62), (0.955, 0.83), (0.87, 0.945), (0.72, 0.988), (0.45, 1.0), (0.18, 1.0)]
+    vs, fs = [], []
+    for a, b in P:
+        for k in range(seg):
+            q = 2 * pi * k / seg
+            couture = 1 - 0.030 * max(0.0, 1 - abs(((k + 4) % 8) - 4) / 1.5) * min(1, a * 1.3)
+            vs.append((x + r * a * couture * math.cos(q), y + r * a * couture * math.sin(q), z + 0.006 + h * b))
+    for i in range(len(P) - 1):
+        for k in range(seg):
+            j = (k + 1) % seg
+            fs.append((i * seg + k, i * seg + j, (i + 1) * seg + j, (i + 1) * seg + k))
+    n = (len(P) - 1) * seg
+    fs += [tuple(range(seg))[::-1], tuple(n + k for k in range(seg))]
+    add(zone, m, vs, plein(vs, fs), ang=60)
+    solid(zone, x - l * 0.42, y - l * 0.42, x + l * 0.42, y + l * 0.42, 0, h)  # rond : le carré qui l'enferme fermerait des passages réels
 
 
 # ---------------------------------------------------------------- sanitaires
@@ -381,7 +564,8 @@ def vasque(zone, z, w, n=1, prof=0.48, m="chene", miroir=(1.20, 2.05), metal="la
         box(zone, "lampe", (a, -0.05, z1 + 0.012), (b, -0.03, z1 + 0.022), skip="N", lm=0.2)
         light("area", (w / 2, -0.12, z1 + 0.02), (min(1.0, w - 0.1), 0.04), puissance)
     part("objets", "objets de toilette", "decoration")
-    lathe(zone, "laiton" if metal != "laiton" else "ceram", [(0.03, 0), (0.032, 0.12), (0.012, 0.13), (0.012, 0.16), (0.0001, 0.165)], (0.07, -0.10, z + 0.85), 14)
+    savon(zone, 0.05, -0.07, z + 0.85, "ceram" if m != "blanc" else "laquev")
+    gobelet(zone, w / 2 if n == 2 else w - 0.055, -0.065, z + 0.85)
     part(None)
     solid(zone, 0, -prof, w, 0, 0, 1.0)
 
@@ -455,7 +639,8 @@ def porte_serviettes(zone, z, w=0.50, z0=0.60, n=10, linge="linvert"):
         barre(zone, (q, -0.06, z + z0), (q, -0.06, z + z0 + 0.12 + (n - 1) * 0.105), "noir", 0.013, 8)
         for h in (0.1, 0.9):
             barre(zone, (q, 0, z + z0 + h), (q, -0.06, z + z0 + h), "noir", 0.007)
-    soft(zone, linge, (w / 2, -0.065, z + z0 + 0.55), (w * 0.82, 0.05, 0.50), 0.02, 0, 8)
+    k = min(n - 2, 7)
+    serviette(zone, linge, w * 0.10, w * 0.90, -0.06, z + z0 + 0.06 + k * 0.105, 0.50, 0.41, 0.0155, n)
     part(None)
 
 
@@ -498,9 +683,10 @@ def _matelas(zone: str, a: tuple, b: tuple, z: float, tete: str, couette: str = 
     s = 1 if tete == "O" else -1
     xt = x0 if tete == "O" else x1
     c0, c1 = xt + s * 0.55, xt + s * (L - 0.03)
-    soft(zone, couette, ((c0 + c1) / 2, (y0 + y1) / 2, z + ep + 0.022), (abs(c1 - c0), l + 0.03, 0.09), 0.035, 0.012, 12)
-    soft(zone, "linblanc", (xt + s * 0.58, (y0 + y1) / 2, z + ep + 0.045), (0.24, l + 0.02, 0.08), 0.03, 0.008, 8)
-    pillow(zone, "linblanc", (xt + s * 0.27, (y0 + y1) / 2, z + ep + 0.07), 0.40, min(0.60, l - 0.1), 0.15, 0, n=10)
+    q = -s * pi / 2  # pied de la couette vers le pied du lit
+    gonfle(zone, couette, "couette", ((c0 + c1) / 2, (y0 + y1) / 2, z + ep + 0.034), (l + 0.02, abs(c1 - c0), 0.10), q)
+    gonfle(zone, "linblanc", "repli", (xt + s * 0.60, (y0 + y1) / 2, z + ep + 0.066), (l + 0.015, 0.27, 0.075), q)
+    gonfle(zone, "linblanc", "oreiller", (xt + s * 0.29, (y0 + y1) / 2, z + ep + 0.075), (min(0.62, l - 0.08), 0.44, 0.17), q + 0.03 * s, rx=0.16, mou=0.9)
 
 
 def liseuse(zone: str, x: float, y: float, z: float, dx: float = 0.0, dy: float = -1.0) -> None:
@@ -1189,16 +1375,33 @@ def porte_coulissante(zone, id, w, h, z, glisse, ouverte=True):
 @gen
 def rideaux(zone, tringle, panneaux, z0, z1, y, m="voile"):
     """tringle (x0, x1) et panneaux plissés [(x0, x1)], le long de x au plan y"""
-    sweep(zone, "noir", [(tringle[0], y, z1), (tringle[1], y, z1)], 0.011, 8)
-    nx, nz = 40, 10
+    sweep(zone, "noir", [(tringle[0], y, z1), (tringle[1], y, z1)], 0.011, 10)
+    for x in tringle:
+        lathe(zone, "noir", [(0.0001, -0.018), (0.013, -0.013), (0.018, 0.0), (0.013, 0.013), (0.0001, 0.018)], (x, y, z1), 14)
+    nz = 26
     for x0, x1 in panneaux:
+        # lin lourd : plis inégaux, serrés en tête, qui se fondent deux à deux vers le bas, un peu de jeu au sol
+        rnd = random.Random(round(x0 * 1000))
+        L = x1 - x0
+        np_ = max(1, round(L / 0.082))
+        nx = max(10, np_ * 12)
+        k1 = np.cumsum([0] + [rnd.uniform(0.75, 1.3) for _ in range(np_)])
+        k2 = np.cumsum([0] + [rnd.uniform(0.55, 1.6) for _ in range(np_)])
+        k1, k2 = k1 / k1[-1], k2 / k2[-1]
+        A1, A2 = [rnd.uniform(0.75, 1.1) for _ in range(np_ + 1)], [rnd.uniform(0.35, 1.35) for _ in range(np_ + 1)]
+        w1, w2 = rnd.uniform(0, 6), rnd.uniform(0, 6)
         vs, fs = [], []
         for j in range(nz + 1):
-            v = j / nz
+            v = j / nz  # 0 en bas
+            m_ = min(1.0, (1 - v) * 1.5) ** 1.3
             for i in range(nx + 1):
                 u = i / nx
-                am = 0.024 + 0.010 * (1 - v)
-                vs.append((x0 + (x1 - x0) * u + 0.006 * math.sin(7 * v + u * 3), y + am * math.sin(u * 2 * pi * 4.5 + 0.5 * math.sin(3 * v)), z0 + 0.015 + (z1 - z0 - 0.03) * v))
+                ph1, ph2 = np.interp(u, k1, np.arange(np_ + 1)), np.interp(u, k2, np.arange(np_ + 1))
+                s1, s2 = math.sin(2 * pi * ph1), math.sin(2 * pi * ph2)
+                p = (1 - m_) * s1 * np.interp(ph1, np.arange(np_ + 1), A1) * 0.026 + m_ * (0.8 * s2 + 0.2 * s1) * np.interp(ph2, np.arange(np_ + 1), A2) * 0.036
+                dx = 0.010 * m_ * math.sin(2.3 * v + w1 + 2 * u) + 0.006 * math.cos(2 * pi * ph1) * (1 - 0.5 * m_)
+                dy = 0.007 * m_ * math.sin(3.1 * v + w2) + 0.0025 * math.sin(11 * v + 5 * u + w1) * m_
+                vs.append((x0 + L * u + dx, y + p + dy, z0 + 0.008 + (z1 - z0 - 0.018) * v))
         N_ = nx + 1
         for j in range(nz):
             for i in range(nx):

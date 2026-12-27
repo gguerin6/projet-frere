@@ -55,45 +55,47 @@ ob("n1-porte-placard-menage", "Porte du placard ménage", "porte")
 door("A", "a6", "x", 3.52, 3.92, 5.785, Z, 2.04, 0, -86, open0=False)
 
 # ---------------------------------------------------------------- séjour
-ob("n1-canape", "Canapé convertible, dos à la chambre 1", "mobilier", usage=dict(places_salon=3, couchages=2, permanent=False, literie="convertible 140 × 190"))
-sofa("A", 3.51 + 0.44, 1.57, Z, pi / 2, 1.94, "sofa", ("linocre", "teddy"), 0.88, 3, 0.11)
-solid("A", 3.49, 0.60, 4.39, 2.54, 0, 0.85)
-ob("n1-canape-2", "Canapé, dos au coin repas", "mobilier", usage=dict(places_salon=3))
-sofa("A", 6.13 + 0.435, 1.57, Z, -pi / 2, 1.90, "sofa", ("teddy", "linocre"), 0.87, 3, 0.11)
-solid("A", 6.13, 0.62, 7.00, 2.52, 0, 0.85)
+# canapé d'angle : l'aile principale regarde l'écran, le retour longe le passage
+ob("n1-canape-2", "Canapé d’angle, aile principale : trois places face à l’écran", "mobilier", usage=dict(places_salon=3))
+sofa("A", 6.565, 1.61, Z, -pi / 2, 1.90, "sofa", [("linvert", -0.40, 0.46, 0.06), ("teddy", 0.62, 0.45, -0.10)], 0.87, (0.66, 0.55, 0.55), (0, 0), angle="g")
+solid("A", 6.13, 0.66, 7.00, 2.56, 0, 0.85)
+ob("n1-canape", "Canapé d’angle, retour convertible : un tiroir-lit comble l’angle", "mobilier", usage=dict(places_salon=2, couchages=2, permanent=False, literie="convertible 140 × 200"))
+sofa("A", 5.375, 2.16, Z, 0, 1.51, "sofa", [("linocre", -0.02, 0.47, 0.05), ("teddy", 0.40, 0.43, -0.09)], 0.80, 2, (0.10, 0), plaid=("tartan", (0.44, 1.20), (-0.60, -0.10, pi / 2)))
+solid("A", 4.62, 1.76, 6.13, 2.56, 0, 0.85)
 ob("n1-tapis-salon", "Tapis du salon", "decoration")
-rug("A", "teddy", 4.45, 0.80, 6.08, 2.45, Z)
-ob("n1-table-basse", "Table basse 100 × 60, les deux poufs se rangent dessous", "mobilier")
-rbox("A", "chene", (4.96, 1.07, Z + 0.415), (5.56, 2.07, Z + 0.445), 0.008)
-for x in (4.985, 5.535):
-    for y in (1.095, 2.045):
-        barre("A", (x, y, Z + 0.012), (x, y, Z + 0.415), "noir", 0.012, 10)
-    barre("A", (x, 1.095, Z + 0.405), (x, 2.045, Z + 0.405), "noir", 0.009, 6)
-solid("A", 4.96, 1.07, 5.56, 2.07, 0, 0.45)
+rug("A", "berbere", 4.12, 0.72, 6.22, 2.02, Z)
+ob("n1-table-basse", "Table basse ovale 88 × 52, en chêne", "mobilier")
+table_ovale("A", 5.30, 1.21, 0.88, 0.52, Z + 0.012, 0.39)
+solid("A", 4.86, 0.95, 5.74, 1.47, 0, 0.45)
 ob("n1-objets-table-basse", "Objets de la table basse", "decoration")
-ph("A", "wooden_bowl_01", (5.25, 1.76, Z + 0.445), 0.4, 0.70)
-ph("A", "ceramic_vase_02", (5.28, 1.34, Z + 0.445), 0, 0.5)
-ob("n1-meuble-tv", "Console suspendue sous l’écran", "mobilier", usage=vol(1.0, 0.22, 0.28))
-with place(0, 4.72, 3.41):
-    box("A", "chenefonce", (0, -0.20, Z + 0.40), (1.0, 0, Z + 0.68), skip="NS")
-    fond("A", 0, 1.0, Z + 0.40, Z + 0.68, -0.1995)
-    for i in range(2):
-        facade("A", "chenefonce", i * 0.5, i * 0.5 + 0.5, Z + 0.40, Z + 0.68, -0.22)
-    solid("A", 0, -0.22, 1.0, 0, 0, 0.7)
-ob("n1-pouf", "Deux poufs rangés sous la table basse", "mobilier", usage=dict(places_salon=2))
-pouf("A", 5.26, 1.345, Z + 0.012, 0.42, "linvert", 0.36)
-pouf("A", 5.26, 1.795, Z + 0.012, 0.42, "linocre", 0.36)
-ob("n1-ecran", "Écran sur bras orientable", "equipement")
-with place(0, 0, 3.41):
-    ecran("A", 5.22, Z + 0.92, 1.10)
+for k, (dx, dy, w, p, h, an) in enumerate(((0, 0, 0.030, 0.225, 0.290, 0.16), (0.006, 0.004, 0.022, 0.20, 0.255, 0.34))):
+    livre("A", (5.12 + dx, 1.25 + dy, Z + 0.402 + 0.030 * k), w, p, h, (37, 21)[k], couche=an)
+ph("A", "wooden_bowl_01", (5.50, 1.16, Z + 0.402), 0.4, 0.62)
+tasse("A", 5.33, 1.05, Z + 0.402, 0.8)
+ob("n1-meuble-tv", "Console suspendue sous l’écran, trois poufs dessous", "mobilier", usage=vol(1.48, 0.34, 0.26))
+with place(1, 3.49, 1.02):
+    box("A", "chenefonce", (0, -0.34, Z + 0.40), (1.48, 0, Z + 0.66), skip="NS")
+    fond("A", 0, 1.48, Z + 0.40, Z + 0.66, -0.3395)
+    for i in range(3):
+        facade("A", "chenefonce", i * 1.48 / 3, (i + 1) * 1.48 / 3, Z + 0.40, Z + 0.66, -0.36)
+    solid("A", 0, -0.42, 1.48, 0, 0, 0.7)
+ob("n1-pouf", "Trois poufs rangés sous la console", "mobilier", usage=dict(places_salon=3))
+for y, m in ((1.27, "linvert"), (1.76, "linocre"), (2.25, "teddy")):
+    pouf("A", 3.71, y, Z, 0.40, m, 0.375)
+ob("n1-ecran", "Écran mural de 140 cm, face au canapé", "equipement")
+with place(1, 3.49, 0):
+    ecran("A", 1.76, Z + 0.80, 1.22)
 ob("n1-vase-meuble-tv", "Vase", "decoration")
-ph("A", "ceramic_vase_01", (4.86, 3.30, Z + 0.68), 0, 0.45)
+ph("A", "ceramic_vase_01", (3.66, 2.38, Z + 0.66), 0, 0.55)
+ob("n1-plante-salon", "Plante du salon", "decoration")
+ph("A", "potted_plant_01", (3.79, 0.83, Z), 0.6, 0.70, 0.14)
+solid("A", 3.62, 0.66, 3.96, 1.00)
 ob("n1-appliques-salon", "Appliques du salon", "eclairage")
-for y in (0.95, 2.45):
-    with place(1, 3.49, y):
+for x in (4.62, 6.10):
+    with place(0, x, 3.41):
         applique("A", Z + 1.62, 8)
 ob("n1-tableau-salon", "Tableau du salon", "decoration")
-pic("A", "art1", (3.49, 1.70, Z + 1.62), 0.98, 0.66, "E")
+pic("A", "art1", (5.36, 3.41, Z + 1.62), 0.98, 0.66, "S")
 
 # ---------------------------------------------------------------- repas : table pour huit
 ob("n1-banquette", "Banquettes-coffres d’angle du coin repas", "mobilier", usage=dict(**vol(2.9, 0.42, 0.33)))
@@ -102,7 +104,7 @@ with place(3, 9.45, 2.70):
 with place(2, 9.00, 0.55):
     banquette("A", Z, 0.75, 0.45, "linvert", 1)
 ob("n1-table-repas", "Table de repas 170 × 85, trois chaises et un tabouret", "mobilier", usage=dict(places_table=8))
-table_seule("A", 8.475, 1.88, 1.68, 0.85, Z, pi / 2)
+table_seule("A", 8.475, 1.88, 1.68, 0.85, Z, pi / 2, chemin="lin")
 for i, y in enumerate((1.34, 1.88, 2.42)):
     part(f"chaise-{i + 1}", "chaise", "mobilier")
     chair("A", 7.80, y, Z, pi / 2, "linvert", 0.48)
@@ -110,7 +112,7 @@ part("tabouret", "tabouret d’appoint, bout de table", "mobilier")
 tabouret("A", 8.475, 2.60, Z)
 part(None)
 ob("n1-plante-table", "Plante de table", "decoration")
-ph("A", "potted_plant_04", (8.47, 1.90, Z + 0.75), 0, 0.7)
+ph("A", "potted_plant_04", (8.47, 1.90, Z + 0.757), 0, 0.7)
 for i, y in enumerate((1.45, 2.31)):
     ob(f"n1-suspension-{i + 1}", f"Suspension {i + 1}", "eclairage")
     pendant("A", 8.475, y, Z + 1.60, cA, 0.15, "noir", 26)
@@ -135,6 +137,9 @@ with place(3, 9.45, 5.54):
         x = 0.09 + i * 0.16
         sweep("A", "noir", [(x, -0.02, Z + 1.65), (x, -0.07, Z + 1.64), (x, -0.08, Z + 1.69)], 0.006, 8)
     solid("A", 0, -0.35, 0.66, 0, 0, 0.5)
+    manteau("A", 0.25, -0.13, Z + 1.66, "linvert", 0, 0.76, 0.90)
+    manteau("A", 0.57, -0.13, Z + 1.66, "linocre", 0, 0.66, 0.62)  # taille enfant : reste au-dessus de la commande d’éclairage
+    panier("A", (0.10, -0.30, Z + 0.222), (0.54, -0.04, Z + 0.385))
 ob("n1-plante", "Plante sur l’appui de la fenêtre est", "decoration")
 ph("A", "potted_plant_04", (9.60, 5.80, 3.86), 0.5, 0.75)
 
@@ -152,14 +157,26 @@ pot_ustensiles("A", 7.24, 6.33, Z + 0.90)
 ph("A", "wooden_cutting_board", (7.45, 6.38, Z + 0.90), 0.2)
 ph("A", "wooden_bowl_01", (9.25, 6.22, Z + 0.90), 0.4, 0.9)
 ph("A", "food_pears_asian_01", (9.23, 6.22, Z + 0.952), 0, 1.1)
+bouteille("A", 7.19, 6.03, Z + 0.90)
+bouteille("A", 7.20, 6.13, Z + 0.90, "ocre", 0.25, 0.032)
+moulin("A", 7.28, 6.07, Z + 0.90)
+for x, h, r in ((8.80, 0.19, 0.052), (8.92, 0.145, 0.050), (9.035, 0.11, 0.048)):
+    bocal("A", x, 6.40, Z + 0.90, h, r)
+savon("A", 8.42, 6.40, Z + 0.90, "ceram")
 
 # ---------------------------------------------------------------- chambre 1
 ob("n1-ch1-lit", "Lit 160 de la chambre 1", "mobilier", usage=dict(couchages=2, permanent=True, literie="160 × 200"))
-bed("A", 1.66, 2.05, Z, pi / 2, 1.6, 2.0, "linblanc", head=True)
+bed("A", 1.66, 2.05, Z, pi / 2, 1.6, 2.0, "linblanc", "tartan", head=True)
 solid("A", ix0, 1.22, 2.69, 2.88, 0, 0.6)
 ob("n1-ch1-penderie", "Pont de lit : penderies, placards hauts, liseuses", "mobilier", usage=dict(rangement=True, rangement_m3=round(2 * 0.66 * 0.58 * 2.4 + 1.64 * 0.33 * 0.38, 2)))
 with place(1, ix0, 0.57):
     pont_de_lit("A", Z, 0.66, 1.64, 0.66, H)
+    part("objets", "livres et verre d’eau sur la tablette", "decoration")
+    livre("A", (0.80, -0.08, Z + 1.085), 0.024, 0.135, 0.20, 21, 1.45)
+    livre("A", (0.80, -0.08, Z + 1.109), 0.017, 0.12, 0.18, 6, 1.70)
+    verre_eau("A", 0.96, -0.08, Z + 1.085)
+    livre("A", (2.12, -0.08, Z + 1.085), 0.028, 0.14, 0.205, 40, 1.62)
+    part(None)
 ob("n1-ch1-tableau", "Tableau", "decoration")
 pic("A", "art3", (3.40, 1.70, Z + 1.55), 0.72, 0.52, "W")
 ob("n1-ch1-tapis", "Tapis", "decoration")
@@ -197,10 +214,10 @@ with place(0, 2.17, 6.50):  # 87 cm libres devant les hublots
 ob("n1-salle-eau-etageres", "Étagères à linge et panier, entre la douche et les machines", "mobilier", usage=vol(0.56, 0.30, 1.9))
 with place(0, 1.59, 6.50):
     etageres("A", Z, 0.56, 0.30, (0.45, 0.85, 1.25, 1.65, 2.02), montants=False)
-    rbox("A", "teddy", (0.06, -0.28, Z + 0.02), (0.50, -0.02, Z + 0.40), 0.03)
+    panier("A", (0.06, -0.28, Z + 0.002), (0.50, -0.02, Z + 0.40), "linblanc")
     for i, (x, h, n) in enumerate(((0.15, 0.872, 3), (0.42, 0.872, 2), (0.15, 1.272, 2), (0.42, 1.272, 3), (0.15, 1.672, 2))):
         linge_plie("A", x, -0.15, Z + h, 21 + i, n, 0.25)
-    rbox("A", "teddy", (0.31, -0.26, Z + 1.672), (0.53, -0.04, Z + 1.83), 0.02)
+    panier("A", (0.31, -0.26, Z + 1.672), (0.53, -0.04, Z + 1.83))
     for i, m in enumerate(("bleu", "blanc", "vert", "jaune")):
         rbox("A", m, (0.08 + i * 0.11, -0.24, Z + 0.472), (0.15 + i * 0.11, -0.12, Z + 0.70), 0.012)
 ob("n1-buanderie", "Étendoir relevable au-dessus de la douche", "equipement", usage=dict(sechage_m=6))
@@ -247,7 +264,7 @@ ob("n1-ch2-etagere", "Rayonnage de la niche : bacs, livres et linge", "mobilier"
 with place(2, 5.01, 3.50):
     etageres("A", Z, 0.60, 0.35, (0.05, 0.50, 0.95, 1.40, 1.85, 2.25))
     for x, h in ((0.16, 0.072), (0.44, 0.072), (0.30, 1.422)):
-        rbox("A", "teddy", (x - 0.13, -0.32, Z + h), (x + 0.13, -0.03, Z + h + 0.26), 0.02)
+        panier("A", (x - 0.13, -0.32, Z + h), (x + 0.13, -0.03, Z + h + 0.26))
     livres("A", 0.05, 0.55, -0.30, Z + 0.522, 11)
     livres("A", 0.05, 0.36, -0.30, Z + 0.972, 12)
     linge_plie("A", 0.30, -0.17, Z + 1.872, 5)
@@ -304,7 +321,7 @@ for k, x, y in ((0, 6.75, 3.41), (3, 3.40, 2.62), (1, 4.40, 5.42)):
         thermostat("A", Z)
 appareillage("A", [
     ("i", 3, 9.45, 4.90, 1.10, 2), ("i", 1, 3.49, 3.61, 1.10, 1), ("i", 1, 3.49, 4.665, 1.10, 2), ("i", 3, 3.40, 2.62, 1.10, 1), ("i", 0, 2.17, 3.55, 1.10, 1), ("i", 1, 4.40, 5.42, 1.10, 1),
-    ("p", 1, 7.09, 4.97, 1.12, 2, 0.008), ("p", 0, 9.05, 6.50, 1.12, 2, 0.008), ("p", 0, 5.98, 3.41, 0.30, 3), ("p", 1, 3.49, 2.70, 0.30, 1), ("p", 2, 5.99, 0.55, 0.30, 2), ("p", 3, 4.31, 4.05, 0.30, 1),
+    ("p", 1, 7.09, 4.97, 1.12, 2, 0.008), ("p", 0, 9.05, 6.50, 1.12, 2, 0.008), ("p", 0, 5.98, 3.41, 0.30, 1), ("p", 1, 3.49, 1.52, 1.02, 3), ("p", 1, 3.49, 2.70, 0.30, 1), ("p", 2, 5.99, 0.55, 0.30, 2), ("p", 3, 4.31, 4.05, 0.30, 1),
     ("u", 1, 0.55, 1.34, 1.17, 1, 0.0045), ("u", 1, 0.55, 2.76, 1.17, 1, 0.0045), ("p", 3, 3.40, 0.95, 0.30, 2), ("u", 0, 4.28, 6.50, 0.95, 2), ("p", 1, 4.40, 5.60, 0.30, 1),
     ("p", 3, 2.05, 4.76, 1.10, 1), ("p", 2, 3.26, 4.59, 1.10, 1),
 ])

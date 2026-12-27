@@ -2,7 +2,7 @@
  "_genere": "Fichier GÉNÉRÉ par pipeline/donnees.py. Ne pas éditer.",
  "_doc": "Inventaire complet. position = pivot du nœud 3D ; boite = [xmin,ymin,zmin,xmax,ymax,zmax] ; repère maison, mètres.",
  "schema": "objets/1.0.0",
- "nombre": 660,
+ "nombre": 668,
  "objets": [
   {
    "id": "combles-appareillage",
@@ -433,7 +433,7 @@
    "dimensions": [
     0.5,
     0.463,
-    0.48
+    0.567
    ],
    "boite": [
     0.95,
@@ -441,7 +441,7 @@
     8.72,
     1.45,
     2.009,
-    9.2
+    9.287
    ],
    "triangles": 232,
    "matieres": [
@@ -485,6 +485,46 @@
       }
      }
     ]
+   }
+  },
+  {
+   "id": "combles-ch1-coffre--objets",
+   "nom": "Coffre entre les deux lits, sous la pente : livre et verre d’eau",
+   "categorie": "decoration",
+   "niveau": "combles",
+   "piece": "combles-chambre1",
+   "parent": "combles-ch1-coffre",
+   "position": [
+    1.25,
+    1.771,
+    9.202
+   ],
+   "dimensions": [
+    0.231,
+    0.33,
+    0.085
+   ],
+   "boite": [
+    1.1345,
+    1.606,
+    9.202,
+    1.3655,
+    1.936,
+    9.287
+   ],
+   "triangles": 388,
+   "matieres": [
+    "ceram",
+    "couverture",
+    "pages",
+    "reliures"
+   ],
+   "collision": [],
+   "comportement": "statique",
+   "generation": {
+    "fichier": "core/model/niveau_combles.py",
+    "appels": [],
+    "note": "Primitives (boîtes, tours, balayages) écrites directement dans le plan du niveau"
    }
   },
   {
@@ -559,24 +599,24 @@
    "piece": "combles-chambre1",
    "parent": null,
    "position": [
-    1.9319,
-    1.0472,
+    1.9233,
+    1.0484,
     8.72
    ],
    "dimensions": [
-    2.0401,
-    1.0037,
+    2.0574,
+    1.0114,
     0.9
    ],
    "boite": [
-    0.9119,
-    0.5453,
+    0.8946,
+    0.5427,
     8.72,
     2.952,
-    1.549,
+    1.5541,
     9.62
    ],
-   "triangles": 13712,
+   "triangles": 22820,
    "matieres": [
     "chenefonce",
     "joint",
@@ -605,7 +645,7 @@
        "w": 0.9,
        "l": 1.9,
        "duvet": "linvert",
-       "thr": "tartan",
+       "plaid": "",
        "head": false,
        "low": 0.06
       }
@@ -668,24 +708,24 @@
    "piece": "combles-chambre1",
    "parent": null,
    "position": [
-    1.9319,
-    2.4972,
+    1.9233,
+    2.4984,
     8.72
    ],
    "dimensions": [
-    2.0401,
-    1.0037,
+    2.0574,
+    1.0114,
     0.9
    ],
    "boite": [
-    0.9119,
-    1.9953,
+    0.8946,
+    1.9927,
     8.72,
     2.952,
-    2.999,
+    3.0041,
     9.62
    ],
-   "triangles": 13712,
+   "triangles": 22820,
    "matieres": [
     "chenefonce",
     "joint",
@@ -714,7 +754,7 @@
        "w": 0.9,
        "l": 1.9,
        "duvet": "linvert",
-       "thr": "tartan",
+       "plaid": "",
        "head": false,
        "low": 0.06
       }
@@ -777,24 +817,24 @@
    "piece": "combles-chambre1",
    "parent": null,
    "position": [
-    4.1894,
-    1.0472,
+    4.1808,
+    1.0484,
     8.72
    ],
    "dimensions": [
-    2.0151,
-    1.0037,
+    2.0324,
+    1.0114,
     0.916
    ],
    "boite": [
-    3.1819,
-    0.5453,
+    3.1646,
+    0.5427,
     8.72,
     5.197,
-    1.549,
+    1.5541,
     9.636
    ],
-   "triangles": 13712,
+   "triangles": 22820,
    "matieres": [
     "chenefonce",
     "joint",
@@ -823,7 +863,7 @@
        "w": 0.9,
        "l": 1.9,
        "duvet": "linocre",
-       "thr": "tartan",
+       "plaid": "",
        "head": false,
        "low": 0.04
       }
@@ -1220,8 +1260,8 @@
       "fonction": "lampe_poser",
       "parametres": {
        "zone": "C",
-       "x": 5.525,
-       "y": 0.71,
+       "x": 5.575,
+       "y": 0.7,
        "z": 9.180000000000001,
        "p": 6
       }
@@ -1230,13 +1270,53 @@
       "fonction": "lampe_poser",
       "parametres": {
        "zone": "C",
-       "x": 7.515000000000001,
-       "y": 0.71,
+       "x": 7.465000000000001,
+       "y": 0.7,
        "z": 9.180000000000001,
        "p": 6
       }
      }
     ]
+   }
+  },
+  {
+   "id": "combles-ch2-chevets--objets",
+   "nom": "Tables et lampes de chevet : livres et verre d’eau",
+   "categorie": "decoration",
+   "niveau": "combles",
+   "piece": "combles-chambre2",
+   "parent": "combles-ch2-chevets",
+   "position": [
+    6.4969,
+    0.765,
+    9.18
+   ],
+   "dimensions": [
+    2.3181,
+    0.2211,
+    0.085
+   ],
+   "boite": [
+    5.3379,
+    0.6544,
+    9.18,
+    7.656,
+    0.8756,
+    9.265
+   ],
+   "triangles": 470,
+   "matieres": [
+    "ceram",
+    "couverture",
+    "pages",
+    "reliures"
+   ],
+   "collision": [],
+   "comportement": "statique",
+   "generation": {
+    "fichier": "core/model/niveau_combles.py",
+    "appels": [],
+    "note": "Primitives (boîtes, tours, balayages) écrites directement dans le plan du niveau"
    }
   },
   {
@@ -1353,29 +1433,30 @@
    "piece": "combles-chambre2",
    "parent": null,
    "position": [
-    6.5449,
-    1.5824,
+    6.5574,
+    1.5832,
     8.72
    ],
    "dimensions": [
-    1.5574,
-    2.072,
-    0.7704
+    1.5514,
+    2.0736,
+    0.7944
    ],
    "boite": [
-    5.7662,
+    5.7817,
     0.5464,
     8.72,
-    7.3236,
-    2.6184,
-    9.4904
+    7.3331,
+    2.62,
+    9.5144
    ],
-   "triangles": 15280,
+   "triangles": 40020,
    "matieres": [
     "chenefonce",
     "joint",
     "linblanc",
-    "linvert"
+    "linvert",
+    "tartan"
    ],
    "rotation_z_deg": 180.0,
    "collision": [],
@@ -1399,7 +1480,7 @@
        "w": 1.4,
        "l": 1.9,
        "duvet": "linvert",
-       "thr": "tartan",
+       "plaid": "tartan",
        "head": false,
        "low": 0.0
       }
@@ -1923,24 +2004,24 @@
    "piece": "combles-chambre3",
    "parent": null,
    "position": [
-    6.3351,
-    6.0228,
+    6.3437,
+    6.0216,
     8.72
    ],
    "dimensions": [
-    1.9961,
-    1.0037,
+    2.0134,
+    1.0114,
     1.016
    ],
    "boite": [
     5.337,
-    5.521,
+    5.5159,
     8.72,
-    7.3331,
-    6.5247,
+    7.3504,
+    6.5273,
     9.736
    ],
-   "triangles": 13712,
+   "triangles": 22820,
    "matieres": [
     "chenefonce",
     "joint",
@@ -1969,7 +2050,7 @@
        "w": 0.9,
        "l": 1.9,
        "duvet": "linocre",
-       "thr": "tartan",
+       "plaid": "",
        "head": false,
        "low": 0.04
       }
@@ -2031,24 +2112,24 @@
    "piece": "combles-chambre3",
    "parent": null,
    "position": [
-    7.8222,
-    5.4533,
+    7.8234,
+    5.4619,
     8.72
    ],
    "dimensions": [
-    1.0037,
-    2.0097,
+    1.0114,
+    2.027,
     0.876
    ],
    "boite": [
-    7.3203,
+    7.3177,
     4.4484,
     8.72,
-    8.324,
-    6.4581,
+    8.3291,
+    6.4754,
     9.596
    ],
-   "triangles": 13712,
+   "triangles": 22820,
    "matieres": [
     "chenefonce",
     "joint",
@@ -2077,7 +2158,7 @@
        "w": 0.9,
        "l": 1.9,
        "duvet": "linvert",
-       "thr": "tartan",
+       "plaid": "",
        "head": false,
        "low": 0.06
       }
@@ -4136,7 +4217,7 @@
      3.68,
      3.09,
      8.72,
-     10.43
+     10.731
     ]
    ],
    "comportement": "statique",
@@ -4771,12 +4852,12 @@
    "piece": "combles-salle-eau",
    "parent": null,
    "position": [
-    3.095,
+    3.1034,
     5.24,
     9.02
    ],
    "dimensions": [
-    0.09,
+    0.1069,
     0.466,
     0.96
    ],
@@ -4784,7 +4865,7 @@
     3.05,
     5.007,
     9.02,
-    3.14,
+    3.1569,
     5.473,
     9.98
    ],
@@ -4824,12 +4905,12 @@
    "piece": "combles-salle-eau",
    "parent": "combles-salle-eau-seche-serviettes",
    "position": [
-    3.095,
+    3.1034,
     5.24,
     9.02
    ],
    "dimensions": [
-    0.09,
+    0.1069,
     0.466,
     0.96
    ],
@@ -4837,11 +4918,11 @@
     3.05,
     5.007,
     9.02,
-    3.14,
+    3.1569,
     5.473,
     9.98
    ],
-   "triangles": 1084,
+   "triangles": 2080,
    "matieres": [
     "linvert",
     "noir"
@@ -5019,26 +5100,29 @@
    "piece": "combles-salle-eau",
    "parent": "combles-salle-eau-vasque",
    "position": [
-    4.75,
-    5.49,
+    4.7777,
+    5.2497,
     9.57
    ],
    "dimensions": [
-    0.0624,
-    0.064,
-    0.165
+    0.0865,
+    0.5866,
+    0.1864
    ],
    "boite": [
-    4.7188,
-    5.458,
+    4.7345,
+    4.9564,
     9.57,
-    4.7812,
-    5.522,
-    9.735
+    4.821,
+    5.543,
+    9.7564
    ],
-   "triangles": 124,
+   "triangles": 912,
    "matieres": [
-    "ceram"
+    "blanc",
+    "ceram",
+    "chene",
+    "noir"
    ],
    "collision": [],
    "comportement": "statique",
@@ -6878,7 +6962,7 @@
         25.027506395946585,
         -1.6847408837658948
        ],
-       "zf": "<function voisin.<locals>.<lambda> at 0x0000021CECAE7560>",
+       "zf": "<function voisin.<locals>.<lambda> at 0x00000239F5269120>",
        "h": 0.95
       }
      },
@@ -6893,7 +6977,7 @@
         25.08171300974584,
         -0.8164312367963255
        ],
-       "zf": "<function voisin.<locals>.<lambda> at 0x0000021CECAE7560>",
+       "zf": "<function voisin.<locals>.<lambda> at 0x00000239F5269120>",
        "h": 0.95
       }
      },
@@ -6908,7 +6992,7 @@
         25.027506395946585,
         -1.6847408837658948
        ],
-       "zf": "<function voisin.<locals>.<lambda> at 0x0000021CECAE7560>",
+       "zf": "<function voisin.<locals>.<lambda> at 0x00000239F5269120>",
        "h": 0.95
       }
      },
@@ -6923,7 +7007,7 @@
         25.08171300974584,
         -0.8164312367963255
        ],
-       "zf": "<function voisin.<locals>.<lambda> at 0x0000021CECAE7560>",
+       "zf": "<function voisin.<locals>.<lambda> at 0x00000239F5269120>",
        "h": 0.95
       }
      }
@@ -8550,7 +8634,7 @@
         15.310000000000002,
         0.06
        ],
-       "zf": "<function <lambda> at 0x0000021CD4725B20>",
+       "zf": "<function <lambda> at 0x00000239E2141580>",
        "h": 0.98
       }
      },
@@ -8565,7 +8649,7 @@
         15.33,
         5.35
        ],
-       "zf": "<function <lambda> at 0x0000021CD4725B20>",
+       "zf": "<function <lambda> at 0x00000239E2141580>",
        "h": 0.98
       }
      },
@@ -8580,7 +8664,7 @@
         15.33,
         7.75
        ],
-       "zf": "<function <lambda> at 0x0000021CD4725B20>",
+       "zf": "<function <lambda> at 0x00000239E2141580>",
        "h": 0.98
       }
      }
@@ -8678,7 +8762,7 @@
         21.913924192621458,
         -1.4903669658704535
        ],
-       "zf": "<function voisin.<locals>.<lambda> at 0x0000021CD4726520>",
+       "zf": "<function voisin.<locals>.<lambda> at 0x00000239F48285E0>",
        "h": 0.95
       }
      },
@@ -8693,7 +8777,7 @@
         17.197062192435958,
         -0.3242102609180208
        ],
-       "zf": "<function voisin.<locals>.<lambda> at 0x0000021CD4726520>",
+       "zf": "<function voisin.<locals>.<lambda> at 0x00000239F48285E0>",
        "h": 0.95
       }
      },
@@ -8708,7 +8792,7 @@
         21.913924192621458,
         -1.4903669658704535
        ],
-       "zf": "<function voisin.<locals>.<lambda> at 0x0000021CD4726520>",
+       "zf": "<function voisin.<locals>.<lambda> at 0x00000239F48285E0>",
        "h": 0.95
       }
      },
@@ -8723,7 +8807,7 @@
         17.197062192435958,
         -0.3242102609180208
        ],
-       "zf": "<function voisin.<locals>.<lambda> at 0x0000021CD4726520>",
+       "zf": "<function voisin.<locals>.<lambda> at 0x00000239F48285E0>",
        "h": 0.95
       }
      }
@@ -8992,7 +9076,7 @@
     6.5,
     4.11
    ],
-   "triangles": 3392,
+   "triangles": 3556,
    "matieres": [
     "blanc",
     "inox",
@@ -9015,21 +9099,21 @@
    "piece": "n1-sejour-cuisine",
    "parent": null,
    "position": [
-    3.5725,
-    1.7,
+    5.36,
+    3.3275,
     4.475
    ],
    "dimensions": [
+    1.63,
     0.165,
-    1.65,
     0.235
    ],
    "boite": [
-    3.49,
-    0.875,
+    4.545,
+    3.245,
     4.475,
-    3.655,
-    2.525,
+    6.175,
+    3.41,
     4.71
    ],
    "triangles": 768,
@@ -9050,10 +9134,10 @@
        "p": 8
       },
       "repere": {
-       "quarts_de_tour": 1,
+       "quarts_de_tour": 0,
        "origine": [
-        3.49,
-        0.95
+        4.62,
+        3.41
        ]
       }
      },
@@ -9065,10 +9149,10 @@
        "p": 8
       },
       "repere": {
-       "quarts_de_tour": 1,
+       "quarts_de_tour": 0,
        "origine": [
-        3.49,
-        2.45
+        6.1,
+        3.41
        ]
       }
      }
@@ -9122,27 +9206,29 @@
    "parent": null,
    "position": [
     9.275,
-    5.21,
+    5.1697,
     2.9
    ],
    "dimensions": [
     0.35,
-    0.66,
+    0.7511,
     1.72
    ],
    "boite": [
     9.1,
-    4.88,
+    4.7942,
     2.9,
     9.45,
-    5.54,
+    5.5453,
     4.62
    ],
-   "triangles": 1418,
+   "triangles": 6934,
    "matieres": [
     "chene",
     "linocre",
-    "noir"
+    "linvert",
+    "noir",
+    "osier"
    ],
    "collision": [
     [
@@ -9173,22 +9259,22 @@
    "piece": "n1-sejour-cuisine",
    "parent": null,
    "position": [
-    8.8558,
-    1.6192,
+    8.8517,
+    1.624,
     2.9
    ],
    "dimensions": [
-    1.2116,
-    2.1616,
-    0.8418
+    1.2034,
+    2.1519,
+    0.8543
    ],
    "boite": [
     8.25,
-    0.5384,
+    0.5481,
     2.9,
-    9.4616,
+    9.4534,
     2.7,
-    3.7418
+    3.7543
    ],
    "triangles": 0,
    "matieres": [],
@@ -9271,24 +9357,24 @@
    "piece": "n1-sejour-cuisine",
    "parent": "n1-banquette",
    "position": [
-    8.8588,
-    1.6162,
-    3.2665
+    8.8532,
+    1.6225,
+    3.2684
    ],
    "dimensions": [
-    1.2056,
-    2.1556,
-    0.4753
+    1.2004,
+    2.1489,
+    0.4859
    ],
    "boite": [
-    8.256,
-    0.5384,
-    3.2665,
-    9.4616,
-    2.694,
-    3.7418
+    8.253,
+    0.5481,
+    3.2684,
+    9.4534,
+    2.697,
+    3.7543
    ],
-   "triangles": 9600,
+   "triangles": 28832,
    "matieres": [
     "linvert"
    ],
@@ -9381,30 +9467,30 @@
   },
   {
    "id": "n1-canape",
-   "nom": "Canapé convertible, dos à la chambre 1",
+   "nom": "Canapé d’angle, retour convertible : un tiroir-lit comble l’angle",
    "categorie": "mobilier",
    "niveau": "n1",
    "piece": "n1-sejour-cuisine",
    "parent": null,
    "position": [
-    3.95,
-    1.5845,
-    2.8973
+    5.3541,
+    2.1559,
+    2.8977
    ],
    "dimensions": [
-    0.88,
-    1.969,
-    0.9128
+    1.5719,
+    0.8118,
+    0.9342
    ],
    "boite": [
-    3.51,
-    0.6,
-    2.8973,
-    4.39,
-    2.569,
-    3.81
+    4.5681,
+    1.75,
+    2.8977,
+    6.14,
+    2.5618,
+    3.8319
    ],
-   "triangles": 22496,
+   "triangles": 34788,
    "matieres": [
     "chene",
     "linocre",
@@ -9412,23 +9498,23 @@
     "tartan",
     "teddy"
    ],
-   "rotation_z_deg": 90.0,
+   "rotation_z_deg": 0.0,
    "collision": [
     [
-     3.49,
-     0.6,
-     4.39,
-     2.54,
+     4.62,
+     1.76,
+     6.13,
+     2.56,
      2.9,
      3.75
     ]
    ],
    "comportement": "statique",
    "usage": {
-    "places_salon": 3,
+    "places_salon": 2,
     "couchages": 2,
     "permanent": false,
-    "literie": "convertible 140 × 190"
+    "literie": "convertible 140 × 200"
    },
    "generation": {
     "fichier": "core/model/niveau_n1.py",
@@ -9437,19 +9523,47 @@
       "fonction": "sofa",
       "parametres": {
        "zone": "A",
-       "x": 3.9499999999999997,
-       "y": 1.57,
+       "x": 5.375,
+       "y": 2.16,
        "z": 2.9,
-       "rz": 1.5707963267948966,
-       "L": 1.94,
+       "rz": 0,
+       "L": 1.51,
        "m": "sofa",
        "cush": [
-        "linocre",
-        "teddy"
+        [
+         "linocre",
+         -0.02,
+         0.47,
+         0.05
+        ],
+        [
+         "teddy",
+         0.4,
+         0.43,
+         -0.09
+        ]
        ],
-       "depth": 0.88,
-       "n": 3,
-       "bras": 0.11
+       "depth": 0.8,
+       "places": 2,
+       "bras": [
+        0.1,
+        0
+       ],
+       "dos": 0.14,
+       "angle": "",
+       "h": 0.45,
+       "plaid": [
+        "tartan",
+        [
+         0.44,
+         1.2
+        ],
+        [
+         -0.6,
+         -0.1,
+         1.5707963267948966
+        ]
+       ]
       }
      }
     ]
@@ -9457,44 +9571,43 @@
   },
   {
    "id": "n1-canape-2",
-   "nom": "Canapé, dos au coin repas",
+   "nom": "Canapé d’angle, aile principale : trois places face à l’écran",
    "categorie": "mobilier",
    "niveau": "n1",
    "piece": "n1-sejour-cuisine",
    "parent": null,
    "position": [
-    6.565,
-    1.5555,
-    2.8973
+    6.5609,
+    1.605,
+    2.8977
    ],
    "dimensions": [
-    0.87,
-    1.929,
-    0.9128
+    0.8818,
+    1.91,
+    0.9163
    ],
    "boite": [
-    6.13,
-    0.591,
-    2.8973,
-    7.0,
-    2.52,
-    3.81
+    6.12,
+    0.65,
+    2.8977,
+    7.0018,
+    2.56,
+    3.814
    ],
-   "triangles": 22496,
+   "triangles": 39788,
    "matieres": [
     "chene",
-    "linocre",
+    "linvert",
     "sofa",
-    "tartan",
     "teddy"
    ],
    "rotation_z_deg": -90.0,
    "collision": [
     [
      6.13,
-     0.62,
+     0.66,
      7.0,
-     2.52,
+     2.56,
      2.9,
      3.75
     ]
@@ -9510,19 +9623,40 @@
       "fonction": "sofa",
       "parametres": {
        "zone": "A",
-       "x": 6.5649999999999995,
-       "y": 1.57,
+       "x": 6.565,
+       "y": 1.61,
        "z": 2.9,
        "rz": -1.5707963267948966,
        "L": 1.9,
        "m": "sofa",
        "cush": [
-        "teddy",
-        "linocre"
+        [
+         "linvert",
+         -0.4,
+         0.46,
+         0.06
+        ],
+        [
+         "teddy",
+         0.62,
+         0.45,
+         -0.1
+        ]
        ],
        "depth": 0.87,
-       "n": 3,
-       "bras": 0.11
+       "places": [
+        0.66,
+        0.55,
+        0.55
+       ],
+       "bras": [
+        0,
+        0
+       ],
+       "dos": 0.14,
+       "angle": "g",
+       "h": 0.45,
+       "plaid": null
       }
      }
     ]
@@ -9536,12 +9670,12 @@
    "piece": "n1-chambre1",
    "parent": null,
    "position": [
-    1.6614,
+    1.6604,
     2.05,
     2.9
    ],
    "dimensions": [
-    2.2248,
+    2.2228,
     1.9,
     1.035
    ],
@@ -9549,16 +9683,17 @@
     0.549,
     1.1,
     2.9,
-    2.7738,
+    2.7718,
     3.0,
     3.935
    ],
-   "triangles": 16480,
+   "triangles": 42228,
    "matieres": [
     "chenefonce",
     "joint",
     "linblanc",
-    "linvert"
+    "linvert",
+    "tartan"
    ],
    "rotation_z_deg": 90.0,
    "collision": [
@@ -9591,7 +9726,7 @@
        "w": 1.6,
        "l": 2.0,
        "duvet": "linblanc",
-       "thr": "tartan",
+       "plaid": "tartan",
        "head": true,
        "low": 0.0
       }
@@ -9657,6 +9792,46 @@
       }
      }
     ]
+   }
+  },
+  {
+   "id": "n1-ch1-penderie--objets",
+   "nom": "Pont de lit : penderies, placards hauts, liseuses : livres et verre d’eau sur la tablette",
+   "categorie": "decoration",
+   "niveau": "n1",
+   "piece": "n1-chambre1",
+   "parent": "n1-ch1-penderie",
+   "position": [
+    0.63,
+    2.0292,
+    3.985
+   ],
+   "dimensions": [
+    0.1581,
+    1.5332,
+    0.085
+   ],
+   "boite": [
+    0.5509,
+    1.2626,
+    3.985,
+    0.7091,
+    2.7958,
+    4.07
+   ],
+   "triangles": 552,
+   "matieres": [
+    "ceram",
+    "couverture",
+    "pages",
+    "reliures"
+   ],
+   "collision": [],
+   "comportement": "statique",
+   "generation": {
+    "fichier": "core/model/niveau_n1.py",
+    "appels": [],
+    "note": "Primitives (boîtes, tours, balayages) écrites directement dans le plan du niveau"
    }
   },
   {
@@ -10198,17 +10373,13 @@
     3.85,
     5.172
    ],
-   "triangles": 2124,
+   "triangles": 6206,
    "matieres": [
-    "bleu",
     "chene",
-    "jaune",
-    "joint",
-    "laque",
-    "laquev",
     "lin",
-    "linocre",
-    "rouge",
+    "osier",
+    "pages",
+    "reliures",
     "teddy"
    ],
    "collision": [
@@ -10486,18 +10657,18 @@
    ],
    "dimensions": [
     1.894,
-    0.9484,
-    1.4873
+    0.924,
+    1.5104
    ],
    "boite": [
     5.063,
-    3.5108,
+    3.523,
     3.17,
     6.957,
-    4.4592,
-    4.6573
+    4.447,
+    4.6804
    ],
-   "triangles": 7328,
+   "triangles": 21784,
    "matieres": [
     "linblanc",
     "linocre",
@@ -10716,18 +10887,18 @@
    ],
    "dimensions": [
     1.894,
-    0.9484,
-    1.4873
+    0.924,
+    1.5104
    ],
    "boite": [
     5.063,
-    5.5408,
+    5.553,
     3.17,
     6.957,
-    6.4892,
-    4.6573
+    6.477,
+    4.6804
    ],
-   "triangles": 7328,
+   "triangles": 21784,
    "matieres": [
     "linblanc",
     "linocre",
@@ -12316,12 +12487,12 @@
    "piece": "n1-sejour-cuisine",
    "parent": "n1-cuisine",
    "position": [
-    7.7045,
+    7.723,
     5.6,
     3.0072
    ],
    "dimensions": [
-    0.069,
+    0.106,
     0.5956,
     0.7526
    ],
@@ -12329,14 +12500,15 @@
     7.67,
     5.3022,
     3.0072,
-    7.739,
+    7.776,
     5.8978,
     3.7598
    ],
-   "triangles": 196,
+   "triangles": 1960,
    "matieres": [
     "inox",
     "laquev",
+    "linblanc",
     "noir",
     "signal",
     "verrenoir"
@@ -12816,30 +12988,30 @@
   },
   {
    "id": "n1-ecran",
-   "nom": "Écran sur bras orientable",
+   "nom": "Écran mural de 140 cm, face au canapé",
    "categorie": "equipement",
    "niveau": "n1",
    "piece": "n1-sejour-cuisine",
    "parent": null,
    "position": [
-    5.22,
-    3.3835,
-    3.82
+    3.5165,
+    1.76,
+    3.7
    ],
    "dimensions": [
-    1.1,
     0.037,
-    0.6388
+    1.22,
+    0.7063
    ],
    "boite": [
-    4.67,
-    3.365,
-    3.82,
-    5.77,
-    3.402,
-    4.4588
+    3.498,
+    1.15,
+    3.7,
+    3.535,
+    2.37,
+    4.4062
    ],
-   "triangles": 284,
+   "triangles": 360,
    "matieres": [
     "ecran"
    ],
@@ -12852,16 +13024,16 @@
       "fonction": "ecran",
       "parametres": {
        "zone": "A",
-       "x": 5.22,
-       "z": 3.82,
-       "w": 1.1,
+       "x": 1.76,
+       "z": 3.7,
+       "w": 1.22,
        "y": 0.0
       },
       "repere": {
-       "quarts_de_tour": 0,
+       "quarts_de_tour": 1,
        "origine": [
-        0,
-        3.41
+        3.49,
+        0
        ]
       }
      }
@@ -13261,40 +13433,40 @@
   },
   {
    "id": "n1-meuble-tv",
-   "nom": "Console suspendue sous l’écran",
+   "nom": "Console suspendue sous l’écran, trois poufs dessous",
    "categorie": "mobilier",
    "niveau": "n1",
    "piece": "n1-sejour-cuisine",
    "parent": null,
    "position": [
-    5.22,
-    3.3,
+    3.67,
+    1.76,
     3.3
    ],
    "dimensions": [
-    1.0,
-    0.22,
-    0.28
+    0.36,
+    1.48,
+    0.26
    ],
    "boite": [
-    4.72,
-    3.19,
+    3.49,
+    1.02,
     3.3,
-    5.72,
-    3.41,
-    3.58
+    3.85,
+    2.5,
+    3.56
    ],
-   "triangles": 30,
+   "triangles": 40,
    "matieres": [
     "chenefonce",
     "joint"
    ],
    "collision": [
     [
-     4.72,
-     3.19,
-     5.72,
-     3.41,
+     3.49,
+     1.02,
+     3.91,
+     2.5,
      2.9,
      3.6
     ]
@@ -13302,7 +13474,7 @@
    "comportement": "statique",
    "usage": {
     "rangement": true,
-    "rangement_m3": 0.06
+    "rangement_m3": 0.13
    },
    "generation": {
     "fichier": "core/model/niveau_n1.py",
@@ -13736,29 +13908,32 @@
    "piece": "n1-sejour-cuisine",
    "parent": null,
    "position": [
-    8.2834,
+    8.2754,
     5.6392,
     3.8
    ],
    "dimensions": [
-    2.2269,
+    2.2429,
     1.7984,
     0.34
    ],
    "boite": [
-    7.17,
+    7.154,
     4.74,
     3.8,
     9.3969,
     6.5384,
     4.14
    ],
-   "triangles": 9888,
+   "triangles": 13312,
    "matieres": [
     "ceram",
     "chene",
+    "chenefonce",
     "inox",
+    "laquev",
     "noir",
+    "ocre",
     "ph:food_pears_asian_01:food_pears_asian_01",
     "ph:wooden_bowl_01:wooden_bowl_01",
     "ph:wooden_cutting_board:wooden_cutting_board",
@@ -13840,33 +14015,36 @@
    "piece": "n1-sejour-cuisine",
    "parent": null,
    "position": [
-    5.2539,
-    1.5779,
-    3.345
+    5.2935,
+    1.194,
+    3.302
    ],
    "dimensions": [
-    0.2207,
-    0.5851,
-    0.1546
+    0.6154,
+    0.4341,
+    0.066
    ],
    "boite": [
-    5.1435,
-    1.2853,
-    3.345,
-    5.3643,
-    1.8704,
-    3.4996
+    4.9858,
+    0.977,
+    3.302,
+    5.6012,
+    1.4111,
+    3.368
    ],
-   "triangles": 8670,
+   "triangles": 4516,
    "matieres": [
-    "ph:ceramic_vase_02:ceramic_vase_02",
-    "ph:wooden_bowl_01:wooden_bowl_01"
+    "cafe",
+    "ceram",
+    "couverture",
+    "pages",
+    "ph:wooden_bowl_01:wooden_bowl_01",
+    "reliures"
    ],
    "rotation_z_deg": 22.92,
    "collision": [],
    "comportement": "statique",
    "modele_source": [
-    "assets/models/ceramic_vase_02",
     "assets/models/wooden_bowl_01"
    ],
    "generation": {
@@ -13878,12 +14056,12 @@
        "zone": "A",
        "name": "wooden_bowl_01",
        "loc": [
-        5.25,
-        1.76,
-        3.3449999999999998
+        5.5,
+        1.16,
+        3.302
        ],
        "rz": 0.4,
-       "sc": 0.7,
+       "sc": 0.62,
        "ratio": null,
        "only": null,
        "drop": null,
@@ -13891,21 +14069,14 @@
       }
      },
      {
-      "fonction": "ph",
+      "fonction": "tasse",
       "parametres": {
        "zone": "A",
-       "name": "ceramic_vase_02",
-       "loc": [
-        5.28,
-        1.34,
-        3.3449999999999998
-       ],
-       "rz": 0,
-       "sc": 0.5,
-       "ratio": null,
-       "only": null,
-       "drop": null,
-       "remat": null
+       "x": 5.33,
+       "y": 1.05,
+       "z": 3.302,
+       "rz": 0.8,
+       "m": "ceram"
       }
      }
     ]
@@ -14097,6 +14268,75 @@
    }
   },
   {
+   "id": "n1-plante-salon",
+   "nom": "Plante du salon",
+   "categorie": "decoration",
+   "niveau": "n1",
+   "piece": "n1-sejour-cuisine",
+   "parent": null,
+   "position": [
+    3.7641,
+    0.8326,
+    2.9
+   ],
+   "dimensions": [
+    0.3827,
+    0.4417,
+    0.9451
+   ],
+   "boite": [
+    3.5727,
+    0.6117,
+    2.9,
+    3.9554,
+    1.0534,
+    3.8451
+   ],
+   "triangles": 24669,
+   "matieres": [
+    "ph:potted_plant_01:potted_plant_01_leaves",
+    "ph:potted_plant_01:potted_plant_01_pot"
+   ],
+   "rotation_z_deg": 34.38,
+   "collision": [
+    [
+     3.62,
+     0.66,
+     3.96,
+     1.0,
+     2.9,
+     5.3
+    ]
+   ],
+   "comportement": "statique",
+   "modele_source": [
+    "assets/models/potted_plant_01"
+   ],
+   "generation": {
+    "fichier": "core/model/niveau_n1.py",
+    "appels": [
+     {
+      "fonction": "ph",
+      "parametres": {
+       "zone": "A",
+       "name": "potted_plant_01",
+       "loc": [
+        3.79,
+        0.83,
+        2.9
+       ],
+       "rz": 0.6,
+       "sc": 0.7,
+       "ratio": 0.14,
+       "only": null,
+       "drop": null,
+       "remat": null
+      }
+     }
+    ]
+   }
+  },
+  {
    "id": "n1-plante-table",
    "nom": "Plante de table",
    "categorie": "decoration",
@@ -14106,7 +14346,7 @@
    "position": [
     8.47,
     1.8942,
-    3.65
+    3.657
    ],
    "dimensions": [
     0.1176,
@@ -14116,10 +14356,10 @@
    "boite": [
     8.4112,
     1.8296,
-    3.65,
+    3.657,
     8.5288,
     1.9588,
-    3.837
+    3.844
    ],
    "triangles": 6246,
    "matieres": [
@@ -14142,7 +14382,7 @@
        "loc": [
         8.47,
         1.9,
-        3.65
+        3.657
        ],
        "rz": 0,
        "sc": 0.7,
@@ -15307,55 +15547,64 @@
   },
   {
    "id": "n1-pouf",
-   "nom": "Deux poufs rangés sous la table basse",
+   "nom": "Trois poufs rangés sous la console",
    "categorie": "mobilier",
    "niveau": "n1",
    "piece": "n1-sejour-cuisine",
    "parent": null,
    "position": [
-    5.26,
-    1.57,
-    2.902
+    3.71,
+    1.76,
+    2.906
    ],
    "dimensions": [
-    0.42,
-    0.894,
-    0.4
+    0.3941,
+    1.3741,
+    0.375
    ],
    "boite": [
-    5.05,
-    1.123,
-    2.902,
-    5.47,
-    2.017,
-    3.302
+    3.513,
+    1.073,
+    2.906,
+    3.907,
+    2.447,
+    3.281
    ],
-   "triangles": 2400,
+   "triangles": 4212,
    "matieres": [
     "linocre",
-    "linvert"
+    "linvert",
+    "teddy"
    ],
    "collision": [
     [
-     5.05,
-     1.135,
-     5.47,
-     1.555,
+     3.542,
+     1.102,
+     3.878,
+     1.438,
      2.9,
-     3.26
+     3.275
     ],
     [
-     5.05,
-     1.585,
-     5.47,
-     2.005,
+     3.542,
+     1.592,
+     3.878,
+     1.928,
      2.9,
-     3.26
+     3.275
+    ],
+    [
+     3.542,
+     2.082,
+     3.878,
+     2.418,
+     2.9,
+     3.275
     ]
    ],
    "comportement": "statique",
    "usage": {
-    "places_salon": 2
+    "places_salon": 3
    },
    "generation": {
     "fichier": "core/model/niveau_n1.py",
@@ -15364,24 +15613,36 @@
       "fonction": "pouf",
       "parametres": {
        "zone": "A",
-       "x": 5.26,
-       "y": 1.345,
-       "z": 2.912,
-       "l": 0.42,
+       "x": 3.71,
+       "y": 1.27,
+       "z": 2.9,
+       "l": 0.4,
        "m": "linvert",
-       "h": 0.36
+       "h": 0.375
       }
      },
      {
       "fonction": "pouf",
       "parametres": {
        "zone": "A",
-       "x": 5.26,
-       "y": 1.795,
-       "z": 2.912,
-       "l": 0.42,
+       "x": 3.71,
+       "y": 1.76,
+       "z": 2.9,
+       "l": 0.4,
        "m": "linocre",
-       "h": 0.36
+       "h": 0.375
+      }
+     },
+     {
+      "fonction": "pouf",
+      "parametres": {
+       "zone": "A",
+       "x": 3.71,
+       "y": 2.25,
+       "z": 2.9,
+       "l": 0.4,
+       "m": "teddy",
+       "h": 0.375
       }
      }
     ]
@@ -15396,23 +15657,23 @@
    "parent": null,
    "position": [
     2.16,
-    0.6055,
-    2.915
+    0.6001,
+    2.908
    ],
    "dimensions": [
-    1.86,
-    0.0671,
-    2.416
+    1.896,
+    0.08,
+    2.43
    ],
    "boite": [
-    1.23,
-    0.5719,
-    2.915,
-    3.09,
-    0.639,
-    5.331
+    1.212,
+    0.5601,
+    2.908,
+    3.108,
+    0.6401,
+    5.338
    ],
-   "triangles": 1628,
+   "triangles": 6500,
    "matieres": [
     "noir",
     "voile"
@@ -15458,23 +15719,23 @@
    "parent": null,
    "position": [
     5.17,
-    0.6055,
-    2.915
+    0.6084,
+    2.908
    ],
    "dimensions": [
-    1.48,
-    0.0671,
-    2.416
+    1.516,
+    0.0884,
+    2.43
    ],
    "boite": [
-    4.43,
-    0.5719,
-    2.915,
-    5.91,
-    0.639,
-    5.331
+    4.412,
+    0.5642,
+    2.908,
+    5.928,
+    0.6525,
+    5.338
    ],
-   "triangles": 1628,
+   "triangles": 4004,
    "matieres": [
     "noir",
     "voile"
@@ -15520,23 +15781,23 @@
    "parent": null,
    "position": [
     7.53,
-    0.6055,
-    2.915
+    0.604,
+    2.908
    ],
    "dimensions": [
-    1.42,
-    0.0671,
-    2.416
+    1.456,
+    0.0903,
+    2.43
    ],
    "boite": [
-    6.82,
-    0.5719,
-    2.915,
-    8.24,
-    0.639,
-    5.331
+    6.802,
+    0.5589,
+    2.908,
+    8.258,
+    0.6491,
+    5.338
    ],
-   "triangles": 828,
+   "triangles": 3380,
    "matieres": [
     "noir",
     "voile"
@@ -15813,26 +16074,29 @@
    "piece": "n1-salle-eau",
    "parent": "n1-salle-eau",
    "position": [
-    3.05,
-    4.69,
+    2.8472,
+    4.6623,
     3.75
    ],
    "dimensions": [
-    0.064,
-    0.0624,
-    0.165
+    0.5116,
+    0.0865,
+    0.1864
    ],
    "boite": [
-    3.018,
-    4.6588,
+    2.5914,
+    4.619,
     3.75,
-    3.082,
-    4.7212,
-    3.915
+    3.103,
+    4.7055,
+    3.9364
    ],
-   "triangles": 124,
+   "triangles": 912,
    "matieres": [
-    "ceram"
+    "blanc",
+    "ceram",
+    "chene",
+    "noir"
    ],
    "collision": [],
    "comportement": "statique",
@@ -15852,22 +16116,22 @@
    "position": [
     1.87,
     6.352,
-    2.92
+    2.902
    ],
    "dimensions": [
     0.56,
     0.296,
-    2.022
+    2.04
    ],
    "boite": [
     1.59,
     6.204,
-    2.92,
+    2.902,
     2.15,
     6.5,
     4.942
    ],
-   "triangles": 6146,
+   "triangles": 8222,
    "matieres": [
     "blanc",
     "bleu",
@@ -15877,6 +16141,7 @@
     "linblanc",
     "linocre",
     "linvert",
+    "osier",
     "teddy",
     "vert"
    ],
@@ -15936,12 +16201,12 @@
    "parent": null,
    "position": [
     1.94,
-    5.385,
+    5.3931,
     3.45
    ],
    "dimensions": [
     0.386,
-    0.09,
+    0.1062,
     1.17
    ],
    "boite": [
@@ -15949,7 +16214,7 @@
     5.34,
     3.45,
     2.133,
-    5.43,
+    5.4462,
     4.62
    ],
    "triangles": 0,
@@ -15989,12 +16254,12 @@
    "parent": "n1-seche-serviettes",
    "position": [
     1.94,
-    5.385,
+    5.3931,
     3.45
    ],
    "dimensions": [
     0.386,
-    0.09,
+    0.1062,
     1.17
    ],
    "boite": [
@@ -16002,10 +16267,10 @@
     5.34,
     3.45,
     2.133,
-    5.43,
+    5.4462,
     4.62
    ],
-   "triangles": 1124,
+   "triangles": 2120,
    "matieres": [
     "linblanc",
     "noir"
@@ -17181,17 +17446,17 @@
    "piece": "n1-suite",
    "parent": null,
    "position": [
-    2.005,
+    1.9966,
     4.395,
     3.65
    ],
    "dimensions": [
-    0.09,
+    0.1069,
     0.476,
     0.96
    ],
    "boite": [
-    1.96,
+    1.9431,
     4.157,
     3.65,
     2.05,
@@ -17234,24 +17499,24 @@
    "piece": "n1-suite",
    "parent": "n1-suite-seche-serviettes",
    "position": [
-    2.005,
+    1.9966,
     4.395,
     3.65
    ],
    "dimensions": [
-    0.09,
+    0.1069,
     0.476,
     0.96
    ],
    "boite": [
-    1.96,
+    1.9431,
     4.157,
     3.65,
     2.05,
     4.633,
     4.61
    ],
-   "triangles": 1084,
+   "triangles": 2080,
    "matieres": [
     "linvert",
     "noir"
@@ -17429,26 +17694,29 @@
    "piece": "n1-suite",
    "parent": "n1-suite-vasque",
    "position": [
-    1.57,
-    5.15,
+    1.7753,
+    5.1777,
     3.75
    ],
    "dimensions": [
-    0.064,
-    0.0624,
-    0.165
+    0.5166,
+    0.0865,
+    0.1864
    ],
    "boite": [
-    1.538,
-    5.1188,
+    1.517,
+    5.1345,
     3.75,
-    1.602,
-    5.1812,
-    3.915
+    2.0336,
+    5.221,
+    3.9364
    ],
-   "triangles": 124,
+   "triangles": 912,
    "matieres": [
-    "ceram"
+    "blanc",
+    "ceram",
+    "chene",
+    "noir"
    ],
    "collision": [],
    "comportement": "statique",
@@ -17668,40 +17936,39 @@
   },
   {
    "id": "n1-table-basse",
-   "nom": "Table basse 100 × 60, les deux poufs se rangent dessous",
+   "nom": "Table basse ovale 88 × 52, en chêne",
    "categorie": "mobilier",
    "niveau": "n1",
    "piece": "n1-sejour-cuisine",
    "parent": null,
    "position": [
-    5.26,
-    1.57,
-    2.912
+    5.3,
+    1.21,
+    2.9092
    ],
    "dimensions": [
-    0.6,
-    1.0,
-    0.433
+    0.88,
+    0.52,
+    0.3928
    ],
    "boite": [
-    4.96,
-    1.07,
-    2.912,
-    5.56,
-    2.07,
-    3.345
+    4.86,
+    0.95,
+    2.9092,
+    5.74,
+    1.47,
+    3.302
    ],
-   "triangles": 468,
+   "triangles": 2220,
    "matieres": [
-    "chene",
-    "noir"
+    "chene"
    ],
    "collision": [
     [
-     4.96,
-     1.07,
-     5.56,
-     2.07,
+     4.86,
+     0.95,
+     5.74,
+     1.47,
      2.9,
      3.35
     ]
@@ -17709,8 +17976,21 @@
    "comportement": "statique",
    "generation": {
     "fichier": "core/model/niveau_n1.py",
-    "appels": [],
-    "note": "Primitives (boîtes, tours, balayages) écrites directement dans le plan du niveau"
+    "appels": [
+     {
+      "fonction": "table_ovale",
+      "parametres": {
+       "zone": "A",
+       "cx": 5.3,
+       "cy": 1.21,
+       "L": 0.88,
+       "l": 0.52,
+       "z": 2.912,
+       "h": 0.39,
+       "m": "chene"
+      }
+     }
+    ]
    }
   },
   {
@@ -17722,17 +18002,17 @@
    "parent": null,
    "position": [
     8.2261,
-    1.904,
+    1.8826,
     2.8982
    ],
    "dimensions": [
     1.3478,
-    1.728,
+    1.7708,
     0.8218
    ],
    "boite": [
     7.5522,
-    1.04,
+    0.9972,
     2.8982,
     8.9,
     2.768,
@@ -17769,7 +18049,8 @@
        "z": 2.9,
        "rz": 1.5707963267948966,
        "m": "chene",
-       "pieds": "noir"
+       "pieds": "noir",
+       "chemin": "lin"
       }
      }
     ]
@@ -17929,6 +18210,43 @@
    }
   },
   {
+   "id": "n1-table-repas--chemin",
+   "nom": "Table de repas 170 × 85, trois chaises et un tabouret : chemin de table",
+   "categorie": "decoration",
+   "niveau": "n1",
+   "piece": "n1-sejour-cuisine",
+   "parent": "n1-table-repas",
+   "position": [
+    8.4752,
+    1.8782,
+    3.4574
+   ],
+   "dimensions": [
+    0.3732,
+    1.7619,
+    0.22
+   ],
+   "boite": [
+    8.2886,
+    0.9972,
+    3.4574,
+    8.6618,
+    2.7591,
+    3.6774
+   ],
+   "triangles": 6696,
+   "matieres": [
+    "lin"
+   ],
+   "collision": [],
+   "comportement": "statique",
+   "generation": {
+    "fichier": "core/model/niveau_n1.py",
+    "appels": [],
+    "note": "Primitives (boîtes, tours, balayages) écrites directement dans le plan du niveau"
+   }
+  },
+  {
    "id": "n1-table-repas--plateau",
    "nom": "Table de repas 170 × 85, trois chaises et un tabouret : plateau",
    "categorie": "mobilier",
@@ -18085,21 +18403,21 @@
    "piece": "n1-sejour-cuisine",
    "parent": null,
    "position": [
-    3.5015,
-    1.7,
+    5.36,
+    3.3985,
     4.19
    ],
    "dimensions": [
-    0.023,
     0.98,
+    0.023,
     0.66
    ],
    "boite": [
-    3.49,
-    1.21,
+    4.87,
+    3.387,
     4.19,
-    3.513,
-    2.19,
+    5.85,
+    3.41,
     4.85
    ],
    "triangles": 12,
@@ -18118,13 +18436,13 @@
        "zone": "A",
        "m": "art1",
        "c": [
-        3.49,
-        1.7,
+        5.36,
+        3.41,
         4.52
        ],
        "w": 0.98,
        "h": 0.66,
-       "face": "E"
+       "face": "S"
       }
      }
     ]
@@ -18138,26 +18456,26 @@
    "piece": "n1-sejour-cuisine",
    "parent": null,
    "position": [
-    5.265,
-    1.625,
+    5.17,
+    1.37,
     2.9
    ],
    "dimensions": [
-    1.63,
-    1.65,
+    2.1,
+    1.3,
     0.022
    ],
    "boite": [
-    4.45,
-    0.8,
+    4.12,
+    0.72,
     2.9,
-    6.08,
-    2.45,
+    6.22,
+    2.02,
     2.922
    ],
    "triangles": 5808,
    "matieres": [
-    "teddy"
+    "berbere"
    ],
    "collision": [],
    "comportement": "statique",
@@ -18168,11 +18486,11 @@
       "fonction": "rug",
       "parametres": {
        "zone": "A",
-       "m": "teddy",
-       "x0": 4.45,
-       "y0": 0.8,
-       "x1": 6.08,
-       "y1": 2.45,
+       "m": "berbere",
+       "x0": 4.12,
+       "y0": 0.72,
+       "x1": 6.22,
+       "y1": 2.02,
        "z": 2.9
       }
      }
@@ -18225,22 +18543,22 @@
    "piece": "n1-sejour-cuisine",
    "parent": null,
    "position": [
-    4.86,
-    3.3,
-    3.58
+    3.66,
+    2.38,
+    3.56
    ],
    "dimensions": [
-    0.0924,
-    0.0922,
-    0.1802
+    0.1129,
+    0.1126,
+    0.2203
    ],
    "boite": [
-    4.8138,
-    3.254,
-    3.58,
-    4.9062,
-    3.3461,
-    3.7602
+    3.6036,
+    2.3237,
+    3.56,
+    3.7165,
+    2.4364,
+    3.7803
    ],
    "triangles": 1853,
    "matieres": [
@@ -18261,12 +18579,12 @@
        "zone": "A",
        "name": "ceramic_vase_01",
        "loc": [
-        4.86,
-        3.3,
-        3.58
+        3.66,
+        2.38,
+        3.56
        ],
        "rz": 0,
-       "sc": 0.45,
+       "sc": 0.55,
        "ratio": null,
        "only": null,
        "drop": null,
@@ -18693,7 +19011,7 @@
     6.5,
     6.96
    ],
-   "triangles": 2860,
+   "triangles": 3024,
    "matieres": [
     "blanc",
     "inox",
@@ -18884,10 +19202,11 @@
     6.35,
     6.315
    ],
-   "triangles": 2440,
+   "triangles": 3286,
    "matieres": [
     "chene",
-    "linvert"
+    "linvert",
+    "osier"
    ],
    "collision": [
     [
@@ -18919,21 +19238,21 @@
    "parent": null,
    "position": [
     5.06,
-    0.7842,
+    0.7883,
     5.8
    ],
    "dimensions": [
     2.28,
-    0.4916,
-    0.8418
+    0.4834,
+    0.8542
    ],
    "boite": [
     3.92,
-    0.5384,
+    0.5466,
     5.8,
     6.2,
     1.03,
-    6.6418
+    6.6542
    ],
    "triangles": 0,
    "matieres": [],
@@ -18988,23 +19307,23 @@
    "parent": "n2-banquette",
    "position": [
     5.06,
-    0.7785,
-    6.1665
+    0.7816,
+    6.1684
    ],
    "dimensions": [
-    2.268,
-    0.4802,
-    0.4753
+    2.2746,
+    0.4698,
+    0.4858
    ],
    "boite": [
-    3.926,
-    0.5384,
-    6.1665,
-    6.194,
-    1.0186,
-    6.6418
+    3.9227,
+    0.5466,
+    6.1684,
+    6.1973,
+    1.0165,
+    6.6542
    ],
-   "triangles": 9600,
+   "triangles": 28832,
    "matieres": [
     "linocre"
    ],
@@ -19056,35 +19375,35 @@
   },
   {
    "id": "n2-bibliotheque",
-   "nom": "Bibliothèque, jeux et rangements",
+   "nom": "Meuble de l’écran : caissons, étagères, livres et jeux",
    "categorie": "mobilier",
    "niveau": "n2",
    "piece": "n2-salon",
    "parent": null,
    "position": [
     2.67,
-    4.216,
+    4.175,
     5.8
    ],
    "dimensions": [
     1.8,
-    0.288,
-    2.202
+    0.37,
+    2.2
    ],
    "boite": [
     1.77,
-    4.072,
+    3.99,
     5.8,
     3.57,
     4.36,
-    8.002
+    8.0
    ],
    "triangles": 0,
    "matieres": [],
    "collision": [
     [
      1.77,
-     4.08,
+     3.99,
      3.57,
      4.36,
      5.8,
@@ -19094,30 +19413,21 @@
    "comportement": "statique",
    "usage": {
     "rangement": true,
-    "rangement_m3": 1.11
+    "rangement_m3": 0.68
    },
    "generation": {
     "fichier": "core/model/niveau_n2.py",
     "appels": [
      {
-      "fonction": "bibliotheque",
+      "fonction": "meuble_tele",
       "parametres": {
        "zone": "B",
        "z": 5.8,
        "L": 1.8,
-       "prof": 0.28,
        "H": 2.2,
-       "colonnes": 4,
-       "niveaux": [
-        0.42,
-        0.8,
-        1.18,
-        1.56,
-        1.94
-       ],
+       "niche": 1.2,
        "m": "chene",
-       "bas": true,
-       "graine": 7
+       "graine": 5
       },
       "repere": {
        "quarts_de_tour": 0,
@@ -19131,41 +19441,73 @@
    }
   },
   {
+   "id": "n2-bibliotheque--caissons",
+   "nom": "Meuble de l’écran : caissons, étagères, livres et jeux : caissons bas",
+   "categorie": "mobilier",
+   "niveau": "n2",
+   "piece": "n2-salon",
+   "parent": "n2-bibliotheque",
+   "position": [
+    2.67,
+    4.175,
+    5.8
+   ],
+   "dimensions": [
+    1.8,
+    0.37,
+    0.43
+   ],
+   "boite": [
+    1.77,
+    3.99,
+    5.8,
+    3.57,
+    4.36,
+    6.23
+   ],
+   "triangles": 54,
+   "matieres": [
+    "chene",
+    "joint"
+   ],
+   "collision": [],
+   "comportement": "statique",
+   "generation": {
+    "fichier": "core/model/niveau_n2.py",
+    "appels": [],
+    "note": "Primitives (boîtes, tours, balayages) écrites directement dans le plan du niveau"
+   }
+  },
+  {
    "id": "n2-bibliotheque--livres",
-   "nom": "Bibliothèque, jeux et rangements : livres et objets",
+   "nom": "Meuble de l’écran : caissons, étagères, livres et jeux : livres et objets",
    "categorie": "decoration",
    "niveau": "n2",
    "piece": "n2-salon",
    "parent": "n2-bibliotheque",
    "position": [
-    2.6228,
-    4.22,
-    6.242
+    2.655,
+    4.225,
+    6.23
    ],
    "dimensions": [
-    1.6457,
-    0.22,
-    1.3984
+    1.702,
+    0.21,
+    1.473
    ],
    "boite": [
-    1.8,
-    4.11,
-    6.242,
-    3.4457,
+    1.804,
+    4.12,
+    6.23,
+    3.506,
     4.33,
-    7.6404
+    7.703
    ],
-   "triangles": 1656,
+   "triangles": 4536,
    "matieres": [
-    "bleu",
-    "ceram",
-    "jaune",
-    "joint",
-    "laque",
-    "laquev",
-    "linblanc",
-    "linocre",
-    "rouge"
+    "pages",
+    "reliures",
+    "teddy"
    ],
    "collision": [],
    "comportement": "statique",
@@ -19177,33 +19519,33 @@
   },
   {
    "id": "n2-bibliotheque--structure",
-   "nom": "Bibliothèque, jeux et rangements : structure",
+   "nom": "Meuble de l’écran : caissons, étagères, livres et jeux : montants et étagères",
    "categorie": "mobilier",
    "niveau": "n2",
    "piece": "n2-salon",
    "parent": "n2-bibliotheque",
    "position": [
     2.67,
-    4.216,
-    5.8
+    4.22,
+    6.23
    ],
    "dimensions": [
     1.8,
-    0.288,
-    2.202
+    0.28,
+    1.77
    ],
    "boite": [
     1.77,
-    4.072,
-    5.8,
+    4.08,
+    6.23,
     3.57,
     4.36,
-    8.002
+    8.0
    ],
-   "triangles": 158,
+   "triangles": 94,
    "matieres": [
     "chene",
-    "joint"
+    "chenefonce"
    ],
    "collision": [],
    "comportement": "statique",
@@ -19221,8 +19563,8 @@
    "piece": "n2-salon",
    "parent": null,
    "position": [
-    2.3862,
-    2.4376,
+    2.3662,
+    2.3776,
     6.155
    ],
    "dimensions": [
@@ -19231,11 +19573,11 @@
     0.0753
    ],
    "boite": [
-    2.2619,
-    2.3158,
+    2.2419,
+    2.2558,
     6.155,
-    2.5104,
-    2.5595,
+    2.4904,
+    2.4995,
     6.2303
    ],
    "triangles": 3106,
@@ -19257,8 +19599,8 @@
        "zone": "B",
        "name": "wooden_bowl_01",
        "loc": [
+        2.36,
         2.38,
-        2.44,
         6.154999999999999
        ],
        "rz": 1.1,
@@ -19534,105 +19876,30 @@
   },
   {
    "id": "n2-canape",
-   "nom": "Grand canapé convertible",
+   "nom": "Canapé d’angle, aile principale convertible : quatre places face à l’écran",
    "categorie": "mobilier",
    "niveau": "n2",
    "piece": "n2-salon",
    "parent": null,
    "position": [
-    1.04,
-    1.9645,
-    5.7973
+    1.95,
+    1.0141,
+    5.7977
    ],
    "dimensions": [
-    0.94,
-    2.729,
-    0.9128
+    2.76,
+    0.8918,
+    0.9256
    ],
    "boite": [
     0.57,
-    0.6,
-    5.7973,
-    1.51,
-    3.329,
-    6.71
-   ],
-   "triangles": 27200,
-   "matieres": [
-    "chene",
-    "sofa2",
-    "tartan",
-    "teddy"
-   ],
-   "rotation_z_deg": 90.0,
-   "collision": [
-    [
-     0.55,
-     0.6,
-     1.5,
-     3.3,
-     5.8,
-     6.65
-    ]
-   ],
-   "comportement": "statique",
-   "usage": {
-    "places_salon": 4,
-    "couchages": 2,
-    "permanent": false,
-    "literie": "convertible 140 × 190"
-   },
-   "generation": {
-    "fichier": "core/model/niveau_n2.py",
-    "appels": [
-     {
-      "fonction": "sofa",
-      "parametres": {
-       "zone": "B",
-       "x": 1.04,
-       "y": 1.95,
-       "z": 5.8,
-       "rz": 1.5707963267948966,
-       "L": 2.7,
-       "m": "sofa2",
-       "cush": [
-        "tartan",
-        "teddy"
-       ],
-       "depth": 0.94,
-       "n": 4,
-       "bras": 0.12
-      }
-     }
-    ]
-   }
-  },
-  {
-   "id": "n2-canape-2",
-   "nom": "Canapé sous la fenêtre",
-   "categorie": "mobilier",
-   "niveau": "n2",
-   "piece": "n2-salon",
-   "parent": null,
-   "position": [
-    2.4805,
-    1.02,
-    5.7973
-   ],
-   "dimensions": [
-    1.969,
-    0.88,
-    0.9128
-   ],
-   "boite": [
-    1.496,
-    0.58,
-    5.7973,
-    3.465,
+    0.5682,
+    5.7977,
+    3.33,
     1.46,
-    6.71
+    6.7233
    ],
-   "triangles": 22496,
+   "triangles": 54424,
    "matieres": [
     "chene",
     "linocre",
@@ -19643,10 +19910,114 @@
    "rotation_z_deg": 180.0,
    "collision": [
     [
-     1.52,
+     0.57,
      0.55,
-     3.47,
-     1.48,
+     3.33,
+     1.46,
+     5.8,
+     6.65
+    ]
+   ],
+   "comportement": "statique",
+   "usage": {
+    "places_salon": 4,
+    "couchages": 2,
+    "permanent": false,
+    "literie": "convertible 140 × 200"
+   },
+   "generation": {
+    "fichier": "core/model/niveau_n2.py",
+    "appels": [
+     {
+      "fonction": "sofa",
+      "parametres": {
+       "zone": "B",
+       "x": 1.95,
+       "y": 1.01,
+       "z": 5.8,
+       "rz": 3.141592653589793,
+       "L": 2.76,
+       "m": "sofa2",
+       "cush": [
+        [
+         "tartan",
+         -0.98,
+         0.47,
+         0.06
+        ],
+        [
+         "linocre",
+         0.02,
+         0.45,
+         -0.08
+        ],
+        [
+         "teddy",
+         0.62,
+         0.46,
+         0.07
+        ]
+       ],
+       "depth": 0.88,
+       "places": [
+        0.6,
+        0.6,
+        0.6,
+        0.7
+       ],
+       "bras": [
+        0.12,
+        0
+       ],
+       "dos": 0.14,
+       "angle": "d",
+       "h": 0.45,
+       "plaid": null
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "n2-canape-2",
+   "nom": "Canapé d’angle, aile du mur ouest",
+   "categorie": "mobilier",
+   "niveau": "n2",
+   "piece": "n2-salon",
+   "parent": null,
+   "position": [
+    1.0141,
+    2.4036,
+    5.7977
+   ],
+   "dimensions": [
+    0.8918,
+    1.9272,
+    0.9227
+   ],
+   "boite": [
+    0.5682,
+    1.44,
+    5.7977,
+    1.46,
+    3.3672,
+    6.7205
+   ],
+   "triangles": 42428,
+   "matieres": [
+    "chene",
+    "linvert",
+    "sofa2",
+    "tartan",
+    "teddy"
+   ],
+   "rotation_z_deg": 90.0,
+   "collision": [
+    [
+     0.55,
+     1.45,
+     1.46,
+     3.33,
      5.8,
      6.65
     ]
@@ -19662,19 +20033,47 @@
       "fonction": "sofa",
       "parametres": {
        "zone": "B",
-       "x": 2.495,
-       "y": 1.02,
+       "x": 1.01,
+       "y": 2.3875,
        "z": 5.8,
-       "rz": 3.141592653589793,
-       "L": 1.94,
+       "rz": 1.5707963267948966,
+       "L": 1.875,
        "m": "sofa2",
        "cush": [
-        "teddy",
-        "linocre"
+        [
+         "teddy",
+         -0.55,
+         0.45,
+         0.05
+        ],
+        [
+         "linvert",
+         0.42,
+         0.46,
+         -0.08
+        ]
        ],
        "depth": 0.88,
-       "n": 3,
-       "bras": 0.14
+       "places": 3,
+       "bras": [
+        0,
+        0.12
+       ],
+       "dos": 0.14,
+       "angle": "",
+       "h": 0.45,
+       "plaid": [
+        "tartan",
+        [
+         0.46,
+         1.25
+        ],
+        [
+         0.7,
+         -0.1,
+         -1.5707963267948966
+        ]
+       ]
       }
      }
     ]
@@ -19705,7 +20104,7 @@
     5.17,
     7.822
    ],
-   "triangles": 3326,
+   "triangles": 4748,
    "matieres": [
     "blanc",
     "bleu",
@@ -19713,6 +20112,7 @@
     "lin",
     "linvert",
     "noir",
+    "osier",
     "rouge",
     "teddy",
     "vert"
@@ -21027,27 +21427,28 @@
    "piece": "n2-sejour-cuisine",
    "parent": "n2-cuisine",
    "position": [
-    8.8355,
+    8.817,
     1.95,
     5.9072
    ],
    "dimensions": [
-    0.069,
+    0.106,
     0.7956,
     0.7526
    ],
    "boite": [
-    8.801,
+    8.764,
     1.5522,
     5.9072,
     8.87,
     2.3478,
     6.6598
    ],
-   "triangles": 196,
+   "triangles": 1960,
    "matieres": [
     "inox",
     "laque",
+    "linblanc",
     "noir",
     "signal",
     "verrenoir"
@@ -21527,28 +21928,28 @@
   },
   {
    "id": "n2-ecran",
-   "nom": "Écran",
+   "nom": "Écran de 125 cm, face au canapé",
    "categorie": "equipement",
    "niveau": "n2",
    "piece": "n2-salon",
    "parent": null,
    "position": [
-    3.5635,
-    3.705,
-    6.66
+    2.67,
+    4.3285,
+    6.52
    ],
    "dimensions": [
+    1.1,
     0.037,
-    1.11,
-    0.6444
+    0.6388
    ],
    "boite": [
-    3.545,
-    3.15,
-    6.66,
-    3.582,
-    4.26,
-    7.3044
+    2.12,
+    4.31,
+    6.52,
+    3.22,
+    4.347,
+    7.1588
    ],
    "triangles": 316,
    "matieres": [
@@ -21563,16 +21964,16 @@
       "fonction": "ecran",
       "parametres": {
        "zone": "B",
-       "x": 0.655,
-       "z": 6.66,
-       "w": 1.11,
+       "x": 0.9,
+       "z": 6.52,
+       "w": 1.1,
        "y": 0.0
       },
       "repere": {
-       "quarts_de_tour": 3,
+       "quarts_de_tour": 0,
        "origine": [
-        3.59,
-        4.36
+        1.77,
+        4.355
        ]
       }
      }
@@ -22655,13 +23056,16 @@
     3.501,
     8.2203
    ],
-   "triangles": 23167,
+   "triangles": 26591,
    "matieres": [
     "blanc",
     "ceram",
     "chene",
+    "chenefonce",
     "inox",
+    "laquev",
     "noir",
+    "ocre",
     "ph:ceramic_vase_01:ceramic_vase_01",
     "ph:food_pears_asian_01:food_pears_asian_01",
     "ph:potted_plant_04:potted_plant_04",
@@ -23149,8 +23553,8 @@
    ],
    "triangles": 21144,
    "matieres": [
-    "ph:potted_plant_01:potted_plant_01_leaves",
-    "ph:potted_plant_01:potted_plant_01_pot"
+    "ph:potted_plant_01:potted_plant_01_leaves.001",
+    "ph:potted_plant_01:potted_plant_01_pot.001"
    ],
    "rotation_z_deg": 63.03,
    "collision": [
@@ -23849,48 +24253,48 @@
   },
   {
    "id": "n2-pouf",
-   "nom": "Poufs, rangés sous l’écran",
+   "nom": "Deux poufs, contre la cloison de l’escalier",
    "categorie": "mobilier",
    "niveau": "n2",
    "piece": "n2-salon",
    "parent": null,
    "position": [
-    3.31,
-    3.6625,
-    5.79
+    3.355,
+    3.5101,
+    5.806
    ],
    "dimensions": [
-    0.45,
-    0.959,
-    0.44
+    0.4434,
+    0.8936,
+    0.4
    ],
    "boite": [
-    3.085,
-    3.183,
-    5.79,
-    3.535,
-    4.142,
-    6.23
+    3.1333,
+    3.0633,
+    5.806,
+    3.5767,
+    3.9569,
+    6.206
    ],
-   "triangles": 2400,
+   "triangles": 2808,
    "matieres": [
     "linocre",
     "linvert"
    ],
    "collision": [
     [
-     3.085,
-     3.195,
-     3.535,
-     3.645,
+     3.166,
+     3.096,
+     3.544,
+     3.474,
      5.8,
      6.2
     ],
     [
-     3.11,
-     3.71,
-     3.53,
-     4.13,
+     3.189,
+     3.574,
+     3.541,
+     3.926,
      5.8,
      6.18
     ]
@@ -23906,8 +24310,8 @@
       "fonction": "pouf",
       "parametres": {
        "zone": "B",
-       "x": 3.31,
-       "y": 3.42,
+       "x": 3.355,
+       "y": 3.285,
        "z": 5.8,
        "l": 0.45,
        "m": "linocre",
@@ -23918,8 +24322,8 @@
       "fonction": "pouf",
       "parametres": {
        "zone": "B",
-       "x": 3.32,
-       "y": 3.92,
+       "x": 3.365,
+       "y": 3.75,
        "z": 5.8,
        "l": 0.42,
        "m": "linvert",
@@ -24352,26 +24756,29 @@
    "piece": "n2-salle-bain",
    "parent": "n2-salle-bain",
    "position": [
-    3.5,
-    4.55,
+    3.2422,
+    4.5223,
     6.65
    ],
    "dimensions": [
-    0.064,
-    0.0624,
-    0.165
+    0.6216,
+    0.0865,
+    0.1864
    ],
    "boite": [
-    3.468,
-    4.5188,
+    2.9314,
+    4.479,
     6.65,
-    3.532,
-    4.5812,
-    6.815
+    3.553,
+    4.5655,
+    6.8364
    ],
-   "triangles": 124,
+   "triangles": 912,
    "matieres": [
-    "ceram"
+    "blanc",
+    "ceram",
+    "chene",
+    "noir"
    ],
    "collision": [],
    "comportement": "statique",
@@ -24389,12 +24796,12 @@
    "piece": "n2-salle-bain",
    "parent": null,
    "position": [
-    1.935,
+    1.9432,
     4.8,
     6.35
    ],
    "dimensions": [
-    0.09,
+    0.1064,
     0.526,
     1.275
    ],
@@ -24402,7 +24809,7 @@
     1.89,
     4.537,
     6.35,
-    1.98,
+    1.9964,
     5.063,
     7.625
    ],
@@ -24442,12 +24849,12 @@
    "piece": "n2-salle-bain",
    "parent": "n2-seche-serviettes",
    "position": [
-    1.935,
+    1.9432,
     4.8,
     6.35
    ],
    "dimensions": [
-    0.09,
+    0.1064,
     0.526,
     1.275
    ],
@@ -24455,14 +24862,51 @@
     1.89,
     4.537,
     6.35,
-    1.98,
+    1.9964,
     5.063,
     7.625
    ],
-   "triangles": 1144,
+   "triangles": 2140,
    "matieres": [
     "linblanc",
     "noir"
+   ],
+   "collision": [],
+   "comportement": "statique",
+   "generation": {
+    "fichier": "core/model/niveau_n2.py",
+    "appels": [],
+    "note": "Primitives (boîtes, tours, balayages) écrites directement dans le plan du niveau"
+   }
+  },
+  {
+   "id": "n2-seuil-claire-voie",
+   "nom": "Seuil en chêne au pied de la claire-voie de l’escalier",
+   "categorie": "sol",
+   "niveau": "n2",
+   "piece": "n2-cage-escalier",
+   "parent": null,
+   "position": [
+    6.2275,
+    3.0415,
+    5.796
+   ],
+   "dimensions": [
+    1.455,
+    0.117,
+    0.014
+   ],
+   "boite": [
+    5.5,
+    2.983,
+    5.796,
+    6.955,
+    3.1,
+    5.81
+   ],
+   "triangles": 252,
+   "matieres": [
+    "chene"
    ],
    "collision": [],
    "comportement": "statique",
@@ -25502,8 +25946,8 @@
    "piece": "n2-salon",
    "parent": null,
    "position": [
-    2.33,
-    2.33,
+    2.31,
+    2.27,
     5.82
    ],
    "dimensions": [
@@ -25512,11 +25956,11 @@
     0.3339
    ],
    "boite": [
-    1.8974,
-    1.8974,
+    1.8774,
+    1.8374,
     5.82,
-    2.7626,
-    2.7626,
+    2.7426,
+    2.7026,
     6.1539
    ],
    "triangles": 4044,
@@ -25526,10 +25970,10 @@
    "rotation_z_deg": 17.19,
    "collision": [
     [
-     1.93,
-     1.93,
-     2.73,
-     2.73,
+     2.02,
+     1.98,
+     2.6,
+     2.56,
      5.8,
      6.3
     ]
@@ -25547,8 +25991,8 @@
        "zone": "B",
        "name": "coffee_table_round_01",
        "loc": [
-        2.33,
-        2.33,
+        2.31,
+        2.27,
         5.819999999999999
        ],
        "rz": 0.3,
@@ -25570,17 +26014,17 @@
    "piece": "n2-sejour-cuisine",
    "parent": null,
    "position": [
-    5.259,
+    5.2367,
     1.6739,
     5.7981
    ],
    "dimensions": [
-    2.498,
+    2.5425,
     1.3478,
     0.8219
    ],
    "boite": [
-    4.01,
+    3.9655,
     1.0,
     5.7981,
     6.508,
@@ -25618,7 +26062,8 @@
        "z": 5.8,
        "rz": 0.0,
        "m": "chene",
-       "pieds": "noir"
+       "pieds": "noir",
+       "chemin": "lin"
       }
      }
     ]
@@ -25826,6 +26271,43 @@
       }
      }
     ]
+   }
+  },
+  {
+   "id": "n2-table-repas--chemin",
+   "nom": "Table de repas 210 × 90, quatre chaises et un tabouret : chemin de table",
+   "categorie": "decoration",
+   "niveau": "n2",
+   "piece": "n2-sejour-cuisine",
+   "parent": "n2-table-repas",
+   "position": [
+    5.0572,
+    1.4499,
+    6.3562
+   ],
+   "dimensions": [
+    2.1834,
+    0.3725,
+    0.2224
+   ],
+   "boite": [
+    3.9655,
+    1.2637,
+    6.3562,
+    6.1489,
+    1.6362,
+    6.5785
+   ],
+   "triangles": 7988,
+   "matieres": [
+    "lin"
+   ],
+   "collision": [],
+   "comportement": "statique",
+   "generation": {
+    "fichier": "core/model/niveau_n2.py",
+    "appels": [],
+    "note": "Primitives (boîtes, tours, balayages) écrites directement dans le plan du niveau"
    }
   },
   {
@@ -26039,7 +26521,7 @@
    "parent": null,
    "position": [
     0.5615,
-    1.95,
+    2.39,
     7.03
    ],
    "dimensions": [
@@ -26049,10 +26531,10 @@
    ],
    "boite": [
     0.55,
-    1.375,
+    1.815,
     7.03,
     0.573,
-    2.525,
+    2.965,
     7.81
    ],
    "triangles": 12,
@@ -26072,7 +26554,7 @@
        "m": "art1",
        "c": [
         0.55,
-        1.95,
+        2.39,
         7.42
        ],
        "w": 1.15,
@@ -26128,26 +26610,26 @@
    "piece": "n2-salon",
    "parent": null,
    "position": [
-    2.42,
-    2.37,
+    2.33,
+    2.23,
     5.8
    ],
    "dimensions": [
-    2.0,
-    1.98,
+    2.1,
+    1.9,
     0.022
    ],
    "boite": [
-    1.42,
-    1.38,
+    1.28,
+    1.28,
     5.8,
-    3.42,
-    3.36,
+    3.38,
+    3.18,
     5.822
    ],
    "triangles": 5808,
    "matieres": [
-    "teddy"
+    "berbere"
    ],
    "collision": [],
    "comportement": "statique",
@@ -26158,11 +26640,11 @@
       "fonction": "rug",
       "parametres": {
        "zone": "B",
-       "m": "teddy",
-       "x0": 1.42,
-       "y0": 1.38,
-       "x1": 3.42,
-       "y1": 3.36,
+       "m": "berbere",
+       "x0": 1.28,
+       "y0": 1.28,
+       "x1": 3.38,
+       "y1": 3.18,
        "z": 5.8
       }
      }
@@ -26254,7 +26736,7 @@
    "position": [
     5.06,
     1.42,
-    6.55
+    6.557
    ],
    "dimensions": [
     0.1748,
@@ -26264,10 +26746,10 @@
    "boite": [
     4.9726,
     1.3325,
-    6.55,
+    6.557,
     5.1474,
     1.5074,
-    6.7973
+    6.8043
    ],
    "triangles": 5564,
    "matieres": [
@@ -26290,7 +26772,7 @@
        "loc": [
         5.06,
         1.42,
-        6.55
+        6.5569999999999995
        ],
        "rz": 0,
        "sc": 0.8,
@@ -30755,8 +31237,8 @@
    "piece": "rdc-technique",
    "parent": null,
    "position": [
-    2.4,
-    5.2,
+    2.6,
+    4.68,
     2.605
    ],
    "dimensions": [
@@ -30765,11 +31247,11 @@
     0.045
    ],
    "boite": [
-    1.7,
-    5.15,
+    1.9,
+    4.63,
     2.605,
-    3.1,
-    5.25,
+    3.3,
+    4.73,
     2.65
    ],
    "triangles": 20,
@@ -30785,8 +31267,8 @@
      {
       "fonction": "reglette",
       "parametres": {
-       "x": 2.4,
-       "y": 5.2,
+       "x": 2.6,
+       "y": 4.68,
        "L": 1.4,
        "p": 34,
        "z": 2.65,

@@ -5,7 +5,7 @@ PV=RACINE+'/.cache/pv/';os.makedirs(PV,exist_ok=True)
 sel=sys.argv[1] if len(sys.argv)>1 else 'GABC'
 n=0;fs=[]
 for z in sel.replace('X','').replace('P',''):
-    for i,(nm,p,q) in enumerate(VIEWS[z]):
+    for i,(nm,p,q,_) in enumerate(VIEWS[z]):
         if len(sys.argv)>2 and i>int(sys.argv[2]): continue
         t=time.time();f=f'{PV}{z}{i}.jpg';shot(f,(p[0],p[1],ZH[z]+p[2]+1.62),(q[0],q[1],ZH[z]+q[2]),82,40,(720,460));print(nm,round(time.time()-t));fs.append(f)
 if 'X' in sel:

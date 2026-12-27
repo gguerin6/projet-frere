@@ -47,7 +47,7 @@ mat('linocre','rough_linen',.28,tint=True,col='#96694c',rough=.95)
 mat('voile','rough_linen',.35,tint=True,col='#f3f0ea',rough=.95,kind='voile')
 mat('sofa','poly_wool_herringbone',.35,tint=True,col='#b3a894',rough=.95)
 mat('sofa2','poly_wool_herringbone',.35,tint=True,col='#77756f',rough=.95)
-mat('teddy','curly_teddy_natural',.45,col='#f3ece2',rough=1,ns=1.3)
+mat('teddy','curly_teddy_natural',.45,tint=True,col='#d9cfbd',rough=1,ns=1.3)
 mat('tartan','wool_boucle',.55,rough=1)
 mat('bardage','weathered_brown_planks',2.2,col='#ffd2a8',rough=.8,grain='u',gain=1.5)
 mat('volet','weathered_brown_planks',1.6,col='#d8a883',rough=.7,grain='u')
@@ -61,6 +61,7 @@ mat('lampe',col='#ffd9a6',emit=3.2,rough=1)
 mat('feu',col='#ff7a22',emit=5,rough=1)
 mat('ecran',col='#0b0c0e',rough=.12)
 for i in range(1,4): mat(f'art{i}',tex=f'art{i}',rough=.8,nor='none')
+mat('reliures','projet_reliures',1.0,rough=.62,nor='none'); mat('pages',col='#e6dfcf',rough=.95); mat('couverture','projet_couverture',1.0,rough=.35,nor='none'); mat('cafe',col='#2a1509',rough=.08); mat('berbere','projet_berbere',.90,rough=1,ns=1.3); mat('osier','projet_osier',.20,rough=.75,ns=1.2)  # textures dessinées par assets/textures/genere_objets.py
 mat('bleu',col='#2f4a63',rough=.4); mat('rouge',col='#a53a2c',rough=.35)
 # matières ajoutées en 2026-12 : équipements, local à skis, garages, abords
 mat('inox',col='#b4b7ba',rough=.32,metal=1); mat('jaune',col='#d9a441',rough=.4); mat('vert',col='#3f6b52',rough=.4)
@@ -226,6 +227,7 @@ def cubegrid(n):
                     fs.append(q if s>0 else q[::-1])
     return np.array(list(vs)),fs
 CG={}
+TAPIS=[] # tapis posés : (zone, matière, x0, y0, x1, y1, dessus)
 def soft(zone,m,c,size,r=.05,bulge=0,n=8,rz=0,rx=0,ry=0,sag=0):
     if n not in CG: CG[n]=cubegrid(n)
     p,fs=CG[n];p=p.copy();h=np.array(size)/2
@@ -251,11 +253,26 @@ def pillow(zone,m,c,w,h,t,rz=0,rx=0,ry=0,n=14):
             for i in range(n):
                 f=[o+j*N+i,o+j*N+i+1,o+j*N+N+i+1,o+j*N+N+i];fs.append(f if s>0 else f[::-1])
     add(zone,m,xf(vs,c,rz,rx,ry),fs)
+TISSUS={}
+def gonfle(zone,m,forme,c,size,rz=0,rx=0,ry=0,mou=1.,ganse=None,k=None):
+    """coussin simulé (assets/tissus.npz, écrit par pipeline/tissus.py) ramené à la taille voulue (largeur, profondeur, épaisseur).
+    mou : 0 = boîte nette, 1 = tout gonflé ; ganse = matière du passepoil ; k = variante, sinon une différente à chaque appel"""
+    if not TISSUS: TISSUS.update(np.load(D+'tissus.npz'));TISSUS['n']={}
+    N=TISSUS['n'];i=N[forme]=N.get(forme,-1)+1;nb=sum(q.startswith(forme) and q.endswith('.v') for q in TISSUS)
+    q=f'{forme}{(i if k is None else k)%nb}';R=np.asarray(TISSUS[q+'.r'],float);W_=R*(1-mou)+np.asarray(TISSUS[q+'.v'],float)*mou;Fc=TISSUS[q+'.f']
+    if i//nb%2: W_=W_*(-1,1,1);R=R*(-1,1,1);Fc=Fc[:,::-1]
+    e=np.array(size)/np.ptp(W_,axis=0);W_=(W_-(W_.max(0)+W_.min(0))/2)*e;R=R*(size[0]/np.ptp(R[:,0]),size[1]/np.ptp(R[:,1]),e[2])
+    # fil du tissu : mis à plat sur la pièce non gonflée, décalé d'un coussin à l'autre
+    s=MAT[m]['scale'];P=R[Fc];n=np.abs(np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]));a=np.argmax(n,1);ax=np.array([(1,2),(0,2),(0,1)])[a];I=np.arange(len(P))[:,None]
+    uv=np.stack([P[I,np.arange(4),ax[:,:1]],P[I,np.arange(4),ax[:,1:]]],2)/s+(i*.37%1,i*.61%1)
+    vs=xf(W_,c,rz,rx,ry);add(zone,m,vs,[tuple(int(v) for v in g) for g in Fc],[tuple(p) for p in uv.reshape(-1,2)],ang=75)
+    if ganse:
+        for g in TISSUS[q+'.g']: P=vs[g];sweep(zone,ganse,[tuple(p) for p in P]+[tuple(P[0])],.0036,4,False)
 def sweep(zone,m,pts,r,seg=10,close=True):
     pts=[V(p) for p in pts];R=r if hasattr(r,'__len__') else [r]*len(pts);vs=[];fs=[]
-    up=None
+    up=None;rond=close and len(pts)>3 and (pts[0]-pts[-1]).length<1e-5 # anneau : les deux bouts partagent la même section (les coutures des coussins, close=False, gardent leur tracé)
     for i,p in enumerate(pts):
-        t=((pts[i]-pts[i-1]).normalized() if i else V())+((pts[i+1]-pts[i]).normalized() if i<len(pts)-1 else V())
+        t=((pts[i]-pts[i-1]).normalized() if i else (pts[-1]-pts[-2]).normalized() if rond else V())+((pts[i+1]-pts[i]).normalized() if i<len(pts)-1 else (pts[1]-pts[0]).normalized() if rond else V())
         t.normalize()
         if up is None:
             a=V((0,0,1)) if abs(t.z)<.9 else V((1,0,0)); up=(a-t*a.dot(t)).normalized()

@@ -128,7 +128,16 @@ def generer():
     for c in I['surfaces_complementaires']: prat.append(dict(objet=c['objet'],niveau=niveau(c['objet']),rect=c['rect'][:4],z=c['rect'][4],type='plat',complement=True,note=c['note']))
     obst=[dict(objet=t,niveau=niveau(t),boite=r4(s),classe=G['OBJ'][t]['categorie']) for s,t in zip(G['solids'],G['solids_ob']) if not isinstance(s,dict)]+[dict(objet=c['objet'],niveau=niveau(c['objet']),boite=c['boite'],classe=G['OBJ'][c['objet']]['categorie'],complement=True) for c in I['collisions_complementaires'] if not c.get('porte')]
     prt=[dict(objet=d['objet'],interaction=d['id'],boite=d['boite_fermee'],etat_par_defaut=d['etat_par_defaut']) for d in inter if not(d.get('liee_a') and d['objet'].endswith('vantail-2'))]
-    pts=[dict(id=f"vue-{next(k for k,v in NIV.items() if v==z)}-{j+1}",nom=v[0],niveau=next(k for k,w in NIV.items() if w==z),position=r4([v[1][0],v[1][1],G['ZH'][z]+v[1][2]]),regarde=r4([v[2][0],v[2][1],G['ZH'][z]+v[2][2]])) for z,L in G['VIEWS'].items() for j,v in enumerate(L)]
+    def libre(p):
+        """place libre (rayon 20 cm) la plus proche dans la même pièce : l'appareil photo peut être posé au-dessus d'un meuble, pas un visiteur"""
+        q=[b for b in(o['boite'] for o in obst) if b[4]<p[2]+1.5 and b[5]>p[2]+.36];S=[r for r in G['ROOMS'] if r[2]<=p[0]<=r[4] and r[3]<=p[1]<=r[5] and r[7]<=p[2]+.1<=r[8]]
+        ok=lambda x,y:not any(x+.2>b[0] and x-.2<b[2] and y+.2>b[1] and y-.2<b[3] for b in q)
+        for k in range(34):
+            for a in range(32 if k else 1):
+                x,y=p[0]+.03*k*math.cos(a*math.pi/16),p[1]+.03*k*math.sin(a*math.pi/16)
+                if(not S or any(r[2]<=x<=r[4] and r[3]<=y<=r[5] for r in S)) and ok(x,y): return[x,y,p[2]]
+        return p
+    pts=[dict(id=f"vue-{next(k for k,v in NIV.items() if v==z)}-{j+1}",nom=v[0],niveau=next(k for k,w in NIV.items() if w==z),position=r4(libre([v[1][0],v[1][1],G['ZH'][z]+v[1][2]])),prise_de_vue=dict(position=r4([v[1][0],v[1][1],G['ZH'][z]+v[1][2]]),oeil=v[3]['oeil'],champ_vertical_deg=v[3]['champ'],decentrement_vertical=v[3]['bas']),regarde=r4([v[2][0],v[2][1],G['ZH'][z]+v[2][2]])) for z,L in G['VIEWS'].items() for j,v in enumerate(L)]
     W('navigation',dict(agent_origine=dict(rayon=.20,hauteur_yeux=1.62,hauteur_testee=1.5,marche_franchissable=.36,note='Réglages de l’artefact, à remplacer par ceux du personnage du village'),surfaces=prat,obstacles=obst,portes=prt,hauteur_libre=dict(rdc=2.65,n1=2.65,n2=2.67,combles=sous_toit(G)+' ; debout (1,75 m) pour x entre '+' et '.join(f"{5+q*(G['ridge']-G['ZH']['C']-1.75)/G['sl']:.2f}".replace('.',',') for q in(-1,1)),garages=B['garages']['plafond']),points_apparition=pts,liaisons=I['liaisons_internes'],zones_inaccessibles=['volume derrière les pieds-droits des combles (x < 0,95 et x > 9,05)','niche de la pompe à chaleur','bûcher et cour nord-ouest','bâtiments voisins']),'Surfaces praticables, obstacles (boîtes [x0,y0,x1,y1,z0,z1]), portes et points de vue')
     W('entrees',dict(entrees=I['entrees'],liaisons=I['liaisons_internes']),'Entrées et sorties')
     W('ancres',dict(ancres=ancres(B)+entrees_ancres(I)),'Points d’ancrage. orientation = normale sortante. connu=false : point proposé pour faciliter l’intégration')
@@ -141,7 +150,7 @@ def generer():
     cou={}
     cats={}
     for o in objs: cats.setdefault((o['niveau'],o['categorie'] if not o['parent'] else next(x['categorie'] for x in objs if x['id']==o['parent']) ),[]).append(o['id'])
-    for k,c in I['couches'].items(): cou[k]=dict(description=c.get('description'),noeuds=sorted(f'{n}_{a}' for n,a in cats if a in c['categories'] and n in c.get('niveaux',list(NIV))))
+    for k,c in I['couches'].items(): cou[k]=dict(description=c.get('description'),visible_par_defaut=k not in I['profils']['maison_complete']['masquer'],noeuds=sorted(f'{n}_{a}' for n,a in cats if a in c['categories'] and n in c.get('niveaux',list(NIV))))
     tn={f'{n}_{a}' for n,a in cats};vu=[n for c in cou.values() for n in c['noeuds']];assert set(vu)==tn and len(vu)==len(tn),('couches incomplètes ou doubles',tn-set(vu),[n for n in vu if vu.count(n)>1])
     W('couches',dict(couches=cou,profils=I['profils']),'Groupes de géométrie : chaque nœud « niveau_categorie » du GLB appartient à une seule couche')
     E=B['enveloppe'];dans=lambda v: v[0][0]>=-.1 and v[1][0]<=E['largeur']+.1 and v[0][1]>=-.15 and v[1][1]<=E['profondeur']+.1;hors=lambda v: (v[0][0]+v[1][0])/2>E['largeur'] or (v[0][1]+v[1][1])/2<0

@@ -78,7 +78,7 @@ sz2=sum(os.path.getsize(O+v) for k,v in idx.items() if k!='ciel_n')+len(buf)
 photos={os.path.basename(p)[:-5]:'photos/'+os.path.basename(p) for p in sorted(glob.glob(RACINE+'/core/lighting/photos/*.webp'))}  # images calculées aux points de vue (photos.py)
 for k,p in photos.items(): os.makedirs(O+'photos',exist_ok=True);shutil.copy(RACINE+'/core/lighting/photos/'+k+'.webp',O+p)
 fz=lire('core/data/building.json')['enveloppe_info']['faitage_exterieur_z']['valeur']
-json.dump(dict(photos=photos,toit=[round(float(G['ridge']),3),round(float(G['sl']),3),fz],images=dict(sorted(idx.items())),poids=sz2,parts=parts,mats=mats,special=sp,dyns=dy,solids=sol,floors=fl,views=G['VIEWS'],rooms=G['ROOMS'],ids=G['ROOM_IDS'],zh=G['ZH']),open(O+'maison.json','w',encoding='utf-8'),separators=(',',':'),ensure_ascii=False)
+json.dump(dict(photos=photos,ev=adaptation(G),toit=[round(float(G['ridge']),3),round(float(G['sl']),3),fz],images=dict(sorted(idx.items())),poids=sz2,parts=parts,mats=mats,special=sp,dyns=dy,solids=sol,floors=fl,views=G['VIEWS'],rooms=G['ROOMS'],ids=G['ROOM_IDS'],zh=G['ZH']),open(O+'maison.json','w',encoding='utf-8'),separators=(',',':'),ensure_ascii=False)
 K=lire('core/generated/calques.json');json.dump({**{k:K[k] for k in('themes','aires')},'indicateurs':lire('core/generated/indicateurs.json')['tableaux']},open(O+'calques.json','w',encoding='utf-8'),separators=(',',':'),ensure_ascii=False)
 json.dump(live,open(RACINE+'/standalone/src/images.json','w',encoding='utf-8'),indent=0)
 for f in('index.html','app.js'): shutil.copy(RACINE+'/standalone/src/'+f,O+f)

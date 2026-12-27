@@ -38,6 +38,8 @@ Auteur : **G** = demandé ou tranché par le propriétaire ; **C** = choix de Cl
 | 32 | Rendu nettement plus réaliste, proche d'une photo | G | soleil en temps réel, images calculées aux points de vue, voitures refaites, blancs neutres (choix de Claude) |
 | 33 | Toit à 11,72 m au faîtage, pente 43 % | C | valeur du relevé laser ; la 1.0.0 le dessinait 18 cm trop haut |
 | 34 | **Pompe à chaleur hors de vue de la route et de la cour** ; ne plus rien mettre de technique en façade sud | G | derrière la maison, sous le toit du bûcher existant, avec claustra et écran acoustique (choix de Claude) |
+| 35 | **On doit être assis en face de la télé** | G | demandé pour le 1er ; même défaut corrigé au 2e : l'aile principale du canapé d'angle regarde l'écran aux deux étages (choix de Claude) |
+| 36 | L'intérieur passe avant le paysage | G | le paysage extérieur reste tel quel ; l'image panoramique d'un lac livrée avec le projet ne sert qu'à la lumière du ciel, on ne la voit nulle part |
 
 ## Essayé puis abandonné
 - Maison de l'est : mauvais bâtiment.

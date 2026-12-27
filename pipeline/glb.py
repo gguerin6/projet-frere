@@ -63,10 +63,10 @@ def matiere(g,n,MAT,cache):
         if M['kind']=='voile': m['doubleSided']=True
     g.j['materials'].append(m);cache[n]=len(g.j['materials'])-1;return cache[n]
 def maison(f,niveaux=None,objets=None,ver=None):
-    G,B,I=donnees.charger();LUM=lire_lumiere(G);bb=donnees.boites(G);inv={o['id']:o for o in _lire('objets')['objets']};inter=_lire('interactions')['interactions']
+    G,B,I=donnees.charger();LUM=lire_lumiere(G,False);bb=donnees.boites(G);inv={o['id']:o for o in _lire('objets')['objets']};inter=_lire('interactions')['interactions']
     ok=lambda i:(not niveaux or donnees.niveau(i) in niveaux) and (not objets or i in objets or i.split('--')[0] in objets)
     g=Glb(dict(batiment=B['id'],version_modele=ver));C={};N={};ND={}
-    rac=g.noeud(B['id'],extras=dict(id=B['id'],type='batiment',nom=B['nom']))
+    rac=g.noeud(B['id'],extras=dict(id=B['id'],type='batiment',nom=B['nom']));VU={n:c['visible_par_defaut'] for c in _lire('couches')['couches'].values() for n in c['noeuds']}
     def noeud(i):
         if i in ND: return ND[i]
         o=inv[i];n=o['niveau']
@@ -74,7 +74,7 @@ def maison(f,niveaux=None,objets=None,ver=None):
         else:
             if n not in N: N[n]=g.noeud(n,rac,extras=dict(id=n,type='niveau'))
             k=f"{n}_{o['categorie']}"
-            if k not in N: N[k]=g.noeud(k,N[n],extras=dict(id=k,type='couche',categorie=o['categorie']))
+            if k not in N: N[k]=g.noeud(k,N[n],extras=dict(id=k,type='couche',categorie=o['categorie'],**({} if VU[k] else dict(visible_par_defaut=False))))
             pi=N[k];pp=(0,0,0)
         x=dict(id=i,nom=o['nom'],type='objet',categorie=o['categorie'],niveau=n,comportement=o['comportement'])
         if o['piece']: x['piece']=o['piece']
@@ -87,7 +87,7 @@ def maison(f,niveaux=None,objets=None,ver=None):
         o=G['obj'][k];mi=o['mi'][o['tp']][t];off=np.array(inv[i]['position'])-(np.array(G['dyns'][d]['pivot']) if d else 0)
         for m in np.unique(mi):
             l=o['T'][t[mi==m]].ravel();uv=o['u0'][l];uv=uv-np.floor(uv.min(0));A=[CV(o['P'][l]-off),CV(o['N'][l]),np.c_[uv[:,0],1-uv[:,1]]]
-            A+=[np.c_[o['u1'][l][:,0],1-o['u1'][l][:,1]]] if o['u1'] is not None else [np.sqrt(np.clip(LUM[k][l]/4,0,1))]
+            A+=[np.c_[o['u1'][l][:,0],1-o['u1'][l][:,1]]] if o['u1'] is not None else [np.sqrt(np.clip(LUM[k][l]/4,0,1)) if LUM else None]
             prim.setdefault(i,[]).append((o['mats'][m],k[0]=='A' and k[1],A))
     for s in G['specials']:
         if not ok(s['ob']): continue
@@ -101,7 +101,7 @@ def maison(f,niveaux=None,objets=None,ver=None):
             n=cols[1][ix];ln=np.linalg.norm(n,axis=1,keepdims=True);n=np.where(ln>1e-6,n/np.maximum(ln,1e-6),[0,1,0]).astype('f4')
             at=dict(POSITION=g.acc(cols[0][ix],'VEC3',34962,mm=True),NORMAL=g.acc(n,'VEC3',34962),TEXCOORD_0=g.acc(cols[2][ix],'VEC2',34962))
             pr=dict(attributes=at,indices=g.acc(inv_.astype('u2' if len(ix)<65535 else 'u4'),'SCALAR',34963),material=matiere(g,m,G['MAT'],C))
-            if ex is not None and z: at['TEXCOORD_1']=g.acc(ex[ix],'VEC2',34962);pr['extras']=dict(lightmap=f'L{z}')
+            if ex is not None and z: at['TEXCOORD_1']=g.acc(ex[ix],'VEC2',34962);pr.update(extras=dict(lightmap=f'L{z}')) if LUM else None
             elif ex is not None: at['_LUMIERE']=g.acc(np.c_[ex[ix]*255+.5,np.full(len(ix),255)].astype('u1'),'VEC4',34962,norm=True)
             L.append(pr)
         g.j['meshes'].append(dict(name=i,primitives=L));g.j['nodes'][noeud(i)]['mesh']=len(g.j['meshes'])-1

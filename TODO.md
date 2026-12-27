@@ -1,6 +1,6 @@
 # Suite du projet intérieur
 
-Dernier travail : refonte complète (`docs/refonte-2026-12.md`), version 2.0.0 en préparation, **aucune archive produite**. L'export attend une demande explicite.
+Dernier travail : refonte complète (`docs/refonte-2026-12.md`), version 2.0.0. Toute nouvelle archive attend une demande explicite.
 
 ## À relever ou à trancher par l'utilisateur
 Le détail et la raison de chaque point sont dans `core/data/validations.json` (thème « À vérifier » de l'application).
@@ -24,7 +24,7 @@ Bilan thermique (puissance et emplacement de la pompe à chaleur) ; structure (t
 ## Améliorations possibles, non demandées
 | Idée | Intérêt |
 |---|---|
-| Images calculées des autres points de vue | 4 à 6 min chacune, `pipeline/photos.py` |
+| Images calculées des autres points de vue | 6 min chacune, `pipeline/photos.py` |
 | Version de nuit, lampes allumables | deuxième calcul de lumière, 2 h |
 | Placards et fenêtres ouvrants | montrer les rangements de l'intérieur |
 | Essai sur un vrai téléphone | jamais fait |

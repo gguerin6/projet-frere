@@ -55,6 +55,8 @@ solids.append([m, DP - 0.30, b, DP - 0.20, c, d])
 ob("n2-seuil-entree", "Seuil de l’entrée nord", "sol")
 box("B", "granit", (a, iy1, c - 0.01), (b, DP + 0.012, c + 0.008), skip="BWE")
 F("B", "n2-seuil-entree", a, iy1 - 0.05, m, DP + 0.05)
+ob("n2-seuil-claire-voie", "Seuil en chêne au pied de la claire-voie de l’escalier", "sol")
+rbox("B", "chene", (5.50, YS - 0.012, Z - 0.004), (6.955, YS + 0.105, Z + 0.010), 0.003)
 ob("n2-porte-sejour", "Porte coulissante entre l’entrée et la cuisine", "porte")
 with place(0, 7.21, YS):  # se range devant la claire-voie de l'escalier
     porte_coulissante("B", "b4", 0.90, 2.08, Z, (-0.90, 0), True)
@@ -147,28 +149,29 @@ solids.append([XS, iy0, XS + 0.09, iy0 + 1.33, Z, cB])
 ob("n2-porte-salon", "Porte coulissante du salon", "porte")
 with place(3, XS, YS - 0.02):
     porte_coulissante("B", "bs", 1.12, 2.08, Z, (1.12, 0), True)
-ob("n2-canape", "Grand canapé convertible", "mobilier", usage=dict(places_salon=4, couchages=2, permanent=False, literie="convertible 140 × 190"))
-sofa("B", ix0 + 0.49, 1.95, Z, pi / 2, 2.70, "sofa2", ("tartan", "teddy"), 0.94, 4, 0.12)
-solid("B", ix0, 0.60, 1.50, 3.30, 0, 0.85)
-ob("n2-canape-2", "Canapé sous la fenêtre", "mobilier", usage=dict(places_salon=3))
-sofa("B", 2.495, 0.57 + 0.45, Z, pi, 1.94, "sofa2", ("teddy", "linocre"), 0.88, 3, 0.14)
-solid("B", 1.52, 0.55, 3.47, 1.48, 0, 0.85)
-ob("n2-pouf", "Poufs, rangés sous l’écran", "mobilier", usage=dict(places_salon=2))
-pouf("B", 3.31, 3.42, Z, 0.45, "linocre")
-pouf("B", 3.32, 3.92, Z, 0.42, "linvert", 0.38)
+# canapé d'angle : l'aile principale, sous la fenêtre, regarde l'écran ; l'autre longe le mur ouest
+ob("n2-canape", "Canapé d’angle, aile principale convertible : quatre places face à l’écran", "mobilier", usage=dict(places_salon=4, couchages=2, permanent=False, literie="convertible 140 × 200"))
+sofa("B", 1.95, 1.01, Z, pi, 2.76, "sofa2", [("tartan", -0.98, 0.47, 0.06), ("linocre", 0.02, 0.45, -0.08), ("teddy", 0.62, 0.46, 0.07)], 0.88, (0.60, 0.60, 0.60, 0.70), (0.12, 0), angle="d")
+solid("B", 0.57, 0.55, 3.33, 1.46, 0, 0.85)
+ob("n2-canape-2", "Canapé d’angle, aile du mur ouest", "mobilier", usage=dict(places_salon=3))
+sofa("B", 1.01, 2.3875, Z, pi / 2, 1.875, "sofa2", [("teddy", -0.55, 0.45, 0.05), ("linvert", 0.42, 0.46, -0.08)], 0.88, 3, (0, 0.12), plaid=("tartan", (0.46, 1.25), (0.70, -0.10, -pi / 2)))
+solid("B", 0.55, 1.45, 1.46, 3.33, 0, 0.85)
+ob("n2-pouf", "Deux poufs, contre la cloison de l’escalier", "mobilier", usage=dict(places_salon=2))
+pouf("B", 3.355, 3.285, Z, 0.45, "linocre")
+pouf("B", 3.365, 3.75, Z, 0.42, "linvert", 0.38)
 ob("n2-tapis-salon", "Tapis du salon", "decoration")
-rug("B", "teddy", 1.42, 1.38, 3.42, 3.36, Z)
+rug("B", "berbere", 1.28, 1.28, 3.38, 3.18, Z)
 ob("n2-table-basse", "Table basse ronde", "mobilier")
-ph("B", "coffee_table_round_01", (2.33, 2.33, Z + 0.02), 0.3, 0.68)
-solid("B", 1.93, 1.93, 2.73, 2.73, 0, 0.5)
+ph("B", "coffee_table_round_01", (2.31, 2.27, Z + 0.02), 0.3, 0.68)
+solid("B", 2.02, 1.98, 2.60, 2.56, 0, 0.5)  # ronde, 68 cm
 ob("n2-bol", "Bol", "decoration")
-ph("B", "wooden_bowl_01", (2.38, 2.44, Z + 0.355), 1.1, 0.8)
-ob("n2-bibliotheque", "Bibliothèque, jeux et rangements", "mobilier", usage=vol(1.80, 0.28, 2.2))
+ph("B", "wooden_bowl_01", (2.36, 2.38, Z + 0.355), 1.1, 0.8)
+ob("n2-bibliotheque", "Meuble de l’écran : caissons, étagères, livres et jeux", "mobilier", usage=dict(rangement=True, rangement_m3=0.68))
 with place(0, 1.77, 4.36):
-    bibliotheque("B", Z, 1.80, 0.28, 2.20, 4, graine=7)
-ob("n2-ecran", "Écran", "equipement")
-with place(3, XS, 4.36):
-    ecran("B", 0.655, Z + 0.86, 1.11)
+    meuble_tele("B", Z, 1.80, 2.20)
+ob("n2-ecran", "Écran de 125 cm, face au canapé", "equipement")
+with place(0, 1.77, 4.355):
+    ecran("B", 0.90, Z + 0.72, 1.10)
 ob("n2-lampadaire", "Lampadaire", "eclairage")
 lx, ly = 0.80, 3.52
 lathe("B", "noir", [(0.14, 0), (0.14, 0.015), (0.012, 0.025), (0.011, 1.42)], (lx, ly, Z), 24)
@@ -179,14 +182,14 @@ ob("n2-applique-salon", "Applique du salon", "eclairage")
 with place(2, 3.08, iy0):
     applique("B", Z + 1.60, 8)
 ob("n2-tableau-salon", "Tableau du salon", "decoration")
-pic("B", "art1", (ix0, 1.95, Z + 1.62), 1.15, 0.78, "E")
+pic("B", "art1", (ix0, 2.39, Z + 1.62), 1.15, 0.78, "E")
 
 # ---------------------------------------------------------------- repas : table pour neuf
 ob("n2-banquette", "Banquette-coffre du coin repas", "mobilier", usage=vol(2.28, 0.44, 0.33))
 with place(2, 6.20, iy0):
     banquette("B", Z, 2.28, 0.47, "linocre", 4)
 ob("n2-table-repas", "Table de repas 210 × 90, quatre chaises et un tabouret", "mobilier", usage=dict(places_table=9))
-table_seule("B", 5.06, 1.45, 2.10, 0.90, Z)
+table_seule("B", 5.06, 1.45, 2.10, 0.90, Z, chemin="lin")
 for i, x in enumerate((4.29, 4.80, 5.32, 5.83)):
     part(f"chaise-{i + 1}", "chaise", "mobilier")
     chair("B", x, 2.10, Z, 0, "linocre", 0.48)
@@ -197,7 +200,7 @@ for i, x in enumerate((4.52, 5.60)):
     ob(f"n2-suspension-{i + 1}", f"Suspension {i + 1}", "eclairage")
     pendant("B", x, 1.45, Z + 1.60, cB, 0.17, "laquev", 24)
 ob("n2-vase-table", "Vase de la table", "decoration")
-ph("B", "ceramic_vase_02", (5.06, 1.42, Z + 0.75), 0, 0.8)
+ph("B", "ceramic_vase_02", (5.06, 1.42, Z + 0.757), 0, 0.8)
 ob("n2-tableau-repas", "Tableau du coin repas", "decoration")
 pic("B", "art2", (6.00, iy0, Z + 1.62), 0.78, 0.54, "N")
 
@@ -217,6 +220,12 @@ pot_ustensiles("B", 9.29, 2.47, Z + 0.90)
 assiettes("B", 9.32, 3.40, Z + 1.48, 6, 0.10)
 vaisselle("B", 9.32, 3.08, Z + 1.83, 4)
 ph("B", "wooden_cutting_board", (9.05, 0.68, Z + 0.90), 0.1)
+bouteille("B", 9.35, 1.44, Z + 0.90)
+bouteille("B", 9.34, 1.34, Z + 0.90, "ocre", 0.25, 0.032)
+moulin("B", 9.26, 1.40, Z + 0.90)
+for y, h, r in ((2.86, 0.19, 0.052), (2.74, 0.145, 0.050), (2.625, 0.11, 0.048)):
+    bocal("B", 9.35, y, Z + 0.90, h, r)
+savon("B", 7.15, 0.66, Z + 0.90, "ceram")
 ph("B", "wooden_bowl_01", (6.78, 0.80, Z + 0.90), 0.4, 0.9)
 ph("B", "food_pears_asian_01", (6.76, 0.80, Z + 0.952), 0, 1.1)
 vaisselle("B", 6.56, 0.66, Z + 1.83, 5)
@@ -250,6 +259,7 @@ with place(3, 9.45, 6.35):
     for a, b in ((0.02, 0.77), (0.78, 1.53)):
         soft("B", "linvert", ((a + b) / 2, -0.20, Z + 0.485), (b - a, 0.38, 0.05), 0.02, 0.005, 10)
     solid("B", 0, -0.40, 1.55, 0, 0, 0.5)
+    panier("B", (0.12, -0.36, Z + 0.222), (0.62, -0.05, Z + 0.39))
 ob("n2-pateres", "Patères", "mobilier")
 with place(3, 9.45, 6.42):
     box("B", "chene", (0, -0.025, Z + 1.60), (0.94, 0, Z + 1.72), skip="N")
@@ -300,7 +310,7 @@ with place(0, 1.18, 6.50):
 ob("n2-cellier-etageres", "Étagères du cellier", "mobilier", usage=vol(0.70, 0.33, 2.1))
 with place(1, 0.55, 4.47):
     etageres("B", Z, 0.70, 0.33, (0.35, 0.80, 1.20, 1.60, 2.00))
-    rbox("B", "teddy", (0.06, -0.31, Z + 0.822), (0.36, -0.03, Z + 1.06), 0.02)
+    panier("B", (0.06, -0.31, Z + 0.822), (0.36, -0.03, Z + 1.06), "lin")
     for i, m in enumerate(("bleu", "blanc", "vert", "rouge", "blanc")):
         rbox("B", m, (0.06 + i * 0.11, -0.26, Z + 1.222), (0.13 + i * 0.11, -0.13, Z + 1.45), 0.012)
     linge_plie("B", 0.20, -0.17, Z + 1.622, 3)
@@ -330,7 +340,7 @@ for k, x, y in ((3, XS, 3.07), (0, 5.36, YS), (1, 4.50, 5.645)):
         thermostat("B", Z)
 appareillage("B", [
     ("i", 0, 7.13, 6.50, 1.10, 2), ("i", 0, 8.17, YS, 1.10, 2), ("i", 3, 8.13, 3.22, 1.10, 2), ("i", 2, 3.80, iy0, 1.10, 2), ("i", 1, 4.50, 5.645, 1.10, 1), ("i", 0, 1.69, 4.36, 1.10, 1),
-    ("p", 3, 9.45, 2.76, 1.12, 2, 0.008), ("p", 3, 9.45, 3.28, 1.12, 2, 0.008), ("p", 2, 6.80, 0.55, 1.12, 2, 0.008), ("p", 3, XS, 3.70, 0.62, 3), ("p", 1, 0.55, 3.50, 0.30, 2), ("p", 2, 3.80, iy0, 0.30, 1), ("p", 2, 6.36, iy0, 0.30, 1), ("p", 0, 6.80, 6.50, 0.30, 1),
+    ("p", 3, 9.45, 2.76, 1.12, 2, 0.008), ("p", 3, 9.45, 3.28, 1.12, 2, 0.008), ("p", 2, 6.80, 0.55, 1.12, 2, 0.008), ("p", 3, XS, 3.70, 0.30, 1), ("p", 0, 2.45, 4.36, 0.95, 3), ("p", 1, 0.55, 3.50, 0.30, 2), ("p", 2, 3.80, iy0, 0.30, 1), ("p", 2, 6.36, iy0, 0.30, 1), ("p", 0, 6.80, 6.50, 0.30, 1),
     ("p", 2, 2.22, 4.45, 1.10, 1), ("p", 1, 0.55, 5.30, 1.10, 2),
 ])
 ob("n2-wifi", "Point d’accès Wi-Fi du 2e", "equipement")

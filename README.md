@@ -8,8 +8,6 @@ npm run start:original    # la version publiée, à l'identique, sans rien insta
 npm run validate          # contrôles du modèle
 ```
 
-Aucune connexion n'est nécessaire à l'exécution : three.js est inclus. Installation complète : `pip install -r requirements.txt`, puis `npm install` pour le validateur glTF. Blender (`bpy`) ne sert qu'à modifier la géométrie ou la lumière.
-
-Les captures du dossier `screenshots/` montrent encore la version 1.0.0, d'avant la refonte.
+Aucune connexion n'est nécessaire à l'exécution : three.js est inclus. Installation complète : `pip install -r requirements.txt`, puis `npm install` pour le validateur glTF (facultatif). Blender (`bpy`) ne sert qu'à modifier la géométrie ou la lumière.
 
 Reprendre le projet : `HANDOVER.md`. Travailler avec Claude Code : `CLAUDE.md` est lu automatiquement, prompts prêts dans `PROMPTS.md`.

@@ -109,7 +109,7 @@ def porte_rampant(id: str, a: float, b: float, at: float, h: float, ang: float, 
         for s in (-1, 1):
             sweep("C", "noir", [(a + 0.078 + u, at + v, Z + 1.0) for u, v in ((0, s * 0.02), (0, s * 0.065), (0.11, s * 0.065))], 0.009, 8)
     part(None)
-    solids.append(dict(door=id, r=[a, at - 0.05, b, at + 0.05, Z, Z + h]))
+    solids.append(dict(door=id, r=[a, at - 0.05, b, at + 0.05, Z, H(b)]))  # hauteur au point haut du dessus incliné
 
 
 def baie(q: tuple, sud: bool, m: str = "chene") -> None:
@@ -259,6 +259,10 @@ for i, (id, nom, x, y, m, low) in enumerate((("combles-ch1-lit-90", "Lit 90 sous
 ob("combles-ch1-coffre", "Coffre entre les deux lits, sous la pente", "mobilier", usage=vol(0.44, 0.48, 0.44))
 with place(1, kx0, 1.55):
     coffre_bas("C", Z, 0.455, 0.50, 0.48)
+    part("objets", "livre et verre d’eau", "decoration")
+    livre("C", (0.15, -0.30, Z + 0.482), 0.024, 0.135, 0.20, 27, 0.3)
+    verre_eau("C", 0.35, -0.36, Z + 0.482)
+    part(None)
 ob("combles-ch1-penderie", "Armoire toute hauteur de la chambre 1", "mobilier", usage=vol(1.38, 0.53, 2.25))
 with place(3, 5.20, 2.985):
     placard("C", Z, 1.385, 0.55, 2.30, 3)
@@ -286,7 +290,7 @@ with place(2, PS[0][1] + 0.05, iy0):
 
 # ---------------------------------------------------------------- chambre 2 : lit 140, accessible des deux côtés
 ob("combles-ch2-lit", "Lit 140 de la chambre 2", "mobilier", usage=dict(couchages=2, permanent=True, literie="140 × 190"))
-bed("C", 6.55, 1.555, Z, pi, 1.40, 1.90, "linvert", head=False)
+bed("C", 6.55, 1.555, Z, pi, 1.40, 1.90, "linvert", "tartan", head=False)
 part("tete", "tête de lit", "mobilier")
 soft("C", "linocre", (6.55, 0.575, Z + 0.55), (1.46, 0.05, 0.38), 0.022, 0.006, 10)
 solid("C", 5.82, 0.55, 7.28, 2.53, 0, 0.6)
@@ -295,7 +299,12 @@ for a, b in ((5.33, 5.72), (7.33, 7.70)):
     rbox("C", "chene", (a, 0.565, Z + 0.14), (b, 0.88, Z + 0.46), 0.006)
     box("C", "joint", (a + 0.02, 0.8805, Z + 0.295), (b - 0.02, 0.8815, Z + 0.300), skip="SEWTB", lm=0.2)
     solid("C", a, 0.55, b, 0.88, 0, 0.46)
-    lampe_poser("C", (a + b) / 2, 0.71, Z + 0.46, 6)
+    lampe_poser("C", (a + b) / 2 + (0.05 if a < 6 else -0.05), 0.70, Z + 0.46, 6)
+part("objets", "livres et verre d’eau", "decoration")
+livre("C", (5.425, 0.765, Z + 0.46), 0.022, 0.13, 0.195, 33, 0.25)
+livre("C", (5.425, 0.765, Z + 0.482), 0.016, 0.115, 0.175, 12, 0.05)
+verre_eau("C", 7.62, 0.80, Z + 0.46)
+part(None)
 ob("combles-ch2-coffre", "Commode basse sous la pente", "mobilier", usage=vol(2.36, 0.57, 0.78))
 with place(3, kx1, 2.96):
     tete_coffre("C", Z, 2.36, 0.60, 0.80, n=4)

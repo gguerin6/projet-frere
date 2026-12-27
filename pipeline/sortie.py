@@ -39,7 +39,24 @@ def lire_geometrie(chemin=GEO):
         if gi: o['grp']=np.array(gi,object)[z[f'{k}|grp']]
     return G
 
-def lire_lumiere(G):
+def adaptation(G):
+    """{pièce: exposition à ajouter, de 0 à 1} : l'œil s'habitue à une pièce sombre, l'appareil aussi ; d'après la lumière médiane que reçoivent ses parois"""
+    from PIL import Image
+    g=np.random.default_rng(1);ev={}
+    for z in 'GABC':
+        o=G['obj']['A'+z];P,U=o['P'][o['T']],o['u1'][o['T']];N=o['N'][o['T']].mean(1)
+        l=np.asarray(Image.open(RACINE+f'/core/lighting/L{z}.webp').convert('RGB'),'f4')/255;l=np.where(l<=.04045,l/12.92,((l+.055)/1.055)**2.4)*4;H,W=l.shape[:2]
+        A=np.linalg.norm(np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]),axis=1);t=g.choice(len(A),60000,p=A/A.sum());r=g.random((60000,2));r=np.where(r.sum(1,keepdims=True)>1,1-r,r);w=np.c_[1-r.sum(1),r][...,None]
+        X,u=(P[t]*w).sum(1)+N[t]*.12,(U[t]*w).sum(1);v=l[((1-u[:,1])*H).astype(int).clip(0,H-1),(u[:,0]*W).astype(int).clip(0,W-1)].mean(1);p={}
+        for q,i in zip(G['ROOMS'],G['ROOM_IDS']):
+            if q[0]==z and not (len(q)>6 and q[6]): p.setdefault(i,[]).append(v[(X[:,0]>q[2])&(X[:,0]<q[4])&(X[:,1]>q[3])&(X[:,1]<q[5])&(X[:,2]<G['ZH'][z]+2.6)&(v>.002)])
+        for i,a in p.items():
+            a=np.concatenate(a)
+            if len(a)>30: ev[i]=round(float(np.clip(.35*np.log2(.14/np.median(a)),0,1)),2)
+    return ev
+
+def lire_lumiere(G,exige=True):
+    """lumière par sommet des formes denses ; exige=False : None si elle date d'une géométrie précédente, au lieu d'arrêter"""
     L={}
     for z in 'GABCXN':
         f=RACINE+f'/core/lighting/D{z}.npz'
@@ -49,11 +66,12 @@ def lire_lumiere(G):
     for k,o in G['obj'].items():
         if k[0]=='D':
             if k not in L: L[k]=np.full((len(o['P']),3),.3,'f4');print('lumière manquante, valeur neutre :',k)
+            if len(L[k])!=len(o['P']) and not exige: print('lumière précalculée non à jour (',k,') : ignorée');return None
             assert len(L[k])==len(o['P']),f'{k} : la géométrie a changé depuis le précalcul. Relancer bake.py puis lumiere.py sur cette zone.'
     for k,o in G['obj'].items():
         if 'tartan' in o['mats']: # plaid : reprend la lumière du canapé là où il est trop sombre
             from scipy.spatial import cKDTree
             ti=o['mats'].index('tartan');l=L[k];lm=np.zeros(len(o['P']),bool);lm[o['T'][o['mi'][o['tp']]==ti].ravel()]=1;cu=[i for i,m in enumerate(o['mats']) if m.startswith('sofa')]
             s=np.zeros(len(o['P']),bool);s[o['T'][np.isin(o['mi'][o['tp']],cu)].ravel()]=1;w=l.mean(1);s&=(w>.02)&(o['N'][:,2]>-.2)
-            if s.any() and lm.any(): d,ix=cKDTree(o['P'][s]).query(o['P'][lm],k=6);nb=l[s][ix].mean(1);tmp=l[lm];dk=tmp.mean(1)<.6*nb.mean(1);tmp[dk]=nb[dk];l=l.copy();l[lm]=tmp;L[k]=l
+            if s.any() and lm.any(): d,ix=cKDTree(o['P'][s]).query(o['P'][lm],k=6);nb=l[s][ix].mean(1);tmp=l[lm];dk=(tmp.mean(1)<.6*nb.mean(1))&(d[:,0]<.15);tmp[dk]=nb[dk];l=l.copy();l[lm]=tmp;L[k]=l
     return L

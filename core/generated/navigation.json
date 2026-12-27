@@ -1576,26 +1576,26 @@
    "classe": "fenetre"
   },
   {
-   "objet": "n1-canape",
+   "objet": "n1-canape-2",
    "niveau": "n1",
    "boite": [
-    3.49,
-    0.6,
-    4.39,
-    2.54,
+    6.13,
+    0.66,
+    7.0,
+    2.56,
     2.9,
     3.75
    ],
    "classe": "mobilier"
   },
   {
-   "objet": "n1-canape-2",
+   "objet": "n1-canape",
    "niveau": "n1",
    "boite": [
+    4.62,
+    1.76,
     6.13,
-    0.62,
-    7.0,
-    2.52,
+    2.56,
     2.9,
     3.75
    ],
@@ -1605,10 +1605,10 @@
    "objet": "n1-table-basse",
    "niveau": "n1",
    "boite": [
-    4.96,
-    1.07,
-    5.56,
-    2.07,
+    4.86,
+    0.95,
+    5.74,
+    1.47,
     2.9,
     3.35
    ],
@@ -1618,10 +1618,10 @@
    "objet": "n1-meuble-tv",
    "niveau": "n1",
    "boite": [
-    4.72,
-    3.19,
-    5.72,
-    3.41,
+    3.49,
+    1.02,
+    3.91,
+    2.5,
     2.9,
     3.6
    ],
@@ -1631,12 +1631,12 @@
    "objet": "n1-pouf",
    "niveau": "n1",
    "boite": [
-    5.05,
-    1.135,
-    5.47,
-    1.555,
+    3.542,
+    1.102,
+    3.878,
+    1.438,
     2.9,
-    3.26
+    3.275
    ],
    "classe": "mobilier"
   },
@@ -1644,14 +1644,40 @@
    "objet": "n1-pouf",
    "niveau": "n1",
    "boite": [
-    5.05,
-    1.585,
-    5.47,
-    2.005,
+    3.542,
+    1.592,
+    3.878,
+    1.928,
     2.9,
-    3.26
+    3.275
    ],
    "classe": "mobilier"
+  },
+  {
+   "objet": "n1-pouf",
+   "niveau": "n1",
+   "boite": [
+    3.542,
+    2.082,
+    3.878,
+    2.418,
+    2.9,
+    3.275
+   ],
+   "classe": "mobilier"
+  },
+  {
+   "objet": "n1-plante-salon",
+   "niveau": "n1",
+   "boite": [
+    3.62,
+    0.66,
+    3.96,
+    1.0,
+    2.9,
+    5.3
+   ],
+   "classe": "decoration"
   },
   {
    "objet": "n1-banquette",
@@ -2307,10 +2333,10 @@
    "objet": "n2-canape",
    "niveau": "n2",
    "boite": [
+    0.57,
     0.55,
-    0.6,
-    1.5,
-    3.3,
+    3.33,
+    1.46,
     5.8,
     6.65
    ],
@@ -2320,10 +2346,10 @@
    "objet": "n2-canape-2",
    "niveau": "n2",
    "boite": [
-    1.52,
     0.55,
-    3.47,
-    1.48,
+    1.45,
+    1.46,
+    3.33,
     5.8,
     6.65
    ],
@@ -2333,10 +2359,10 @@
    "objet": "n2-pouf",
    "niveau": "n2",
    "boite": [
-    3.085,
-    3.195,
-    3.535,
-    3.645,
+    3.166,
+    3.096,
+    3.544,
+    3.474,
     5.8,
     6.2
    ],
@@ -2346,10 +2372,10 @@
    "objet": "n2-pouf",
    "niveau": "n2",
    "boite": [
-    3.11,
-    3.71,
-    3.53,
-    4.13,
+    3.189,
+    3.574,
+    3.541,
+    3.926,
     5.8,
     6.18
    ],
@@ -2359,10 +2385,10 @@
    "objet": "n2-table-basse",
    "niveau": "n2",
    "boite": [
-    1.93,
-    1.93,
-    2.73,
-    2.73,
+    2.02,
+    1.98,
+    2.6,
+    2.56,
     5.8,
     6.3
    ],
@@ -2373,7 +2399,7 @@
    "niveau": "n2",
    "boite": [
     1.77,
-    4.08,
+    3.99,
     3.57,
     4.36,
     5.8,
@@ -3835,7 +3861,7 @@
     3.68,
     3.09,
     8.72,
-    10.43
+    10.731
    ],
    "etat_par_defaut": "ouvert"
   },
@@ -3922,6 +3948,16 @@
     0.95,
     0.0
    ],
+   "prise_de_vue": {
+    "position": [
+     6.25,
+     0.95,
+     0.0
+    ],
+    "oeil": 1.36,
+    "champ_vertical_deg": 55,
+    "decentrement_vertical": 0.1
+   },
    "regarde": [
     8.2,
     6.0,
@@ -3937,6 +3973,16 @@
     1.18,
     0.0
    ],
+   "prise_de_vue": {
+    "position": [
+     5.35,
+     1.18,
+     0.0
+    ],
+    "oeil": 1.36,
+    "champ_vertical_deg": 55,
+    "decentrement_vertical": 0.1
+   },
    "regarde": [
     1.4,
     2.6,
@@ -3952,6 +3998,16 @@
     3.02,
     0.0
    ],
+   "prise_de_vue": {
+    "position": [
+     5.3,
+     3.02,
+     0.0
+    ],
+    "oeil": 1.36,
+    "champ_vertical_deg": 55,
+    "decentrement_vertical": 0.1
+   },
    "regarde": [
     1.3,
     3.0,
@@ -3967,6 +4023,16 @@
     4.8,
     0.0
    ],
+   "prise_de_vue": {
+    "position": [
+     3.95,
+     4.8,
+     0.0
+    ],
+    "oeil": 1.36,
+    "champ_vertical_deg": 55,
+    "decentrement_vertical": 0.1
+   },
    "regarde": [
     1.2,
     5.9,
@@ -3982,6 +4048,16 @@
     5.2,
     0.0
    ],
+   "prise_de_vue": {
+    "position": [
+     10.3,
+     5.2,
+     0.0
+    ],
+    "oeil": 1.36,
+    "champ_vertical_deg": 55,
+    "decentrement_vertical": 0.1
+   },
    "regarde": [
     12.0,
     1.3,
@@ -3997,6 +4073,16 @@
     0.75,
     0.0
    ],
+   "prise_de_vue": {
+    "position": [
+     13.7,
+     0.75,
+     0.0
+    ],
+    "oeil": 1.36,
+    "champ_vertical_deg": 55,
+    "decentrement_vertical": 0.1
+   },
    "regarde": [
     13.3,
     4.6,
@@ -4012,6 +4098,16 @@
     4.02,
     0.0
    ],
+   "prise_de_vue": {
+    "position": [
+     13.12,
+     4.02,
+     0.0
+    ],
+    "oeil": 1.36,
+    "champ_vertical_deg": 55,
+    "decentrement_vertical": 0.1
+   },
    "regarde": [
     14.05,
     0.3,
@@ -4027,6 +4123,16 @@
     -1.62,
     0.1
    ],
+   "prise_de_vue": {
+    "position": [
+     5.2,
+     -1.62,
+     0.1
+    ],
+    "oeil": 1.36,
+    "champ_vertical_deg": 55,
+    "decentrement_vertical": 0.1
+   },
    "regarde": [
     1.2,
     -1.95,
@@ -4035,17 +4141,27 @@
   },
   {
    "id": "vue-n1-1",
-   "nom": "Séjour",
+   "nom": "Séjour, face à l’écran",
    "niveau": "n1",
    "position": [
-    6.75,
-    2.95,
+    7.3,
+    1.66,
     2.9
    ],
+   "prise_de_vue": {
+    "position": [
+     7.3,
+     1.66,
+     2.9
+    ],
+    "oeil": 1.42,
+    "champ_vertical_deg": 55,
+    "decentrement_vertical": 0.14
+   },
    "regarde": [
-    4.0,
-    1.0,
-    3.75
+    3.5,
+    1.72,
+    3.85
    ]
   },
   {
@@ -4057,6 +4173,16 @@
     3.05,
     2.9
    ],
+   "prise_de_vue": {
+    "position": [
+     7.3,
+     3.05,
+     2.9
+    ],
+    "oeil": 1.36,
+    "champ_vertical_deg": 55,
+    "decentrement_vertical": 0.1
+   },
    "regarde": [
     9.0,
     1.5,
@@ -4072,6 +4198,16 @@
     3.95,
     2.9
    ],
+   "prise_de_vue": {
+    "position": [
+     8.75,
+     3.95,
+     2.9
+    ],
+    "oeil": 1.36,
+    "champ_vertical_deg": 55,
+    "decentrement_vertical": 0.1
+   },
    "regarde": [
     7.7,
     6.3,
@@ -4080,17 +4216,27 @@
   },
   {
    "id": "vue-n1-4",
-   "nom": "Entrée",
+   "nom": "Entrée et cuisine",
    "niveau": "n1",
    "position": [
-    8.1,
-    2.95,
+    7.95,
+    3.6,
     2.9
    ],
+   "prise_de_vue": {
+    "position": [
+     7.95,
+     3.6,
+     2.9
+    ],
+    "oeil": 1.36,
+    "champ_vertical_deg": 64,
+    "decentrement_vertical": 0.06
+   },
    "regarde": [
-    9.3,
-    4.9,
-    3.95
+    9.35,
+    5.15,
+    3.9
    ]
   },
   {
@@ -4102,6 +4248,16 @@
     0.9,
     2.9
    ],
+   "prise_de_vue": {
+    "position": [
+     3.1,
+     0.9,
+     2.9
+    ],
+    "oeil": 1.36,
+    "champ_vertical_deg": 55,
+    "decentrement_vertical": 0.1
+   },
    "regarde": [
     0.9,
     2.5,
@@ -4113,14 +4269,24 @@
    "nom": "Salle d’eau de la chambre 1",
    "niveau": "n1",
    "position": [
-    1.45,
-    4.05,
+    1.83,
+    3.86,
     2.9
    ],
+   "prise_de_vue": {
+    "position": [
+     1.83,
+     3.86,
+     2.9
+    ],
+    "oeil": 1.45,
+    "champ_vertical_deg": 68,
+    "decentrement_vertical": 0.1
+   },
    "regarde": [
-    1.75,
-    5.4,
-    3.75
+    1.5,
+    5.2,
+    3.8
    ]
   },
   {
@@ -4132,6 +4298,16 @@
     5.02,
     2.9
    ],
+   "prise_de_vue": {
+    "position": [
+     4.72,
+     5.02,
+     2.9
+    ],
+    "oeil": 1.36,
+    "champ_vertical_deg": 55,
+    "decentrement_vertical": 0.1
+   },
    "regarde": [
     6.6,
     5.0,
@@ -4143,14 +4319,24 @@
    "nom": "Salle d’eau, buanderie",
    "niveau": "n1",
    "position": [
-    2.96,
-    5.34,
+    3.22,
+    5.36,
     2.9
    ],
+   "prise_de_vue": {
+    "position": [
+     3.22,
+     5.36,
+     2.9
+    ],
+    "oeil": 1.45,
+    "champ_vertical_deg": 70,
+    "decentrement_vertical": 0.1
+   },
    "regarde": [
-    1.2,
-    5.86,
-    3.85
+    1.75,
+    5.3,
+    3.8
    ]
   },
   {
@@ -4158,14 +4344,49 @@
    "nom": "WC",
    "niveau": "n1",
    "position": [
-    3.22,
-    4.0,
+    3.24,
+    4.02,
     2.9
    ],
+   "prise_de_vue": {
+    "position": [
+     3.24,
+     4.02,
+     2.9
+    ],
+    "oeil": 1.45,
+    "champ_vertical_deg": 72,
+    "decentrement_vertical": 0.3
+   },
    "regarde": [
     2.2,
-    4.12,
+    4.08,
     3.85
+   ]
+  },
+  {
+   "id": "vue-n1-10",
+   "nom": "Séjour, vers le repas",
+   "niveau": "n1",
+   "position": [
+    4.18,
+    0.85,
+    2.9
+   ],
+   "prise_de_vue": {
+    "position": [
+     4.18,
+     0.85,
+     2.9
+    ],
+    "oeil": 1.36,
+    "champ_vertical_deg": 60,
+    "decentrement_vertical": 0.12
+   },
+   "regarde": [
+    6.7,
+    2.4,
+    3.75
    ]
   },
   {
@@ -4173,28 +4394,48 @@
    "nom": "Salon",
    "niveau": "n2",
    "position": [
-    3.22,
-    1.72,
+    2.9763,
+    3.6844,
     5.8
    ],
+   "prise_de_vue": {
+    "position": [
+     3.3,
+     3.62,
+     5.8
+    ],
+    "oeil": 1.45,
+    "champ_vertical_deg": 62,
+    "decentrement_vertical": 0.12
+   },
    "regarde": [
-    1.1,
-    3.3,
+    1.55,
+    1.0,
     6.6
    ]
   },
   {
    "id": "vue-n2-2",
-   "nom": "Salon, vers le repas",
+   "nom": "Salon, face à l’écran",
    "niveau": "n2",
    "position": [
-    1.8,
-    3.55,
+    2.42,
+    1.67,
     5.8
    ],
+   "prise_de_vue": {
+    "position": [
+     2.42,
+     1.67,
+     5.8
+    ],
+    "oeil": 1.36,
+    "champ_vertical_deg": 62,
+    "decentrement_vertical": 0.1
+   },
    "regarde": [
-    4.6,
-    1.5,
+    2.6,
+    4.36,
     6.75
    ]
   },
@@ -4207,6 +4448,16 @@
     2.62,
     5.8
    ],
+   "prise_de_vue": {
+    "position": [
+     6.62,
+     2.62,
+     5.8
+    ],
+    "oeil": 1.36,
+    "champ_vertical_deg": 55,
+    "decentrement_vertical": 0.1
+   },
    "regarde": [
     9.1,
     1.7,
@@ -4222,6 +4473,16 @@
     2.45,
     5.8
    ],
+   "prise_de_vue": {
+    "position": [
+     7.55,
+     2.45,
+     5.8
+    ],
+    "oeil": 1.36,
+    "champ_vertical_deg": 55,
+    "decentrement_vertical": 0.1
+   },
    "regarde": [
     4.7,
     1.3,
@@ -4237,6 +4498,16 @@
     3.35,
     5.8
    ],
+   "prise_de_vue": {
+    "position": [
+     7.78,
+     3.35,
+     5.8
+    ],
+    "oeil": 1.36,
+    "champ_vertical_deg": 55,
+    "decentrement_vertical": 0.1
+   },
    "regarde": [
     5.0,
     3.55,
@@ -4248,13 +4519,23 @@
    "nom": "Entrée nord",
    "niveau": "n2",
    "position": [
-    6.35,
-    5.35,
+    6.0,
+    5.7,
     5.8
    ],
+   "prise_de_vue": {
+    "position": [
+     6.0,
+     5.7,
+     5.8
+    ],
+    "oeil": 1.36,
+    "champ_vertical_deg": 58,
+    "decentrement_vertical": 0.08
+   },
    "regarde": [
-    9.2,
-    4.7,
+    9.3,
+    5.05,
     6.8
    ]
   },
@@ -4263,14 +4544,24 @@
    "nom": "Salle d’eau",
    "niveau": "n2",
    "position": [
-    3.76,
-    5.14,
+    3.48,
+    5.32,
     5.8
    ],
+   "prise_de_vue": {
+    "position": [
+     3.48,
+     5.32,
+     5.8
+    ],
+    "oeil": 1.45,
+    "champ_vertical_deg": 66,
+    "decentrement_vertical": 0.1
+   },
    "regarde": [
-    2.0,
-    5.25,
-    6.8
+    2.05,
+    4.9,
+    6.7
    ]
   },
   {
@@ -4278,13 +4569,23 @@
    "nom": "WC",
    "niveau": "n2",
    "position": [
-    4.25,
-    5.98,
+    4.27,
+    6.0,
     5.8
    ],
+   "prise_de_vue": {
+    "position": [
+     4.27,
+     6.0,
+     5.8
+    ],
+    "oeil": 1.45,
+    "champ_vertical_deg": 72,
+    "decentrement_vertical": 0.3
+   },
    "regarde": [
     3.2,
-    6.12,
+    6.08,
     6.75
    ]
   },
@@ -4297,6 +4598,16 @@
     4.7,
     5.8
    ],
+   "prise_de_vue": {
+    "position": [
+     1.35,
+     4.7,
+     5.8
+    ],
+    "oeil": 1.36,
+    "champ_vertical_deg": 55,
+    "decentrement_vertical": 0.1
+   },
    "regarde": [
     1.1,
     6.3,
@@ -4308,14 +4619,24 @@
    "nom": "Chambre 1, trois lits",
    "niveau": "combles",
    "position": [
-    4.35,
-    1.95,
+    4.4,
+    2.45,
     8.72
    ],
+   "prise_de_vue": {
+    "position": [
+     4.4,
+     2.45,
+     8.72
+    ],
+    "oeil": 1.36,
+    "champ_vertical_deg": 68,
+    "decentrement_vertical": 0.1
+   },
    "regarde": [
-    2.3,
-    1.05,
-    9.25
+    2.6,
+    0.8,
+    9.32
    ]
   },
   {
@@ -4327,6 +4648,16 @@
     1.8,
     8.72
    ],
+   "prise_de_vue": {
+    "position": [
+     3.08,
+     1.8,
+     8.72
+    ],
+    "oeil": 1.36,
+    "champ_vertical_deg": 55,
+    "decentrement_vertical": 0.1
+   },
    "regarde": [
     5.0,
     1.75,
@@ -4338,13 +4669,23 @@
    "nom": "Chambre 2, lit 140",
    "niveau": "combles",
    "position": [
-    6.78,
-    3.55,
+    6.98,
+    2.93,
     8.72
    ],
+   "prise_de_vue": {
+    "position": [
+     6.98,
+     2.93,
+     8.72
+    ],
+    "oeil": 1.36,
+    "champ_vertical_deg": 64,
+    "decentrement_vertical": 0.1
+   },
    "regarde": [
-    6.35,
-    0.8,
+    6.3,
+    0.7,
     9.47
    ]
   },
@@ -4353,14 +4694,24 @@
    "nom": "Chambre 3, deux lits",
    "niveau": "combles",
    "position": [
-    5.45,
-    5.2,
+    5.4,
+    5.18,
     8.72
    ],
+   "prise_de_vue": {
+    "position": [
+     5.4,
+     5.18,
+     8.72
+    ],
+    "oeil": 1.32,
+    "champ_vertical_deg": 66,
+    "decentrement_vertical": 0.08
+   },
    "regarde": [
-    7.9,
-    5.75,
-    9.17
+    7.5,
+    6.1,
+    9.22
    ]
   },
   {
@@ -4368,10 +4719,20 @@
    "nom": "Salle d’eau",
    "niveau": "combles",
    "position": [
-    3.45,
-    5.1,
+    3.48,
+    5.13,
     8.72
    ],
+   "prise_de_vue": {
+    "position": [
+     3.48,
+     5.13,
+     8.72
+    ],
+    "oeil": 1.36,
+    "champ_vertical_deg": 66,
+    "decentrement_vertical": 0.1
+   },
    "regarde": [
     4.55,
     5.95,
@@ -4387,6 +4748,16 @@
     4.42,
     8.72
    ],
+   "prise_de_vue": {
+    "position": [
+     3.32,
+     4.42,
+     8.72
+    ],
+    "oeil": 1.36,
+    "champ_vertical_deg": 55,
+    "decentrement_vertical": 0.1
+   },
    "regarde": [
     6.2,
     3.95,
@@ -4402,6 +4773,16 @@
     -4.6,
     0.1
    ],
+   "prise_de_vue": {
+    "position": [
+     8.2,
+     -4.6,
+     0.1
+    ],
+    "oeil": 1.62,
+    "champ_vertical_deg": 62,
+    "decentrement_vertical": -0.06
+   },
    "regarde": [
     11.5,
     1.0,
@@ -4417,6 +4798,16 @@
     -1.75,
     0.1
    ],
+   "prise_de_vue": {
+    "position": [
+     15.95,
+     -1.75,
+     0.1
+    ],
+    "oeil": 1.62,
+    "champ_vertical_deg": 66,
+    "decentrement_vertical": -0.08
+   },
    "regarde": [
     15.9,
     4.0,
@@ -4432,6 +4823,16 @@
     7.1,
     2.8
    ],
+   "prise_de_vue": {
+    "position": [
+     16.05,
+     7.1,
+     2.8
+    ],
+    "oeil": 1.62,
+    "champ_vertical_deg": 64,
+    "decentrement_vertical": 0.14
+   },
    "regarde": [
     15.6,
     0.5,
@@ -4447,6 +4848,16 @@
     6.3,
     3.0
    ],
+   "prise_de_vue": {
+    "position": [
+     14.5,
+     6.3,
+     3.0
+    ],
+    "oeil": 1.62,
+    "champ_vertical_deg": 62,
+    "decentrement_vertical": 0.06
+   },
    "regarde": [
     10.0,
     2.5,
@@ -4462,6 +4873,16 @@
     10.6,
     5.9
    ],
+   "prise_de_vue": {
+    "position": [
+     7.9,
+     10.6,
+     5.9
+    ],
+    "oeil": 1.62,
+    "champ_vertical_deg": 66,
+    "decentrement_vertical": -0.02
+   },
    "regarde": [
     8.0,
     6.5,
@@ -4477,6 +4898,16 @@
     13.4,
     5.6
    ],
+   "prise_de_vue": {
+    "position": [
+     13.2,
+     13.4,
+     5.6
+    ],
+    "oeil": 1.62,
+    "champ_vertical_deg": 64,
+    "decentrement_vertical": -0.08
+   },
    "regarde": [
     8.0,
     6.5,
@@ -4492,6 +4923,16 @@
     12.1,
     5.9
    ],
+   "prise_de_vue": {
+    "position": [
+     4.4,
+     12.1,
+     5.9
+    ],
+    "oeil": 1.62,
+    "champ_vertical_deg": 68,
+    "decentrement_vertical": 0.24
+   },
    "regarde": [
     1.3,
     8.2,
@@ -4507,6 +4948,16 @@
     -0.55,
     2.95
    ],
+   "prise_de_vue": {
+    "position": [
+     8.9,
+     -0.55,
+     2.95
+    ],
+    "oeil": 1.62,
+    "champ_vertical_deg": 64,
+    "decentrement_vertical": 0.08
+   },
    "regarde": [
     2.0,
     -0.5,
@@ -4522,6 +4973,16 @@
     -10.9,
     -0.5
    ],
+   "prise_de_vue": {
+    "position": [
+     13.2,
+     -10.9,
+     -0.5
+    ],
+    "oeil": 1.62,
+    "champ_vertical_deg": 60,
+    "decentrement_vertical": -0.21
+   },
    "regarde": [
     5.9,
     0.4,

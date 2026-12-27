@@ -13,7 +13,7 @@ def image(n,MAT):
     if n==M.get('nmap'):
         t=M['nor'];src=D+M['files']['nor'] if M.get('files') else D+f'textures/{t}/nor_gl.jpg';p=512 if M.get('files') or t in('rough_linen','poly_wool_herringbone','painted_plaster_wall') else 1024
         Image.open(src).convert('RGB').resize((p,p),Image.LANCZOS).save(f);return f
-    t=M['tex'];src=D+M['files']['diff'] if M.get('files') else D+(f'art/{t}.png' if t.startswith('art') else f'textures/{t}/Diffuse.jpg');sz=512 if M.get('files') or t.startswith('art') or M['tint'] else 1024
-    im=Image.open(src).convert('RGB').resize((sz,384 if t.startswith('art') else sz),Image.LANCZOS)
+    t=M['tex'];src=D+M['files']['diff'] if M.get('files') else D+(f'art/{t}.png' if t.startswith('art') else f'textures/{t}/Diffuse.jpg');sz=512 if M.get('files') or M['tint'] else 1024
+    im=Image.open(src).convert('RGB').resize((sz,683 if t.startswith('art') else sz),Image.LANCZOS)
     if M['tint']: a=s2l(np.asarray(im)/255.).mean(2);a=a/a.mean()*.6;im=Image.fromarray((l2s(np.repeat(a[...,None],3,2))*255).astype('uint8'))
     im.save(f);return f

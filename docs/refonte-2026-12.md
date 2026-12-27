@@ -10,7 +10,7 @@ Reprise complète de l'aménagement à partir de la version 1.0.0. Tout l'intér
 | Escalier | Trémie mal placée : la vraie est au milieu de la dalle. |
 | Toit | Dessiné 18 cm trop haut : le relevé laser donne 11,72 m au faîtage, pas 11,90 m. Les combles sont donc plus bas que prévu. |
 | 2e étage | Un seul WC, dans la salle de bain. Cuisine de 3,40 m sans lave-vaisselle. Cellier aveugle de 6,3 m². Table pour 6. |
-| 1er étage | 8,5 m² de pièce d'eau pour une douche et un WC. Cuisine de 2,35 m avec 60 cm de plan libre. Table pour 4, canapé pour 3. |
+| 1er étage | 8,5 m² de pièce d'eau pour une douche et un WC. Cuisine de 2,35 m avec 60 cm de plan libre. Table pour 4, canapé pour 3, tourné à angle droit de l'écran. |
 | Rez-de-chaussée | Lave-linge au garage, 6 paires de skis, atelier sans usage défini, ni pompe à chaleur ni module hydraulique, garages sous terrasse non modélisés. |
 | Dehors | Accès et abords inventés, différents de l'existant. La neige du versant est tombait devant l'entrée du logement 1. Paysage quelconque. |
 | Partout | Aucun lave-vaisselle, aucun micro-ondes. |
@@ -95,7 +95,7 @@ Ce que le dessin prévoit contre ces trois défauts : châssis à 85 cm du sol, 
 | Sujet | Prévu | À ne pas oublier |
 |---|---|---|
 | Bruit entre les deux logements | dalle béton existante, chape chauffante posée sur un isolant acoustique, gaines doublées de laine minérale | nature et épaisseur des dalles inconnues |
-| Bruit dans un logement | chambres du logement 2 à un autre étage que le salon, cloison de 9 cm garnie de laine entre la chambre 2 du 1er et la cuisine, et derrière l'écran du séjour ; ventilateur du local à skis placé dans le garage | portes pleines pour les chambres |
+| Bruit dans un logement | chambres du logement 2 à un autre étage que le salon, cloison de 9 cm garnie de laine entre la chambre 2 du 1er et la cuisine, et derrière l'écran du séjour, qui touche la chambre 1 ; ventilateur du local à skis placé dans le garage | portes pleines pour les chambres |
 | Atelier | sous la terrasse, hors des logements, cloison isolante | bruit et vibrations de la fraiseuse : la poser sur des plots, éviter la nuit |
 | Machines | local technique sous les pièces d'eau du 1er, jamais sous une chambre | la pompe à chaleur est à 3 m de la fenêtre de la chambre 2 du 1er, derrière un écran, et à 6 m de la maison voisine : eau chaude produite le jour, mode silencieux la nuit, étude acoustique avant l'achat (règle : au plus 5 dB(A) au-dessus du bruit de fond le jour, 3 la nuit) |
 | Froid | 10 cm d'isolant sur les murs (compris dans les surfaces) | isolant sous la dalle du 1er, au-dessus des garages et du local à skis : non dessiné, il ramène leur hauteur libre de 2,65 m vers 2,50 m |
@@ -104,7 +104,9 @@ Ce que le dessin prévoit contre ces trois défauts : châssis à 85 cm du sol, 
 
 **Dehors.** Cour, escalier béton, passage, terrasse, route du Camp et façades voisines suivent les vues de rue et le LiDAR. Autour, le relief, les routes et 69 maisons viennent des données de l'IGN jusqu'à 115 m ; au-delà, un panorama calculé montre les vraies crêtes, forêts et pistes, avec ou sans neige.
 
-**Images.** Le rendu devait donner l'impression de la réalité. Quatre défauts le trahissaient : les voitures, des ombres de soleil trop molles, une teinte beige partout, des façades trop lisses. Les voitures sont redessinées, le soleil est calculé en temps réel avec des ombres nettes, les blancs sont neutres, les enduits ont un grain, et l'image s'affine quand on s'arrête. Aux principaux points de vue, une image calculée rayon par rayon remplace la vue 3D tant qu'on ne bouge pas.
+**Salons.** Aux deux étages, un canapé d'angle dont l'aile principale regarde l'écran, bien en face, et des poufs rangés dessous ou contre la cloison. Au 1er, écran de 140 cm (55 pouces) à 2,70 m de l'assise, aile principale de trois places, retour convertible, huit places en tout ; la porte-fenêtre reste dégagée. Au 2e, écran de 125 cm (50 pouces) intégré à un meuble de rangement, aile principale de quatre places convertible, neuf places en tout.
+
+**Images.** Le rendu devait donner l'impression de la réalité. Les voitures sont redessinées, le soleil est calculé en temps réel avec des ombres nettes, les blancs sont neutres, les enduits ont un grain, et l'image s'affine quand on s'arrête. Coussins, couettes, plaids et serviettes ont les plis d'une simulation de tissu, les tapis ont une épaisseur, et les pièces portent les objets d'un logement habité. Aux principaux points de vue, l'appareil se place comme pour une photo d'intérieur (de niveau, à 1,36 m du sol, champ étroit) et une image calculée rayon par rayon remplace la vue 3D tant qu'on ne bouge pas.
 
 ## 3. Avant et après
 
@@ -235,4 +237,4 @@ Zone C1 à confirmer, environ 3,6 kN/m² au sol à 1 550 m ; 2,9 kN/m² sur le t
 - Recharge : [ENGIE](https://particuliers.engie.fr/electricite/conseils-electricite/conseils-mobilite-electrique/schema-electrique-borne-recharge.html). Vélos : [Cerema](https://www.drieat.ile-de-france.developpement-durable.gouv.fr/IMG/pdf/presentation_cerema_le_bon_stationnement_velo_v0.1.pdf).
 - Fraiseuse Ernault-Somua Z1C, photos et fiches regardées pour la dessiner, aucune conservée : [Kraffter](https://www.krafftermachinetools.fr/machines/detail/148/ernault-somua-z1c/), [Machineseeker, 1969](https://www.machineseeker.ie/ernault-somua-z1c/i-20804767), [UniMachines, 1975](https://unimachines.co.uk/toolroom-milling-machine-ernault-somua-z-1-c-1975-928.html), [version Z1C-ZHV1](https://www.machineseeker.nz/ernault+somua-z1c-zhv1/i-22270687), [HelloPro](https://www.hellopro.fr/fraiseuse-longitudinale-universelle-zhv1-1001210-5799427-produit.html) ; notices en vente chez [lathes.co.uk](https://store.lathes.co.uk/model/z1c-zhv1).
 - Espace autour des machines : [INRS ED 79](https://inrs.fr/dam/jcr:11a859f9-0de5-4caf-afb0-4416d9fb096d/ed79.pdf).
-- Extérieur : IGN LiDAR HD, RGE ALTI, BD TOPO, BD Forêt (Licence Ouverte 2.0), cadastre ; vues de rue consultées pour mesurer, aucune image conservée.
+- Extérieur et tableaux : IGN LiDAR HD, RGE ALTI, BD TOPO, BD Forêt, BD ORTHO (Licence Ouverte 2.0), cadastre ; vues de rue consultées pour mesurer, aucune image conservée.

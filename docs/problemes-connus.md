@@ -1,4 +1,4 @@
-# Limites et problèmes connus (2.0.0 en préparation)
+# Limites et problèmes connus (2.0.0)
 
 ## Ce qui n'est pas vérifié sur place
 - Aucune cote n'a été prise dans la maison. Façades : 10 à 40 cm d'incertitude selon la baie. Extérieur : 10 à 40 cm selon l'ouvrage, précision notée objet par objet dans `building.json`.
@@ -11,7 +11,7 @@
 
 ## Conséquences assumées de la conception
 - Escalier intérieur raide : giron 21,8 cm, 39,9°, échappée 2,12 m. C'est la taille de la trémie existante.
-- Passages les plus étroits, mobilier en place : 0,46 m le long du lit de 140 des combles ; 0,54 m devant le portillon du rangement bas, dans la salle d'eau des combles et, au 1er, entre les machines et l'angle de la cloison de la salle d'eau. Ailleurs, 0,60 m ou plus. Lits sous pente : on s'y couche, on ne s'y tient pas debout côté mur.
+- Passages les plus étroits, mobilier en place : 0,46 m au pied du lit de 140 des combles, pour passer du côté de la cloison ; 0,54 m devant le portillon du rangement bas, dans la salle d'eau des combles et, au 1er, entre les machines et l'angle de la cloison de la salle d'eau. Ailleurs, 0,60 m ou plus. Lits sous pente : on s'y couche, on ne s'y tient pas debout côté mur.
 - Voiture du rez-de-chaussée : modèle compact seulement, rétroviseurs repliés, la porte est étroite. Voiture de la cour : à déplacer pour sortir celle qui est sous la terrasse.
 - Combles : porte de la chambre 1 à dessus incliné, 1,71 m côté bas et 2,01 m côté haut, parce qu'elle est sous la pente.
 - Dans le dégagement du 1er, la porte de la salle d'eau et celle du placard ménage se gênent si on les ouvre ensemble.
@@ -26,6 +26,6 @@
 
 ## Technique
 - Coordonnées absolues dans les modules de niveau : déplacer une cloison ne déplace pas les meubles voisins.
-- La lumière doit être recalculée quand la géométrie change : 30 à 40 min par niveau, environ 2 h pour toute la maison sur 4 cœurs, puis 4 à 6 min par image calculée.
+- La lumière doit être recalculée quand la géométrie change : 30 à 60 min par niveau, environ 1 h 30 à 2 h pour toute la maison sur 4 cœurs, puis 6 min par image calculée.
 - Le nom des matières de modèles importés garde le préfixe `ph:`.
 - `tests/test_echanges.py` et `tests/test_glb_three.py` ne se lancent qu'après un export.

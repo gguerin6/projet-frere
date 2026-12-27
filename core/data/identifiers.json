@@ -392,6 +392,12 @@
    "retire_en": "2.0.0",
    "remplace_par": []
   },
+  "combles-ch1-coffre--objets": {
+   "type": "objet",
+   "nom": "Coffre entre les deux lits, sous la pente : livre et verre d’eau",
+   "depuis": "2.0.0",
+   "statut": "actif"
+  },
   "combles-ch1-lampe-bureau": {
    "type": "objet",
    "nom": "Lampe de bureau",
@@ -554,6 +560,12 @@
   "combles-ch2-chevets": {
    "type": "objet",
    "nom": "Tables et lampes de chevet",
+   "depuis": "2.0.0",
+   "statut": "actif"
+  },
+  "combles-ch2-chevets--objets": {
+   "type": "objet",
+   "nom": "Tables et lampes de chevet : livres et verre d’eau",
    "depuis": "2.0.0",
    "statut": "actif"
   },
@@ -2334,13 +2346,13 @@
   },
   "n1-canape": {
    "type": "objet",
-   "nom": "Canapé convertible, dos à la chambre 1",
+   "nom": "Canapé d’angle, retour convertible : un tiroir-lit comble l’angle",
    "depuis": "1.0.0",
    "statut": "actif"
   },
   "n1-canape-2": {
    "type": "objet",
-   "nom": "Canapé, dos au coin repas",
+   "nom": "Canapé d’angle, aile principale : trois places face à l’écran",
    "depuis": "2.0.0",
    "statut": "actif"
   },
@@ -2386,6 +2398,12 @@
    "type": "objet",
    "nom": "Pont de lit : penderies, placards hauts, liseuses",
    "depuis": "1.0.0",
+   "statut": "actif"
+  },
+  "n1-ch1-penderie--objets": {
+   "type": "objet",
+   "nom": "Pont de lit : penderies, placards hauts, liseuses : livres et verre d’eau sur la tablette",
+   "depuis": "2.0.0",
    "statut": "actif"
   },
   "n1-ch1-penderie--penderie-1": {
@@ -2857,7 +2875,7 @@
   },
   "n1-ecran": {
    "type": "objet",
-   "nom": "Écran sur bras orientable",
+   "nom": "Écran mural de 140 cm, face au canapé",
    "depuis": "1.0.0",
    "statut": "actif"
   },
@@ -2921,7 +2939,7 @@
   },
   "n1-meuble-tv": {
    "type": "objet",
-   "nom": "Console suspendue sous l’écran",
+   "nom": "Console suspendue sous l’écran, trois poufs dessous",
    "depuis": "1.0.0",
    "statut": "actif"
   },
@@ -2977,6 +2995,12 @@
    "type": "objet",
    "nom": "Plante sur l’appui de la fenêtre est",
    "depuis": "1.0.0",
+   "statut": "actif"
+  },
+  "n1-plante-salon": {
+   "type": "objet",
+   "nom": "Plante du salon",
+   "depuis": "2.0.0",
    "statut": "actif"
   },
   "n1-plante-table": {
@@ -3131,7 +3155,7 @@
   },
   "n1-pouf": {
    "type": "objet",
-   "nom": "Deux poufs rangés sous la table basse",
+   "nom": "Trois poufs rangés sous la console",
    "depuis": "2.0.0",
    "statut": "actif"
   },
@@ -3527,7 +3551,7 @@
   },
   "n1-table-basse": {
    "type": "objet",
-   "nom": "Table basse 100 × 60, les deux poufs se rangent dessous",
+   "nom": "Table basse ovale 88 × 52, en chêne",
    "depuis": "1.0.0",
    "statut": "actif"
   },
@@ -3586,6 +3610,12 @@
    "statut": "supprime",
    "retire_en": "2.0.0",
    "remplace_par": []
+  },
+  "n1-table-repas--chemin": {
+   "type": "objet",
+   "nom": "Table de repas 170 × 85, trois chaises et un tabouret : chemin de table",
+   "depuis": "2.0.0",
+   "statut": "actif"
   },
   "n1-table-repas--plateau": {
    "type": "objet",
@@ -3839,19 +3869,25 @@
   },
   "n2-bibliotheque": {
    "type": "objet",
-   "nom": "Bibliothèque, jeux et rangements",
+   "nom": "Meuble de l’écran : caissons, étagères, livres et jeux",
+   "depuis": "2.0.0",
+   "statut": "actif"
+  },
+  "n2-bibliotheque--caissons": {
+   "type": "objet",
+   "nom": "Meuble de l’écran : caissons, étagères, livres et jeux : caissons bas",
    "depuis": "2.0.0",
    "statut": "actif"
   },
   "n2-bibliotheque--livres": {
    "type": "objet",
-   "nom": "Bibliothèque, jeux et rangements : livres et objets",
+   "nom": "Meuble de l’écran : caissons, étagères, livres et jeux : livres et objets",
    "depuis": "2.0.0",
    "statut": "actif"
   },
   "n2-bibliotheque--structure": {
    "type": "objet",
-   "nom": "Bibliothèque, jeux et rangements : structure",
+   "nom": "Meuble de l’écran : caissons, étagères, livres et jeux : montants et étagères",
    "depuis": "2.0.0",
    "statut": "actif"
   },
@@ -3887,13 +3923,13 @@
   },
   "n2-canape": {
    "type": "objet",
-   "nom": "Grand canapé convertible",
+   "nom": "Canapé d’angle, aile principale convertible : quatre places face à l’écran",
    "depuis": "1.0.0",
    "statut": "actif"
   },
   "n2-canape-2": {
    "type": "objet",
-   "nom": "Canapé sous la fenêtre",
+   "nom": "Canapé d’angle, aile du mur ouest",
    "depuis": "2.0.0",
    "statut": "actif"
   },
@@ -4119,7 +4155,7 @@
   },
   "n2-ecran": {
    "type": "objet",
-   "nom": "Écran",
+   "nom": "Écran de 125 cm, face au canapé",
    "depuis": "2.0.0",
    "statut": "actif"
   },
@@ -4399,7 +4435,7 @@
   },
   "n2-pouf": {
    "type": "objet",
-   "nom": "Poufs, rangés sous l’écran",
+   "nom": "Deux poufs, contre la cloison de l’escalier",
    "depuis": "2.0.0",
    "statut": "actif"
   },
@@ -4501,6 +4537,12 @@
    "type": "piece",
    "nom": "Cuisine, repas",
    "depuis": "1.0.0",
+   "statut": "actif"
+  },
+  "n2-seuil-claire-voie": {
+   "type": "objet",
+   "nom": "Seuil en chêne au pied de la claire-voie de l’escalier",
+   "depuis": "2.0.0",
    "statut": "actif"
   },
   "n2-seuil-entree": {
@@ -4822,6 +4864,12 @@
    "statut": "supprime",
    "retire_en": "2.0.0",
    "remplace_par": []
+  },
+  "n2-table-repas--chemin": {
+   "type": "objet",
+   "nom": "Table de repas 210 × 90, quatre chaises et un tabouret : chemin de table",
+   "depuis": "2.0.0",
+   "statut": "actif"
   },
   "n2-table-repas--plateau": {
    "type": "objet",

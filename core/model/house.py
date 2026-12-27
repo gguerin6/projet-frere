@@ -145,49 +145,80 @@ def chair(zone,x,y,z,rz,m='linvert',l=.56):
     add(zone,m,xf(vs,(x,y,z),rz),fs)
     for sx in(-1,1):
         for sy in(-1,1): sweep(zone,'chene',[P((sx*.17,sy*.16,.43)),P((sx*.215,sy*.21,0))],[.018,.011],10)
-@gen
-def sofa(zone,x,y,z,rz,L=2.1,m='sofa',cush=('linocre','teddy'),depth=.92,n=None,bras=.18):
-    """canapé ; n = nombre de places (assises de 55 cm au moins), bras = largeur d'un accoudoir"""
-    f=lambda c:tuple(xf([c],(x,y,z),rz)[0]);d=depth;deb=len(dense.get(cur[0] or zone,[]))
-    soft(zone,m,f((0,0,.24)),(L-.016,d-.016,.20),.035,0,10,rz) # en retrait de 8 mm : pas de face commune avec les accoudoirs
-    for s in(-1,1): soft(zone,m,f((s*(L/2-bras/2),0,.34)),(bras,d,.42),min(.06,bras/2-.005),.0,10,rz)
-    soft(zone,m,f((0,d/2-.10,.46)),(L-2*bras+.06,.20,.56),.06,0,10,rz)
-    n_=n or (3 if L>2.2 else 2);w=(L-2*bras-.02)/n_
-    for i in range(n_):
-        u=(i-(n_-1)/2)*w
-        soft(zone,m,f((u,-.09,.41)),(w-.01,d-.22,.17),.055,.022,14,rz)
-        soft(zone,m,f((u,d/2-.27,.66)),(w-.02,.17,.42),.07,.03,14,rz,rx=-.16)
-    for sx in(-1,1):
-        for sy in(-1,1): sweep(zone,'chene',[f((sx*(L/2-.12),sy*(d/2-.1),.15)),f((sx*(L/2-.10),sy*(d/2-.08),0))],[.022,.015],10)
-    Vb,Fb=[],[]
-    for q_ in dense[cur[0] or zone][deb:]: Fb+=[[len(Vb)+i for i in g] for g in q_[2]];Vb+=[tuple(p) for p in q_[1]]
-    arbre=BVHTree.FromPolygons(Vb,Fb)
-    pillow(zone,cush[0],f((-L/2+.40,-.02,.70)),.46,.46,.17,rz,rx=pi/2-.42,ry=.0)
-    pillow(zone,cush[1],f((-L/2+.72,-.06,.67)),.42,.42,.16,rz+.12,rx=pi/2-.5)
-    pillow(zone,cush[1],f((L/2-.42,-.02,.69)),.46,.46,.17,rz-.1,rx=pi/2-.42)
-    # plaid posé sur l'accoudoir
-    nx,ny=16,34;vs=[];path=[]
-    a,h_=L/2-bras/2,bras/2
-    prof=[(a-.32,.505),(a-.2,.515),(a-h_-.03,.53),(a-h_-.01,.57),(a,.568),(a+h_+.005,.56),(a+h_+.018,.50),(a+h_+.02,.35),(a+h_+.025,.18)]
-    P=np.array(prof);s=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))];q=np.linspace(0,s[-1],ny+1)
-    px,pz=np.interp(q,s,P[:,0]),np.interp(q,s,P[:,1]);uv=[];F=[]
-    X=px[:,None]+.004*np.sin(np.arange(nx+1)*1.7+np.arange(ny+1)[:,None]*.3);Y=-.38+.55*np.arange(nx+1)/nx+.01*np.sin(np.arange(ny+1)*.35)[:,None]
-    # posé sur l'assise et l'accoudoir réels : hauteur touchée, tendue au-dessus des creux, puis lissée
-    H=np.repeat(pz[:,None],nx+1,1);haut=px<a+h_-.005
-    for j in np.nonzero(haut)[0]:
-        for i in range(nx+1):
-            p=arbre.ray_cast(V(f((X[j,i],Y[j,i],1.1))),V((0,0,-1)))[0]
-            if p: H[j,i]=p.z-z
-    k=int(haut.sum());T=H[:k].copy();E=np.pad(T,((2,2),(1,1)),'edge')
-    T=np.max([E[a_:a_+k,b_:b_+nx+1] for a_ in range(5) for b_ in range(3)],0)
-    for _ in range(3): E=np.pad(T,1,'edge');T=np.maximum((E[:-2,1:-1]+E[2:,1:-1]+E[1:-1,:-2]+E[1:-1,2:]+4*T)/8,H[:k])
-    H[:k]=T
+def feuille(zone,m,G,w,l,ep=.005):
+    """tissu épais sur une grille de points G (rangs, colonnes, 3) ; w, l : dimensions à plat, pour le fil"""
+    G=np.asarray(G,float);ny,nx=G.shape[0]-1,G.shape[1]-1;N=nx+1;nm=np.cross(np.gradient(G,axis=1),np.gradient(G,axis=0));nm/=np.maximum(np.linalg.norm(nm,axis=2,keepdims=True),1e-9)
+    V2=np.r_[(G+nm*ep/2).reshape(-1,3),(G-nm*ep/2).reshape(-1,3)];M=N*(ny+1);fs=[(j*N+i,j*N+i+1,j*N+N+i+1,j*N+N+i) for j in range(ny) for i in range(nx)]
+    tour=[i for i in range(nx)]+[j*N+nx for j in range(ny)]+[ny*N+i for i in range(nx,0,-1)]+[j*N for j in range(ny,0,-1)]
+    F=fs+[tuple(M+q for q in g[::-1]) for g in fs]+[(tour[i],tour[i-1],M+tour[i-1],M+tour[i]) for i in range(len(tour))]
+    add(zone,m,V2,F,[((q%M)%N/nx*w/MAT[m]['scale'],(q%M)//N/ny*l/MAT[m]['scale']) for g in F for q in g],ang=70)
+def serviette(zone,m,x0,x1,y,z,l=.48,dos=.38,r=.014,graine=0):
+    """linge plié sur une barre horizontale, de x0 à x1 ; l et dos : longueurs devant et derrière"""
+    rnd=random.Random(graine);w=x1-x0;nx=16;a=[(rnd.uniform(1.2,2.0),rnd.uniform(0,6.3),1),(rnd.uniform(2.6,3.8),rnd.uniform(0,6.3),.5)]
+    onde=lambda u:sum(k*math.sin(2*pi*n*u+p) for n,p,k in a)/1.5
+    R=[(-r,-l*(1-j/11),1) for j in range(12)]+[(-r*math.cos(q),r*math.sin(q),0) for q in np.linspace(.35,pi-.35,5)]+[(r,-dos*j/8,-1) for j in range(9)]
+    G=[]
+    for dy,dz,c in R:
+        t=max(0,-dz)/l;serre=.022*w*math.sin(min(1,t*1.4)*pi)*.6
+        G.append([(x0+w*i/nx+serre*(1-2*i/nx),y+dy-(c*(.004+.011*t)*(1+onde(i/nx)) if c>0 else -.0025*t*(1+onde(1-i/nx)) if c<0 else 0),z+dz+(.005*math.sin(5*i/nx+graine) if t>.98 else 0)) for i in range(nx+1)])
+    feuille(zone,m,G,w,l+dos,.006)
+def jete(zone,m,deb,f,rz,taille,centre,h0,images=46):
+    """plaid posé sur les morceaux ajoutés à la zone depuis le rang deb : simulation de tissu, 7 mm d'épaisseur, franges. f : repère du meuble -> maison ; centre = (x, y, rotation), longueur selon y"""
+    sc=bpy.context.scene;Vb,Fb=[],[]
+    for q in dense[cur[0] or zone][deb:]: Fb+=[[len(Vb)+i for i in g] for g in q[2]];Vb+=[tuple(p) for p in q[1]]
+    keep=list(bpy.data.objects);me=bpy.data.meshes.new('b');me.from_pydata(Vb,[],Fb);o=bpy.data.objects.new('b',me);sc.collection.objects.link(o)
+    o.modifiers.new('c','COLLISION');o.collision.thickness_outer=.008;o.collision.cloth_friction=28
+    w,l=taille;nx,ny=max(8,round(w/.022)),max(8,round(l/.022));N=nx+1
+    ca,sa=math.cos(centre[2]),math.sin(centre[2]);vs=[]
     for j in range(ny+1):
-        for i in range(nx+1): vs.append((X[j,i],Y[j,i],H[j,i]+.008+.002*math.sin(i*2.1)))
-    for j in range(ny):
-        for i in range(nx):
-            N=nx+1;f_=(j*N+i,j*N+N+i,j*N+N+i+1,j*N+i+1);F.append(f_);uv+=[((k%N)/nx,q[k//N]/.55) for k in f_]
-    add(zone,'tartan',xf(vs,(x,y,z),rz),F,uv)
+        for i in range(N): a_,b_=-w/2+w*i/nx+.004*math.sin(j*.4),-l/2+l*j/ny+.004*math.sin(i*.7);vs.append(f((centre[0]+a_*ca-b_*sa,centre[1]+a_*sa+b_*ca,h0+.006*math.sin(i*.9+j*.23)+.005*math.sin(j*.61))))
+    fs=[(j*N+i,j*N+i+1,j*N+N+i+1,j*N+N+i) for j in range(ny) for i in range(nx)]
+    me=bpy.data.meshes.new('t');me.from_pydata(vs,[],fs);t_=bpy.data.objects.new('t',me);sc.collection.objects.link(t_)
+    k=t_.modifiers.new('k','CLOTH');s=k.settings;s.quality=8;s.mass=.32;s.tension_stiffness=s.compression_stiffness=14;s.shear_stiffness=5;s.bending_stiffness=.35;s.air_damping=2.5
+    k.collision_settings.distance_min=.008;k.collision_settings.collision_quality=3;k.collision_settings.use_self_collision=False
+    sc.frame_start=1;sc.frame_end=k.point_cache.frame_end=images
+    for i in range(1,images+1): sc.frame_set(i)
+    e=t_.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh();G=np.empty(len(e.vertices)*3);e.vertices.foreach_get('co',G);G=G.reshape(ny+1,N,3)
+    nm=np.cross(np.gradient(G,axis=1),np.gradient(G,axis=0));nm/=np.maximum(np.linalg.norm(nm,axis=2,keepdims=True),1e-9);H=(G+nm*.007).reshape(-1,3);G=G.reshape(-1,3);M=len(G)
+    tour=[i for i in range(nx)]+[j*N+nx for j in range(ny)]+[ny*N+i for i in range(nx,0,-1)]+[j*N for j in range(ny,0,-1)]
+    p=lambda q:((q%M)%N/nx*w/MAT[m]['scale'],(q%M)//N/ny*l/MAT[m]['scale'])
+    V2=np.r_[H,G];F=[tuple(g) for g in fs]+[tuple(M+q for q in g[::-1]) for g in fs]+[(tour[i],tour[i-1],M+tour[i-1],M+tour[i]) for i in range(len(tour))]
+    add(zone,m,V2,F,[p(q) for g in F for q in g],ang=70)
+    # franges aux deux bouts : brins plats, dans le prolongement du tissu, un peu tombants
+    vf,ff=[],[]
+    for j,sg in((0,-1),(ny,1)):
+        for i in range(2*nx):
+            u=i/2;a_,b_=int(u),min(int(u)+1,nx);t0=u-a_;P=G[j*N+a_]*(1-t0)+G[j*N+b_]*t0;Q=G[(j-2*sg)*N+a_]*(1-t0)+G[(j-2*sg)*N+b_]*t0
+            d=P-Q;d/=max(np.linalg.norm(d),1e-9);c=np.array(G[j*N+b_]-G[j*N+a_] if b_>a_ else G[j*N+a_]-G[j*N+a_-1]);c/=max(np.linalg.norm(c),1e-9);n0=len(vf)
+            for z_,(av,ba) in enumerate(((0,0),(.022,.002),(.044,.012))): 
+                for x_ in(-.0022,.0022): vf.append(tuple(P+d*av+np.array((0,0,.0035-ba))+c*(x_+.004*math.sin(i*2.3)*z_)))
+            ff+=[(n0,n0+1,n0+3,n0+2),(n0+2,n0+3,n0+5,n0+4)]
+    vf=np.array(vf);n1=len(vf);add(zone,m,np.r_[vf,vf-(0,0,.0012)],ff+[tuple(n1+q for q in g[::-1]) for g in ff],ang=70)
+    for q in [q for q in bpy.data.objects if q not in keep]: bpy.data.objects.remove(q)
+    sc.frame_set(1)
+@gen
+def sofa(zone,x,y,z,rz,L=2.1,m='sofa',cush=(),depth=.88,places=3,bras=(.11,.11),dos=.14,angle='',h=.45,plaid=None):
+    """canapé à coussins libres. Repère local : dossier vers +y, x de gauche à droite pour qui le regarde de face depuis -y.
+    places = nombre d'assises, ou leurs largeurs ; bras = largeur des accoudoirs gauche et droit, 0 = côté ouvert ; angle = 'g' ou 'd' : ce côté porte un second dossier
+    cush = coussins jetés (matière, x, côté, rotation) ; plaid = (matière, (largeur, longueur), (x, y, rotation)) ; h = hauteur de l'assise"""
+    f=lambda c:tuple(xf([c],(x,y,z),rz)[0]);d=depth;deb=len(dense.get(cur[0] or zone,[]))
+    g,r=(dos if angle=='g' else bras[0]),(dos if angle=='d' else bras[1])
+    # châssis, accoudoirs et dossiers garnis : panneaux séparés, arêtes à grand rayon
+    soft(zone,m,f((0,.0,.205)),(L-.014,d-.024,.205),.022,.0,12,rz)
+    for c,e,s in((angle=='g',g,-1),(angle=='d',r,1)):
+        if e: soft(zone,m,f((s*(L/2-e/2),0,.41 if c else .345)),(e,d,.62 if c else .49),min(.045,e/2-.006),.003,14,rz)
+    soft(zone,m,f(((g-r)/2,d/2-dos/2,.41)),(L-g-r+.02,dos,.62),.045,.003,14,rz)
+    W_=[(L-g-r)/places]*places if isinstance(places,int) else list(places);u=-L/2+g;pr=d-dos
+    for i,w in enumerate(W_):
+        c=u+w/2;coin=(angle=='g' and i==0) or (angle=='d' and i==len(W_)-1);sg=-1 if angle=='g' else 1
+        gonfle(zone,m,'assise',f((c,-d/2+pr/2-.004,h-.062)),(w+.004,pr+.012,.185),rz,mou=.62,ganse=m)
+        gonfle(zone,m,'dossier',f((c,d/2-dos-.085,h+.215)),(w-.012,.46,.215),rz,rx=pi/2-.17,mou=.72,ganse=m)
+        if coin: gonfle(zone,m,'dossier',f((sg*(L/2-dos-.085),-d/2+pr/2-.115,h+.205)),(pr-.24,.44,.20),rz-sg*pi/2,rx=pi/2-.17,mou=.72,ganse=m)
+        u+=w
+    for sx in(-1,1):
+        for sy in(-1,1): sweep(zone,'chene',[f((sx*(L/2-.10),sy*(d/2-.09),.115)),f((sx*(L/2-.085),sy*(d/2-.075),0))],[.021,.013],12)
+    for mt,cx,l,rot in cush: gonfle(zone,mt,'coussin',f((cx,d/2-dos-.235-.02*abs(rot),h+.030+l*.46)),(l,l,.165),rz+rot,rx=pi/2-.36,mou=.74,ganse=mt if mt!='teddy' else None)
+    if plaid: jete(zone,plaid[0],deb,f,rz,plaid[1],plaid[2],1.0)
 DUV={}
 def drape(size,h,over):
     """couette : drapé calculé par simulation de tissu, puis lissé. Le dessous se limite à la bande visible des bords."""
@@ -195,7 +226,7 @@ def drape(size,h,over):
     if key in DUV: return DUV[key]
     w,l=size;sc=bpy.context.scene;keep=list(bpy.data.objects)
     bpy.ops.mesh.primitive_cube_add(size=1,location=(0,0,h/2));c=bpy.context.object;c.scale=(w-.06,l-.02,h);c.modifiers.new('b','BEVEL').width=.05;c.modifiers['b'].segments=4;c.modifiers.new('c','COLLISION');c.collision.thickness_outer=.012
-    n=60;nn=n+1;me=bpy.data.meshes.new('d');W_=w+2*over;L_=l*.74;vs=[];fs=[]
+    n=72;nn=n+1;me=bpy.data.meshes.new('d');W_=w+2*over;L_=l*.74;vs=[];fs=[]
     for j in range(nn):
         for i in range(nn):
             x=-W_/2+W_*i/n;y=-l/2-over+(L_+over)*j/n
@@ -208,12 +239,12 @@ def drape(size,h,over):
     for j in range(n):
         for i in range(n): f=j*nn+i;fs.append((f,f+1,f+nn+1,f+nn))
     me.from_pydata(vs,[],fs);o=bpy.data.objects.new('d',me);sc.collection.objects.link(o)
-    m=o.modifiers.new('cl','CLOTH');s=m.settings;s.quality=6;s.mass=.35;s.tension_stiffness=12;s.bending_stiffness=2.5;s.air_damping=2;m.collision_settings.use_self_collision=False;m.collision_settings.distance_min=.012
+    m=o.modifiers.new('cl','CLOTH');s=m.settings;s.quality=6;s.mass=.35;s.tension_stiffness=12;s.bending_stiffness=2;s.air_damping=2;s.shrink_min=-.03;m.collision_settings.use_self_collision=False;m.collision_settings.distance_min=.012
     sc.frame_start=1;sc.frame_end=70;m.point_cache.frame_end=70
     vg=o.vertex_groups.new(name='p');vg.add([n*nn+i for i in range(int(n*.25),int(n*.75))],1,'REPLACE');s.vertex_group_mass='p'
     for f in range(1,71): sc.frame_set(f)
     dg=bpy.context.evaluated_depsgraph_get();e=o.evaluated_get(dg).to_mesh();G=np.array([v.co for v in e.vertices]).reshape(nn,nn,3)
-    for _ in range(4): # lissage : une couette garnie ne garde pas les petits plis d'un drap
+    for _ in range(2): # peu lissée : une couette garnie garde ses grands plis, pas ceux d'un drap
         I=G.copy();I[1:-1,1:-1]=(G[:-2,1:-1]+G[2:,1:-1]+G[1:-1,:-2]+G[1:-1,2:])/4
         for a in(0,-1): I[a,1:-1]=(G[a,:-2]+G[a,2:])/2;I[1:-1,a]=(G[:-2,a]+G[2:,a])/2
         G=G*.4+I*.6
@@ -227,18 +258,19 @@ def drape(size,h,over):
     for ob in [ob for ob in bpy.data.objects if ob not in keep]: bpy.data.objects.remove(ob)
     sc.frame_set(1);DUV[key]=(V2,F2,uvs);print('drapé',key,V2.min(0),V2.max(0));return DUV[key]
 @gen
-def bed(zone,x,y,z,rz,w=1.4,l=2.0,duvet='linblanc',thr='tartan',head=True,low=.0):
-    """tête vers +y local"""
-    f=lambda c:tuple(xf([c],(x,y,z),rz)[0]);b=.30-low
+def bed(zone,x,y,z,rz,w=1.4,l=2.0,duvet='linblanc',plaid='',head=True,low=.0):
+    """tête vers +y local ; plaid = matière d'un jeté au pied du lit"""
+    deb=len(dense.get(cur[0] or zone,[]));f=lambda c:tuple(xf([c],(x,y,z),rz)[0]);b=.30-low
     soft(zone,'chenefonce',f((0,0,b-.09)),(w+.06,l+.04,.10),.012,0,6,rz)
     soft(zone,'joint',f((0,0,(b-.14)/2)),(w-.2,l-.2,max(.02,b-.14)),.01,0,4,rz)
     soft(zone,'linblanc',f((0,0,b+.07)),(w,l,.22),.05,.0,12,rz)
     P,F,uv=drape((w,l),.18,.19 if low==0 else .14);add(zone,duvet,xf(P,f((0,0,b)),rz),F,uv)
+    if plaid: jete(zone,plaid,deb,f,rz,(.60,w+.42),(0,-l/2+.52,pi/2+.03),b+.31)
     npl=2 if w>1.2 else 1
     for k in range(npl):
         px=(k-.5)*w*.48 if npl==2 else 0
-        pillow(zone,'linblanc',f((px,l/2-.30,b+.29)),.62,.46,.17,rz,rx=.38)
-        pillow(zone,duvet if duvet!='linblanc' else 'linvert',f((px*.95,l/2-.50,b+.33)),.5,.38,.15,rz,rx=.75)
+        gonfle(zone,'linblanc','oreiller',f((px,l/2-.27,b+.285)),(.64,.50,.19),rz+.03*(k-.5),rx=.40,mou=.9)
+        gonfle(zone,duvet if duvet!='linblanc' else 'linvert','coussin',f((px*.92,l/2-.50,b+.335)),(.48,.42,.17),rz-.05*(k-.5),rx=.82)
     if head: soft(zone,'linvert',f((0,l/2+.06,.55)),(w+.3,.09,.95-.0),.035,.01,10,rz)
 @gen
 def pic(zone,m,c,w,h,face):
@@ -267,7 +299,9 @@ def pendant(zone,x,y,z0,ztop,r=.16,m='noir',p=25):
     lathe(zone+'T','lampe',[(.0001,-.02),(.022,-.012),(.034,.010),(.034,.03),(.018,.055),(.0001,.06)],(x,y,z0+.02),18)
     light('point',(x,y,z0-.03),.05,p)
 @gen
-def rug(zone,m,x0,y0,x1,y1,z): soft(zone,m,((x0+x1)/2,(y0+y1)/2,z+.011),(x1-x0,y1-y0,.022),.01,.0,22)
+def rug(zone,m,x0,y0,x1,y1,z):
+    TAPIS.append((zone,m,x0,y0,x1,y1,z+.020))  # les images calculées y plantent des poils (pipeline/photos.py)
+    soft(zone,m,((x0+x1)/2,(y0+y1)/2,z+.011),(x1-x0,y1-y0,.022),.01,.0,22)
 @gen
 def tap(zone,x,y,z,h=.32,d=.2,m='noir',face=-1):
     sweep(zone,m,[(x,y,z),(x,y,z+h-.08)]+arc((x,y,z+h-.08),(x,y+face*d,z+h-.09),(x,y+face*d/2,z+h+.10),8)+[(x,y+face*d,z+h-.13)],.012,10)

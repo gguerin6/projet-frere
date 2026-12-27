@@ -4,7 +4,7 @@ Document destiné à la session qui gère le village. Elle doit d'abord analyser
 
 ## 1. Contenu
 
-`models/house.glb` : un nœud par objet (600 environ), hiérarchie `house-1798-beuil > niveau > niveau_categorie > objet > partie`. Le nom de chaque nœud est son identifiant permanent, répété dans `extras.id`. Toutes les portes y sont **fermées** ; l'état par défaut est dans `data/interactions.json`.
+`models/house.glb` : un nœud par objet (670 environ), hiérarchie `house-1798-beuil > niveau > niveau_categorie > objet > partie`. Le nom de chaque nœud est son identifiant permanent, répété dans `extras.id`. Toutes les portes y sont **fermées** ; l'état par défaut est dans `data/interactions.json`.
 
 - `rdc` : garage de la maison, garages sous terrasse, local à skis réaffectable, local technique, abri à vélos.
 - `n1` : logement 1 (séjour-cuisine, 2 chambres dont une avec douche et WC, salle d'eau, WC).
@@ -18,7 +18,7 @@ Il n'y a **aucun passage intérieur** entre le rez-de-chaussée, le logement 1 e
 | | Cette maison (ouest) | Voisine est, à ne pas confondre |
 |---|---|---|
 | Emprise maçonnerie | 10,0 × 7,05 m | 8,0 × 7,4 m |
-| Faîtage | ≈ 1562,1 m | ≈ 1559,9 m |
+| Faîtage | ≈ 1561,9 m | ≈ 1559,9 m |
 | Façade sud, 1er | 3 portes-fenêtres sur balcon bois | 2 portes-fenêtres |
 | Façade sud, 2e | 3 fenêtres, pas de balcon | 2 portes-fenêtres avec balcon |
 
@@ -36,7 +36,7 @@ Si le village est géoréférencé, `data/repere.json > georeference` donne l'or
 
 ## 4. Raccorder à l'enveloppe existante
 
-Ancres dans `data/ancres.json` : angles, faîtage, sols, centre et taille de chaque baie, seuils. `connu: false` signale un point proposé ou supposé. Couches masquables dans `data/couches.json`.
+Ancres dans `data/ancres.json` : angles, faîtage, sols, centre et taille de chaque baie, seuils. `connu: false` signale un point proposé ou supposé. Couches masquables dans `data/couches.json` ; celles à masquer au départ y portent `visible_par_defaut: false`, comme leur nœud dans le GLB (glTF ne sait pas cacher un nœud : sans ce tri, la neige apparaît).
 
 | Stratégie | Quand | Masquer |
 |---|---|---|
@@ -54,7 +54,7 @@ Risques à contrôler :
 - **Menuiseries en double** : fenêtres et portes sont dans `menuiseries`. Masquer celles du village ou celles-ci.
 - **Terrain** : l'arrière est haut. Le sol est à environ 5,74 m (au-dessus du sol du garage) devant la porte nord et 4,25 m plus à l’ouest ; il ne doit pas entrer dans les étages.
 - **Marche de 15 cm** entre la terrasse (2,75) et le logement 1 (2,90).
-- **Toit** : sous-face intérieure à 11,55 m au faîtage, toit extérieur à 11,90 m.
+- **Toit** : sous-face intérieure à 11,37 m au faîtage, toit extérieur à 11,72 m.
 
 ## 5. Entrer et sortir
 
@@ -72,8 +72,9 @@ Toutes les entrées sont opérationnelles : le vantail existe, sa charnière et 
 - `house-collisions.glb` : boîtes nommées `col-<objet>-n`, groupes `col_obstacles`, `col_portes` (actives si la porte est fermée), `col_sols`, `col_rampes`. À utiliser comme corps statiques, invisibles.
 - `house-navmesh.glb` : surfaces libres sans marge d'agent, limitées à 1,75 m de hauteur libre dans les combles. Éroder du rayon du personnage, ou régénérer un navmesh avec l'outil du moteur à partir des collisions.
 - `data/navigation.json` : les mêmes données en nombres. L'escalier intérieur est une rampe équivalente, bien plus stable que 16 marches ; l'escalier est, la remontée nord-est et les pentes de la cour aussi.
-- `agent_origine` (rayon 20 cm, yeux à 1,62 m) décrit l'application autonome, pas le village. Les passages les plus étroits font 53 à 57 cm (bagagerie, salle d'eau du 1er, salon du 2e, grand lit des combles) : au-delà de 26 cm de rayon, le personnage ne passe plus partout.
-- Combles : hauteur libre = `11,55 − |x − 5| × 0,41 − 8,72`. Prévoir l'accroupissement ou un mur invisible.
+- `points_apparition` : places libres où faire apparaître le personnage, une par point de vue ; `prise_de_vue` y ajoute le cadrage de la photo d'intérieur.
+- `agent_origine` (rayon 20 cm, yeux à 1,62 m) décrit l'application autonome, pas le village. Passages les plus étroits : 46 cm au pied du grand lit des combles, 54 cm dans la salle d'eau et vers le rangement bas des combles et à la douche du 1er. Avec un rayon de plus de 23 cm, le personnage ne fait plus le tour de ce lit ; au-delà de 26 cm, il n'entre plus partout.
+- Combles : hauteur libre = `11,37 − |x − 5| × 0,43 − 8,72`. Prévoir l'accroupissement ou un mur invisible.
 
 ## 7. Interactions
 
@@ -85,7 +86,7 @@ Matières PBR standard (couleur, rugosité, métal, relief), textures incluses d
 
 Aucune lumière n'est dans le GLB. Le village garde la sienne. Trois possibilités :
 
-1. **Lumière du village** seule, plus des lumières intérieures placées d'après `data/lumieres.json` (89 sources ; en regrouper une ou deux par pièce).
+1. **Lumière du village** seule, plus des lumières intérieures placées d'après `data/lumieres.json` (95 sources ; en regrouper une ou deux par pièce).
 2. **Lumière précalculée** : très réaliste, mais figée en journée ensoleillée. Cartes dans `assets/lightmaps/`, formules dans `contract.json > lumiere`.
 3. **Mélange** : précalculée, multipliée par un facteur jour/nuit.
 
