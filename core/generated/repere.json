@@ -41,26 +41,26 @@
  "boite_interieure": [
   0.45,
   -0.015,
-  -0.0496,
+  -0.0,
   10.0,
   7.062,
-  11.55
+  11.37
  ],
  "boite_annexes": [
   0.3162,
-  -3.7588,
-  -0.3717,
+  -3.84,
+  -0.3205,
   15.1,
   5.5,
   2.5
  ],
  "boite_complete": [
-  -1.0053,
+  -1.0,
   -5.2,
   -0.6,
   16.95,
   11.6,
-  12.78
+  12.53
  ],
  "boite_note": "interieure : maçonnerie de la maison ; annexes : garages sous terrasse et abri à vélos ; complete : tout, sauf terrain, voisins et neige",
  "georeference": {

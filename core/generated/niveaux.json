@@ -5,7 +5,7 @@
  "niveaux": [
   {
    "id": "rdc",
-   "nom": "Rez-de-chaussée : local à skis évolutif, technique, garages, vélos",
+   "nom": "Rez-de-chaussée : local à skis évolutif, technique, garages, atelier, vélos",
    "z_sol": 0.0,
    "z_plafond": 2.65,
    "hauteur_sous_plafond": 2.65,
@@ -69,9 +69,9 @@
    "z_sol": 8.72,
    "z_plafond": null,
    "hauteur_sous_plafond": {
-    "formule": "11.55 - abs(x-5)*0.41 - 8.72",
-    "max": 2.83,
-    "min": 1.17
+    "formule": "11.37 - abs(x-5)*0.43 - 8.72",
+    "max": 2.65,
+    "min": 0.91
    },
    "surface_interieure_m2": null,
    "pieces": [
@@ -84,7 +84,7 @@
    ],
    "provenance": "calcul",
    "precision_m": 0.3,
-   "note": "Sous rampants : hauteur libre = 11,55 − |x−5|×0,41 − 8,72"
+   "note": "Sous rampants : hauteur libre = 11,37 − |x−5|×0,43 − 8,72, soit 2,65 m au faîtage"
   }
  ]
 }

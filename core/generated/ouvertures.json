@@ -272,10 +272,10 @@
    "niveau": "combles",
    "mur": "sud",
    "rect": [
-    2.95,
-    3.85,
+    3.02,
+    3.92,
     9.47,
-    10.62
+    10.42
    ],
    "provenance": "proposition_claude",
    "precision_m": null,
@@ -288,10 +288,10 @@
    "niveau": "combles",
    "mur": "sud",
    "rect": [
-    6.15,
-    7.05,
+    6.08,
+    6.98,
     9.47,
-    10.62
+    10.42
    ],
    "provenance": "proposition_claude",
    "precision_m": null,
@@ -304,32 +304,32 @@
    "niveau": "combles",
    "mur": "nord",
    "rect": [
-    6.45,
-    7.25,
-    9.67,
-    10.57
+    5.86,
+    6.76,
+    9.47,
+    10.42
    ],
    "provenance": "proposition_claude",
    "precision_m": null,
    "confiance": "projet",
-   "note": "Percement du pignon proposé : fenêtre verticale, jamais recouverte par la neige du toit. À valider (structure, autorisation d’urbanisme). Le terrain nord n’est qu’à 4 m environ sous cette fenêtre : la seule des combles qu’une échelle de secours atteindrait facilement, au-dessus d’un lit"
+   "note": "Percement du pignon proposé : fenêtre verticale, jamais recouverte par la neige du toit, barre d’appui à 1 m car l’allège n’a que 75 cm. À valider (structure, autorisation d’urbanisme). Le terrain nord n’est qu’à 4 m environ sous cette fenêtre : la seule des combles qu’une échelle de secours atteindrait facilement, au-dessus d’un lit"
   },
   {
    "id": "combles-porte-chambre1",
-   "nom": "Porte de la chambre 1 : vantail",
+   "nom": "Porte de la chambre 1, à dessus incliné : vantail",
    "niveau": "combles",
    "type": "vantail",
    "vantail": "combles-porte-chambre1--vantail",
    "passage": {
-    "largeur": 0.72,
-    "hauteur": 2.04
+    "largeur": 0.7,
+    "hauteur": 1.71
    },
    "charniere": [
-    4.383,
-    4.805,
+    3.663,
+    3.04,
     8.72
    ],
-   "angle_ouvert_deg": 86,
+   "angle_ouvert_deg": 88,
    "provenance": "proposition_claude"
   },
   {
@@ -339,15 +339,15 @@
    "type": "vantail",
    "vantail": "combles-porte-chambre2--vantail",
    "passage": {
-    "largeur": 0.7,
-    "hauteur": 2.04
+    "largeur": 0.72,
+    "hauteur": 1.98
    },
    "charniere": [
-    5.577,
-    3.435,
+    6.365,
+    4.773,
     8.72
    ],
-   "angle_ouvert_deg": -80,
+   "angle_ouvert_deg": 88,
    "provenance": "proposition_claude"
   },
   {
@@ -357,15 +357,15 @@
    "type": "vantail",
    "vantail": "combles-porte-chambre3--vantail",
    "passage": {
-    "largeur": 0.68,
-    "hauteur": 2.04
+    "largeur": 0.71,
+    "hauteur": 1.98
    },
    "charniere": [
-    6.325,
-    4.877,
+    5.017,
+    4.885,
     8.72
    ],
-   "angle_ouvert_deg": -86,
+   "angle_ouvert_deg": 86,
    "provenance": "proposition_claude"
   },
   {
@@ -375,33 +375,33 @@
    "type": "vantail",
    "vantail": "combles-porte-salle-eau--vantail",
    "passage": {
-    "largeur": 0.67,
-    "hauteur": 2.04
+    "largeur": 0.66,
+    "hauteur": 1.98
    },
    "charniere": [
-    3.525,
-    5.603,
+    3.717,
+    4.885,
     8.72
    ],
-   "angle_ouvert_deg": -86,
+   "angle_ouvert_deg": 86,
    "provenance": "proposition_claude"
   },
   {
    "id": "combles-trappe-bagagerie",
-   "nom": "Portillon de la bagagerie : vantail",
+   "nom": "Portillon du rangement bas et de la ventilation : vantail",
    "niveau": "combles",
    "type": "vantail",
    "vantail": "combles-trappe-bagagerie--vantail",
    "passage": {
-    "largeur": 0.48,
-    "hauteur": 1.1
+    "largeur": 0.54,
+    "hauteur": 1.55
    },
    "charniere": [
-    0.99,
-    4.405,
+    2.645,
+    4.78,
     8.72
    ],
-   "angle_ouvert_deg": -78,
+   "angle_ouvert_deg": 85,
    "provenance": "proposition_claude"
   },
   {
@@ -717,12 +717,12 @@
    "type": "vantail",
    "vantail": "n2-porte-salon--vantail",
    "passage": {
-    "largeur": 1.05,
+    "largeur": 1.12,
     "hauteur": 2.08
    },
    "charniere": [
-    4.43,
-    1.62,
+    3.55,
+    2.975,
     5.8
    ],
    "angle_ouvert_deg": 0,
@@ -730,20 +730,20 @@
   },
   {
    "id": "n2-porte-sejour",
-   "nom": "Porte entre l’entrée et la cuisine : vantail",
+   "nom": "Porte coulissante entre l’entrée et la cuisine : vantail coulissant",
    "niveau": "n2",
    "type": "vantail",
    "vantail": "n2-porte-sejour--vantail",
    "passage": {
-    "largeur": 0.8,
-    "hauteur": 2.04
+    "largeur": 0.9,
+    "hauteur": 2.08
    },
    "charniere": [
-    7.367,
-    4.355,
+    7.21,
+    2.955,
     5.8
    ],
-   "angle_ouvert_deg": 86,
+   "angle_ouvert_deg": 0,
    "provenance": "proposition_claude"
   },
   {
@@ -833,7 +833,7 @@
     0.027,
     0.0
    ],
-   "angle_ouvert_deg": 95,
+   "angle_ouvert_deg": 66,
    "provenance": "proposition_claude"
   },
   {

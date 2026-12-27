@@ -9,11 +9,12 @@ const nomEtage=z=>[...ETAGES,DEHORS].find(e=>e[0]==z)[2];
 
 // ---------- retouches des shaders : lumière précalculée, grisé des vues à thème ----------
 const SC=T.ShaderChunk;
-SC.tonemapping_pars_fragment=SC.tonemapping_pars_fragment.replace('// Apply AgX look','color=pow(max(color,0.),vec3(1.22));{float l=dot(color,vec3(.2126,.7152,.0722));color=l+(color-l)*1.18;}\n// Apply AgX look');
-const V3=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),fade={value:0},coupe={value:0},plat={value:0};
+SC.tonemapping_pars_fragment=SC.tonemapping_pars_fragment.replace('color = AgXOutsetMatrix * color;','color=pow(max(color,0.),vec3(1.24));{float l=dot(color,vec3(.2126,.7152,.0722));color=l+(color-l)*1.16;}\ncolor = AgXOutsetMatrix * color;'); // même courbe dans pipeline/photos.py
+const V3=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),fade={value:0},coupe={value:0},plat={value:0},soleil={value:1},phase={value:0},cadres={value:[V3(1,1,1),V3(1,1,1)]};
 // coupe : en maquette, ce que la lumière n'atteint jamais (dessus de placard, mur caché par un faux plafond) prend la teinte des murs coupés ; plat : lumière uniforme des vues sans mobilier
-// deux jeux de réglages : intérieur (reflets de la pièce) et extérieur (reflets du ciel) ; gain = équilibre dedans-dehors
-const RG={int:{boxMin:{value:V3(-1,-1,-1)},boxMax:{value:V3(1,1,1)},boxPos:{value:V3()},gain:{value:1},fade,coupe,plat},ext:{boxMin:{value:V3(-99,-99,-99)},boxMax:{value:V3(99,99,99)},boxPos:{value:V3()},gain:{value:1},fade,coupe:{value:0},plat:{value:0}}};
+// deux jeux de réglages : intérieur (reflets de la pièce) et extérieur (reflets du ciel) ; gain = équilibre dedans-dehors, wb = balance des blancs ;
+// soleil : part du soleil direct ; cadres : largeur, hauteur et profondeur en mètres des deux cartes d'ombre ; phase : tirage des ombres douces
+const RG={int:{boxMin:{value:V3(-1,-1,-1)},boxMax:{value:V3(1,1,1)},boxPos:{value:V3()},gain:{value:1},wb:{value:V3(.925,1,1.16)},fade,coupe,plat,soleil,phase,cadres},ext:{boxMin:{value:V3(-99,-99,-99)},boxMax:{value:V3(99,99,99)},boxPos:{value:V3()},gain:{value:1},wb:{value:V3(.985,1,1.03)},fade,coupe:{value:0},plat:{value:0},soleil,phase,cadres}};
 // lecture bicubique des cartes de lumière : efface les paliers de 8 bits et les blocs de compression sur les murs unis
 const BICUBIQUE=`
 #ifdef USE_LIGHTMAP
@@ -23,22 +24,55 @@ vec4 lumiere(sampler2D t,vec2 uv){vec2 s=vec2(textureSize(t,0)),dx=dFdx(uv)*s,dy
   return g0.y*(g0.x*textureLod(t,a,0.)+g1.x*textureLod(t,vec2(b.x,a.y),0.))+g1.y*(g0.x*textureLod(t,vec2(a.x,b.y),0.)+g1.x*textureLod(t,b,0.));}
 #endif
 `;
-function patch(m,vtx,ext){
+// soleil direct, absent de la lumière précalculée : ombre dont le flou grandit avec la distance de l'obstacle (diamètre apparent du soleil), lue dans la
+// carte fine autour de la maison ou, plus loin, dans la carte large ; la pente de la surface corrige l'auto-ombrage
+const OMBRE=`
+#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
+vec2 pente(vec3 c){vec3 a=dFdx(c),b=dFdy(c);float d=a.x*b.y-a.y*b.x;return abs(d)<1e-14?vec2(0.):clamp(vec2(b.y*a.z-a.y*b.z,a.x*b.z-b.x*a.z)/d,-4.,4.);}
+vec2 disque(int i,float n,float a){float r=sqrt((float(i)+.5)/n),t=float(i)*2.39996323+a;return r*vec2(cos(t),sin(t));}
+float profondeur(sampler2D t,vec2 u){return unpackRGBAToDepth(textureLod(t,u,0.));}
+float ombre(sampler2D t,vec3 c,vec2 g,vec3 k,vec2 n,float cherche){
+  float a=6.2831853*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))+phase),e=.004/k.z,s=0.,q=0.;
+  for(int i=0;i<10;i++){vec2 o=disque(i,10.,a)*cherche/k.xy;float z=profondeur(t,c.xy+o);if(z<c.z+dot(o,g)-e){s+=z;q++;}}
+  if(q<.5)return 1.;
+  float w=max(max(c.z-s/q,0.)*k.z*.0085,1.1*k.x/n.x),l=0.;
+  for(int i=0;i<NTIR;i++){vec2 o=disque(i,float(NTIR),a+1.7)*w/k.xy;l+=step(c.z+dot(o,g)-e,profondeur(t,c.xy+o));}
+  return l/float(NTIR);}
+bool dedans(vec3 c){return all(greaterThan(c,vec3(.004)))&&all(lessThan(c,vec3(.996)));}
+#endif
+`;
+const ECLAIRE=SC.lights_fragment_begin.replace(/#if \( NUM_DIR_LIGHTS > 0 \) && defined\( RE_Direct \)[\s\S]*?#pragma unroll_loop_end\n#endif/,`#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
+{vec3 a=vDirectionalShadowCoord[0].xyz,b=vDirectionalShadowCoord[1].xyz;vec2 ga=pente(a),gb=pente(b);getDirectionalLightInfo(directionalLights[0],directLight);
+ float f=smoothstep(.0,.05,dot(nonPerturbedNormal,directLight.direction))*soleil;
+ if(f>0.){if(dedans(a))f*=ombre(directionalShadowMap[0],a,ga,cadres[0],directionalLightShadows[0].shadowMapSize,.05);else if(dedans(b))f*=ombre(directionalShadowMap[1],b,gb,cadres[1],directionalLightShadows[1].shadowMapSize,.12);
+  if(f>0.){directLight.color*=f;RE_Direct(directLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);}}}
+#endif`);
+if(!ECLAIRE.includes('dedans(a)')||!SC.tonemapping_pars_fragment.includes('1.24'))console.error('shaders de three.js modifiés : retouches sans effet');
+// enduits : légères inégalités de teinte, à l'échelle du mètre puis de la main ; murs de façade : coulures, pied de mur un peu plus gris et, de près, grain du crépi
+const ENDUITS={mur:[.055,0],plafond:[.035,0],teinte:[.07,0],facade:[.13,1],ocre:[.15,1],voisin:[.16,1],betonmur:[.10,0],neige:[.07,0],herbe:[.42,0],asphalte:[.22,0],trottoir:[.16,0],tole:[.10,1],voisintoit:[.16,0],terre:[.22,0]};
+const BRUIT=`
+float alea(vec3 p){p=fract(p*.3183099+vec3(.71,.113,.419));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float bruit(vec3 x){vec3 p=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+ return mix(mix(mix(alea(p),alea(p+vec3(1.,0.,0.)),f.x),mix(alea(p+vec3(0.,1.,0.)),alea(p+vec3(1.,1.,0.)),f.x),f.y),mix(mix(alea(p+vec3(0.,0.,1.)),alea(p+vec3(1.,0.,1.)),f.x),mix(alea(p+vec3(0.,1.,1.)),alea(p+vec3(1.)),f.x),f.y),f.z);}
+`;
+function patch(m,vtx,ext,nom){const enduit=ENDUITS[nom];
   m.onBeforeCompile=s=>{
     Object.assign(s.uniforms,RG[ext?'ext':'int']);
     s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>\nvarying vec3 vWP;varying float vH;${vtx?'attribute vec3 vl;varying vec3 vL;':''}`)
       .replace('#include <project_vertex>',`#include <project_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;vH=position.y-(position.y>8.6?8.72:position.y>5.75?5.8:position.y>2.85?2.9:0.);${vtx?'vL=vl;':''}`);
-    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 vWP;varying float vH;uniform vec3 boxMin,boxMax,boxPos;uniform float gain,fade,coupe,plat;${vtx?'varying vec3 vL;':''}`)
+    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 vWP;varying float vH;uniform vec3 boxMin,boxMax,boxPos,wb,cadres[2];uniform float gain,fade,coupe,plat,soleil,phase;${vtx?'varying vec3 vL;':''}${enduit?BRUIT:''}\n#define NTIR ${tactile?10:18}`)
+      .replace('#include <shadowmap_pars_fragment>',SC.shadowmap_pars_fragment+OMBRE)
+      .replace('#include <color_fragment>',`#include <color_fragment>${enduit?`\n{float n=bruit(vWP*.9)*.45+bruit(vWP*3.7)*.33+bruit(vWP*17.)*.22;diffuseColor.rgb*=1.+${enduit[0].toFixed(3)}*(n-.5)*2.*(1.-plat);${enduit[1]?'float c=bruit(vec3(vWP.x*7.,vWP.y*.55,vWP.z*7.))*bruit(vec3(vWP.x*1.3,vWP.y*.3,vWP.z*1.3));diffuseColor.rgb*=1.-.16*smoothstep(.22,.62,c)-.13*(1.-smoothstep(-.4,1.1,vWP.y))*(.6+.8*n);float px=length(dFdx(vWP))+length(dFdy(vWP));diffuseColor.rgb*=1.+.26*(bruit(vWP*78.)*.6+bruit(vWP*190.)*.4-.5)*smoothstep(.016,.003,px);':''}}`:''}`)
       .replace('#include <lightmap_pars_fragment>',SC.lightmap_pars_fragment+(tactile?'':BICUBIQUE))
       .replace('#include <envmap_physical_pars_fragment>',SC.envmap_physical_pars_fragment.replace('reflectVec = inverseTransformDirection( reflectVec, viewMatrix );',`reflectVec = inverseTransformDirection( reflectVec, viewMatrix );
         {vec3 a=(boxMax-vWP)/reflectVec,b=(boxMin-vWP)/reflectVec,c=max(a,b);float d=min(min(c.x,c.y),c.z);if(d>0.)reflectVec=normalize(vWP+reflectVec*d-boxPos);}`))
       .replace('#include <lights_fragment_maps>',SC.lights_fragment_maps.replace('texture2D( lightMap, vLightMapUv )',tactile?'$&':'lumiere( lightMap, vLightMapUv )').replace('iblIrradiance += getIBLIrradiance( geometryNormal );','')
         .replace('radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );',`{float oc=metalnessFactor>.5?.8:clamp(dot(irradiance,vec3(.3,.6,.1))*1.1,.12,1.);radiance += oc*getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );}`))
-      .replace('#include <lights_fragment_begin>',`#include <lights_fragment_begin>\n${vtx?`irradiance+=vL*vL*${PLAGE}.*PI;`:''}`)
-      .replace('#include <lights_fragment_end>',`float nuit=dot(irradiance,vec3(.333));{vec3 dl=normalize((viewMatrix*vec4(.25,.75,.6,0.)).xyz);irradiance=mix(irradiance,vec3(.62,.60,.57)*(.72+.45*dot(nonPerturbedNormal,dl)),plat)*clamp(1.+dot(normal-nonPerturbedNormal,dl)*.95,.45,1.6)*gain;radiance*=gain*(1.-.7*plat);}\n#include <lights_fragment_end>`)
+      .replace('#include <lights_fragment_begin>',`${ECLAIRE}\n${vtx?`irradiance+=vL*vL*${PLAGE}.*PI;`:''}`)
+      .replace('#include <lights_fragment_end>',`float nuit=dot(irradiance,vec3(.333));{vec3 dl=normalize((viewMatrix*vec4(.25,.75,.6,0.)).xyz);irradiance=mix(irradiance,vec3(.62,.60,.57)*(.72+.45*dot(nonPerturbedNormal,dl)),plat)*clamp(1.+dot(normal-nonPerturbedNormal,dl)*.95,.45,1.6)*gain*wb;radiance*=gain*wb*(1.-.7*plat);reflectedLight.directDiffuse*=gain*wb*(1.-plat);reflectedLight.directSpecular*=gain*wb*(1.-plat);}\n#include <lights_fragment_end>`)
       .replace('#include <dithering_fragment>','#include <dithering_fragment>\n{float g=dot(gl_FragColor.rgb,vec3(.3,.59,.11));gl_FragColor.rgb=mix(gl_FragColor.rgb,(.56+.40*g)*vec3(.995,.995,.975),fade);gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.227,.212,.196),coupe*(1.-smoothstep(.006,.03,nuit))*mix(1.,step(1.9,vH),plat));}');
   };
-  m.customProgramCacheKey=()=>'p'+vtx;
+  m.customProgramCacheKey=()=>'p'+vtx+(enduit||'');m.shadowSide=T.DoubleSide;
 }
 
 // ---------- chargement avec progression réelle ----------
@@ -75,7 +109,7 @@ function matiere(n,z,vtx){const dehors=z=='X'||z=='N',k=n+(vtx?'|v'+(dehors?'X':
     if(d.nmap){const s=(d.ns??1);m.normalScale.set(s,s)}
     if(d.kind=='voile')m.side=T.DoubleSide;
     if(!vtx){m.lightMap=L[z];m.lightMapIntensity=PLAGE*Math.PI}
-    patch(m,vtx?1:0,dehors);tous[dehors?'ext':'int'].push(m)}
+    patch(m,vtx?1:0,dehors,n);tous[dehors?'ext':'int'].push(m)}
   return MATS[k]=m}
 const Z={},lots=[];for(const z of 'GABCXN'){Z[z]=new T.Group;S.add(Z[z])}
 const DY={};
@@ -91,7 +125,7 @@ for(const p of J.parts){
   g.setIndex(new T.BufferAttribute(A(p.w==2?Uint16Array:Uint32Array,p.i,p.c),1));
   const nom=p.z.slice(1),d=DY[nom],zone=p.z[0]=='A'?nom:d?d.z:nom[0],me=new T.Mesh(g,matiere(p.m,zone,p.l!=null));
   me.matrixAutoUpdate=!!d;me.userData={g:p.z[0]=='D'&&nom.length==2&&nom[1]=='T'?'plaf':p.g,q:p.q||''};
-  lots.push(me);(d?d.g:Z[zone]).add(me)}
+  me.castShadow=me.userData.g!='cap';me.receiveShadow=true;lots.push(me);(d?d.g:Z[zone]).add(me)}
 // maisons voisines : dans la maquette, celle qui passe devant la caméra s'efface
 const voisins={};let ecartes='';for(const m of lots)if(/^v\d/.test(m.userData.q)){m.geometry.computeBoundingBox();(voisins[m.userData.q]??=new T.Box3).union(m.geometry.boundingBox)}
 // vitres et miroirs
@@ -111,6 +145,19 @@ const dome=new T.Mesh(new T.SphereGeometry(320,64,40),new T.ShaderMaterial({side
  fragmentShader:'uniform sampler2D t;uniform float g;varying vec3 d;void main(){vec3 n=normalize(d);float e=degrees(asin(clamp(n.y,-1.,1.))),f=e>50.?(90.-e)/400.:e>-35.?.1+(50.-e)*.82/85.:.92-(e+35.)*.08/55.;vec2 u=vec2(atan(n.z,n.x)/6.2831853+.5,1.-f);vec3 c=textureGrad(t,u,vec2(0.),vec2(0.)).rgb*g;gl_FragColor=vec4(pow(min(c,1.),vec3(1./2.2)),1.);}'}));
 dome.frustumCulled=false;dome.renderOrder=-9;S.add(dome);
 const cielEnv=dome.clone();cielEnv.material=dome.material.clone();cielEnv.material.uniforms={t:{value:ciel},g:{value:.9}};cielEnv.material.fragmentShader=dome.material.fragmentShader.replace('pow(min(c,1.),vec3(1./2.2))','c');cielEnv.visible=false;S.add(cielEnv);
+
+// ---------- soleil ----------
+// même direction et même force que dans pipeline/scene.py ; deux cartes d'ombre, calculées à la demande : l'une fine autour de la maison, l'autre large
+R.shadowMap.enabled=true;R.shadowMap.type=T.BasicShadowMap;
+const DIRSOL=V3(Math.sin(22*Math.PI/180)*Math.cos(33*Math.PI/180),Math.sin(33*Math.PI/180),Math.cos(22*Math.PI/180)*Math.cos(33*Math.PI/180));
+const soleils=[[[-1.6,-.7,-8.7],[17.2,12.9,5.2],tactile?2048:4096,.012,9],[[-34,-4,-30],[42,14,34],2048,.05,0]].map(([a,b,n,biais,force],i)=>{const l=new T.DirectionalLight(new T.Color(1,.93,.82),force),c=l.shadow.camera,m=V3(...a).add(V3(...b)).multiplyScalar(.5),B=new T.Box3;
+  l.target.position.copy(m);l.position.copy(m).addScaledVector(DIRSOL,90);l.castShadow=true;l.shadow.autoUpdate=false;l.shadow.mapSize.set(n,n);l.shadow.normalBias=biais;l.shadow.bias=0;S.add(l,l.target);
+  c.position.copy(l.position);c.lookAt(m);c.updateMatrixWorld();c.matrixWorldInverse.copy(c.matrixWorld).invert();for(const x of[a[0],b[0]])for(const y of[a[1],b[1]])for(const z of[a[2],b[2]])B.expandByPoint(V3(x,y,z).applyMatrix4(c.matrixWorldInverse));
+  c.left=B.min.x;c.right=B.max.x;c.bottom=B.min.y;c.top=B.max.y;c.near=Math.max(.5,-B.max.z-(i?30:45));c.far=-B.min.z+1;c.updateProjectionMatrix();cadres.value[i].set(c.right-c.left,c.top-c.bottom,c.far-c.near);return l});
+const camVide=new T.PerspectiveCamera(5,1,.01,.02),rtVide=new T.WebGLRenderTarget(1,1);camVide.position.set(0,-900,0);
+function ombres(...k){const vis={},lv=lots.map(m=>m.visible);for(const z in Z){vis[z]=[Z[z].visible,Z[z].position.y];Z[z].visible=z!='N'||neige;Z[z].position.y=0}
+  for(const m of lots)m.visible=m.userData.g!='cap';for(const i of k)soleils[i].shadow.needsUpdate=true;
+  const rt=R.getRenderTarget();R.setRenderTarget(rtVide);R.render(S,camVide);R.setRenderTarget(rt);lots.forEach((m,i)=>m.visible=lv[i]);for(const z in Z)[Z[z].visible,Z[z].position.y]=vis[z]}
 
 // ---------- marche, collisions ----------
 const E={x:4.2,y:3.55,z:2.9,lacet:0,tangage:0,oeil:1.62},r0=.2; // y vers le nord, z altitude des pieds
@@ -140,13 +187,13 @@ const aire=b=>(b[2]-b[0])*(b[3]-b[1]);
 for(const s of salles){s.grand=s.rects.reduce((a,b)=>aire(b)>aire(a)?b:a);s.b=[0,1,2,3].map(k=>Math[k<2?'min':'max'](...s.rects.map(r=>r[k])))}
 let ici=salles.find(s=>s.id=='n1-sejour-cuisine'),mode='marche',vue='A',theme=K.themes[0],neige=false,usage='skis',groupe=GROUPES[0];
 function salleDe(){let m=null,a=1e9;for(const s of salles)if(E.z>=s.b0&&E.z<=s.b1)for(const b of s.rects)if(E.x>=b[0]-.06&&E.x<=b[2]+.06&&E.y>=b[1]-.06&&E.y<=b[3]+.06&&aire(b)<a){a=aire(b);m=s}return m}
-const zoneDe=()=>ici.ext?'X':ici.z,plafond=()=>ici.z=='C'?11.55-Math.abs(E.x-5)*.41-.13:99;
+const zoneDe=()=>ici.ext?'X':ici.z,plafond=()=>ici.z=='C'?J.toit[0]-Math.abs(E.x-5)*J.toit[1]-.13:99;
 
 // ---------- reflets : une sonde par pièce, une seule pour l'extérieur ----------
 const pm=new T.PMREMGenerator(R),sondes={};
 function sonde(s){const k=s.ext?'dehors':s.id;if(sondes[k])return sondes[k];
-  const b=s.grand,h=J.zh[s.z],top={G:2.65,A:5.55,B:8.47,C:11.4}[s.z],p=s.ext?V3(12.6,4.4,-4.6):V3((b[0]+b[2])/2,h+1.25,-(b[1]+b[3])/2);
-  const rt=new T.WebGLCubeRenderTarget(tactile?128:256,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}),cc=new T.CubeCamera(.05,400,rt);cc.position.copy(p);S.add(cc);cc.updateMatrixWorld(true);
+  const b=s.grand,h=J.zh[s.z],top={G:2.65,A:5.55,B:8.47,C:J.toit[0]}[s.z],p=s.ext?V3(12.6,4.4,-4.6):V3((b[0]+b[2])/2,h+1.25,-(b[1]+b[3])/2);
+  const rt=new T.WebGLCubeRenderTarget(tactile?128:512,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}),cc=new T.CubeCamera(.05,400,rt);cc.position.copy(p);S.add(cc);cc.updateMatrixWorld(true);
   const tm=R.toneMapping,vis={},g=[RG.int.gain.value,RG.ext.gain.value,fade.value],dv=dome.visible;for(const z in Z){vis[z]=[Z[z].visible,Z[z].position.y];Z[z].position.y=0}
   const lv=lots.map(m=>m.visible),cv=[coupe.value,plat.value];for(const m of lots)m.visible=m.userData.g!='cap';for(const k in calques)calques[k].visible=false;
   R.toneMapping=T.NoToneMapping;RG.int.gain.value=RG.ext.gain.value=1;fade.value=coupe.value=plat.value=RG.ext.coupe.value=0;montre(s.ext?'X':s.z);for(const m of miroirs)m.visible=false;dome.visible=false;cielEnv.visible=true;
@@ -195,20 +242,22 @@ function etat(){frais=3;const maq=mode=='maquette',plan=maq&&vue!='X';
   if(maq){for(const z in Z)Z[z].visible=vue=='X'?z!='N'||neige:zonesVues().includes(z);for(const z of zonesVues())if(theme.zones[z])calque(z).visible=true}else montre(zoneDe());
   dome.visible=!maq;S.background=maq?papier:null;for(const m of miroirs)m.visible=true;
   cam.near=maq?.4:.04;if(!maq){cam.clearViewOffset();for(const z in Z)Z[z].position.y=0}cam.updateProjectionMatrix()}
-function entreMaquette(z){ferme();const neuve=mode!='maquette',autre=neuve||z!=vue;mode='maquette';vue=z;if(!dispo(theme,z))theme=K.themes[0];
-  if(autre){const haut=innerWidth<innerHeight;orb.el={E:groupe[2].length>1?.40:.85,X:.46}[z]??1.12;orb.az={E:-.42,X:-.30}[z]??(haut?-1.4:-.28)}
+let tourne;
+function entreMaquette(z){ferme();const neuve=mode!='maquette';let autre=neuve||z!=vue;mode='maquette';vue=z;if(!dispo(theme,z))theme=K.themes[0];
+  const az=theme.zones[z]?.az;autre||=az!=tourne;tourne=az;// certains thèmes montrent l'arrière de la maison
+  if(autre){const haut=innerWidth<innerHeight;orb.el={E:groupe[2].length>1?.40:.85,X:.46}[z]??1.12;orb.az=az??{E:-.42,X:-.30}[z]??(haut?-1.4:-.28)}
   applique(salles.find(s=>s.z==({E:'A',X:'A'}[z]??z)),true);etat();maj();recadre(autre);if(neuve||vue!='E')for(const k in Z)Z[k].position.y=vue=='E'?ECART[k]||0:0;
   if(neuve){orb.cc.copy(orb.c);orb.dd=orb.d;orb.oox=orb.ox;orb.ooy=orb.oy}}
 function choisit(t){theme=t;entreMaquette(dispo(t,vue)?vue:[...'GABCX'].find(z=>dispo(t,z)))}
 function vers(z,p,q){mode='marche';E.x=p[0];E.y=p[1];E.z=J.zh[z]+p[2];cibleM=null;const h=hauteur(E.x,E.y,E.z+.1);if(h>-5)E.z=h;ici=salleDe()||salles.find(s=>s.z==z);applique(ici);E.oeil=Math.min(1.62,plafond()-E.z);
-  const dx=q[0]-p[0],dy=q[1]-p[1],dz=J.zh[z]+q[2]-E.z-E.oeil;E.lacet=Math.atan2(-dx,dy);E.tangage=Math.atan2(dz,Math.hypot(dx,dy));etat();maj();canvas.focus({preventScroll:true})}
+  const dx=q[0]-p[0],dy=q[1]-p[1],dz=J.zh[z]+q[2]-E.z-E.oeil;E.lacet=Math.atan2(-dx,dy);E.tangage=Math.atan2(dz,Math.hypot(dx,dy));const i=J.views[z].findIndex(v=>v[1]==p);arret=i<0?null:{k:z+i,p:[E.x,E.y,E.lacet,E.tangage].map(v=>v.toFixed(4)).join()};etat();maj();canvas.focus({preventScroll:true})}
 
 // cadrage : la vue remplit la place laissée libre par les panneaux
 function libre(){const W=innerWidth,H=innerHeight,r=i=>$(i).hidden?null:$(i).getBoundingClientRect(),t=r('themes'),l=r('legende');
   return W>=900?[t.right+12,58,l?l.left-12:W-14,r('bas').top-8]:[6,(l||r('ou')).bottom+6,W-6,t.top-6]}
 function recadre(tout=true){const W=innerWidth,H=innerHeight,[x0,y0,x1,y1]=libre();orb.ox=(x0+x1-W)/2;orb.oy=(y0+y1-H)/2;if(!tout)return;
   const P=[],coins=(b,h0,h1,m=.45)=>{for(const x of[b[0]-m,b[2]+m])for(const y of[b[1]-m,b[3]+m])for(const h of[h0,h1])P.push(V3(x,h,-y))};
-  if(vue=='X'){coins([-1,-1,11,7.8],0,11.9,0);coins([-.5,-4,17,11.5],0,.5,0)}else for(const z of zonesVues())for(const s of salles)if(s.z==z&&!s.ext){const h=J.zh[z]+(vue=='E'?ECART[z]:0);if(z=='C'){coins(s.b,h,h+1.1);coins([4,s.b[1],6,s.b[3]],h,h+2.75,0)}else coins(s.b,h,h+2.65)}
+  if(vue=='X'){coins([-1,-1,11,7.8],0,J.toit[2],0);coins([-.5,-4,17,11.5],0,.5,0)}else for(const z of zonesVues())for(const s of salles)if(s.z==z&&!s.ext){const h=J.zh[z]+(vue=='E'?ECART[z]:0);if(z=='C'){coins(s.b,h,h+1.1);coins([4,s.b[1],6,s.b[3]],h,h+2.75,0)}else coins(s.b,h,h+2.65)}
   const k=Math.tan(cam.fov*Math.PI/360)*.95,ty=k*(y1-y0)/H,tx=k*cam.aspect*(x1-x0)/W,dir=V3(-Math.sin(orb.az)*Math.cos(orb.el),Math.sin(orb.el),Math.cos(orb.az)*Math.cos(orb.el)),dr=V3(Math.cos(orb.az),0,Math.sin(orb.az)),ha=dir.clone().cross(dr),c=new T.Box3().setFromPoints(P).getCenter(orb.c),q=V3();
   for(let i=0;i<4;i++){let d=3,a=[9,-9,9,-9];for(const p of P){q.copy(p).sub(c);d=Math.max(d,q.dot(dir)+Math.max(Math.abs(q.dot(dr))/tx,Math.abs(q.dot(ha))/ty))}
     for(const p of P){q.copy(p).sub(c);const w=d-q.dot(dir),x=q.dot(dr)/w/tx,y=q.dot(ha)/w/ty;a=[Math.min(a[0],x),Math.max(a[1],x),Math.min(a[2],y),Math.max(a[3],y)]}
@@ -257,7 +306,7 @@ const PAN=[['pieces','bpie'],['infos','binf']];
 function ferme(){for(const[p,b]of PAN){$(p).hidden=true;$(b).setAttribute('aria-expanded',false)}}
 for(const[p,b]of PAN)$(b).onclick=()=>{const o=$(p).hidden;ferme();$(p).hidden=!o;$(b).setAttribute('aria-expanded',o)};
 $('bmaq').onclick=()=>{ferme();if(mode=='marche')entreMaquette(zoneDe());else{const z=vue=='E'?'A':vue;vers(z,...J.views[z][0].slice(1))}};
-async function saison(){const n=+neige;cieux[n]??=lointain(await tex('ciel_n','jpg'));if(n!=neige)return;dome.material.uniforms.t.value=cielEnv.material.uniforms.t.value=cieux[n];
+async function saison(){const n=+neige;cieux[n]??=lointain(await tex('ciel_n','jpg'));if(n!=neige)return;ombres(0,1);dome.material.uniforms.t.value=cielEnv.material.uniforms.t.value=cieux[n];
   for(const k in sondes){sondes[k].rt.dispose();delete sondes[k]}applique(mode=='marche'?ici:salles.find(s=>s.z==({E:'A',X:'A'}[vue]??vue)),mode!='marche')} // les reflets suivent la saison
 $('bnei').onclick=()=>{neige=!neige;$('bnei').setAttribute('aria-pressed',neige);saison();if(mode=='maquette'&&vue!='X'){theme=K.themes[0];entreMaquette('X')}else etat()};
 
@@ -299,9 +348,9 @@ let aideT=0;const fini=()=>{if(!aideT)aideT=setTimeout(()=>{$('aide').style.opac
 // ---------- boucle ----------
 function taille(){frais=3;R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?84:70;cam.updateProjectionMatrix();if(mode!='marche'){maj();recadre()}}
 addEventListener('resize',taille);document.addEventListener('visibilitychange',()=>{frais=3});
-let av=performance.now(),lent=0,vx=0,vy=0;
+let av=performance.now(),lent=0,vx=0,vy=0,bouge=false,tOmbre=0;
 const EXPO={G:4.6,A:4.4,B:4.4,C:4.2,X:1.15};
-function pas(dt,t){const vite=k=>Math.min(1,dt*k);let gi=1,ge=1,fa=0;coupe.value=mode=='maquette'&&vue!='X'?1:0;plat.value=coupe.value&&!theme.meubles?1:0;RG.ext.coupe.value=mode=='maquette'&&vue=='X'?1:0;
+function pas(dt,t){const vite=k=>Math.min(1,dt*k);let gi=1,ge=1,fa=0;coupe.value=mode=='maquette'&&vue!='X'?1:0;plat.value=coupe.value&&!theme.meubles?1:0;soleil.value=mode=='maquette'&&vue=='E'?0:1;RG.ext.coupe.value=mode=='maquette'&&vue=='X'?1:0;
   if(mode=='marche'){
     E.lacet+=((T_.tg||0)-(T_.td||0))*1.9*dt;let a=(T_.av||0)-(T_.re||0)-J2[1],b=(T_.dr||0)-(T_.ga||0)+J2[0];
     if(a||b)cibleM=null;const s=Math.sin(E.lacet),c=Math.cos(E.lacet);let wx=-s*a+c*b,wy=c*a+s*b;
@@ -318,7 +367,8 @@ function pas(dt,t){const vite=k=>Math.min(1,dt*k);let gi=1,ge=1,fa=0;coupe.value
     cam.position.set(orb.cc.x-Math.sin(orb.az)*Math.cos(e)*orb.dd,orb.cc.y+Math.sin(e)*orb.dd,orb.cc.z+Math.cos(orb.az)*Math.cos(e)*orb.dd);cam.lookAt(orb.cc);expoC=vue=='X'?.8:3.6;fa=theme.fantome;
     for(const k in ECART)Z[k].position.y+=((vue=='E'?ECART[k]:0)-Z[k].position.y)*vite(7);placeEtiquettes(t)}
   expo+=(expoC-expo)*vite(3.5);R.toneMappingExposure=expo;RG.int.gain.value+=(gi-RG.int.gain.value)*vite(3.5);RG.ext.gain.value+=(ge-RG.ext.gain.value)*vite(3.5);fade.value+=(fa-fade.value)*vite(9);dome.position.copy(cam.position);
-  for(const k in DY){const d=DY[k];if(d.t!==d.cible){d.t+=Math.sign(d.cible-d.t)*Math.min(Math.abs(d.cible-d.t),dt*2.2);pose(d)}}
+  for(const k in DY){const d=DY[k];if(d.t!==d.cible){d.t+=Math.sign(d.cible-d.t)*Math.min(Math.abs(d.cible-d.t),dt*2.2);pose(d);bouge=true}}
+  if(bouge&&(t-tOmbre>70||!Object.values(DY).some(d=>d.t!==d.cible))){bouge=false;tOmbre=t;ombres(0)}
   for(const m of miroirs)m.visible=mode=='marche'&&enVue(m);
 }
 // au repos, rien n'est redessiné : l'image ne change que si la caméra, une porte, l'exposition ou l'affichage changent
@@ -326,11 +376,24 @@ let vu0=-1;
 function empreinte(){let h=0;const a=v=>{h=(h*31+Math.round(v*2e4)+9e6)%4294967291},{position:p,quaternion:q}=cam;
   for(const v of[p.x,p.y,p.z,q.x,q.y,q.z,q.w,cam.fov,orb.oox/50,orb.ooy/50,expo,RG.int.gain.value,RG.ext.gain.value,fade.value,coupe.value,plat.value,dome.material.uniforms.g.value])a(v);
   for(const k in DY)a(DY[k].t);for(const k in ECART)a(Z[k].position.y);return h}
-function boucle(t){const dt=Math.min(.05,(t-av)/1000);const brut=t-av;av=t;if(!window.__fige){pas(dt,t);const e=empreinte();if(e!=vu0){vu0=e;frais=3}if(frais>0){frais--;R.render(S,cam)}
+// caméra arrêtée : vues décalées d'une fraction de pixel, moyennées (bords nets, ombres sans grain)
+const REPOS={n:0,max:tactile?0:20,s:new T.Scene,c:new T.OrthographicCamera(-1,1,1,-1,0,1)};
+{const plein=(u,opt)=>{const m=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:{t:{value:null},a:{value:1}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D t;uniform float a;varying vec2 u;void main(){gl_FragColor=vec4(texture2D(t,u).rgb,a);}',depthTest:false,depthWrite:false,...opt}));m.frustumCulled=false;m.visible=false;REPOS.s.add(m);return m};REPOS.q=plein(0,{transparent:true});REPOS.f=plein(1,{})}
+const halton=(i,b)=>{let f=1,r=0;for(;i;i=Math.floor(i/b)){f/=b;r+=f*(i%b)}return r-.5};
+function repos(){const W=canvas.width,H=canvas.height,k=++REPOS.n;if(REPOS.t?.image.width!=W||REPOS.t.image.height!=H){REPOS.t?.dispose();REPOS.a?.dispose();REPOS.t=new T.FramebufferTexture(W,H);REPOS.t.colorSpace=T.NoColorSpace;REPOS.a=new T.WebGLRenderTarget(W,H,{type:T.HalfFloatType,depthBuffer:false})}
+  cam.setViewOffset(W,H,halton(k,2),halton(k,3),W,H);phase.value=k*.61803;R.render(S,cam);cam.clearViewOffset();cam.updateProjectionMatrix();phase.value=0;R.copyFramebufferToTexture(REPOS.t);
+  const ac=R.autoClear;R.autoClear=false;REPOS.q.visible=true;REPOS.q.material.uniforms.t.value=REPOS.t;REPOS.q.material.uniforms.a.value=1/k;R.setRenderTarget(REPOS.a);R.render(REPOS.s,REPOS.c);R.setRenderTarget(null);REPOS.q.visible=false;
+  REPOS.f.visible=true;REPOS.f.material.uniforms.t.value=REPOS.a.texture;R.render(REPOS.s,REPOS.c);REPOS.f.visible=false;R.autoClear=ac}
+// images calculées à l'avance (pipeline/photos.py) aux points de vue : posées sur la vue 3D, même cadrage, elles s'effacent dès que l'on bouge
+const PH=J.photos||{},photo=$('photo');let arret=null,posee=null;
+function photos(){const ok=mode=='marche'&&arret&&PH[arret.k]&&!neige&&cam.aspect>1&&arret.p==[E.x,E.y,E.lacet,E.tangage].map(v=>v.toFixed(4)).join()&&!Object.values(DY).some(d=>d.cible!=(d.o?1:0)),k=ok?arret.k:null;if(k==posee)return;posee=k;
+  if(!k){photo.classList.remove('la');return}
+  const im=new Image;im.onload=()=>{if(posee!=k)return;photo.src=im.src;photo.classList.toggle('bords',innerWidth/innerHeight>im.width/im.height);photo.classList.add('la')};im.src=PH[k]}
+function boucle(t){const dt=Math.min(.05,(t-av)/1000);const brut=t-av;av=t;if(!window.__fige){pas(dt,t);const e=empreinte();if(e!=vu0){vu0=e;frais=3}if(frais>0){frais--;REPOS.n=0;R.render(S,cam)}else if(mode=='marche'&&REPOS.n<REPOS.max&&!document.hidden)repos();photos()
   if(brut<400){lent=lent*.96+brut*.04;if(lent>27&&ratio>1&&t>6000){ratio=Math.max(1,ratio-.25);R.setPixelRatio(ratio);taille();lent=16}}}
   requestAnimationFrame(boucle)}
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();$('load').classList.remove('off');$('msg').textContent='L’affichage 3D s’est interrompu. Rechargez la page.'});
-taille();vers('A',...J.views.A[0].slice(1));expo=expoC=4.4;RG.ext.gain.value=.32;
-window.V={E,vers,entreMaquette,choisit,pas,R,S,cam,Z,DY,bascule,avance,touche,hauteur,orb,maj,recadre,J,K,T,salles,get theme(){return theme},get ici(){return ici},neige:v=>{if(v!=neige)$('bnei').click()}};
+taille();ombres(0,1);vers('A',...J.views.A[0].slice(1));expo=expoC=4.4;RG.ext.gain.value=.32;
+window.V={E,ombres,soleils,RG,EXPO,repos,REPOS,SC,vers,entreMaquette,choisit,pas,R,S,cam,Z,DY,bascule,avance,touche,hauteur,orb,maj,recadre,J,K,T,salles,get theme(){return theme},get ici(){return ici},neige:v=>{if(v!=neige)$('bnei').click()}};
 pas(.016,0);R.compile(S,cam);R.render(S,cam);$('bar').style.width='100%';$('load').classList.add('off');setTimeout(()=>$('load')?.remove(),900);setTimeout(fini,6000);
 requestAnimationFrame(t=>{av=t;boucle(t)});

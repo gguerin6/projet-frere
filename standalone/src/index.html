@@ -27,7 +27,14 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--ocre);outline
 </style>
 <div id="load"><div><h1>Intérieur du 1798</h1><p id="msg">Projet d’aménagement : deux logements à visiter pièce par pièce.</p><i><b id="bar"></b></i></div></div>
 <canvas id="vue" tabindex="0" aria-label="Vue 3D de la maison"></canvas>
+<img id="photo" alt="" aria-hidden="true">
+<div id="objectif"></div>
 <style>
+#photo{position:fixed;left:50%;top:0;height:100%;width:auto;max-width:none;transform:translateX(-50%);opacity:0;transition:opacity .12s;pointer-events:none}
+#photo.la{opacity:1;transition:opacity .9s ease-out}
+#photo.bords{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+body:not(.marche) #photo,body:not(.marche) #objectif{display:none}
+#objectif{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 78% 78% at 50% 50%,transparent 55%,#0e0a0638 100%)}
 .pan{position:fixed;z-index:3;background:var(--paper);border-radius:14px;box-shadow:0 2px 14px #16211d33}
 .pan button:hover:not([aria-pressed=true]){background:#e6e4da}
 #ou{left:calc(14px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));padding:9px 16px;max-width:min(330px,calc(100vw - 150px))}

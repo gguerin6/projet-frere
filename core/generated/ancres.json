@@ -104,7 +104,7 @@
    "position": [
     5.0,
     -1.0,
-    11.9
+    11.72
    ],
    "orientation": [
     0,
@@ -123,7 +123,7 @@
    "position": [
     5.0,
     7.8,
-    11.9
+    11.72
    ],
    "orientation": [
     0,
@@ -138,7 +138,7 @@
   },
   {
    "id": "anc-sol-rdc",
-   "nom": "Sol fini, Rez-de-chaussée : local à skis évolutif, technique, garages, vélos",
+   "nom": "Sol fini, Rez-de-chaussée : local à skis évolutif, technique, garages, atelier, vélos",
    "position": [
     0.0,
     0.0,
@@ -658,9 +658,9 @@
    "id": "anc-ouv-combles-fenetre-pignon-so",
    "nom": "Centre de baie au nu extérieur : Fenêtre du pignon sud, chambre ouest",
    "position": [
-    3.4,
+    3.47,
     0.0,
-    10.045
+    9.945
    ],
    "orientation": [
     0,
@@ -673,9 +673,9 @@
    "provenance": "proposition_claude",
    "dimensions": {
     "largeur": 0.9,
-    "hauteur": 1.15,
+    "hauteur": 0.95,
     "z_bas": 9.47,
-    "z_haut": 10.62
+    "z_haut": 10.42
    },
    "connu": false,
    "contrainte": "La baie extérieure du village doit s’aligner sur ce rectangle"
@@ -684,9 +684,9 @@
    "id": "anc-ouv-combles-fenetre-pignon-se",
    "nom": "Centre de baie au nu extérieur : Fenêtre du pignon sud, chambre est",
    "position": [
-    6.6,
+    6.53,
     0.0,
-    10.045
+    9.945
    ],
    "orientation": [
     0,
@@ -699,9 +699,9 @@
    "provenance": "proposition_claude",
    "dimensions": {
     "largeur": 0.9,
-    "hauteur": 1.15,
+    "hauteur": 0.95,
     "z_bas": 9.47,
-    "z_haut": 10.62
+    "z_haut": 10.42
    },
    "connu": false,
    "contrainte": "La baie extérieure du village doit s’aligner sur ce rectangle"
@@ -710,9 +710,9 @@
    "id": "anc-ouv-combles-fenetre-pignon-ne",
    "nom": "Centre de baie au nu extérieur : Fenêtre du pignon nord, chambre nord",
    "position": [
-    6.85,
+    6.31,
     7.05,
-    10.12
+    9.945
    ],
    "orientation": [
     0,
@@ -724,10 +724,10 @@
    "confiance": "projet",
    "provenance": "proposition_claude",
    "dimensions": {
-    "largeur": 0.8,
-    "hauteur": 0.9,
-    "z_bas": 9.67,
-    "z_haut": 10.57
+    "largeur": 0.9,
+    "hauteur": 0.95,
+    "z_bas": 9.47,
+    "z_haut": 10.42
    },
    "connu": false,
    "contrainte": "La baie extérieure du village doit s’aligner sur ce rectangle"

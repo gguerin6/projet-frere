@@ -78,6 +78,15 @@ def points(G: dict, z: str, id: str, rects: list) -> list[tuple]:
     return sorted(set(L))
 
 
+def enferme(A: BVHTree, p: tuple) -> bool:
+    """vrai si le point est à l'intérieur d'un objet (gaine, poutre) : dans trois des six directions au moins, la première face tourne le dos"""
+    dos = 0
+    for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
+        _q, n, t, _l = A.ray_cast(Vector(p), Vector(d))
+        dos += t is not None and n @ Vector(d) > 0
+    return dos >= 3
+
+
 def altitude(f: list, x: float, y: float) -> float:
     """hauteur d'une surface praticable, rampe comprise (même calcul que l'application)"""
     if len(f) < 6:
@@ -98,6 +107,7 @@ def main(choix: list[str]) -> int:
         for portes in (True, False) if L else ():
             A, N, src = scene(G, zones, portes)
             for z, i, P in L:
+                P = [p for p in P if not enferme(A, p)]
                 vus = collections.defaultdict(list)
                 n += len(P)
                 for p in P:

@@ -8,8 +8,8 @@
   "profondeur": 7.05,
   "epaisseur_murs": 0.55,
   "faitage_x": 5.0,
-  "faitage_z_interieur": 11.55,
-  "pente_toit": 0.41
+  "faitage_z_interieur": 11.37,
+  "pente_toit": 0.43
  },
  "enveloppe_info": {
   "largeur": {
@@ -34,29 +34,43 @@
   },
   "faitage_z_interieur": {
    "provenance": "calcul",
-   "precision_m": 0.3,
-   "note": "Faîtage extérieur LiDAR ≈ 1562,1 m (11,90 m) moins 35 cm de toiture supposés"
+   "precision_m": 0.15,
+   "note": "Faîtage extérieur 11,72 m moins 35 cm de toiture et d’isolant supposés. À mesurer dans les combles : c’est ce qui règle toute la hauteur sous plafond"
   },
   "pente_toit": {
    "provenance": "lidar",
-   "precision_m": 0.03,
-   "note": "Tangente de la pente (≈ 22°)"
+   "precision_m": 0.01,
+   "note": "Tangente de la pente (≈ 23°) ; plan ajusté sur 397 mailles de 50 cm, écart médian 2 cm"
   },
   "faitage_exterieur_z": {
-   "valeur": 11.9,
+   "valeur": 11.72,
    "provenance": "lidar",
-   "precision_m": 0.2
+   "precision_m": 0.1,
+   "note": "Plan du toit ajusté sur 397 mailles du LiDAR HD ; une vue de rue de face donne 11,5 à 11,6 m. La valeur de 11,90 m utilisée jusqu’au 27 décembre 2026 était trop haute"
   },
   "debord_toit": {
-   "valeur": 1.0,
-   "provenance": "lidar",
-   "precision_m": 0.2,
-   "note": "Rives est et ouest, et au sud ; 0,75 m au nord"
+   "valeur": 0.85,
+   "provenance": "photographie",
+   "precision_m": 0.15,
+   "note": "Rives est et ouest ; 0,80 m au sud, 0,75 m au nord. Deux vues de rue, compatibles avec le LiDAR"
+  },
+  "pannes": {
+   "provenance": "photographie",
+   "precision_m": 0.1,
+   "axes_depuis_le_faitage_m": [
+    2.6,
+    4.83
+   ],
+   "dessous_z": [
+    10.1,
+    9.1
+   ],
+   "note": "Abouts visibles sous l’avant-toit sud, mesurés sur deux vues de rue (novembre 2024) : deux pannes de chaque côté, section visible 20 × 20 cm environ. Leur passage dans les combles reste à relever"
   }
  },
  "niveaux": {
   "rdc": {
-   "nom": "Rez-de-chaussée : local à skis évolutif, technique, garages, vélos",
+   "nom": "Rez-de-chaussée : local à skis évolutif, technique, garages, atelier, vélos",
    "code": "G",
    "sol": 0.0,
    "plafond": 2.65,
@@ -88,7 +102,7 @@
    "plafond": null,
    "provenance": "calcul",
    "precision_m": 0.3,
-   "note": "Sous rampants : hauteur libre = 11,55 − |x−5|×0,41 − 8,72"
+   "note": "Sous rampants : hauteur libre = 11,37 − |x−5|×0,43 − 8,72, soit 2,65 m au faîtage"
   }
  },
  "ouvertures": {
@@ -342,10 +356,10 @@
    "niveau": "combles",
    "mur": "sud",
    "rect": [
-    2.95,
-    3.85,
+    3.02,
+    3.92,
     9.47,
-    10.62
+    10.42
    ],
    "provenance": "proposition_claude",
    "precision_m": null,
@@ -357,10 +371,10 @@
    "niveau": "combles",
    "mur": "sud",
    "rect": [
-    6.15,
-    7.05,
+    6.08,
+    6.98,
     9.47,
-    10.62
+    10.42
    ],
    "provenance": "proposition_claude",
    "precision_m": null,
@@ -372,15 +386,15 @@
    "niveau": "combles",
    "mur": "nord",
    "rect": [
-    6.45,
-    7.25,
-    9.67,
-    10.57
+    5.86,
+    6.76,
+    9.47,
+    10.42
    ],
    "provenance": "proposition_claude",
    "precision_m": null,
    "confiance": "projet",
-   "note": "Percement du pignon proposé : fenêtre verticale, jamais recouverte par la neige du toit. À valider (structure, autorisation d’urbanisme). Le terrain nord n’est qu’à 4 m environ sous cette fenêtre : la seule des combles qu’une échelle de secours atteindrait facilement, au-dessus d’un lit"
+   "note": "Percement du pignon proposé : fenêtre verticale, jamais recouverte par la neige du toit, barre d’appui à 1 m car l’allège n’a que 75 cm. À valider (structure, autorisation d’urbanisme). Le terrain nord n’est qu’à 4 m environ sous cette fenêtre : la seule des combles qu’une échelle de secours atteindrait facilement, au-dessus d’un lit"
   }
  },
  "ouvertures_convention": "rect = [début, fin, z bas, z haut] en mètres absolus ; début/fin suivant x pour les murs sud et nord, suivant y pour les murs est et ouest",
@@ -590,7 +604,7 @@
     "rect": [
      0.55,
      4.36,
-     4.47,
+     3.59,
      4.45
     ],
     "passages": [
@@ -615,7 +629,7 @@
     "nom": "Cloison salle d’eau et WC / entrée",
     "rect": [
      4.41,
-     4.45,
+     4.05,
      4.5,
      6.5
     ],
@@ -645,84 +659,117 @@
    "n2-cloison-entree": {
     "nom": "Cloison entrée / cuisine",
     "rect": [
-     5.53,
-     4.31,
-     9.45,
-     4.4
+     6.95,
+     2.995,
+     8.22,
+     3.085
     ],
     "passages": [
      [
-      7.35,
-      8.15,
-      2.04
+      7.24,
+      8.08,
+      2.08
      ]
     ]
    },
    "n2-cage-escalier-ouest": {
-    "nom": "Cage d’escalier, côté salon",
+    "nom": "Bout de la cage d’escalier, côté salon",
     "rect": [
-     4.47,
-     2.55,
-     4.56,
-     4.93
+     3.59,
+     2.995,
+     3.68,
+     4.45
     ],
     "passages": []
    },
    "n2-cage-escalier-est": {
     "nom": "Cage d’escalier, côté repas",
     "rect": [
-     5.44,
-     2.55,
-     5.53,
-     4.93
+     3.68,
+     2.995,
+     5.5,
+     3.085
     ],
     "passages": []
    },
    "n2-cage-escalier-nord": {
     "nom": "Cage d’escalier, côté entrée",
     "rect": [
-     4.56,
-     4.845,
-     5.44,
-     4.93
+     3.68,
+     3.965,
+     7.1,
+     4.05
+    ],
+    "passages": []
+   },
+   "n2-cloison-placard-ouest": {
+    "nom": "Cloison du placard d’entrée, côté escalier",
+    "rect": [
+     8.13,
+     3.085,
+     8.22,
+     4.31
+    ],
+    "passages": []
+   },
+   "n2-cloison-placard-sud": {
+    "nom": "Cloison placard d’entrée / cuisine",
+    "rect": [
+     8.22,
+     3.6,
+     9.45,
+     3.69
+    ],
+    "passages": []
+   },
+   "combles-cage-ouest": {
+    "nom": "Cloison palier / rangement bas",
+    "rect": [
+     2.6,
+     4.22,
+     2.69,
+     4.84
     ],
     "passages": [
      [
-      4.62,
-      5.38,
-      2.04
+      4.26,
+      4.8,
+      1.55
      ]
     ]
    },
-   "combles-cage-ouest": {
-    "nom": "Cage d’escalier / chambre 1",
-    "rect": [
-     4.47,
-     2.115,
-     4.56,
-     4.85
-    ],
-    "passages": []
-   },
    "combles-cage-sud": {
-    "nom": "Fond de la cage d’escalier",
+    "nom": "Cloison escalier et palier / chambres 1 et 2",
     "rect": [
-     4.56,
-     2.115,
-     5.44,
-     2.205
+     0.95,
+     2.995,
+     6.41,
+     3.085
     ],
-    "passages": []
+    "passages": [
+     [
+      2.98,
+      3.68,
+      1.71
+     ]
+    ],
+    "dessus_rampant": true
    },
    "combles-cage-est": {
     "nom": "Cage d’escalier / chambre 2",
     "rect": [
-     5.44,
-     2.115,
-     5.53,
-     3.48
+     6.32,
+     3.085,
+     6.41,
+     4.84
     ],
-    "passages": []
+    "passages": [
+     [
+      4.07,
+      4.79,
+      1.98
+     ]
+    ]
    },
    "combles-cloison-entre-chambres": {
     "nom": "Cloison entre les chambres 1 et 2",
@@ -730,97 +777,78 @@
      5.2,
      0.55,
      5.29,
-     2.115
+     2.995
     ],
     "passages": []
    },
    "combles-cloison-chambres": {
-    "nom": "Cloison nord de la chambre 2",
+    "nom": "Cloison chambre 2 / dessous de pente",
     "rect": [
-     5.53,
-     3.39,
+     7.25,
+     2.995,
      9.05,
-     3.48
+     3.085
     ],
-    "passages": [
-     [
-      5.56,
-      6.26,
-      2.04
-     ]
-    ]
+    "passages": []
    },
    "combles-cloison-chambre3": {
-    "nom": "Cloison palier / chambre 3",
+    "nom": "Cloison entrée de la chambre 2 / chambre 3",
     "rect": [
-     6.28,
-     3.48,
-     6.37,
-     6.5
+     7.25,
+     4.36,
+     7.34,
+     4.84
     ],
-    "passages": [
-     [
-      4.86,
-      5.54,
-      2.04
-     ]
-    ]
-   },
-   "combles-cloison-chambre1-nord": {
-    "nom": "Cloison palier / chambre 1",
-    "rect": [
-     3.57,
-     4.76,
-     4.47,
-     4.85
-    ],
-    "passages": [
-     [
-      3.68,
-      4.4,
-      2.04
-     ]
-    ]
+    "passages": []
    },
    "combles-cloison-salle-eau": {
-    "nom": "Cloison palier / salle d’eau",
+    "nom": "Cloison nord du palier",
     "rect": [
-     3.48,
-     4.36,
-     3.57,
-     6.5
+     2.6,
+     4.84,
+     7.34,
+     4.93
     ],
     "passages": [
      [
-      4.95,
-      5.62,
-      2.04
-     ]
-    ]
-   },
-   "combles-cloison-salle-eau-sud": {
-    "nom": "Cloison chambre 1 / salle d’eau et bagagerie",
-    "rect": [
-     0.95,
-     4.36,
-     3.48,
-     4.45
-    ],
-    "passages": [
+      3.7,
+      4.36,
+      1.98
+     ],
      [
-      0.97,
-      1.45,
-      1.1
+      5.0,
+      5.71,
+      1.98
      ]
     ]
    },
    "combles-cloison-bagagerie": {
-    "nom": "Cloison salle d’eau / bagagerie",
+    "nom": "Cloison salle d’eau / rangement bas",
     "rect": [
-     2.01,
-     4.45,
-     2.1,
+     2.96,
+     4.93,
+     3.05,
      6.5
+    ],
+    "passages": []
+   },
+   "combles-cloison-salle-eau-est": {
+    "nom": "Cloison salle d’eau / chambre 3",
+    "rect": [
+     4.85,
+     4.93,
+     4.94,
+     6.5
+    ],
+    "passages": []
+   },
+   "combles-cloison-chambre3-sud": {
+    "nom": "Cloison placards de la chambre 2 / chambre 3",
+    "rect": [
+     7.34,
+     4.36,
+     9.05,
+     4.45
     ],
     "passages": []
    }
@@ -848,30 +876,31 @@
   },
   "escalier": {
    "hauteurs": 16,
-   "giron": 0.22,
+   "giron": 0.218,
    "largeur": 0.85,
-   "sens": "nord",
-   "x0": 4.575,
-   "x1": 5.425,
-   "depart_y": 1.545,
-   "claire_voie_y": [
-    1.6,
-    2.55
+   "sens": "ouest",
+   "y0": 3.1,
+   "y1": 3.95,
+   "depart_x": 6.95,
+   "claire_voie_x": [
+    5.5,
+    6.95
    ],
    "tremie": [
-    4.56,
-    2.205,
-    5.44,
-    4.845
+    3.68,
+    3.085,
+    6.32,
+    3.965
    ],
    "tremie_provenance": "utilisateur",
    "tremie_precision_m": 0.3,
-   "note": "Montée du sud vers le nord, 16 hauteurs de 18,25 cm. La trémie EXISTE et est à peu près centrée dans le volume (utilisateur, 2026-12) ; dimensions 2,64 × 0,88 m jugées correctes ; sens laissé libre par l’utilisateur. Position à ne pas déplacer."
+   "note": "La trémie EXISTE : au centre du volume, grand côté parallèle à la façade sur cour (position et orientation données par l’utilisateur, 2026-12-27) ; dimensions 2,64 × 0,88 m jugées correctes. Ne plus la déplacer ni la tourner. L’escalier la remplit exactement : 16 hauteurs de 18,25 cm, départ à l’est dans l’entrée, arrivée à l’ouest, 2,12 m d’échappée."
   },
   "combles": {
    "pied_droit_ouest_x": 0.95,
    "pied_droit_est_x": 9.05,
-   "hauteur_portes": 2.04
+   "hauteur_portes": 1.98,
+   "porte_chambre1": "dessus incliné sous le rampant : 1,71 m côté bas, 2,01 m côté haut ; charnière côté haut"
   }
  },
  "georeference": {
@@ -918,7 +947,7 @@
    "dessus_terrasse": "photographie + lidar (±0,05 m)",
    "murs_dalle_plafond_poutre": "hypothese",
    "volume_unique_ou_cloisonne": "hypothese : un seul volume avec poutre au droit du trumeau ; un mur séparatif est possible, il servirait alors de cloison de l’atelier",
-   "atelier": "proposition_claude ; la fraiseuse y est déjà (utilisateur), son modèle, ses cotes, son alimentation et sa place sont inconnus"
+   "atelier": "proposition_claude ; la fraiseuse y est déjà (utilisateur), c'est une Ernault-Somua Z1C (utilisateur), dont l'encombrement exact et la place restent à relever"
   }
  },
  "atelier": {
@@ -931,18 +960,39 @@
   ],
   "plafond": 2.4,
   "fraiseuse": {
+   "modele": "Ernault-Somua Z1C",
    "origine": [
-    13.31,
+    12.545,
     5.5
    ],
    "gabarit": [
-    1.38,
-    1.22,
-    2.15
+    2.39,
+    1.36,
+    1.99
    ],
-   "masse_kg": 1000,
+   "au_repos_m": [
+    2.0,
+    1.36,
+    1.62
+   ],
+   "table_mm": [
+    1200,
+    300
+   ],
+   "courses_mm": [
+    710,
+    250,
+    400
+   ],
+   "masse_kg": [
+    1350,
+    1700
+   ],
+   "alimentation": "380 V triphasé",
    "existence": "utilisateur",
-   "dimensions": "hypothese : fraiseuse verticale courante, à remplacer par les cotes relevées"
+   "modele_provenance": "utilisateur",
+   "dimensions": "photographie et fiches de Z1C d'occasion : table, courses, masse et tension annoncées par les vendeurs ; longueur 2,1 à 2,3 m, profondeur 1,5 à 2,0 m, hauteur 1,55 à 1,6 m selon l'annonce ; détails estimés sur une vue de face. À recaler sur la machine",
+   "place": "hypothese : le garage où elle se trouve aujourd'hui n'est pas connu"
   },
   "etabli": [
    14.45,
@@ -952,7 +1002,7 @@
   ]
  },
  "appentis": {
-  "_doc": "Abri en tôle existant contre la façade sud, conservé. Sert d’abri à vélos ; son angle sud-est reçoit l’unité extérieure de la pompe à chaleur.",
+  "_doc": "Abri en tôle existant contre la façade sud, conservé. Sert d’abri à vélos.",
   "rect": [
    0.25,
    -3.9,
@@ -968,12 +1018,6 @@
   "porte_est": [
    -2.1,
    -1.18
-  ],
-  "niche_pac": [
-   4.15,
-   -3.9,
-   5.65,
-   -2.55
   ],
   "provenance": "photographie (angle sud-est ±0,1 m) + lidar (toit 2,4 à 2,7 m, profondeur 3,9 m)",
   "note": "Porte existante dans le mur est, position ±0,4 m. Plaques ondulées de nature inconnue : à faire contrôler (amiante possible dans un fibrociment ancien) avant tout perçage ou dépose"
@@ -1390,7 +1434,24 @@
     6.25
    ],
    "provenance": "photographie + lidar",
-   "precision_m": 0.1
+   "precision_m": 0.1,
+   "pompe_a_chaleur": {
+    "_doc": "Extrémité ouest du bûcher existant : unité extérieure sur châssis, soufflage vers le nord, lames inclinées au nord et à l’ouest, écran acoustique plein à l’est. Rien ne dépasse de l’emprise ni du toit du bûcher",
+    "rect": [
+     0.1,
+     7.05,
+     2.08,
+     9.35
+    ],
+    "unite": [
+     0.55,
+     7.4,
+     1.65,
+     7.85
+    ],
+    "chassis_m": 0.85,
+    "provenance": "proposition_claude"
+   }
   },
   "conduit_est": {
    "rect": [

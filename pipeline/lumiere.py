@@ -104,6 +104,8 @@ def finaliser(zones,G,BK=RACINE+'/.cache/bk/'):
     O=RACINE+'/core/lighting/';os.makedirs(O,exist_ok=True)
     for z in zones:
         a=[np.load(BK+f'L{z}.{i}.npy').astype('f4') for i in (1,2)] # deux moitiés indépendantes du même calcul
+        s=np.nan_to_num(np.load(BK+f'L{z}.s.npy').astype('f4')[...,:3])
+        for b in a: b[...,:3]=np.maximum(np.nan_to_num(b[...,:3])-s,0) # le soleil direct est dessiné par l'application
         m=(a[0][...,3]<.5).astype('uint8');rgb=np.concatenate([np.minimum(np.nan_to_num(b[...,:3]),CRETE) for b in a],2)
         _,lab=cv2.distanceTransformWithLabels(m,cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL)
         ys,xs=np.nonzero(m==0);lut=np.zeros((lab.max()+1,2),int);lut[lab[ys,xs]]=np.c_[ys,xs];p=lut[lab];rgb=rgb[p[...,0],p[...,1]];moitie=rgb;rgb=(rgb[...,:3]+rgb[...,3:])/2
@@ -151,6 +153,6 @@ def sommets(z,G,BK=RACINE+'/.cache/bk/'):
     tab={}
     for k,o in G['obj'].items():
         if k[0]!='D' or zone(k,G['dyns'])!=z: continue
-        L=np.nan_to_num(np.load(BK+k+'.npy'));assert len(L)==len(o['P']),(k,'précalcul périmé : relancer bake.py');tab[k]=lisse(o,np.minimum(L,12)).astype('f4')
+        L=np.maximum(np.nan_to_num(np.load(BK+k+'.npy'))-np.nan_to_num(np.load(BK+k+'.s.npy')),0);assert len(L)==len(o['P']),(k,'précalcul périmé : relancer bake.py');tab[k]=lisse(o,np.minimum(L,12)).astype('f4')
     if tab: npz(RACINE+f'/core/lighting/D{z}.npz',tab);print('D',z,len(tab),'objets')
 if __name__=='__main__': finaliser(sys.argv[1:],lire_geometrie())

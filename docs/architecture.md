@@ -6,16 +6,18 @@ core/data/*.json ─┐
 core/model/*.py ──┴─ pipeline/geometrie.py (Blender) ─► core/geometry/geometrie.npz ─┬─► pipeline/donnees.py ─► core/generated/*.json (calques.py et indicateurs.py compris)
 assets/ ─ pipeline/textures.py ─► .cache/t ──────────────────────────────────────────┼─► pipeline/web.py     ─► standalone/site/
 pipeline/bake.py (Cycles) ─► .cache/bk ─ pipeline/lumiere.py ─► core/lighting/ ──────┴─► pipeline/glb.py     ─► exports/*.glb
+pipeline/photos.py (Cycles) ─► core/lighting/photos/*.webp ─► pipeline/web.py
 pipeline/paysage_donnees.py (IGN, connexion) ─► assets/paysage/donnees.npz, core/data/environs.json ─ pipeline/paysage.py ─► assets/paysage/{ete,hiver}.jpg
 ```
-Blender ne sert qu'aux étapes `geometrie.py` et `bake.py`. Le reste demande numpy, pillow, scipy, shapely, opencv. Le paysage est déjà calculé : ne le refaire que si les données ou les couleurs changent.
+Blender ne sert qu'aux étapes `geometrie.py`, `bake.py` et `photos.py`. Le reste demande numpy, pillow, scipy, shapely, opencv. Le paysage est déjà calculé : ne le refaire que si les données ou les couleurs changent.
 
 ## Fichiers
 | Fichier | Rôle |
 |---|---|
 | `core/model/lib.py` | matières (`mat`), primitives planes (`poly`, `rect`, `box`, `wall`), formes denses (`soft`, `pillow`, `sweep`, `lathe`, `loft`, `rbox`), modèles importés (`ph`), collisions (`solid`), lumières |
 | `core/model/objets.py`, `pieces.py` | identité des objets et paramètres ; liste des pièces et de leurs surfaces |
-| `core/model/house.py`, `equipements.py` | meubles, cuisines et sanitaires ; ski, garage, vélos, voitures, technique, prises (`mural` refuse un appareil posé hors d'un mur) |
+| `core/model/house.py`, `equipements.py` | meubles, cuisines et sanitaires ; ski, garage, vélos, technique, prises (`mural` refuse un appareil posé hors d'un mur) |
+| `core/model/atelier.py`, `vehicules.py` | machines et outils de l'atelier, dont la fraiseuse Z1C ; voitures |
 | `core/model/gros_oeuvre.py` | murs extérieurs, baies, portes vers l'extérieur, garages sous terrasse, sols praticables |
 | `core/model/niveau_{rdc,n1,n2,combles}.py` | cloisons, mobilier et équipements de chaque niveau |
 | `core/model/exterieur.py`, `voisinage.py`, `environs.py` | façades, toit, abords, terrain, neige ; maisons voisines ; relief, routes et maisons jusqu'à 115 m |
@@ -23,7 +25,8 @@ Blender ne sert qu'aux étapes `geometrie.py` et `bake.py`. Le reste demande num
 | `core/data/reseaux.json`, `validations.json`, `etat-initial.json` | tracés techniques ; points à faire valider ; chiffres de la version 1.0.0 |
 | `pipeline/calques.py`, `indicateurs.py` | vues à thème ; chiffres avant et après |
 | `pipeline/scene.py`, `sortie.py` | scène Blender, soleil, ciel, dépliage ; lecture et écriture de la géométrie |
-| `pipeline/lumiere.py` | débruitage par îlot, en valeurs linéaires ; ne garde que les nuances présentes dans les deux moitiés du calcul ; rend leur lumière aux sommets noyés dans un autre objet |
+| `pipeline/photos.py` | images calculées aux points de vue ; lit dans `app.js` l'exposition, la balance des blancs et la courbe de contraste, pour se superposer à la vue 3D |
+| `pipeline/lumiere.py` | retire le soleil direct, que l'application dessine ; débruitage par îlot, en valeurs linéaires ; ne garde que les nuances présentes dans les deux moitiés du calcul ; rend leur lumière aux sommets noyés dans un autre objet |
 | `assets/textures/genere_sols.py` | textures dessinées pour le projet (enrobé, béton, herbe, terre…) |
 | `standalone/src/app.js` | moteur de visite ; `index.html` interface et textes ; `images.json` numéros stables des images |
 
@@ -33,7 +36,7 @@ Zones : `G` rez-de-chaussée, `A` 1er, `B` 2e, `C` combles, `X` extérieur, `N` 
 `wall(zone,x0,y0,x1,y1,z0,z1, op=[(a0,a1,z0,z1)], neg=, pos=)` : mur avec ouvertures ; `neg` matière côté sud ou ouest, `pos` côté nord ou est. `place(k,tx,ty)` : repère local tourné de k quarts de tour.
 
 ## Rendu de l'application
-three.js 0.170. Lumière précalculée seule : pas de lampe temps réel. Cartes en sRGB, plage 0–4, multipliées par 4π, enregistrées sans perte dedans (une compression avec pertes tache les murs unis de rose et de vert) ; sommets en racine carrée. Lecture bicubique des cartes. Reflets : une capture d'environnement par pièce, projetée sur la boîte de la pièce. Courbe AgX un peu plus contrastée. Miroirs plans, redessinés seulement s'ils sont en vue. L'image n'est redessinée que si la caméra, une porte, l'exposition ou l'affichage changent (`empreinte`, `frais`) : au repos, le processeur graphique ne travaille pas. Tout nouvel effet animé doit donc entrer dans `empreinte` ou remettre `frais` à 3. Lointain : panorama à lignes resserrées au zénith et au sol, même loi dans `paysage.py` et dans l'application. Exposition 4,2 à 4,6 dedans, 1,15 dehors. Ces réglages appartiennent à l'application, pas au modèle.
+three.js 0.170. La lumière diffuse (ciel, lampes, rebonds) est précalculée ; le soleil direct est la seule lampe en temps réel (`soleils`, même direction et même force que dans `scene.py`) : deux cartes d'ombre, fine autour de la maison et large au-delà, redessinées seulement quand une porte bouge ou que la neige change ; le bord de l'ombre s'élargit avec la distance de l'obstacle. Caméra arrêtée, vingt vues décalées d'une fraction de pixel sont moyennées (`repos`), puis l'image calculée se pose si elle existe (`photos`). Balance des blancs : `wb` ; grain et salissures des enduits : `ENDUITS`. Cartes en sRGB, plage 0–4, multipliées par 4π, enregistrées sans perte dedans (une compression avec pertes tache les murs unis de rose et de vert) ; sommets en racine carrée. Lecture bicubique des cartes. Reflets : une capture d'environnement par pièce, projetée sur la boîte de la pièce. Courbe AgX un peu plus contrastée. Miroirs plans, redessinés seulement s'ils sont en vue. L'image n'est redessinée que si la caméra, une porte, l'exposition ou l'affichage changent (`empreinte`, `frais`) : au repos, le processeur graphique ne travaille pas. Tout nouvel effet animé doit donc entrer dans `empreinte` ou remettre `frais` à 3. Lointain : panorama à lignes resserrées au zénith et au sol, même loi dans `paysage.py` et dans l'application. Exposition 4,2 à 4,6 dedans, 1,15 dehors. Ces réglages appartiennent à l'application, pas au modèle.
 
 Séparation modèle / application : le modèle (`core/`) ne connaît pas l'application. L'application, elle, dépend du format `maison.json` + `maison.bin` écrit par `web.py`, et non du GLB. C'est la seule dette de séparation : la passer au GLB est possible, mais demanderait de refaire ses shaders de lumière.
 
@@ -45,13 +48,14 @@ Puis :
 python3 pipeline/prev.py A 2          # aperçu Cycles sans précalcul (A, B, C, G ou X)
 python3 pipeline/geometrie.py         # 2 à 3 min
 python3 tests/test_parois.py && python3 tests/test_navigation.py
-python3 pipeline/bake.py A 72 256     # précalcul de l'étage touché, 30 à 40 min (X et N : 48 144) ; plusieurs étages : AB. MAISON_THREADS=4 pour en lancer deux de front
+python3 pipeline/bake.py A 72 256 32  # précalcul de l'étage touché, 30 à 40 min (X et N : 48 144 32) ; dernier nombre : soleil direct, à refaire seul par « A 0 0 32 ». Plusieurs étages : AB. MAISON_THREADS=4 pour en lancer deux de front
 python3 pipeline/lumiere.py A         # plusieurs étages : A B, séparés par une espace
+python3 pipeline/photos.py A0 A2      # images calculées des points de vue touchés (étage et rang dans VIEWS), 4 à 6 min chacune
 npm run build:data && npm run ids && npm run validate && npm run build:web && npm start
 ```
 B et C se voient par la trémie : recalculer les deux si l'un change près de l'escalier. Une modification sur un étage déplace les cartes de cet étage seulement.
 
-Changer uniquement une couleur, une texture, un texte ou un comportement ne demande pas de précalcul, mais `geometrie.py` est nécessaire pour les matières (elles y sont enregistrées).
+Changer uniquement une couleur, une texture, un texte ou un comportement ne demande pas de précalcul, mais `geometrie.py` est nécessaire pour les matières (elles y sont enregistrées), et les images calculées où elles se voient sont à refaire.
 
 ## Tests
 | Commande | Contrôle |

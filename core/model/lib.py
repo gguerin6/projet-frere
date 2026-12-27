@@ -13,8 +13,8 @@ def srgb(h):
 MAT={}
 def mat(n,tex=None,scale=1,col='#ffffff',rough=.6,metal=0,kind='',tint=False,nor=None,ns=1,grain=None,emit=0,gain=1):
     MAT[n]=dict(tex=tex,scale=scale,col=srgb(col),rough=rough,metal=metal,kind=kind,tint=tint,nor=nor or tex,ns=ns,grain=grain,emit=emit,gain=gain)
-mat('mur',nor='painted_plaster_wall',scale=1.6,col='#ece7de',rough=.92,ns=.13)
-mat('plafond',col='#f3f1ec',rough=.95)
+mat('mur',nor='painted_plaster_wall',scale=1.6,col='#eeebe5',rough=.92,ns=.13)
+mat('plafond',col='#f3f2ef',rough=.95)
 mat('teinte',nor='painted_plaster_wall',scale=1.6,col='#6f7b70',rough=.92,ns=.13)
 mat('parquet','laminate_floor_02',2.2,rough=.42,grain='u',gain=1.15,ns=.8)
 mat('lambris','hinoki_planks',1.5,col='#fff3e4',rough=.6,grain='u',gain=1.55,ns=.8)
@@ -64,9 +64,12 @@ for i in range(1,4): mat(f'art{i}',tex=f'art{i}',rough=.8,nor='none')
 mat('bleu',col='#2f4a63',rough=.4); mat('rouge',col='#a53a2c',rough=.35)
 # matières ajoutées en 2026-12 : équipements, local à skis, garages, abords
 mat('inox',col='#b4b7ba',rough=.32,metal=1); mat('jaune',col='#d9a441',rough=.4); mat('vert',col='#3f6b52',rough=.4)
+mat('vertmachine',col='#4c7657',rough=.42); mat('acier',col='#86888b',rough=.38,metal=1)  # machine-outil : tôles peintes, table et glissières
 mat('resine','projet_beton',2.0,tint=True,col='#8c9296',rough=.5,ns=.4)
 mat('caoutchouc',col='#161617',rough=.95); mat('isolant',col='#26282a',rough=.9); mat('cuivre',col='#b87448',rough=.35,metal=1)
-mat('auto1',col='#7f8a90',rough=.22,metal=.35); mat('auto2',col='#7a2c26',rough=.22,metal=.2); mat('auto3',col='#e4e3df',rough=.2)
+mat('auto1',col='#6f787d',rough=.16,metal=.45); mat('auto2',col='#2c3d48',rough=.14,metal=.3); mat('auto3',col='#e2e2de',rough=.13)
+mat('laquenoire',col='#0b0c0d',rough=.12); mat('noirmat',col='#1d1e1f',rough=.72); mat('vitreauto',col='#0d1112',rough=.03); mat('jante',col='#a3a6a9',rough=.3,metal=.9)
+mat('optique',col='#c9d0d4',rough=.06,metal=.55); mat('feuauto',col='#5e0b0e',rough=.08); mat('miroirauto',col='#c8ccce',rough=.03,metal=1)
 mat('asphalte','projet_enrobe',1.5,rough=.95,ns=.7); mat('trottoir','projet_beton',2.0,rough=.95,ns=.8)
 mat('herbe','projet_herbe',1.6,col='#f2e4d2',rough=1,ns=.9); mat('terre','projet_terre',1.2,rough=1,ns=.9)  # textures dessinées par assets/textures/genere_sols.py
 mat('voisin',nor='painted_plaster_wall',scale=1.6,col='#dccfba',rough=.95,ns=.5); mat('voisintoit',col='#7d6a5c',rough=.8)

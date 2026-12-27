@@ -5,12 +5,12 @@ import re
 from commun import R, lire, os
 
 K, M = 100, 1.0  # pixels par mètre, marge autour du plan
-EMPRISES = {"rdc": (0.0, -3.95, 15.3, 7.05), "n1": (0, 0, 10, 7.05), "n2": (0, 0, 10, 7.05), "combles": (0, 0, 10, 7.05)}
+EMPRISES = {"rdc": (0.0, -3.95, 15.3, 7.05), "n1": (0, 0, 10, 9.45), "n2": (0, 0, 10, 7.05), "combles": (0, 0, 10, 7.05)}
 TEINTES = {"sanitaire": "#e3eef0", "technique": "#ece7ee", "exterieur": "#eef0e4", "autre": "#f6f1e7"}
 SIGLES = {"lave-vaisselle": "LV", "micro-ondes": "MO", "colonne-froid": "Réfr."}
-MACHINES = {"rdc-fraiseuse": "Fraiseuse", "rdc-etabli": "Établi", "rdc-perceuse": "Perceuse", "rdc-touret": "Touret", "rdc-visserie": "Visserie", "rdc-bac-laver": "Bac à laver", "rdc-borne-recharge": "Borne"}
-DECALE = {"n1-sejour-cuisine": (6.45, 2.95), "n1-chambre1": (2.4, 3.05), "n1-chambre2": (5.45, 4.75), "n2-salon": (3.0, 3.35), "n2-sejour-cuisine": (7.95, 2.55), "n2-entree": (7.6, 5.75), "combles-chambre1": (3.0, 2.95), "combles-chambre2": (7.0, 3.1),
-          "combles-chambre3": (7.55, 4.95), "rdc-garage": (7.9, 1.25), "rdc-garages-terrasse": (11.2, 4.80), "rdc-atelier-bricolage": (13.52, 2.62), "rdc-local-evolutif": (3.0, 3.3), "rdc-technique": (2.6, 4.75), "rdc-abri-velos": (2.2, -1.9)}  # centre du titre, hors des meubles
+MACHINES = {"rdc-fraiseuse": "Fraiseuse Z1C", "rdc-etabli": "Établi", "rdc-perceuse": "Perceuse", "rdc-touret": "Touret", "rdc-visserie": "Visserie", "rdc-bac-laver": "Bac à laver", "rdc-borne-recharge": "Borne", "rdc-entretien-velos": "Établi des vélos"}
+DECALE = {"n1-sejour-cuisine": (6.45, 2.95), "n1-chambre1": (2.4, 3.05), "n1-chambre2": (5.45, 4.75), "n2-salon": (2.35, 3.62), "n2-sejour-cuisine": (7.45, 2.05), "n2-entree": (7.3, 5.45), "combles-chambre1": (3.85, 1.95), "combles-chambre2": (7.85, 1.95),
+          "combles-chambre3": (6.25, 5.37), "combles-palier": (5.0, 4.42), "combles-bagagerie": (1.55, 4.9), "rdc-garage": (7.9, 1.25), "rdc-garages-terrasse": (11.2, 4.80), "rdc-atelier-bricolage": (13.52, 2.62), "rdc-local-evolutif": (3.0, 3.12), "rdc-technique": (2.6, 4.75), "rdc-abri-velos": (2.2, -1.9)}  # centre du titre, hors des meubles
 fr = lambda v, n=2: f"{v:.{n}f}".replace(".", ",")
 
 
@@ -50,17 +50,19 @@ def plan(n: str) -> str:
     for p in pieces:
         for q in p["rectangles"]:
             rect(q, TEINTES[genre(p)])
+    if n == "n1":  # derrière la maison : le bûcher existant et la pompe à chaleur
+        b, pc = B["abords"]["bucher"]["rect"], B["abords"]["bucher"]["pompe_a_chaleur"]
+        rect(b, TEINTES["exterieur"], "#8d8371", 1.0, ' stroke-dasharray="6 4"')
+        rect(pc["rect"], "none", "#8d8371", 1.0)
+        rect(pc["unite"], "#5b6660", "#33473e", 0.9, ' rx="3"')
+        notes += [((pc["rect"][0] + pc["rect"][2]) / 2, pc["unite"][3] + 0.45, "Pompe à chaleur", 13.0, False), ((pc["rect"][2] + b[2]) / 2, b[3] - 0.75, "Bûcher existant", 13.0, False)]
     if n in ("n2", "combles"):
         e = lire("core/generated/escaliers.json")["escaliers"][0]
         for m in e["marches"]:
-            if n == "n2" or m["y0"] >= e["tremie"][1] - 0.02:
+            if n == "n2" or m["x1"] <= e["tremie"][2] + 0.02:
                 rect((m["x0"], m["y0"], m["x1"], m["y1"]), "none", "#9a8f80", 0.8)
-        o.append(f'<path d="M{X(5)} {Y(e["depart"][1] if n == "n2" else e["tremie"][1])}V{Y(e["arrivee"][1])}m-7 12l7 -12l7 12" fill="none" stroke="#9a8f80" stroke-width="1.6"/>')
-    if n == "combles":  # hauteur libre de 1,80 m
-        d = (niveau["hauteur_sous_plafond"]["max"] - 1.8) / 0.41
-        for x in (E["faitage_x"] - d, E["faitage_x"] + d):
-            o.append(f'<path d="M{X(x)} {Y(ep)}V{Y(D - ep)}" stroke="#2f7d5b" stroke-width="1.4" stroke-dasharray="7 5"/>')
-            texte(x + (0.06 if x < 5 else -0.06), ep + 0.08, "1,80 m", 11, "start" if x < 5 else "end", "#2f7d5b")
+        ym = (e["marches"][0]["y0"] + e["marches"][0]["y1"]) / 2  # l'escalier monte vers l'ouest
+        o.append(f'<path d="M{X(e["depart"][0] if n == "n2" else e["tremie"][2])} {Y(ym)}H{X(e["arrivee"][0])}m12 -7l-12 7l12 7" fill="none" stroke="#9a8f80" stroke-width="1.6"/>')
     zs = niveau["z_sol"]
     obstacles = sorted((q for q in nav["obstacles"] if q["niveau"] == n), key=lambda q: q["classe"] in ("mur-exterieur", "cloison"))
     for q in obstacles:
@@ -78,7 +80,7 @@ def plan(n: str) -> str:
         if u.get("wc"):
             rect(b, "#fff", "#8d8371", 0.9, ' rx="14"')
         t = SIGLES.get(partie) or ("Lits superposés" if "superposés" in str(u.get("literie")) else f"Lit {u['literie'].split(' ')[0]}" if u.get("permanent") else "Convertible 2 pl." if u.get("couchages") else "Voiture" if u.get("voitures") or u.get("voitures_cour") else
-                                    "Lave-linge, sèche-linge" if u.get("lave_linge") else "17 vélos" if u.get("velos") else "20 casiers" if u.get("casiers") else "20 skis, 4 surfs" if u.get("skis") else "Banc" if u.get("places_banc") else "Pompe à chaleur" if i == "rdc-pompe-a-chaleur" else MACHINES.get(i, ""))
+                                    "Lave-linge, sèche-linge" if u.get("lave_linge") else "17 vélos" if u.get("velos") else "20 casiers" if u.get("casiers") else "20 skis, 4 surfs" if u.get("skis") else "Banc" if u.get("places_banc") else MACHINES.get(i, ""))
         if t:
             v = b[3] - b[1] > (b[2] - b[0]) * 1.25 and len(t) > 3
             notes.append(((b[0] + b[2]) / 2, -0.65 if u.get("velos") else (b[1] + b[3]) / 2 - (0.03 if not v else 0), t, min(11.0, max(b[2] - b[0], b[3] - b[1]) * K / max(len(t), 3) * 1.7), v))
@@ -134,6 +136,11 @@ def plan(n: str) -> str:
         halo(cy - z / 90, s, z * 0.82)
         if l > 1.9 and h > 1.5:
             halo(cy - z / 42, f"{fr(l)} × {fr(h)} m", z * 0.72, c="#4c5d56")
+    if n == "combles":  # hauteur libre de 1,80 m
+        d = (niveau["hauteur_sous_plafond"]["max"] - 1.8) / E["pente_toit"]
+        for x in (E["faitage_x"] - d, E["faitage_x"] + d):
+            o.append(f'<path d="M{X(x)} {Y(ep)}V{Y(D - ep)}" stroke="#2f7d5b" stroke-width="1.4" stroke-dasharray="7 5"/>')
+            texte(x, D - ep / 2 - 0.04, "1,80 m", 12, c="#d5efe2")
     for x, y, t, z, v in notes:
         texte(x + (z / 280 if v else 0), y, t, z, c="#5c5344", ro=-90 if v else 0)
     cote(0, -0.62 if n != "rdc" else ey0 - 0.35, W, -0.62 if n != "rdc" else ey0 - 0.35, f"{fr(W)} m")

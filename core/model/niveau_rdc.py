@@ -2,6 +2,7 @@
 from equipements import *
 from atelier import *
 from gros_oeuvre import *
+from vehicules import voiture
 
 STA = {v["id"]: v["rect"] for v in BAT["stationnement"]["voitures"]}
 APP = BAT["appentis"]
@@ -157,8 +158,11 @@ ballon("G", 2.445, 6.275, 0, 0.27, 1.30, "laque", ("isolant", "isolant"))
 ob("rdc-module-hydraulique", "Module hydraulique de la pompe à chaleur", "equipement", usage=dict(technique=True))
 with place(0, 3.45, 6.60):
     module_hydraulique("G", 0)
-ob("rdc-gaine-technique", "Colonne technique principale", "cloison")
+ob("rdc-liaisons-pac", "Liaisons isolées de la pompe à chaleur, de la colonne technique au module", "equipement")
 a, b, c, d = BAT["plan"]["gaine_technique"]["rdc"]
+for i in range(2):
+    tuyau("G", "isolant", [(c - 0.02, 6.26 - i * 0.10, 2.30 - i * 0.08), (3.70 + i * 0.18, 6.26 - i * 0.10, 2.30 - i * 0.08), (3.70 + i * 0.18, 6.26 - i * 0.10, 1.76)], 0.03, 7, 0.08)
+ob("rdc-gaine-technique", "Colonne technique principale", "cloison")
 box("G", "mur", (a, b, 0), (c, d, cG), skip="NTB", lm=1)
 rbox("G", "blanc", (a + 0.06, b - 0.012, 0.35), (c - 0.06, b, 2.05), 0.004)
 barre("G", (c - 0.10, b - 0.03, 1.10), (c - 0.10, b - 0.03, 1.22))
@@ -299,7 +303,7 @@ with place(2, (GP[0][0] + GP[0][1]) / 2, ge):
 
 # ---------------------------------------------------------------- atelier de bricolage du propriétaire
 fx, fy = ATL["fraiseuse"]["origine"]
-ob("rdc-fraiseuse", "Fraiseuse existante (modèle à relever, gabarit supposé)", "equipement", usage=dict(machine=1))
+ob("rdc-fraiseuse", "Fraiseuse Ernault-Somua Z1C du propriétaire, à sa place supposée", "equipement", usage=dict(machine=1))
 with place(0, fx, fy):
     fraiseuse("G", 0)
 ob("rdc-etabli", "Établi de l’atelier, tiroirs et étau", "mobilier", usage=dict(rangement=True, atelier=1))
@@ -318,9 +322,9 @@ with place(3, bx, 3.42):
 ob("rdc-compresseur", "Compresseur d’air, sous l’établi", "equipement")
 with place(3, bx, by):
     compresseur("G", 0.99, -0.33, 0)
-ob("rdc-caisse-bois", "Caisse de chutes de bois, sous l’établi", "decoration")
-with place(3, bx, by):
-    ph("G", "wooden_crate_01", (1.74, -0.33, 0), 0)
+ob("rdc-caisse-bois", "Caisse de chutes de bois, dans l’angle derrière la fraiseuse", "decoration")
+with place(3, bx, 5.02):
+    ph("G", "wooden_crate_01", (0.30, -0.17, 0), 0, 0.7)
 ob("rdc-perceuse", "Perceuse à colonne", "equipement", usage=dict(machine=1))
 with place(3, bx, 3.88):
     perceuse_colonne("G", 0)
@@ -328,14 +332,14 @@ ob("rdc-touret", "Touret à meuler et à brosser, près de la porte", "equipemen
 with place(3, bx, 0.72):
     touret("G", 0)
 ob("rdc-visserie", "Rayonnage de visserie et mallettes d’outils", "mobilier", usage=dict(rangement=True))
-with place(1, tx0, 4.26):
+with place(1, tx0, 1.08):
     visserie("G", 0)
 ob("rdc-aspiration-atelier", "Aspirateur d’atelier à cyclone", "equipement")
-aspiration_copeaux("G", 13.09, 5.27, 0, ((13.42, 5.02, 1.12), (13.62, 4.82, 1.10), (13.84, 4.74, 1.03)))
-ob("rdc-caisse-outils", "Coffre à outils sur roulettes", "decoration")
-with place(1, 12.77, 1.46):
-    coffre_roulant("G", 0, 0, 0)
-    ph("G", "metal_tool_chest", (0, 0, 0.13), 0)
+aspiration_copeaux("G", 14.86, 5.28, 0, ((14.72, 5.05, 1.25), (14.30, 4.86, 1.33), (14.06, 4.66, 1.10), (13.99, 4.62, 1.04)))
+ob("rdc-caisse-outils", "Coffre à outils sur roulettes, sous l’établi", "decoration")
+with place(3, bx, by):
+    coffre_roulant("G", 1.72, -0.36, 0)
+    ph("G", "metal_tool_chest", (1.72, -0.36, 0.13), 0)
 ob("rdc-tableau-atelier", "Tableau électrique à clé de l’atelier, arrêt d’urgence et prise de puissance", "equipement")
 with place(1, tx0, 0.50):
     tableau_elec("G", 0.55, 0.34, 0.48, 2, 0.10)
@@ -343,20 +347,20 @@ with place(1, tx0, 0.50):
 with place(0, 14.80, ty1):
     rbox("G", "rouge", (-0.045, -0.060, 1.05), (0.045, 0, 1.18), 0.010, 1)
     cylindre("G", "rouge", (0, -0.055, 1.10), (0, -0.105, 1.075), 0.032, 16)
-    sweep("G", "noir", coude([(0, -0.10, 1.08), (-0.02, -0.16, 0.86), (-0.20, -0.20, 0.55), (-0.50, -0.22, 0.60)], 0.12), 0.011, 7)
+    sweep("G", "noir", coude([(0, -0.10, 1.08), (-0.02, -0.15, 0.86), (-0.16, -0.17, 0.48), (-0.42, -0.19, 0.34), (-0.52, -0.26, 0.34)], 0.12), 0.011, 7)
 ob("rdc-extincteur-3", "Extincteur de l’atelier", "equipement")
 with place(1, tx0, 0.67):
     extincteur("G", 0.62)
 ob("rdc-trousse-secours", "Armoire de premiers secours", "equipement")
-with place(1, tx0, 0.94):
+with place(3, bx, 0.80):
     trousse_secours("G", 1.42)
 ob("rdc-tenue-atelier", "Blouse et protections de l’atelier", "decoration")
-with place(1, tx0, 1.36):
+with place(3, bx, 4.37):
     tenue("G", 0)
 ob("rdc-tapis-atelier", "Tapis antifatigue et repérage au sol de la fraiseuse", "decoration")
-for q in ((13.86, 0.98, 14.42, 3.30), (13.36, 3.50, 14.50, 4.30)):
+for q in ((13.86, 0.98, 14.42, 3.20), (13.16, 3.38, 14.44, 4.10)):
     box("G", "caoutchouc", (*q[:2], 0), (*q[2:], 0.014), skip="B", lm=1)
-for q in ((13.24, 3.41, 14.50, 3.46), (13.24, 3.46, 13.29, 5.06)):
+for q in ((13.02, 3.28, 14.50, 3.33), (13.02, 3.33, 13.07, 4.16)):
     box("G", "jaune", (*q[:2], 0), (*q[2:], 0.002), skip="B", lm=0.8)
 ob("rdc-tabouret-atelier", "Tabouret d’atelier", "mobilier")
 tabouret("G", 14.12, 1.62, 0, "chene", 0.62)
@@ -374,7 +378,7 @@ for i, (x, y, z) in enumerate(((7.6, 3.0, cG), (3.0, 2.1, cG), (2.4, 4.75, cG), 
     detecteur("G", x, y, z)
 
 appareillage("G", [("i", 1, 5.85, 1.80, 1.10, 2), ("i", 3, W - g_, 4.42, 1.10, 1), ("i", 1, W, 4.42, 1.10, 1), ("i", 1, 4.40, 5.51, 1.10, 1), ("p", 0, 5.48, DP - g_, 1.15, 3),
-                    ("i", 1, tx0, 0.30, 1.10, 2), ("p", 3, tx1, 1.45, 1.06, 3), ("p", 3, tx1, 2.42, 1.06, 3), ("p", 3, tx1, 4.05, 1.10, 1), ("p", 0, 13.09, ty1, 1.50, 2)])
+                    ("i", 1, tx0, 0.30, 1.10, 2), ("p", 3, tx1, 1.45, 1.06, 3), ("p", 3, tx1, 2.42, 1.06, 3), ("p", 3, tx1, 4.05, 1.10, 1), ("p", 0, 14.52, ty1, 1.30, 2)])
 ob("rdc-wifi", "Point d’accès Wi-Fi des garages", "equipement")
 point_wifi("G", (6.45, 3.10, cG))
 
@@ -405,11 +409,18 @@ for i, m in enumerate(("rouge", "bleu", "jaune")):
     fs = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
     add("G", m, xf(vs, (x, -3.42 - 0.02 * i, az + 0.02), pi, rx=0.28), plein(vs, fs))
 solid("G", 3.05, -3.82, 4.05, -2.95, az, 1.0)
-ob("rdc-pompe-a-chaleur", "Unité extérieure de la pompe à chaleur", "equipement", usage=dict(technique=True))
-with place(0, 4.38, -3.29):
-    pac("G", az)
-ob("rdc-liaisons-pac", "Liaisons isolées entre l’unité extérieure et le local technique", "equipement")
-for i in range(2):
-    tuyau("G", "isolant", [(4.62 + i * 0.12, -3.27, az + 1.10), (4.62 + i * 0.12, -2.70, az + 1.10), (4.62 + i * 0.12, -2.70, 2.16), (4.62 + i * 0.12, -0.02, 2.30)], 0.03, 7, 0.10)
-    tuyau("G", "isolant", [(4.62 + i * 0.12, 0.45, 2.52), (4.62 + i * 0.12, 3.95, 2.52)], 0.03, 7)
-    tuyau("G", "isolant", [(4.62 + i * 0.12, 4.05, 2.52), (4.62 + i * 0.12, 4.18 + i * 0.12, 2.52), (3.95 - i * 0.10, 4.18 + i * 0.12, 2.52), (3.95 - i * 0.10, 6.20, 2.52), (3.76 - i * 0.02, 6.36, 2.45)], 0.03, 7, 0.10)
+ob("rdc-entretien-velos", "Poste d’entretien des vélos : établi, étau, étagère et pompe à pied", "mobilier", usage=dict(rangement=True))
+with place(2, ax1 - 0.13, ay0 + 0.06):
+    etabli("G", az, w=1.30, p=0.56, h=0.92, tiroirs=(0.06, 0.56), etau=1.08)
+    box("G", "chene", (0.05, -0.24, az + 1.42), (1.25, -0.002, az + 1.445), skip="N", lm=0.5)
+    for x in (0.14, 1.12):
+        box("G", "noir", (x, -0.22, az + 1.36), (x + 0.025, -0.002, az + 1.42), skip="N", lm=0.3)
+    for i, m in enumerate(("bac", "bleu", "laquev")):
+        rbox("G", m, (0.12 + i * 0.36, -0.22, az + 1.446), (0.42 + i * 0.36, -0.03, az + 1.446 + (0.17, 0.12, 0.15)[i]), 0.008, 1)
+x, y = ax1 - 0.17, -3.05  # pompe à pied, contre la paroi est
+rbox("G", "noir", (x - 0.05, y - 0.13, az), (x + 0.05, y + 0.13, az + 0.018), 0.006, 1)
+cylindre("G", "acier", (x, y, az + 0.018), (x, y, az + 0.52), 0.019, 12)
+cylindre("G", "inox", (x, y, az + 0.52), (x, y, az + 0.64), 0.006, 8)
+cylindre("G", "noir", (x, y - 0.12, az + 0.64), (x, y + 0.12, az + 0.64), 0.014, 10)
+cylindre("G", "blanc", (x - 0.022, y, az + 0.10), (x - 0.040, y, az + 0.10), 0.033, 14)
+sweep("G", "caoutchouc", [(x, y + 0.02, az + 0.05), (x - 0.03, y + 0.10, az + 0.10), (x - 0.03, y + 0.07, az + 0.42), (x - 0.02, y + 0.02, az + 0.60)], 0.007, 6)

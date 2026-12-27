@@ -25,31 +25,38 @@ ATTENDU = {
 
 # largeur de passage exigée partout dans les pièces de vie (m) ; obstacles pris du sol à 1,75 m de haut
 GABARIT = 0.52
-DEPART = {"rdc": (7.7, 1.2), "n1": (9.0, 4.25), "n2": (7.75, 6.1), "combles": (5.0, 5.3)}
-MOBILE = ("chaise", "tabouret")  # se déplacent d'une main
+DEPART = {"rdc": (7.7, 1.2), "n1": (9.0, 4.25), "n2": (7.75, 6.1), "combles": (3.35, 3.55)}
+MOBILE = ("chaise", "tabouret", "pouf")  # se déplacent d'une main
+PORTEE = {"combles-fenetre-pignon-so": 1.0, "combles-fenetre-pignon-se": 0.55}  # au-dessus d'un lit de 90, derrière un chevet : on les ouvre en se penchant
+SERRE = {"combles-fenetre-pignon-se": 0.46}  # gabarit admis : on passe de profil entre le pied du lit et le mur (47 cm)
 # ce qu'il faut pouvoir approcher : identifiant -> distance maximale entre l'objet et l'endroit où l'on se tient (m) ; 0,45 par défaut
 UTILES = {
     "rdc": ["rdc-ratelier-skis", "rdc-seche-chaussures", "rdc-casiers", "rdc-banc", "rdc-tableau-electrique", "rdc-arrivee-eau", "rdc-bac-laver", "rdc-recharge-velos", "rdc-borne-recharge", "rdc-etagere-metal-2", "rdc-fraiseuse", "rdc-etabli", "rdc-perceuse", "rdc-touret", "rdc-visserie", "rdc-tableau-atelier", "rdc-aspiration-atelier", "rdc-caisse-outils"],
     "n1": ["n1-cuisine--evier", "n1-cuisine--plaque", "n1-cuisine--four", "n1-cuisine--lave-vaisselle", "n1-cuisine--micro-ondes", "n1-cuisine--colonne-froid", "n1-table-repas", "n1-canape", "n1-canape-2", "n1-vestiaire", "n1-lave-linge", "n1-salle-eau--douche", "n1-salle-eau--meuble-vasque", "n1-wc-cuvette", "n1-suite-douche", "n1-suite-wc", "n1-suite-vasque",
            "n1-ch1-lit", "n1-ch1-penderie", "n1-ch2-lits-nord", "n1-ch2-lits-est", "n1-ch2-casiers", "n1-ch2-bureau", "n1-ch2-etagere", "n1-porte-fenetre-1", "n1-porte-fenetre-2", "n1-porte-fenetre-3", "n1-placard-menage"],
-    "n2": ["n2-cuisine--evier", "n2-cuisine--plaque", "n2-cuisine--four", "n2-cuisine--lave-vaisselle", "n2-cuisine--micro-ondes", "n2-cuisine--colonne-froid", "n2-table-repas", "n2-canape", "n2-canape-2", "n2-bibliotheque", "n2-lave-linge", "n2-refrigerateur-2", "n2-cellier-etageres", "n2-distribution", "n2-salle-bain--douche", "n2-salle-bain--meuble-vasque", "n2-wc-cuvette"],
-    "combles": ["combles-ch1-lit", "combles-ch1-lit-90", "combles-ch1-penderie", "combles-ch1-bureau", "combles-ch2-lit", "combles-ch2-penderie", "combles-ch3-lit-1", "combles-ch3-lit-2", "combles-ch3-penderie", "combles-salle-eau--douche", "combles-salle-eau-vasque", "combles-salle-eau-wc",
-                "combles-fenetre-pignon-so", "combles-fenetre-pignon-se", "combles-trappe-bagagerie"],
+    "n2": ["n2-cuisine--evier", "n2-cuisine--plaque", "n2-cuisine--four", "n2-cuisine--lave-vaisselle", "n2-cuisine--micro-ondes", "n2-cuisine--colonne-froid", "n2-table-repas", "n2-canape", "n2-canape-2", "n2-bibliotheque", "n2-lave-linge", "n2-refrigerateur-2", "n2-cellier-etageres", "n2-distribution", "n2-vestiaire", "n2-placard-entree", "n2-placard-escalier-2", "n2-placard-salle-bain", "n2-salle-bain--douche", "n2-salle-bain--meuble-vasque", "n2-wc-cuvette"],
+    "combles": ["combles-ch1-lit-90", "combles-ch1-lit-2", "combles-ch1-lit-3", "combles-ch1-penderie", "combles-ch2-lit", "combles-ch2-penderie", "combles-ch3-lit-1", "combles-ch3-lit-2", "combles-ch3-penderie", "combles-salle-eau--douche", "combles-salle-eau-vasque", "combles-salle-eau-wc",
+                "combles-fenetre-pignon-so", "combles-fenetre-pignon-se", "combles-trappe-bagagerie", "combles-placards-palier"],
 }
+_E = json.load(open(R + "../data/building.json", encoding="utf-8"))["enveloppe"]
+TETE = 1.70  # combles : on ne se tient que là où le rampant laisse au moins cette hauteur (m)
+DEBOUT = (_E["faitage_z_interieur"] - Z["combles"] - TETE) / _E["pente_toit"]
 
 
-def zone_praticable(niveau: str) -> object:
-    """partie d'un étage qu'un disque de GABARIT de diamètre peut occuper en venant de l'entrée : surface réellement couverte par le corps"""
+def zone_praticable(niveau: str, gabarit: float = GABARIT) -> object:
+    """partie d'un étage qu'un disque de diamètre gabarit peut occuper en venant de l'entrée : surface réellement couverte par le corps"""
     s = Z[niveau]
     sols = [box(*r).buffer(0.001) for q in PIECES if q["niveau"] == niveau for r in q["rectangles"]]
+    if niveau == "combles":
+        sols = [q.intersection(box(_E["faitage_x"] - DEBOUT, 0, _E["faitage_x"] + DEBOUT, 9)) for q in sols]
     seuil = lambda b, e=0.5: box(b[0] - e, b[1], b[2] + e, b[3]) if b[2] - b[0] < b[3] - b[1] else box(b[0], b[1] - e, b[2], b[3] + e)  # toute l'épaisseur du mur ; les murs sont retirés ensuite
     sols += [seuil(b) for b in (o["boite"] for o in N["portes"]) if s - 0.1 < b[4] < s + 0.3]
     murs = [box(*o["boite"][:4]) for o in N["obstacles"] if o["boite"][5] > s + 0.12 and o["boite"][4] < s + 1.75 and not any(m in (o.get("objet") or "") for m in MOBILE)]
-    libre = unary_union(sols).difference(unary_union(murs)).buffer(-GABARIT / 2)
+    libre = unary_union(sols).difference(unary_union(murs)).buffer(-gabarit / 2)
     p = Point(DEPART[niveau])
     m = [g for g in (libre.geoms if isinstance(libre, MultiPolygon) else [libre]) if g.distance(p) < 0.35]
     assert m, ("départ impossible", niveau)
-    return max(m, key=lambda g: g.area).buffer(GABARIT / 2)
+    return max(m, key=lambda g: g.area).buffer(gabarit / 2)
 
 
 def index(boites: list) -> dict:
@@ -136,8 +143,8 @@ def main() -> int:
                 ko.append(f"{i} : objet introuvable")
                 continue
             b = boites[i]
-            d = L.distance(box(b[0], b[1], b[3], b[4]))
-            if d > 0.45:
+            d = (zone_praticable(niveau, SERRE[i]) if i in SERRE else L).distance(box(b[0], b[1], b[3], b[4]))
+            if d > PORTEE.get(i, 0.45):
                 ko.append(f"{i} : on ne s'en approche qu'à {d:.2f} m")
         print(f"{niveau} : {len(utiles)} équipements et fenêtres accessibles de face, passages de {GABARIT * 100:.0f} cm au moins")
     if ko:

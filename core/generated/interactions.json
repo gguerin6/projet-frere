@@ -266,7 +266,7 @@
     1
    ],
    "angle_ferme_deg": 0,
-   "angle_ouvert_deg": 95,
+   "angle_ouvert_deg": 66,
    "etat_par_defaut": "ferme",
    "duree_s": 0.45,
    "courbe": "smoothstep",
@@ -1291,12 +1291,12 @@
    "id": "int-n2-porte-sejour--vantail",
    "objet": "n2-porte-sejour--vantail",
    "noeud": "n2-porte-sejour--vantail",
-   "type": "porte-battante",
+   "type": "porte-coulissante",
    "code_origine": "b4",
    "niveau": "n2",
    "axe_position": [
-    7.367,
-    4.355,
+    7.21,
+    2.955,
     5.8
    ],
    "axe_direction": [
@@ -1305,26 +1305,31 @@
     1
    ],
    "angle_ferme_deg": 0,
-   "angle_ouvert_deg": 86,
+   "angle_ouvert_deg": 0,
+   "translation_ouverte_m": [
+    -0.9,
+    0.0,
+    0.0
+   ],
    "etat_par_defaut": "ouvert",
    "duree_s": 0.45,
    "courbe": "smoothstep",
    "liee_a": null,
    "boite_fermee": [
-    7.35,
-    4.305,
-    8.15,
-    4.405,
+    7.21,
+    2.925,
+    8.11,
+    3.015,
     5.8,
-    7.84
+    7.88
    ],
    "collision_active_si": "ferme",
    "franchissable_a_partir_de": 0.35,
    "declencheur": {
     "type": "cylindre",
     "centre": [
-     7.75,
-     4.355,
+     7.66,
+     2.97,
      5.8
     ],
     "rayon": 1.6
@@ -1491,8 +1496,8 @@
    "code_origine": "bs",
    "niveau": "n2",
    "axe_position": [
-    4.43,
-    1.62,
+    3.55,
+    2.975,
     5.8
    ],
    "axe_direction": [
@@ -1504,7 +1509,7 @@
    "angle_ouvert_deg": 0,
    "translation_ouverte_m": [
     0.0,
-    1.05,
+    -1.12,
     0.0
    ],
    "etat_par_defaut": "ouvert",
@@ -1512,10 +1517,10 @@
    "courbe": "smoothstep",
    "liee_a": null,
    "boite_fermee": [
-    4.4,
-    0.57,
-    4.49,
-    1.62,
+    3.52,
+    1.855,
+    3.61,
+    2.975,
     5.8,
     7.88
    ],
@@ -1524,8 +1529,8 @@
    "declencheur": {
     "type": "cylindre",
     "centre": [
-     4.445,
-     1.095,
+     3.565,
+     2.415,
      5.8
     ],
     "rayon": 1.6
@@ -1545,8 +1550,8 @@
    "code_origine": "c1",
    "niveau": "combles",
    "axe_position": [
-    4.383,
-    4.805,
+    3.663,
+    3.04,
     8.72
    ],
    "axe_direction": [
@@ -1555,26 +1560,26 @@
     1
    ],
    "angle_ferme_deg": 0,
-   "angle_ouvert_deg": 86,
+   "angle_ouvert_deg": 88,
    "etat_par_defaut": "ouvert",
    "duree_s": 0.45,
    "courbe": "smoothstep",
    "liee_a": null,
    "boite_fermee": [
+    2.98,
+    2.99,
     3.68,
-    4.755,
-    4.4,
-    4.855,
+    3.09,
     8.72,
-    10.76
+    10.43
    ],
    "collision_active_si": "ferme",
    "franchissable_a_partir_de": 0.35,
    "declencheur": {
     "type": "cylindre",
     "centre": [
-     4.04,
-     4.805,
+     3.33,
+     3.04,
      8.72
     ],
     "rayon": 1.6
@@ -1594,8 +1599,8 @@
    "code_origine": "c2",
    "niveau": "combles",
    "axe_position": [
-    5.577,
-    3.435,
+    6.365,
+    4.773,
     8.72
    ],
    "axe_direction": [
@@ -1604,26 +1609,26 @@
     1
    ],
    "angle_ferme_deg": 0,
-   "angle_ouvert_deg": -80,
+   "angle_ouvert_deg": 88,
    "etat_par_defaut": "ouvert",
    "duree_s": 0.45,
    "courbe": "smoothstep",
    "liee_a": null,
    "boite_fermee": [
-    5.56,
-    3.385,
-    6.26,
-    3.485,
+    6.315,
+    4.07,
+    6.415,
+    4.79,
     8.72,
-    10.76
+    10.7
    ],
    "collision_active_si": "ferme",
    "franchissable_a_partir_de": 0.35,
    "declencheur": {
     "type": "cylindre",
     "centre": [
-     5.91,
-     3.435,
+     6.365,
+     4.43,
      8.72
     ],
     "rayon": 1.6
@@ -1643,8 +1648,8 @@
    "code_origine": "c3",
    "niveau": "combles",
    "axe_position": [
-    6.325,
-    4.877,
+    5.017,
+    4.885,
     8.72
    ],
    "axe_direction": [
@@ -1653,26 +1658,26 @@
     1
    ],
    "angle_ferme_deg": 0,
-   "angle_ouvert_deg": -86,
+   "angle_ouvert_deg": 86,
    "etat_par_defaut": "ouvert",
    "duree_s": 0.45,
    "courbe": "smoothstep",
    "liee_a": null,
    "boite_fermee": [
-    6.275,
-    4.86,
-    6.375,
-    5.54,
+    5.0,
+    4.835,
+    5.71,
+    4.935,
     8.72,
-    10.76
+    10.7
    ],
    "collision_active_si": "ferme",
    "franchissable_a_partir_de": 0.35,
    "declencheur": {
     "type": "cylindre",
     "centre": [
-     6.325,
-     5.2,
+     5.355,
+     4.885,
      8.72
     ],
     "rayon": 1.6
@@ -1692,8 +1697,8 @@
    "code_origine": "c4",
    "niveau": "combles",
    "axe_position": [
-    3.525,
-    5.603,
+    3.717,
+    4.885,
     8.72
    ],
    "axe_direction": [
@@ -1702,26 +1707,26 @@
     1
    ],
    "angle_ferme_deg": 0,
-   "angle_ouvert_deg": -86,
+   "angle_ouvert_deg": 86,
    "etat_par_defaut": "ferme",
    "duree_s": 0.45,
    "courbe": "smoothstep",
    "liee_a": null,
    "boite_fermee": [
-    3.475,
-    4.95,
-    3.575,
-    5.62,
+    3.7,
+    4.835,
+    4.36,
+    4.935,
     8.72,
-    10.76
+    10.7
    ],
    "collision_active_si": "ferme",
    "franchissable_a_partir_de": 0.35,
    "declencheur": {
     "type": "cylindre",
     "centre": [
-     3.525,
-     5.285,
+     4.03,
+     4.885,
      8.72
     ],
     "rayon": 1.6
@@ -1741,8 +1746,8 @@
    "code_origine": "c5",
    "niveau": "combles",
    "axe_position": [
-    0.99,
-    4.405,
+    2.645,
+    4.78,
     8.72
    ],
    "axe_direction": [
@@ -1751,26 +1756,26 @@
     1
    ],
    "angle_ferme_deg": 0,
-   "angle_ouvert_deg": -78,
+   "angle_ouvert_deg": 85,
    "etat_par_defaut": "ferme",
    "duree_s": 0.45,
    "courbe": "smoothstep",
    "liee_a": null,
    "boite_fermee": [
-    0.97,
-    4.36,
-    1.45,
-    4.45,
+    2.6,
+    4.26,
+    2.69,
+    4.8,
     8.72,
-    9.82
+    10.27
    ],
    "collision_active_si": "ferme",
    "franchissable_a_partir_de": 0.35,
    "declencheur": {
     "type": "cylindre",
     "centre": [
-     1.21,
-     4.405,
+     2.645,
+     4.53,
      8.72
     ],
     "rayon": 1.6

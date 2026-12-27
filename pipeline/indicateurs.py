@@ -7,7 +7,9 @@ import json
 import os
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEBOUT = (2.488, 7.512)  # combles : bande où l'on dispose de 1,80 m sous le rampant
+_E = json.load(open(RACINE + "/core/data/building.json", encoding="utf-8"))
+_d = (_E["enveloppe"]["faitage_z_interieur"] - _E["niveaux"]["combles"]["sol"] - 1.8) / _E["enveloppe"]["pente_toit"]
+DEBOUT = (_E["enveloppe"]["faitage_x"] - _d, _E["enveloppe"]["faitage_x"] + _d)  # combles : bande où l'on dispose de 1,80 m sous le rampant ; même toit avant et après
 COULOIRS = ("degagement", "palier", "mezzanine")
 fr = lambda v, n=0: f"{v:.{n}f}".replace(".", ",")
 

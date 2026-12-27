@@ -17,7 +17,7 @@ Procédure : `docs/exporter.md`. Une archive publiée est immuable : nouveau con
 
 ## Fichiers qui font autorité
 - `core/data/building.json` : cotes, niveaux, ouvertures, cloisons principales, escalier, abords et voisins, provenance de chaque mesure.
-- `core/model/niveau_*.py` : cloisons et mobilier de chaque niveau. `exterieur.py`, `voisinage.py`, `environs.py` : dehors. `house.py`, `equipements.py` : modèles de meubles et d'équipements. `plan.py` : points de vue.
+- `core/model/niveau_*.py` : cloisons et mobilier de chaque niveau. `exterieur.py`, `voisinage.py`, `environs.py` : dehors. `house.py`, `equipements.py`, `atelier.py`, `vehicules.py` : modèles de meubles, d'équipements, de machines et de voitures. `plan.py` : points de vue.
 - `core/data/reseaux.json`, `validations.json` : tracés techniques, points à faire valider.
 - `core/data/integration.json` : entrées, couches, interactions proposées, collisions complémentaires.
 - `core/data/identifiers.json` : registre permanent. `standalone/src/` : application.
@@ -25,7 +25,7 @@ Procédure : `docs/exporter.md`. Une archive publiée est immuable : nouveau con
 Générés, **ne jamais éditer** : `core/generated/`, `core/geometry/`, `core/lighting/`, `standalone/site/`, `exports/`, `docs/plans/`, `docs/asset-manifest.json`, `dist/`. `original/` est une archive intouchable.
 
 ## Après une modification
-1. Géométrie changée : `python3 pipeline/geometrie.py` puis recalcul de la lumière des étages touchés (`docs/architecture.md`, « Modifier »). Sans ce recalcul, l'application refuse de s'assembler si le nombre de sommets a changé.
+1. Géométrie changée : `python3 pipeline/geometrie.py` puis recalcul de la lumière des étages touchés et des images calculées où le changement se voit (`docs/architecture.md`, « Modifier »). Sans la lumière, l'application refuse de s'assembler si le nombre de sommets a changé.
 2. `tests/test_parois.py` et `tests/test_navigation.py`, puis `npm run build:data`, `npm run ids`, `npm run validate`, `npm run build:web`, puis regarder dans `npm start`.
 3. Ajouter une ligne à `CHANGELOG.md` (section « Non publié ») et, si l'utilisateur a tranché quelque chose, à `docs/decisions.md`.
 
@@ -33,7 +33,7 @@ Générés, **ne jamais éditer** : `core/generated/`, `core/geometry/`, `core/l
 - Identifiants : `ob('id','nom','categorie')` avant chaque objet. Même objet déplacé, redimensionné ou remodelé = même identifiant. Jamais réattribué. Nouveau ou retiré : `npm run ids:sync`, remplacement : `scripts/identifiants.py --remplace`.
 - Repère : mètres, x est, y nord, z haut, origine à l'angle sud-ouest au sol du garage. **L'origine ne bouge pas.** Un changement de façade, de niveau ou d'ancre se note dans `integration/open-world/migrations/index.json`.
 - Une hypothèse reste une hypothèse : ne pas changer `provenance` sans nouvelle information.
-- Ne pas revenir sur `docs/decisions.md`. En particulier : bâtiment **ouest**, pas de fenêtre à l'ouest pour l'instant, **aucun poêle ni radiateur** (PAC air-eau et chauffage au sol, sans puissance tant qu'il n'y a pas de bilan thermique), logements séparés, **trémie existante à sa place**, aucune machine à laver au garage, trois voitures et les vélos à l'abri, local à skis réaffectable, appentis conservé si possible.
+- Ne pas revenir sur `docs/decisions.md`. En particulier : bâtiment **ouest**, pas de fenêtre à l'ouest pour l'instant, **aucun poêle ni radiateur** (PAC air-eau et chauffage au sol, sans puissance tant qu'il n'y a pas de bilan thermique ; seule exception, des panneaux rayonnants dans l'atelier, hors du volume chauffé), logements séparés, **trémie existante au centre, grand côté parallèle à la façade : ne jamais la tourner ni la déplacer**, aucune machine à laver au garage, **pompe à chaleur derrière la maison, sous le bûcher : rien de technique visible de la route ni de la cour**, trois places de voiture (deux à l'abri, une dans la cour) et les vélos à l'abri, atelier du propriétaire dans le garage est avec sa fraiseuse Ernault-Somua Z1C, local à skis réaffectable, appentis conservé si possible.
 - L'extérieur suit l'existant (vues de rue, LiDAR, cadastre). Ne rien inventer dehors : ni escalier, ni passage. Tenir compte de la neige.
 - Aucun nom d'occupant, aucune image Google Street View, nulle part.
 - L'artefact « Valberg – Beuil en 3D » de l'utilisateur n'est pas à modifier depuis ce projet.

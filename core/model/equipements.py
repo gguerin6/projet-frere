@@ -1,10 +1,9 @@
-"""Équipements paramétriques : cuisines, sanitaires, lits, rangements, local à skis, technique, véhicules.
+"""Équipements paramétriques : cuisines, sanitaires, lits, rangements, local à skis, technique.
 
 Convention : repère local « dos à y=0, façade vers -y, x de 0 à la largeur » ; `place(k, x, y)` pose l'ensemble dans la maison
 (k=0 dos au nord, 1 dos à l'ouest, 2 dos au sud, 3 dos à l'est). Les dimensions sont celles d'équipements courants du commerce.
 """
 from house import *
-from mathutils.bvhtree import BVHTree  # après house : mathutils n'existe qu'une fois bpy chargé
 
 J = 0.0022  # demi-joint entre façades
 
@@ -109,7 +108,7 @@ def lineaire(zone, z, H, modules, front="laque", hauts=(), hotte=None, fenetre=N
     """Linéaire de cuisine, dos à y=0. modules : [(type, largeur)] de gauche à droite, vu de face.
 
     Types : froid, four_mo, mo, rangement (colonnes) ; tiroirs, porte, evier, lv, four_plaque, plaque, angle (bas).
-    hauts : [(x0, x1, 'meuble' | 'etagere')] ; fenetre : (x0, x1, hauteur d'allège) ; plan : (x0, x1) du plan de travail ; retour : crédence prolongée dans l'angle.
+    hauts : [(x0, x1, 'meuble' | 'mo' | 'etagere')] ; fenetre : (x0, x1, hauteur d'allège) ; plan : (x0, x1) du plan de travail ; retour : crédence prolongée dans l'angle.
     """
     P, zt = 0.60, z + 0.90
     x, pos = 0.0, []
@@ -223,6 +222,16 @@ def lineaire(zone, z, H, modules, front="laque", hauts=(), hotte=None, fenetre=N
                 facade(zone, front, p, q, zb, z + hc, -0.35)
                 facade(zone, front, p, q, z + hc, z + H, -0.35)
                 poignee_h(zone, p, q, -0.35, zb + 0.03)
+        elif k == "mo":  # micro-ondes encastré peu profond, à hauteur des yeux
+            part("meubles-hauts", "meubles hauts", "mobilier")
+            box(zone, front, (a, -0.329, zb), (b, 0, z + H), skip="NSTB")
+            rect(zone, "chene", (a, 0, zb), (1, 0, 0), (0, -1, 0), b - a, 0.329, lm=0.5)
+            fond(zone, a, b, zb, z + H, -0.3295)
+            facade(zone, front, a, b, zb + 0.395, z + hc, -0.35)
+            facade(zone, front, a, b, z + hc, z + H, -0.35)
+            poignee_h(zone, a, b, -0.35, zb + 0.425)
+            part("micro-ondes", "micro-ondes encastré", "electromenager")
+            _micro_ondes(zone, a, b, -0.35, zb + 0.004, zb + 0.392)
         else:
             part("etageres", "étagères et bandeau lumineux", "mobilier")
             for zz in (1.45, 1.80, 2.15):
@@ -1004,8 +1013,8 @@ def tableau_elec(zone, z, w=0.60, h=1.15, rangs=5, prof=0.14):
 
 
 @gen
-def pac(zone, z, w=1.10, p=0.45, h=1.02, pieds=0.85):
-    """unité extérieure de pompe à chaleur air/eau sur châssis surélevé au-dessus de la neige : soufflage vers -y"""
+def pac(zone, z, w=1.10, p=0.45, h=1.02, pieds=0.85, mur=0.35):
+    """unité extérieure de pompe à chaleur air/eau, teinte sombre, sur châssis surélevé au-dessus de la neige : soufflage vers -y, mur à la distance mur derrière elle"""
     part("chassis", "châssis surélevé, contreventé, et plots antivibratiles", "equipement")
     b = z + pieds
     ya, yb = -p + 0.03, -0.03
@@ -1020,7 +1029,7 @@ def pac(zone, z, w=1.10, p=0.45, h=1.02, pieds=0.85):
     for x0, x1 in ((0.12, w - 0.12), (w - 0.12, 0.12)):
         barre(zone, (x0, yb - 0.02, z + 0.09), (x1, yb - 0.02, b - 0.09), "inox", 0.009, 6)
     part("unite", "unité extérieure de la pompe à chaleur", "equipement")
-    rbox(zone, "laque", (0, -p, b), (w, 0, b + h), 0.02)
+    rbox(zone, "noirmat", (0, -p, b), (w, 0, b + h), 0.02)
     cx, cz, R_ = w * 0.40, b + h / 2, 0.40
     poly(zone, "joint", (cx, -p - 0.002, cz), (1, 0, 0), (0, 0, 1), [(R_ * math.cos(a), R_ * math.sin(a)) for a in np.linspace(0, 2 * pi, 28, endpoint=False)])
     for q in (0.41, 0.31, 0.21, 0.11):
@@ -1028,16 +1037,12 @@ def pac(zone, z, w=1.10, p=0.45, h=1.02, pieds=0.85):
     for k in range(3):
         a = k * pi / 3
         barre(zone, (cx - 0.41 * math.cos(a), -p - 0.014, cz - 0.41 * math.sin(a)), (cx + 0.41 * math.cos(a), -p - 0.014, cz + 0.41 * math.sin(a)), "noir", 0.005, 5)
-    box(zone, "bac", (w - 0.24, -p - 0.003, b + 0.05), (w - 0.03, -p, b + h - 0.05), skip="N", lm=0.4)
-    part("condensats", "bac à condensats chauffé, évacuation hors gel vers un puits de gravier", "equipement")
+    box(zone, "fonte", (w - 0.24, -p - 0.003, b + 0.05), (w - 0.03, -p, b + h - 0.05), skip="N", lm=0.4)
+    part("condensats", "bac à condensats chauffé, évacuation hors gel vers le local technique", "equipement")
     box(zone, "inox", (0.05, -p + 0.02, b - 0.02), (w - 0.05, -0.02, b), skip="T", lm=0.3)
-    tuyau(zone, "isolant", [(w * 0.6, -p / 2, b - 0.02), (w * 0.6, -p / 2, z + 0.004)], 0.022)
-    box(zone, "bac", (w * 0.6 - 0.13, -p / 2 - 0.13, z), (w * 0.6 + 0.13, -p / 2 + 0.13, z + 0.005), skip="B", lm=0.6)
-    for i in range(6):
-        u = w * 0.6 - 0.105 + i * 0.038
-        box(zone, "joint", (u, -p / 2 - 0.105, z + 0.005), (u + 0.018, -p / 2 + 0.105, z + 0.0056), skip="NSEWB", lm=0.2)
+    tuyau(zone, "isolant", [(w * 0.6, -p / 2, b - 0.02), (w * 0.6, -p / 2, b - 0.07), (w * 0.6, mur - 0.08, b - 0.09), (w * 0.6, mur - 0.08, b - 0.16)], 0.022, 7, 0.04)
     part(None)
-    solid(zone, 0, -p, w, 0, 0, pieds + h)
+    solid(zone, 0, -p, w, 0, z - ZH[zone], z - ZH[zone] + pieds + h)
 
 
 @gen
@@ -1108,142 +1113,6 @@ def rehausse_velo(zone, x, y, z, h=0.25, sens=1):
         box(zone, "inox", (u, a, z + h - 0.014), (u + 0.004, b, z + h + 0.030), skip="B", lm=0.3)
     for v in (a + 0.04, b - 0.07):
         box(zone, "inox", (x - 0.015, v, z), (x + 0.015, v + 0.03, z + h - 0.020), skip="TB", lm=0.3)
-
-
-# profil d'un véhicule : (abscisse, bas, ceinture, toit, demi-largeur ceinture, demi-largeur toit), avant vers +x
-_PROFIL = [(-2.20, 0.36, 0.76, 0.84, 0.76, 0.66), (-2.15, 0.24, 0.93, 1.05, 0.87, 0.72), (-2.00, 0.20, 0.99, 1.37, 0.905, 0.68), (-1.66, 0.19, 0.99, 1.54, 0.915, 0.65), (-0.95, 0.19, 0.985, 1.585, 0.92, 0.65),
-           (-0.10, 0.19, 0.975, 1.58, 0.92, 0.65), (0.02, 0.19, 0.975, 1.575, 0.92, 0.65), (0.42, 0.19, 0.97, 1.50, 0.92, 0.645), (0.80, 0.19, 0.965, 1.25, 0.915, 0.68), (1.12, 0.19, 0.95, 1.005, 0.91, 0.76),
-           (1.60, 0.19, 0.90, 0.95, 0.90, 0.76), (1.96, 0.20, 0.81, 0.86, 0.87, 0.72), (2.14, 0.24, 0.69, 0.73, 0.80, 0.64), (2.20, 0.36, 0.56, 0.60, 0.70, 0.54)]
-_AUTO: dict = {}
-
-
-def _carrosserie() -> tuple[dict, object]:
-    """carrosserie lissée par subdivision d'une cage de profils, ramenée à 4,40 × 1,82 × 1,59 m hors tout ; {matière: (sommets, faces)} et arbre d'intersection"""
-    if _AUTO:
-        return _AUTO["corps"], _AUTO["arbre"]
-    vs, fs, ms, n = [], [], [], 18
-    for u, zb, zc, zt, wb, wt in _PROFIL:
-        q = [(0, zb), (wb * 0.78, zb), (wb * 0.95, zb + 0.09), (wb, zb + 0.26), (wb, zc - 0.10), (wb * 0.985, zc), (wt + (wb - wt) * 0.42, zc + (zt - zc) * 0.55), (wt, zt - (zt - zc) * 0.10), (wt * 0.82, zt), (0, zt + 0.012)]
-        vs += [(u, a, b) for a, b in q] + [(u, -a, b) for a, b in q[-2:0:-1]]
-    N_ = len(_PROFIL)
-    for i in range(N_ - 1):
-        u0, u1 = _PROFIL[i][0], _PROFIL[i + 1][0]
-        for k in range(n):
-            c = k if k < 9 else 17 - k  # symétrie gauche/droite
-            m = "caisse"
-            if c == 0:
-                m = "caoutchouc"
-            elif (c in (5, 6) and -1.67 <= u0 and u1 <= 0.81 and abs(u0 + 0.10) > 0.02) or (c == 8 and 0.41 <= u0 <= 0.9) or (c == 8 and i == 1):
-                m = "verrenoir"  # vitres latérales de part et d'autre du montant central, pare-brise, lunette
-            elif c in (4, 5) and i == N_ - 3:
-                m = "blanc"  # optiques avant
-            elif c == 4 and i == 0:
-                m = "rouge"  # feux arrière
-            fs.append((i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k))
-            ms.append(m)
-    for i, s in ((0, -1), (N_ - 1, 1)):  # faces avant et arrière, avec calandre et logement de plaque
-        anneau = [i * n + k for k in range(n)]
-        zm, b = sum(vs[j][2] for j in anneau) / n, len(vs)
-        vs += [(vs[j][0] + s * 0.012, vs[j][1] * 0.74, zm + (vs[j][2] - zm) * 0.55) for j in anneau]
-        for k in range(n):
-            fs.append((anneau[k], anneau[(k + 1) % n], b + (k + 1) % n, b + k))
-            ms.append("caisse")
-        fs.append(tuple(b + k for k in range(n)))
-        ms.append("joint" if s > 0 else "caisse")
-    noms = sorted(set(ms))
-    me = bpy.data.meshes.new("auto")
-    me.from_pydata(vs, [], fs)
-    for q in noms:
-        me.materials.append(bpy.data.materials.new("auto-" + q))
-    me.polygons.foreach_set("material_index", [noms.index(m) for m in ms])
-    bm = bmesh.new()
-    bm.from_mesh(me)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    arete = bm.edges.layers.float.get("crease_edge") or bm.edges.layers.float.new("crease_edge")
-    for e in bm.edges:
-        if len({f.material_index for f in e.link_faces}) > 1:
-            e[arete] = 0.7
-    bm.to_mesh(me)
-    bm.free()
-    o = bpy.data.objects.new("auto", me)
-    bpy.context.scene.collection.objects.link(o)
-    o.modifiers.new("s", "SUBSURF").levels = 2
-    ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
-    P = np.array([v.co for v in ev.vertices])
-    lo, hi = P.min(0), P.max(0)
-    P[:, 0] = -2.20 + (P[:, 0] - lo[0]) * 4.40 / (hi[0] - lo[0])
-    P[:, 1] *= 0.91 / hi[1]
-    P[:, 2] = lo[2] + (P[:, 2] - lo[2]) * (1.59 - lo[2]) / (hi[2] - lo[2])
-    F_ = [tuple(p.vertices) for p in ev.polygons]
-    par = {q: [f for f, p in zip(F_, ev.polygons) if p.material_index == i] for i, q in enumerate(noms)}
-    bpy.data.objects.remove(o)
-    # contour des vitres, pour y poser un joint : arêtes communes au verre et à la tôle, mises bout à bout
-    bord: dict = {}
-    for F2, p in zip(F_, ev.polygons):
-        for a, b in zip(F2, F2[1:] + F2[:1]):
-            bord.setdefault(frozenset((a, b)), []).append(noms[p.material_index])
-    suite: dict = {}
-    for e, q in bord.items():
-        if len(q) == 2 and (q[0] == "verrenoir") != (q[1] == "verrenoir"):
-            a, b = e
-            suite.setdefault(a, set()).add(b)
-            suite.setdefault(b, set()).add(a)
-    boucles = []
-    while suite:
-        L = [next(iter(suite))]
-        while suite.get(L[-1]):
-            b = suite[L[-1]].pop()
-            suite[b].discard(L[-1])
-            L.append(b)
-        suite = {a: b for a, b in suite.items() if b}
-        if len(L) > 3:
-            boucles.append(P[L])
-    corps = {}
-    for q, L in par.items():
-        ix = {v: i for i, v in enumerate(sorted({v for f in L for v in f}))}
-        corps[q] = (P[list(ix)], [tuple(ix[v] for v in f) for f in L])
-    _AUTO.update(corps=corps, vitres=boucles, arbre=BVHTree.FromPolygons([tuple(p) for p in P], F_))
-    return _AUTO["corps"], _AUTO["arbre"]
-
-
-@gen
-def voiture(zone, cx, cy, z, rz, L=4.40, l=1.82, h=1.58, m="auto1", devers=0.0, plies=False):
-    """véhicule de gabarit (dimensions hors tout, sans rétroviseurs), avant vers +x local tourné de rz ; devers = pente du sol en travers,
-    en radians, positive si le côté gauche est plus haut ; plies = rétroviseurs rabattus"""
-    corps, arbre = _carrosserie()
-    k = np.array([L / 4.40, l / 1.82, h / 1.59])
-    f = lambda a, b, c: tuple(xf([(a * k[0], b * k[1], c * k[2])], (cx, cy, z), rz, devers)[0])
-    for q, (P, F_) in corps.items():
-        add(zone, m if q == "caisse" else q, xf(P * k, (cx, cy, z), rz, devers), F_, ang=55)
-    for B in _AUTO["vitres"]:
-        sweep(zone, "joint", [tuple(p) for p in xf(B * k, (cx, cy, z), rz, devers)], 0.0065, 5)
-
-    def flanc(u: float, c: float, s: int) -> tuple:
-        p = arbre.ray_cast(V((u, 2.0 * s, c)), V((0, -s, 0)))[0]
-        return f(u, p[1] if p else 0.9 * s, c)
-
-    for s in (-1, 1):  # joints de portières, poignées, rétroviseurs
-        for pts in ([(0.78, 0.93), (0.76, 0.60), (0.68, 0.33), (0.55, 0.27), (-0.02, 0.27), (-0.70, 0.27), (-0.86, 0.36), (-0.98, 0.58), (-1.12, 0.72), (-1.16, 0.96)], [(-0.04, 0.96), (-0.04, 0.62), (-0.03, 0.27)]):
-            Q = [(p[0] + (q[0] - p[0]) * i / 4, p[1] + (q[1] - p[1]) * i / 4) for p, q in zip(pts, pts[1:]) for i in range(4)] + [pts[-1]]
-            sweep(zone, "joint", [flanc(u, c, s) for u, c in Q], 0.0035, 4)
-        for u in (0.10, -0.90):
-            soft(zone, "noir", flanc(u, 0.86, s), (0.17, 0.03, 0.028), 0.010, 0, 3, rz, devers)
-        soft(zone, m, f(0.60, s * 0.905, 1.02) if plies else f(0.66, s * 0.955, 1.02), (0.17, 0.075, 0.115) if plies else (0.10, 0.16, 0.115), 0.035, 0, 6, rz, devers)
-        soft(zone, "noir", f(0.70, s * 0.90, 0.975), (0.07, 0.10, 0.03), 0.010, 0, 2, rz, devers)
-    for u in (-1.36, 1.36):
-        for s in (-1, 1):
-            cylindre(zone, "caoutchouc", f(u, s * 0.70, 0.335), f(u, s * 0.914, 0.335), 0.372, 26)
-            cylindre(zone, "caoutchouc", f(u, s * 0.71, 0.325), f(u, s * 0.924, 0.325), 0.325, 26)
-            cylindre(zone, "inox", f(u, s * 0.880, 0.325), f(u, s * 0.928, 0.325), 0.222, 22)
-            cylindre(zone, "joint", f(u, s * 0.885, 0.325), f(u, s * 0.9295, 0.325), 0.196, 20)
-            cylindre(zone, "inox", f(u, s * 0.890, 0.325), f(u, s * 0.934, 0.325), 0.045, 12)
-            for i in range(5):
-                q = 2 * pi * i / 5 + 0.3
-                sweep(zone, "inox", [f(u + 0.03 * math.cos(q), s * 0.930, 0.325 + 0.03 * math.sin(q)), f(u + 0.20 * math.cos(q), s * 0.927, 0.325 + 0.20 * math.sin(q))], 0.017, 5)
-    for u in (-2.206, 2.208):  # plaques, sans numéro
-        soft(zone, "blanc", f(u, 0, 0.47 if u > 0 else 0.62), (0.014, 0.50, 0.105), 0.004, 0, 2, rz, devers)
-    d = [xf([(sx * L / 2, sy * l / 2, 0)], (cx, cy, 0), rz)[0] for sx in (-1, 1) for sy in (-1, 1)]
-    solid(zone, min(p[0] for p in d), min(p[1] for p in d), max(p[0] for p in d), max(p[1] for p in d), 0, h)
 
 
 @gen

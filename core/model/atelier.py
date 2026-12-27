@@ -1,8 +1,9 @@
 """Atelier de bricolage du propriétaire : machines, établi, outillage et menuiseries (catalogue, posé par niveau_rdc.py).
 
 Même convention qu'equipements.py : repère local « dos à y=0, façade vers -y, x de 0 à la largeur ».
-La fraiseuse existe déjà dans les garages (information de l'utilisateur) ; son modèle, ses cotes et sa place sont inconnus. Le modèle suivant est
-le gabarit d'une fraiseuse verticale courante d'environ une tonne, à remplacer par les cotes relevées.
+La fraiseuse existe déjà dans les garages : une Ernault-Somua Z1C (informations de l'utilisateur). Le modèle suit les photos et les fiches de Z1C
+d'occasion (table 1200 x 300, courses 710, 250 et 400 mm, environ 2,1 m de long et 1,6 m de haut, 1,35 à 1,7 t, 380 V) ; les cotes de détail sont
+estimées à quelques centimètres sur une vue de face. À recaler sur la machine elle-même.
 """
 from equipements import *
 
@@ -47,65 +48,180 @@ def arret_urgence(zone: str, x: float, y: float, z: float) -> None:
 
 
 # ---------------------------------------------------------------- machines
+def revolution(zone: str, m: str, axe: str, c: tuple, prof: list, seg: int = 28) -> None:
+    """solide de révolution d'axe x ou y passant par c ; prof = [(abscisse le long de l'axe, rayon)]"""
+    sweep(zone, m, [(q, c[1], c[2]) if axe == "x" else (c[0], q, c[2]) for q, _ in prof], [r for _, r in prof], seg)
+
+
+def prisme_y(zone: str, m: str, P: list, y0: float, y1: float) -> None:
+    """tôle pliée fermée : contour convexe P = [(x, z)], extrudé de y0 à y1"""
+    n, vs = len(P), [(x, y, z) for y in (y0, y1) for x, z in P]
+    add(zone, m, vs, plein(vs, [tuple(range(n))[::-1], tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]), ang=25)
+
+
+def volant_gradue(zone: str, x: float, z: float, y: float, m: str, r: float = 0.098) -> None:
+    """commande de chariot : moyeu peint, tambour gradué et volant noir, d'axe y, vers l'opérateur"""
+    revolution(zone, m, "y", (x, 0, z), [(y, 0.046), (y - 0.050, 0.046)], 22)
+    revolution(zone, "acier", "y", (x, 0, z), [(y - 0.050, 0.049), (y - 0.078, 0.049), (y - 0.080, 0.036), (y - 0.105, 0.036)], 22)
+    volant(zone, (x, y - 0.118, z), r, "y", -1, "noir")
+    revolution(zone, "acier", "y", (x, 0, z), [(y - 0.136, 0.024), (y - 0.143, 0.020)], 16)
+
+
 @gen
-def fraiseuse(zone, z, m="vert", w=1.38):
-    """fraiseuse verticale à console, environ une tonne : 1,38 m de large course de table comprise, 1,22 m de profondeur, 2,15 m de haut"""
-    c, yb = w / 2, -0.845  # axe de la machine, plan de la broche
-    part("bati", "bâti, console et coulisseau", "equipement")
-    rbox(zone, "bac", (c - 0.46, -1.16, z), (c + 0.46, -0.03, z + 0.035), 0.012, 1)
-    rbox(zone, m, (c - 0.32, -1.02, z + 0.035), (c + 0.32, -0.05, z + 0.14), 0.02)
-    H = np.linspace(0, 1, 6)
-    loft(zone, m, [(c, -0.31 + 0.02 * h, z + 0.14 + 1.25 * h, 0.245 - 0.055 * h, 0.255 - 0.015 * h, 7) for h in H], 36)
-    rbox(zone, "inox", (c - 0.085, -0.600, z + 0.40), (c + 0.085, -0.520, z + 1.30), 0.004, 1)
-    cylindre(zone, "inox", (c, -0.80, z + 0.14), (c, -0.80, z + 0.50), 0.026, 14)
-    rbox(zone, m, (c - 0.17, -1.03, z + 0.50), (c + 0.17, -0.575, z + 0.77), 0.03)
-    rbox(zone, m, (c - 0.23, -0.99, z + 0.77), (c + 0.23, -0.64, z + 0.835), 0.012)
-    rbox(zone, m, (c - 0.12, -0.75, z + 1.385), (c + 0.12, -0.02, z + 1.60), 0.03)
-    cylindre(zone, "inox", (c - 0.08, -1.03, z + 0.63), (c - 0.08, -1.08, z + 0.63), 0.012, 10)
-    volant(zone, (c - 0.08, -1.085, z + 0.63), 0.075, "y", -1)
-    part("table", "table rainurée, chariot et étau", "equipement")
-    rbox(zone, "inox", (c - 0.50, -0.965, z + 0.835), (c + 0.50, -0.725, z + 0.905), 0.005)
-    for y in (-0.905, -0.845, -0.785):
-        rbox(zone, "joint", (c - 0.499, y - 0.007, z + 0.900), (c + 0.499, y + 0.007, z + 0.9058), 0.001, 1)
+def fraiseuse(zone, z, m="vertmachine", w=2.39):
+    """fraiseuse d'outilleur Ernault-Somua Z1C : socle fixe, table de 1,20 m, montant arrière coulissant et tête universelle.
+
+    w = longueur balayée par la table (course de 710 mm), dans l'axe c ; 2,00 m au repos, 1,36 m de profondeur avec les volants, 1,62 m de haut
+    montant à mi-course, 1,85 m montant levé.
+    """
+    c = 1.155  # axe du socle
+    part("bati", "socle, montant coulissant et armoire électrique", "equipement")
+    for x in (c - 0.29, c + 0.29):
+        for y in (-0.95, -0.32):
+            cylindre(zone, "acier", (x, y, z), (x, y, z + 0.035), 0.040, 16)
+    rbox(zone, m, (c - 0.35, -1.03, z + 0.035), (c + 0.35, -0.24, z + 0.665), 0.012)
+    rbox(zone, m, (c - 0.225, -1.085, z + 0.555), (c + 0.35, -0.70, z + 0.792), 0.010)
+    rbox(zone, m, (c - 0.20, -1.035, z + 0.165), (c + 0.20, -1.029, z + 0.335), 0.002, 1)
+    rbox(zone, "noir", (c - 0.045, -1.060, z + 0.268), (c + 0.045, -1.034, z + 0.284), 0.006, 1)
+    rbox(zone, "jaune", (c - 0.10, -1.036, z + 0.382), (c + 0.225, -1.029, z + 0.426), 0.002, 1)
+    for x0, x1 in ((-0.085, -0.066), (-0.052, 0.082), (0.098, 0.210)):  # l'inscription de la plaque
+        rbox(zone, "noir", (c + x0, -1.0375, z + 0.397), (c + x1, -1.0355, z + 0.411), 0.0005, 1)
     for s in (-1, 1):
-        cylindre(zone, "inox", (c + s * 0.50, yb, z + 0.87), (c + s * 0.58, yb, z + 0.87), 0.013, 10)
-        volant(zone, (c + s * 0.585, yb, z + 0.87), 0.085, "x", s)
-    rbox(zone, "bleu", (c - 0.13, -0.955, z + 0.905), (c + 0.13, -0.735, z + 0.935), 0.006, 1)
-    for y0, y1 in ((-0.775, -0.740), (-0.915, -0.880)):
-        rbox(zone, "inox", (c - 0.08, y0, z + 0.935), (c + 0.08, y1, z + 0.985), 0.003, 1)
-    rbox(zone, "laiton", (c - 0.06, -0.880, z + 0.945), (c + 0.06, -0.775, z + 1.000), 0.002, 1)
-    cylindre(zone, "inox", (c, -0.915, z + 0.955), (c, -1.02, z + 0.955), 0.009, 8)
-    part("tete", "tête, broche et moteur", "equipement")
-    cylindre(zone, m, (c, -0.73, z + 1.49), (c, -0.785, z + 1.49), 0.125, 28)
-    rbox(zone, m, (c - 0.105, yb - 0.105, z + 1.22), (c + 0.105, -0.770, z + 1.66), 0.028)
-    lathe(zone, "noir", [(0.090, 0), (0.100, 0.02), (0.100, 0.38), (0.088, 0.43), (0.055, 0.45), (0.055, 0.485), (0.0001, 0.485)], (c, yb, z + 1.66), 24)
-    lathe(zone, "inox", [(0.030, 0), (0.030, 0.035), (0.046, 0.045), (0.046, 0.140)], (c, yb, z + 1.085), 20)
-    cylindre(zone, "noir", (c, yb, z + 1.085), (c, yb, z + 1.050), 0.024, 14)
-    cylindre(zone, "laiton", (c, yb, z + 1.050), (c, yb, z + 1.001), 0.006, 8)
-    cabestan(zone, (c + 0.150, yb, z + 1.36), 0.15)
-    part("commande", "pupitre et affichage des cotes", "equipement")
-    rbox(zone, "laque", (c + 0.185, -0.50, z + 1.02), (c + 0.335, -0.33, z + 1.36), 0.012)
-    cylindre(zone, "rouge", (c + 0.26, -0.50, z + 1.28), (c + 0.26, -0.528, z + 1.28), 0.022, 16)
-    for i, q in enumerate(("vert", "noir", "blanc")):
-        cylindre(zone, q, (c + 0.225 + 0.035 * i, -0.50, z + 1.19), (c + 0.225 + 0.035 * i, -0.512, z + 1.19), 0.012, 10)
-    sweep(zone, "noir", coude([(c - 0.17, -0.30, z + 1.30), (c - 0.42, -0.36, z + 1.34), (c - 0.46, -0.74, z + 1.42)], 0.10), 0.014, 8)
-    rbox(zone, "noir", (c - 0.60, -0.80, z + 1.36), (c - 0.32, -0.74, z + 1.55), 0.010)
-    rbox(zone, "verrenoir", (c - 0.585, -0.803, z + 1.375), (c - 0.335, -0.790, z + 1.535), 0.002, 1)
-    for i in range(3):
-        for j in range(5):
-            rbox(zone, "ledvert", (c - 0.565 + 0.030 * j, -0.8045, z + 1.392 + 0.048 * i), (c - 0.545 + 0.030 * j, -0.802, z + 1.420 + 0.048 * i), 0.001, 1)
+        rbox(zone, "joint", (c + s * 0.29 - 0.045, -1.0315, z + 0.052), (c + s * 0.29 + 0.045, -1.029, z + 0.112), 0.001, 1)
+        cylindre(zone, "acier", (c + s * 0.29, -1.031, z + 0.075), (c + s * 0.29, -1.042, z + 0.075), 0.014, 6)
+    # armoire électrique, à droite du socle
+    rbox(zone, m, (c + 0.352, -0.985, z + 0.050), (c + 0.600, -0.250, z + 0.530), 0.010)
+    rbox(zone, "laque", (c + 0.440, -0.992, z + 0.305), (c + 0.505, -0.984, z + 0.370), 0.002, 1)
+    cylindre(zone, "noir", (c + 0.4725, -0.991, z + 0.3375), (c + 0.4725, -1.010, z + 0.3375), 0.016, 14)
+    rbox(zone, "acier", (c + 0.599, -0.90, z + 0.24), (c + 0.618, -0.875, z + 0.34), 0.004, 1)
+    # montant : glissières sombres à l'avant, boîte de vitesses à gauche, moteur derrière
+    rbox(zone, m, (c - 0.16, -0.680, z + 0.50), (c + 0.16, -0.360, z + 1.575), 0.014)
+    rbox(zone, "acier", (c - 0.118, -0.692, z + 0.66), (c + 0.118, -0.676, z + 1.56), 0.002, 1)
+    for s in (-1, 1):
+        rbox(zone, "fonte", (c + s * 0.146 - 0.024, -0.704, z + 0.66), (c + s * 0.146 + 0.024, -0.660, z + 1.568), 0.003, 1)
+        cylindre(zone, "fonte", (c, -0.690, z + 1.055 + s * 0.045), (c, -0.6945, z + 1.055 + s * 0.045), 0.022, 18)
+    revolution(zone, m, "x", (0, -0.51, z + 1.22), [(c + 0.158, 0.086), (c + 0.170, 0.084)], 26)
+    rbox(zone, m, (c - 0.176, -0.635, z + 1.02), (c - 0.158, -0.415, z + 1.27), 0.006, 1)
+    rbox(zone, "noir", (c - 0.1625, -0.600, z + 1.325), (c - 0.1590, -0.475, z + 1.505), 0.001, 1)
+    for k in range(6):
+        rbox(zone, "laque", (c - 0.1635, -0.590, z + 1.345 + 0.024 * k), (c - 0.1620, -0.485, z + 1.350 + 0.024 * k), 0.0002, 1)
+    for y, h, a in ((-0.565, 1.180, 0.9), (-0.495, 1.195, 1.5), (-0.535, 1.095, 2.2)):
+        revolution(zone, "acier", "x", (0, y, z + h), [(c - 0.174, 0.026), (c - 0.196, 0.024), (c - 0.206, 0.012)], 16)
+        q = (c - 0.200 - 0.045, y - 0.115 * math.cos(a), z + h + 0.115 * math.sin(a))
+        barre(zone, (c - 0.200, y, z + h), q, "acier", 0.006)
+        lathe(zone, "noir", [(0.0001, -0.024), (0.014, -0.014), (0.017, 0.004), (0.010, 0.022), (0.0001, 0.026)], q, 12)
+    revolution(zone, m, "y", (c - 0.235, 0, z + 1.02), [(-0.075, 0.060), (-0.082, 0.094), (-0.135, 0.100), (-0.140, 0.084), (-0.372, 0.084), (-0.378, 0.100), (-0.402, 0.100)], 28)
+    for k in range(11):
+        revolution(zone, m, "y", (c - 0.235, 0, z + 1.02), [(-0.150 - 0.0205 * k, 0.097), (-0.156 - 0.0205 * k, 0.097)], 28)
+    rbox(zone, m, (c - 0.30, -0.330, z + 1.095), (c - 0.19, -0.220, z + 1.150), 0.006, 1)
+    # pompe d'arrosage et tuyaux
+    lathe(zone, m, [(0.070, 0), (0.070, 0.030), (0.040, 0.045), (0.046, 0.060), (0.056, 0.070), (0.056, 0.215), (0.048, 0.235), (0.0001, 0.238)], (c - 0.50, -0.36, z), 22)
+    sweep(zone, "joint", coude([(c - 0.62, -0.95, z + 0.59), (c - 0.62, -0.98, z + 0.30), (c - 0.55, -0.99, z + 0.13), (c - 0.42, -0.95, z + 0.13), (c - 0.345, -0.90, z + 0.20)], 0.09), 0.019, 10)
+    for d in (0.0, 0.035):
+        sweep(zone, "vert", coude([(c - 0.54 + d, -0.92, z + 0.59), (c - 0.53 + d, -0.92, z + 0.47 - d), (c - 0.42, -0.88, z + 0.42 - d), (c - 0.345, -0.85, z + 0.44 - d)], 0.05), 0.008, 7)
+    sweep(zone, "bleu", coude([(c - 0.165, -0.44, z + 1.47), (c - 0.30, -0.60, z + 1.53), (c - 0.30, -0.86, z + 1.44), (c - 0.12, -0.90, z + 1.17)], 0.12), 0.011, 8)
+    sweep(zone, "jaune", [(c - 0.12, -0.90, z + 1.17), (c + 0.03, -0.912, z + 1.085)], [0.011, 0.005], 8)
+
+    part("table", "table rainurée, coffre des avances et étau", "equipement")
+    rbox(zone, "fonte", (c - 0.60, -1.065, z + 0.790), (c + 0.60, -0.805, z + 0.832), 0.003, 1)
+    rbox(zone, "acier", (c - 0.60, -1.085, z + 0.830), (c + 0.60, -0.785, z + 0.880), 0.003, 1)
+    for k in range(5):  # cinq bandes, quatre rainures en T
+        y = -1.085 + 0.0632 * k
+        rbox(zone, "acier", (c - 0.60, y, z + 0.879), (c + 0.60, y + 0.0472, z + 0.900), 0.0012, 1)
+    for s in (-1, 1):  # rigole de retour du liquide, aux deux bouts
+        rbox(zone, "acier", (c + s * 0.592 - 0.008, -1.085, z + 0.8795), (c + s * 0.592 + 0.008, -0.785, z + 0.8995), 0.001, 1)
+    rbox(zone, m, (c - 0.80, -1.085, z + 0.838), (c - 0.603, -0.785, z + 0.850), 0.003, 1)
+    revolution(zone, m, "y", (c - 0.80, 0, z + 0.862), [(-1.088, 0.024), (-0.782, 0.024)], 18)
+    rbox(zone, m, (c + 0.603, -1.095, z + 0.822), (c + 0.880, -0.795, z + 0.833), 0.003, 1)
+    prisme_y(zone, m, [(c - 1.095, z + 0.560), (c - 0.672, z + 0.547), (c - 0.672, z + 0.784), (c - 0.760, z + 0.784), (c - 1.095, z + 0.690)], -1.095, -0.800)
+    rbox(zone, m, (c - 0.670, -1.100, z + 0.585), (c - 0.402, -0.800, z + 0.786), 0.007)
+    rbox(zone, m, (c - 0.400, -1.095, z + 0.600), (c - 0.223, -0.800, z + 0.786), 0.007)
+    for x, h, q in ((-0.500, 0.735, "rouge"), (-0.500, 0.665, "noir"), (-0.300, 0.755, "noir")):
+        revolution(zone, "acier", "y", (c + x, 0, z + h), [(-1.098, 0.023), (-1.120, 0.021), (-1.130, 0.010)], 16)
+        barre(zone, (c + x, -1.124, z + h), (c + x - 0.045, -1.150, z + h + 0.050), "acier", 0.005)
+        lathe(zone, q, [(0.0001, -0.015), (0.011, -0.010), (0.015, 0), (0.011, 0.010), (0.0001, 0.015)], (c + x - 0.045, -1.150, z + h + 0.050), 12)
+    for x0, x1, h0, h1 in ((-0.880, -0.800, 0.645, 0.725), (-0.640, -0.595, 0.700, 0.712)):
+        rbox(zone, "noir", (c + x0, -1.1025, z + h0), (c + x1, -1.0945, z + h1), 0.0005, 1)
+    e = c + 0.145  # axe de la broche
+    rbox(zone, "fonte", (e - 0.085, -1.125, z + 0.900), (e + 0.085, -0.755, z + 0.930), 0.005, 1)
+    rbox(zone, "acier", (e - 0.070, -0.865, z + 0.930), (e + 0.070, -0.765, z + 0.995), 0.004, 1)
+    rbox(zone, "acier", (e - 0.070, -1.035, z + 0.930), (e + 0.070, -0.968, z + 0.988), 0.004, 1)
+    rbox(zone, "laiton", (e - 0.055, -0.967, z + 0.942), (e + 0.055, -0.866, z + 1.008), 0.002, 1)
+    cylindre(zone, "acier", (e, -1.035, z + 0.955), (e, -1.165, z + 0.955), 0.011, 10)
+    cylindre(zone, "acier", (e, -1.165, z + 0.955), (e, -1.185, z + 0.955), 0.016, 6)
+
+    part("tete", "tête universelle, broche et serrage", "equipement")
+    h, y = z + 1.39, -0.915
+    rbox(zone, m, (c - 0.145, -0.742, z + 1.175), (c + 0.145, -0.696, z + 1.565), 0.012, 1)
+    for s in (-1, 1):
+        for q in (1.205, 1.535):
+            cylindre(zone, "acier", (c + s * 0.118, -0.740, z + q), (c + s * 0.118, -0.756, z + q), 0.014, 6)
+    revolution(zone, m, "y", (c - 0.02, 0, h), [(-0.738, 0.128), (-0.772, 0.126)], 30)
+    revolution(zone, "acier", "y", (c - 0.02, 0, h), [(-0.772, 0.129), (-0.786, 0.129)], 30)
+    revolution(zone, m, "y", (c - 0.02, 0, h), [(-0.786, 0.122), (-0.850, 0.110)], 30)
+    revolution(zone, m, "x", (0, y, h), [(c - 0.222, 0.030), (c - 0.219, 0.062), (c - 0.205, 0.090), (c - 0.182, 0.110), (c - 0.150, 0.122), (c - 0.115, 0.126), (c + 0.048, 0.126)], 32)
+    revolution(zone, m, "x", (0, y, h), [(c - 0.230, 0.050), (c - 0.215, 0.052)], 22)
+    revolution(zone, "acier", "x", (0, y, h), [(c + 0.048, 0.130), (c + 0.062, 0.130)], 32)
+    rbox(zone, m, (c + 0.062, y - 0.092, z + 1.245), (c + 0.226, y + 0.092, z + 1.535), 0.026)
+    for s in (-1, 1):
+        for q in (1.285, 1.495):
+            cylindre(zone, "fonte", (c + 0.112 + 0.066 * (s > 0), y - 0.090, z + q), (c + 0.112 + 0.066 * (s > 0), y - 0.104, z + q), 0.013, 6)
+    lathe(zone, "acier", [(0.046, 0), (0.060, 0.010), (0.062, 0.050), (0.074, 0.056), (0.074, 0.110)], (e, y, z + 1.140), 26)
+    lathe(zone, "acier", [(0.020, 0), (0.022, 0.002), (0.022, 0.060)], (e, y, z + 1.082), 16)
+    cylindre(zone, "fonte", (e, y, z + 1.083), (e, y, z + 1.012), 0.008, 10)
+    lathe(zone, m, [(0.040, 0), (0.036, 0.018)], (e, y, z + 1.533), 20)
+    cylindre(zone, "fonte", (e, y, z + 1.550), (e, y, z + 1.605), 0.012, 12)
+    cylindre(zone, "fonte", (e, y, z + 1.605), (e, y, z + 1.622), 0.019, 6)
+
+    part("commande", "volants, manivelle et pupitre", "equipement")
+    rbox(zone, m, (c - 0.225, -1.125, z + 0.455), (c + 0.190, -1.083, z + 0.700), 0.008, 1)
+    volant_gradue(zone, c + 0.040, z + 0.600, -1.123, m)
+    volant_gradue(zone, c + 0.300, z + 0.700, -1.083, m)
+    revolution(zone, m, "y", (c - 0.136, 0, z + 0.535), [(-1.123, 0.040), (-1.175, 0.038)], 20)
+    revolution(zone, "acier", "y", (c - 0.136, 0, z + 0.535), [(-1.175, 0.030), (-1.255, 0.022)], 18)
+    barre(zone, (c - 0.136, -1.245, z + 0.545), (c - 0.120, -1.262, z + 0.425), "acier", 0.011, 10)
+    cylindre(zone, "noir", (c - 0.120, -1.262, z + 0.428), (c - 0.120, -1.350, z + 0.428), 0.014, 12)
+    rbox(zone, m, (c - 0.020, -1.225, z + 0.705), (c + 0.160, -1.083, z + 0.806), 0.008, 1)
+    rbox(zone, "laque", (c + 0.042, -1.231, z + 0.728), (c + 0.098, -1.224, z + 0.784), 0.002, 1)
+    cylindre(zone, "noir", (c + 0.070, -1.230, z + 0.756), (c + 0.070, -1.248, z + 0.756), 0.014, 12)
+    lathe(zone, m, [(0.040, 0), (0.030, 0.022), (0.020, 0.030)], (c + 0.500, -0.920, z + 0.528), 18)
+    sweep(zone, m, coude([(c + 0.500, -0.920, z + 0.545), (c + 0.520, -0.940, z + 0.580), (c + 0.760, -1.150, z + 0.680), (c + 0.800, -1.190, z + 0.720)], 0.04), 0.017, 10)
+    C, a = (c + 0.800, -1.220, z + 0.810), -0.55  # le pupitre pivote sur son bras et regarde l'opérateur
+    P = lambda u, v, h_: (C[0] + u * math.cos(a) - v * math.sin(a), C[1] + u * math.sin(a) + v * math.cos(a), C[2] + h_)
+
+    def bloc(q: str, u0, u1, v0, v1, h0, h1, r=0.002, seg=1) -> None:
+        o, d = P((u0 + u1) / 2, (v0 + v1) / 2, (h0 + h1) / 2), ((u1 - u0) / 2, (v1 - v0) / 2, (h1 - h0) / 2)
+        rbox(zone, q, tuple(o[i] - d[i] for i in range(3)), tuple(o[i] + d[i] for i in range(3)), r, seg, a)
+
+    bloc(m, -0.115, 0.115, -0.060, 0.060, -0.110, 0.110, 0.008, 2)
+    bloc("fonte", -0.102, 0.102, -0.0635, -0.0595, -0.097, 0.097, 0.001)
+    for u, h_, r, q, ep in ((-0.055, 0.060, 0.014, "acier", 0.012), (0.055, 0.060, 0.014, "signal", 0.012), (0.0, 0.010, 0.017, "acier", 0.010), (0.060, 0.010, 0.014, "acier", 0.012), (-0.055, -0.055, 0.030, "jaune", 0.004), (-0.055, -0.055, 0.021, "rouge", 0.030), (0.060, -0.055, 0.014, "noir", 0.016)):
+        cylindre(zone, q, P(u, -0.063, h_), P(u, -0.063 - ep, h_), r, 16)
+    sweep(zone, "noir", coude([P(-0.108, -0.063, 0.080), P(-0.108, -0.110, 0.080), P(0.108, -0.110, 0.080), P(0.108, -0.063, 0.080)], 0.02), 0.005, 8)
+
     part("protection", "écran de protection et lampe", "equipement")
-    a, b, y, h0, h1 = c - 0.29, c + 0.29, -1.115, z + 0.96, z + 1.30
-    for p, q in (((a, h0), (b, h0)), ((a, h1), (b, h1)), ((a, h0), (a, h1)), ((b, h0), (b, h1))):
-        barre(zone, (p[0], y, p[1]), (q[0], y, q[1]), "jaune", 0.008, 8)
-    sweep(zone, "noir", coude([(b, y, z + 1.22), (b + 0.12, -0.92, z + 1.22), (c + 0.22, -0.52, z + 1.10)], 0.10), 0.010, 8)
-    specials.append(dict(kind="glass", zone=zone, P=[(a, y, h0), (b, y, h0), (b, y, h1), (a, y, h1)]))
-    sweep(zone, "noir", coude([(c + 0.15, -0.30, z + 1.38), (c + 0.36, -0.55, z + 1.52), (c + 0.21, -0.90, z + 1.30)], 0.12), 0.009, 8)
-    lathe(zone, "noir", [(0.034, 0), (0.030, 0.045), (0.012, 0.060)], (c + 0.205, -0.905, z + 1.245), 16)
-    lathe(zone, "lampe", [(0.030, -0.001), (0.0001, -0.002)], (c + 0.205, -0.905, z + 1.245), 14)
+    lathe(zone, m, [(0.080, 0), (0.078, 0.030), (0.052, 0.068), (0.026, 0.084), (0.018, 0.120)], (c - 0.02, -0.50, z + 1.572), 24)
+    q0, q1, q2 = (c - 0.02, -0.50, z + 1.705), (c + 0.18, -0.60, z + 1.985), (c + 0.36, -0.86, z + 1.560)
+    barre(zone, q0, q1, m, 0.012, 10)
+    barre(zone, q1, q2, m, 0.012, 10)
+    for q in (q0, q1, q2):
+        lathe(zone, m, [(0.0001, -0.026), (0.018, -0.018), (0.026, 0), (0.018, 0.018), (0.0001, 0.026)], q, 14)
+    d = (V((e, y, z + 1.0)) - V(q2)).normalized()
+    A = [V(q2) + d * t for t in (0.015, 0.030, 0.060, 0.100, 0.145)]
+    sweep(zone, m, A, [0.022, 0.050, 0.074, 0.086, 0.090], 24, close=False)
+    sweep(zone, "laque", A[::-1], [0.088, 0.084, 0.072, 0.048, 0.020], 24, close=False)
+    sweep(zone, "lampe", [V(q2) + d * t for t in (0.045, 0.060, 0.095, 0.112)], [0.016, 0.030, 0.030, 0.012], 14)
+    a_, b_, yp, h0, h1 = c + 0.30, c + 0.62, -1.02, z + 1.08, z + 1.34
+    for p, q in (((a_, h0), (b_, h0)), ((a_, h1), (b_, h1)), ((a_, h0), (a_, h1)), ((b_, h0), (b_, h1))):
+        barre(zone, (p[0], yp, p[1]), (q[0], yp, q[1]), "rouge", 0.009, 8)
+    sweep(zone, "noir", coude([(c + 0.158, -0.62, z + 1.44), (c + 0.46, -0.64, z + 1.44), (c + 0.46, yp + 0.02, z + 1.42), (c + 0.46, yp, z + 1.345)], 0.06), 0.011, 8)
+    specials.append(dict(kind="glass", zone=zone, P=[(a_, yp, h0), (b_, yp, h0), (b_, yp, h1), (a_, yp, h1)]))
     part(None)
-    solid(zone, c - 0.34, -1.04, c + 0.34, 0, 0, 2.15)
-    solid(zone, c - 0.65, -0.98, c + 0.65, -0.70, 0.76, 1.0)
+    solid(zone, c - 0.36, -1.12, c + 0.61, 0, 0, 0.92)
+    solid(zone, c - 0.24, -1.04, c + 0.24, 0, 0.9, 1.65)
+    solid(zone, c - 1.10, -1.12, c + 0.88, -0.78, 0.53, 0.92)
+    solid(zone, c - 0.24, -1.32, c + 0.41, -1.10, 0.42, 0.82)
+    solid(zone, c + 0.66, -1.34, c + 0.94, -1.10, 0.66, 0.94)
 
 
 @gen
@@ -388,7 +504,8 @@ def porte_atelier(id, a, b, h, y, zone="G"):
     box(zone, "bac", (a, y - 0.03, h - e), (b, 0.20, h), lm=0.5)
     u0, L = a + e + 0.004, (b - a - 2 * e - 0.008) / 3
     top, mi, bas = h - e - 0.008, 1.64, 0.92
-    for k, (i0, i1, piv, ang) in enumerate(((0, 1, u0 + 0.002, -95), (1, 3, u0 + 3 * L - 0.002, 95))):
+    # le double vantail s'arrête à 66° : au-delà il toucherait la voiture garée dans la cour
+    for k, (i0, i1, piv, ang) in enumerate(((0, 1, u0 + 0.002, -95), (1, 3, u0 + 3 * L - 0.002, 66))):
         with dyn(f"{id}{k}", zone, (piv, y - 0.028, 0), ang, False, f"{id}{1 - k}"):
             part(f"vantail-{k + 1}", f"vantail {k + 1}", "porte")
             for i in range(i0, i1):

@@ -4,13 +4,14 @@ Toutes opérationnelles dans la version en préparation (2.0.0).
 
 - **Marche** à la première personne : yeux à 1,62 m, abaissés sous les pentes. Ordinateur : glisser pour regarder, flèches ou ZQSD, Maj pour accélérer, clic au sol pour s'y rendre, molette pour avancer. Téléphone : rond à gauche pour marcher, glisser pour regarder, toucher pour aller ou ouvrir.
 - **Collisions** : rayon 20 cm, marches jusqu'à 45 cm, pas de chute de plus de 90 cm. On passe d'un niveau à l'autre à pied, dehors compris : cour, escalier est, passage, terrasse, remontée, route du Camp.
-- **Portes** : clic, touche E, ou ouverture automatique au contact. Les 35 vantaux s'ouvrent, portes d'entrée, de garage et coulissante comprises.
-- **Boutons d'étage** (RDC, 1er, 2e, Combles, Dehors) et **liste des pièces** : 38 points de vue.
+- **Portes** : clic, touche E, ou ouverture automatique au contact. Les 37 vantaux s'ouvrent, portes d'entrée, de garage et coulissantes comprises ; les ombres du soleil suivent.
+- **Boutons d'étage** (RDC, 1er, 2e, Combles, Dehors) et **liste des pièces** : 41 points de vue.
 - **Maquette** : un niveau ouvert, ou la vue éclatée (maison entière, logement 1, logement 2, commun), ou les façades. Rotation, zoom, déplacement, clic pour entrer.
 - **Vues à thème** en maquette : aménagée, architecture, cotes, couchages, rangements, circulations, hauteur sous pente, réseaux, chauffage, autres usages du local à skis, points à vérifier. Une légende explique chacune.
 - **Neige** : manteau de 45 cm, surfaces déneigées, bourrelets, et lointain enneigé.
 - **Infos** : ce qui est mesuré, dit par l'utilisateur ou inventé ; tableaux avant et après.
-- **Rendu** : lumière précalculée, reflets par pièce, miroirs redessinés seulement s'ils sont en vue, résolution adaptée à la vitesse de l'appareil, textures réduites sur téléphone. Le lointain est dessiné d'après le relief réel.
+- **Images calculées** : aux principaux points de vue, une image bien plus fidèle se pose sur la vue 3D à l'arrivée et s'efface dès que l'on bouge, ouvre une porte ou affiche la neige.
+- **Rendu** : lumière diffuse précalculée, soleil direct en temps réel avec des ombres nettes, image affinée à l'arrêt, reflets par pièce, miroirs redessinés seulement s'ils sont en vue, résolution adaptée à la vitesse de l'appareil, textures réduites sur téléphone. Le lointain est dessiné d'après le relief réel.
 
 Par défaut : départ au séjour du 1er, champ 70° (84° en portrait), portes intérieures ouvertes, portes extérieures fermées. Points de vue : `VIEWS` dans `plan.py`. Textes et couleurs des vues à thème : `pipeline/calques.py`, `core/data/reseaux.json`, `core/data/validations.json`.
 

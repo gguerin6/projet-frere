@@ -147,7 +147,7 @@ def navmesh(f,rayon=0.,hauteur=1.75,ver=None):
         for s in rampes: # sous une rampe qui part de ce sol, on ne passe pas : seuls ses 45 premiers centimètres sont de plain-pied
             if s['niveau']!=n or abs(s['z']-z)>.3 or s['z_arrivee']<z+1: continue
             (x0,y0,x1,y1),(dx,dy,_)=s['rect'],s['direction'];ob.append(bx(x0+.45*max(dx,0),y0+.45*max(dy,0),x1+.45*min(dx,0),y1+.45*min(dy,0)))
-        if n=='combles': d=(11.55-8.72-hauteur)/.41;u=u.intersection(bx(5-d,0,5+d,9)) # hauteur libre
+        if n=='combles': d=(B['enveloppe']['faitage_z_interieur']-B['niveaux']['combles']['sol']-hauteur)/B['enveloppe']['pente_toit'];u=u.intersection(bx(5-d,0,5+d,9)) # hauteur libre
         u=u.difference(unary_union(ob)).simplify(.005) if ob else u;T=[]
         for p in(u.geoms if u.geom_type!='Polygon' else [u]):
             if p.area<.15: continue
