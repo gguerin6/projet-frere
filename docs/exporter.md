@@ -18,3 +18,5 @@ Le script régénère les dérivés, contrôle tout, refuse de publier en cas d'
 Les anciens ZIP ne sont jamais inclus dans les nouveaux. `releases/` garde pour chaque version les empreintes, identifiants et ancres : c'est ce qui permet `npm run status`.
 
 Donner ensuite à l'utilisateur : les fichiers, ce qui a changé, ce que le village devra adapter.
+
+`dist/` est ignoré par git. L'archive d'intégration 2.0.0 y est pourtant suivie, à la demande de l'utilisateur, pour que la session du village la prenne sur GitHub. Pour une version suivante, seulement s'il le redemande : `git add -f dist/house-integration-vX.Y.Z.zip`.

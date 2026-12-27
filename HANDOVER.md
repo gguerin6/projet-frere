@@ -6,7 +6,7 @@
 - **Voir la maison** : `npm start`, ou `python3 scripts/servir.py` si Node n'est pas installé, puis ouvrir l'adresse affichée. L'application est jointe déjà assemblée (`standalone/site`), rien d'autre à installer.
 - **État** : modèle, données, plans, lumière et application sont à jour et accordés ; `npm run validate` passe.
 - **Fichier 3D pour un autre outil** : `python3 pipeline/glb.py` écrit `house.glb`, `house-collisions.glb` et `house-navmesh.glb` dans `exports/`, sans Blender, en moins d'une minute. La neige et les abords de démonstration sont dans le fichier : les masquer au départ (`data/couches.json`, champ `visible_par_defaut`).
-- **Pour le village 3D** : l'archive d'intégration (`dist/house-integration-v2.0.0.zip`, demandée par l'utilisateur le 27 décembre) est la seule entrée prévue ; elle contient ces fichiers, les données et la marche à suivre.
+- **Pour le village 3D** : l'archive d'intégration (`dist/house-integration-v2.0.0.zip`, demandée par l'utilisateur le 27 décembre et déposée dans le dépôt à sa demande) est la seule entrée prévue ; elle contient ces fichiers, les données et la marche à suivre.
 - **Depuis l'état du même jour à 17 h** (commit 4d5401f) : les deux salons sont redessinés pour être assis face à l'écran (8 places au 1er, 9 au 2e), textiles simulés, objets du quotidien, vues cadrées comme des photos d'intérieur. Aucun mur ni aucune ouverture déplacés.
 
 ## En deux minutes
