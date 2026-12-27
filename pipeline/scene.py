@@ -7,6 +7,12 @@ O=RACINE+'/.cache/';os.makedirs(O+'t',exist_ok=True)
 def l2s(x): x=np.clip(x,0,1);return np.where(x<=.0031308,12.92*x,1.055*x**(1/2.4)-.055)
 def s2l(x): return np.where(x<=.04045,x/12.92,((x+.055)/1.055)**2.4)
 TEX={}
+def ecrire_png(im,n):
+    """écriture en deux temps : plusieurs calculs peuvent tourner en même temps"""
+    f=O+f't/{n}.png';t=f'{f}.{os.getpid()}';im.save(t,format='PNG')
+    try: os.replace(t,f)
+    except PermissionError: os.remove(t)  # déjà écrite, identique, et lue par un autre processus
+    TEX[n]=1
 def prep(m):
     M=MAT[m];t=M['tex'];M['col']=tuple(c*M['gain'] for c in M['col'])
     if t:
@@ -20,7 +26,7 @@ def prep(m):
                 im=Image.open(src).convert('RGB').resize((sz,sz if not t.startswith('art') else 384),Image.LANCZOS) if not M['tint'] else Image.open(src).convert('RGB').resize((512,512),Image.LANCZOS)
                 if M['tint']:
                     a=s2l(np.asarray(im)/255.).mean(2);a=a/a.mean()*.6;im=Image.fromarray((l2s(np.repeat(a[...,None],3,2))*255).astype('uint8'))
-                im.save(O+f't/{n}.png');TEX[n]=1
+                ecrire_png(im,n)
             M['map']=n
             if M['tint']: M['col']=tuple(c/.6 for c in M['col'])
     t=M['nor']
@@ -28,7 +34,7 @@ def prep(m):
         src=M['files'].get('nor') if M.get('files') else f'{D}textures/{t}/nor_gl.jpg'
         if src and os.path.exists(src):
             n=t.replace(':','_').replace('ph_','')+'_n'
-            if n not in TEX: Image.open(src).convert('RGB').resize((512,512) if M.get('files') or t in('rough_linen','poly_wool_herringbone','painted_plaster_wall') else (1024,1024),Image.LANCZOS).save(O+f't/{n}.png');TEX[n]=1
+            if n not in TEX: ecrire_png(Image.open(src).convert('RGB').resize((512,512) if M.get('files') or t in('rough_linen','poly_wool_herringbone','painted_plaster_wall') else (1024,1024),Image.LANCZOS),n)
             M['nmap']=n
     if M.get('files') and 'arm' in M['files']:
         a=np.asarray(Image.open(M['files']['arm']).convert('RGB').resize((64,64)))/255.;M['rough']=round(float(np.median(a[...,1])),2);M['metal']=round(float(np.median(a[...,2])),2) if a[...,2].mean()>.05 else 0
@@ -52,7 +58,7 @@ def bmat(m):
     return b
 sc=bpy.context.scene
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)
-RES=dict(G=1024,A=2048,B=2048,C=2048,X=1536)
+RES=dict(G=2048,A=2048,B=2048,C=2048,X=2048,N=1024)
 def pack(ps,R,pad=3):
     order=sorted(range(len(ps)),key=lambda i:-min(1e9,ps[i]['h2']))
     def tryd(d):
@@ -70,16 +76,18 @@ def pack(ps,R,pad=3):
         else: hi=m
     return tryd(lo),lo
 ARCH={};DENSE={}
-def mk(name,V_,Fc,mats,mi,uv0,uv1=None):
+def mk(name,V_,Fc,mats,mi,uv0,uv1=None,lisse=None):
     me=bpy.data.meshes.new(name);me.from_pydata(V_,[],Fc)
+    if lisse is not None: me.polygons.foreach_set('use_smooth',lisse)
     for m in mats: me.materials.append(bmat(m))
     me.polygons.foreach_set('material_index',mi)
     l=me.uv_layers.new(name='u0');l.data.foreach_set('uv',np.asarray(uv0,'f').ravel())
     if uv1 is not None: l=me.uv_layers.new(name='u1');l.data.foreach_set('uv',np.asarray(uv1,'f').ravel())
     me.update();o=bpy.data.objects.new(name,me);sc.collection.objects.link(o);return o
 def build():
-    for z in 'GABCX':
+    for z in 'GABCXN':
         ps=[p for p in patches if p['zone']==z and p['T']]
+        if not ps: continue
         for p in ps: 
             p['tr']=p['h']>p['w'];s=p['lm'];a,b=p['w']*s,p['h']*s;p['w2'],p['h2']=(b,a) if p['tr'] else (a,b)
         R=RES[z];pos,d=pack(ps,R);print(z,len(ps),'densité',round(d),'px/m')
@@ -93,7 +101,7 @@ def build():
             p['u1']=L;Vs+=p['P']
             for t in p['T']: Fs.append(tuple(base+k for k in t));mi.append(mats.index(p['mat']));u0+=[p['uv'][k] for k in t];u1+=[L[k] for k in t]
             base+=len(p['P'])
-        ARCH[z]=(mk('A_'+z,Vs,Fs,mats,mi,u0,u1),ps)
+        ARCH[z]=(mk('A_'+z,Vs,Fs,mats,mi,u0,u1,[bool(p.get('lisse')) for p in ps for _ in p['T']]),ps)
     for k,L in dense.items():
         mats=sorted({q[0] for q in L});Vs=[];Fs=[];mi=[];uv=[];b=0
         piv=dyns[k]['pivot'] if k in dyns else (0,0,0)
@@ -102,8 +110,13 @@ def build():
         o=mk('D_'+k,Vs,Fs,mats,mi,uv);o.data.polygons.foreach_set('use_smooth',[True]*len(o.data.polygons))
         o.data.set_sharp_from_angle(angle=math.radians(42))
         if k in dyns: 
-            o.location=piv;o.rotation_euler[2]=math.radians(dyns[k]['ang']) if dyns[k]['open'] else 0
+            gl=dyns[k].get('glisse') if dyns[k]['open'] else None
+            o.location=(piv[0]+gl[0],piv[1]+gl[1],piv[2]) if gl else piv;o.rotation_euler[2]=math.radians(dyns[k]['ang']) if dyns[k]['open'] else 0
         DENSE[k]=o
+    neige(False)
+def neige(on):
+    """la neige (zone N) n'est visible que pour son propre calcul et les vues d'hiver"""
+    for o in [ARCH[z][0] for z in ARCH if z=='N']+[o for k,o in DENSE.items() if k[0]=='N']: o.hide_render=not on
 build()
 def lighting():
     a=bpy.data.images.load(D+'hdri/lago_disola_2k.hdr');w,h=a.size;px=np.empty(w*h*4,'f');a.pixels.foreach_get(px);px=px.reshape(h,w,4)
@@ -123,12 +136,14 @@ def lighting():
         if q['kind']=='area': L(f'l{i}','AREA',q['p'],shape='RECTANGLE',size=q['size'][0],size_y=q['size'][1],energy=q['power']*.55,color=q['col'])
         elif q['kind']=='spot': L(f'l{i}','SPOT',q['p'],spot_size=2.1,spot_blend=.7,energy=q['power']*1.1,color=q['col'],shadow_soft_size=q['size'])
         else: L(f'l{i}','POINT',q['p'],energy=q['power']*.55,color=q['col'],shadow_soft_size=q['size'])
-    # portails : guident l'échantillonnage du ciel
-    for a,b,c,d in S1+S2:
-        o=L('p','AREA',((a+b)/2,-.03,(c+d)/2),shape='RECTANGLE',size=b-a,size_y=d-c);o.data.cycles.is_portal=True;o.rotation_euler=(math.radians(90),0,0)
+    # portails : guident l'échantillonnage du ciel, tournés vers l'intérieur
+    for Q,p,rot in((S1+S2+PS+[LUC],lambda u,v:(u,-.03,v),(90,0,0)),(N1+N2+PN,lambda u,v:(u,DP+.03,v),(-90,0,0)),(E1+E2,lambda u,v:(W+.03,u,v),(0,90,0))):
+        for a,b,c,d in Q:
+            s=(d-c,b-a) if rot[1] else (b-a,d-c)
+            o=L('p','AREA',p((a+b)/2,(c+d)/2),shape='RECTANGLE',size=s[0],size_y=s[1]);o.data.cycles.is_portal=True;o.rotation_euler=[math.radians(r) for r in rot]
 lighting()
 sc.render.engine='CYCLES';C=sc.cycles;C.device='CPU';C.max_bounces=8;C.diffuse_bounces=6;C.glossy_bounces=2;C.transmission_bounces=2;C.sample_clamp_indirect=6;C.caustics_reflective=False;C.caustics_refractive=False
-sc.render.threads_mode='FIXED';sc.render.threads=2
+sc.render.threads_mode='FIXED';sc.render.threads=int(os.environ.get('MAISON_THREADS',0)) or max(2,(os.cpu_count() or 4)-2)
 def shot(name,cam,at,fov=75,spp=48,res=(760,480),exp=2.2):
     c=bpy.data.cameras.new('c');o=bpy.data.objects.new('c',c);sc.collection.objects.link(o);sc.camera=o;c.angle=math.radians(fov);c.clip_start=.05
     o.location=cam;o.rotation_euler=(V(at)-V(cam)).to_track_quat('-Z','Y').to_euler()

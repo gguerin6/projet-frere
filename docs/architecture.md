@@ -2,44 +2,51 @@
 
 ## Chaîne
 ```
-core/data/building.json ─┐
-core/model/house.py ─────┼─ pipeline/geometrie.py (Blender) ─► core/geometry/geometrie.npz ─┬─► pipeline/donnees.py ─► core/generated/*.json
-core/model/plan.py ──────┘                                                                 ├─► pipeline/web.py     ─► standalone/site/
-assets/ ─ pipeline/textures.py ─► .cache/t ────────────────────────────────────────────────┤
-pipeline/bake.py (Cycles) ─► .cache/bk ─ pipeline/lumiere.py ─► core/lighting/ ────────────┴─► pipeline/glb.py     ─► exports/*.glb
+core/data/*.json ─┐
+core/model/*.py ──┴─ pipeline/geometrie.py (Blender) ─► core/geometry/geometrie.npz ─┬─► pipeline/donnees.py ─► core/generated/*.json (calques.py et indicateurs.py compris)
+assets/ ─ pipeline/textures.py ─► .cache/t ──────────────────────────────────────────┼─► pipeline/web.py     ─► standalone/site/
+pipeline/bake.py (Cycles) ─► .cache/bk ─ pipeline/lumiere.py ─► core/lighting/ ──────┴─► pipeline/glb.py     ─► exports/*.glb
+pipeline/paysage_donnees.py (IGN, connexion) ─► assets/paysage/donnees.npz, core/data/environs.json ─ pipeline/paysage.py ─► assets/paysage/{ete,hiver}.jpg
 ```
-Blender ne sert qu'aux deux étapes `geometrie.py` et `bake.py` (ainsi qu'à `prev.py`). Le reste demande numpy, pillow, scipy, shapely.
+Blender ne sert qu'aux étapes `geometrie.py` et `bake.py`. Le reste demande numpy, pillow, scipy, shapely, opencv. Le paysage est déjà calculé : ne le refaire que si les données ou les couleurs changent.
 
 ## Fichiers
 | Fichier | Rôle |
 |---|---|
 | `core/model/lib.py` | matières (`mat`), primitives planes (`poly`, `rect`, `box`, `wall`), formes denses (`soft`, `pillow`, `sweep`, `lathe`, `loft`, `rbox`), modèles importés (`ph`), collisions (`solid`), lumières |
-| `core/model/house.py` | extérieur (`outer`), fenêtres, portes, et meubles : `sofa`, `bed`, `chair`, `kitchen`, `bath`, `wardrobe`… |
-| `core/model/plan.py` | les quatre niveaux, dans l'ordre ; `VIEWS` points de vue ; `ROOMS` pièces |
-| `core/model/objets.py` | identité des objets, enregistrement des paramètres |
-| `pipeline/scene.py` | scène Blender, dépliage des cartes de lumière, soleil, ciel |
-| `pipeline/sortie.py` | lecture et écriture de la géométrie, corrections communes |
+| `core/model/objets.py`, `pieces.py` | identité des objets et paramètres ; liste des pièces et de leurs surfaces |
+| `core/model/house.py`, `equipements.py` | meubles, cuisines et sanitaires ; ski, garage, vélos, voitures, technique, prises (`mural` refuse un appareil posé hors d'un mur) |
+| `core/model/gros_oeuvre.py` | murs extérieurs, baies, portes vers l'extérieur, garages sous terrasse, sols praticables |
+| `core/model/niveau_{rdc,n1,n2,combles}.py` | cloisons, mobilier et équipements de chaque niveau |
+| `core/model/exterieur.py`, `voisinage.py`, `environs.py` | façades, toit, abords, terrain, neige ; maisons voisines ; relief, routes et maisons jusqu'à 115 m |
+| `core/model/plan.py` | assemblage des niveaux ; `VIEWS` points de vue ; `ROOMS` pièces |
+| `core/data/reseaux.json`, `validations.json`, `etat-initial.json` | tracés techniques ; points à faire valider ; chiffres de la version 1.0.0 |
+| `pipeline/calques.py`, `indicateurs.py` | vues à thème ; chiffres avant et après |
+| `pipeline/scene.py`, `sortie.py` | scène Blender, soleil, ciel, dépliage ; lecture et écriture de la géométrie |
+| `pipeline/lumiere.py` | débruitage par îlot, en valeurs linéaires ; ne garde que les nuances présentes dans les deux moitiés du calcul ; rend leur lumière aux sommets noyés dans un autre objet |
+| `assets/textures/genere_sols.py` | textures dessinées pour le projet (enrobé, béton, herbe, terre…) |
 | `standalone/src/app.js` | moteur de visite ; `index.html` interface et textes ; `images.json` numéros stables des images |
 
 ## Géométrie
-Deux familles. Les **faces planes** (`patches`) reçoivent une carte de lumière par niveau (UV `u1`). Les **formes denses** (`dense`) reçoivent une lumière par sommet. Les portes sont des maillages à part, relatifs à leur charnière, posés fermés. Chaque face garde l'indice de son objet. La couette est une simulation de tissu, identique d'un calcul à l'autre avec la même version de Blender.
+Zones : `G` rez-de-chaussée, `A` 1er, `B` 2e, `C` combles, `X` extérieur, `N` neige. Deux familles. Les **faces planes** (`patches`) reçoivent une carte de lumière par niveau (UV `u1`). Les **formes denses** (`dense`) reçoivent une lumière par sommet. Les portes sont des maillages à part, relatifs à leur charnière, posés fermés. Chaque face garde l'indice de son objet. La couette est une simulation de tissu, identique d'un calcul à l'autre avec la même version de Blender.
 
 `wall(zone,x0,y0,x1,y1,z0,z1, op=[(a0,a1,z0,z1)], neg=, pos=)` : mur avec ouvertures ; `neg` matière côté sud ou ouest, `pos` côté nord ou est. `place(k,tx,ty)` : repère local tourné de k quarts de tour.
 
 ## Rendu de l'application
-three.js 0.170. Lumière précalculée seule : pas de lampe temps réel. Cartes en sRGB, plage 0–4, multipliées par 4π ; sommets en racine carrée. Reflets : une capture d'environnement par pièce, projetée sur la boîte de la pièce. Courbe AgX un peu plus contrastée. Miroirs plans. Exposition 4,2 à 4,6 dedans, 1,15 dehors. Ces réglages appartiennent à l'application, pas au modèle.
+three.js 0.170. Lumière précalculée seule : pas de lampe temps réel. Cartes en sRGB, plage 0–4, multipliées par 4π, enregistrées sans perte dedans (une compression avec pertes tache les murs unis de rose et de vert) ; sommets en racine carrée. Lecture bicubique des cartes. Reflets : une capture d'environnement par pièce, projetée sur la boîte de la pièce. Courbe AgX un peu plus contrastée. Miroirs plans, redessinés seulement s'ils sont en vue. L'image n'est redessinée que si la caméra, une porte, l'exposition ou l'affichage changent (`empreinte`, `frais`) : au repos, le processeur graphique ne travaille pas. Tout nouvel effet animé doit donc entrer dans `empreinte` ou remettre `frais` à 3. Lointain : panorama à lignes resserrées au zénith et au sol, même loi dans `paysage.py` et dans l'application. Exposition 4,2 à 4,6 dedans, 1,15 dehors. Ces réglages appartiennent à l'application, pas au modèle.
 
 Séparation modèle / application : le modèle (`core/`) ne connaît pas l'application. L'application, elle, dépend du format `maison.json` + `maison.bin` écrit par `web.py`, et non du GLB. C'est la seule dette de séparation : la passer au GLB est possible, mais demanderait de refaire ses shaders de lumière.
 
 ## Modifier
-**Un meuble** : le trouver par son identifiant dans `plan.py`, changer ses paramètres et sa collision `solid(...)` ou `solids.append(...)`. **Un nouvel objet** : `ob('n1-nouvel-objet','Nom','mobilier')` puis la géométrie, puis `npm run ids:sync`. **Une cote, une baie, une cloison principale, l'escalier** : `building.json`. Certains meubles ont des coordonnées fixes : contrôler les voisins sur `docs/plans/`. **Une matière** : `mat(...)` dans `lib.py`.
+**Un meuble** : le trouver par son identifiant dans `core/model/`, changer ses paramètres et sa collision `solid(...)` ou `solids.append(...)`. **Un nouvel objet** : `ob('n1-nouvel-objet','Nom','mobilier')` puis la géométrie, puis `npm run ids:sync`. **Une cote, une baie, une cloison principale, l'escalier** : `building.json`. Certains meubles ont des coordonnées fixes : contrôler les voisins sur `docs/plans/`. **Une matière** : `mat(...)` dans `lib.py`.
 
 Puis :
 ```
 python3 pipeline/prev.py A 2          # aperçu Cycles sans précalcul (A, B, C, G ou X)
-python3 pipeline/geometrie.py
-python3 pipeline/bake.py A 56 256     # précalcul de l'étage touché, 10 à 25 min sur 2 cœurs ; réécrit aussi la géométrie
-python3 pipeline/lumiere.py A
+python3 pipeline/geometrie.py         # 2 à 3 min
+python3 tests/test_parois.py && python3 tests/test_navigation.py
+python3 pipeline/bake.py A 72 256     # précalcul de l'étage touché, 30 à 40 min (X et N : 48 144) ; plusieurs étages : AB. MAISON_THREADS=4 pour en lancer deux de front
+python3 pipeline/lumiere.py A         # plusieurs étages : A B, séparés par une espace
 npm run build:data && npm run ids && npm run validate && npm run build:web && npm start
 ```
 B et C se voient par la trémie : recalculer les deux si l'un change près de l'escalier. Une modification sur un étage déplace les cartes de cet étage seulement.
@@ -50,10 +57,12 @@ Changer uniquement une couleur, une texture, un texte ou un comportement ne dema
 | Commande | Contrôle |
 |---|---|
 | `npm run validate` | schémas, identifiants, repère, dimensions, objets, ressources, lumière |
+| `python3 tests/test_navigation.py` | toute la maison accessible à pied, logements séparés, 52 cm au moins jusque devant chaque équipement et chaque fenêtre |
+| `python3 tests/test_parois.py` | aucune paroi absente ou vue de dos, par lancer de rayons |
 | `npm run validate:full` | en plus : GLB, validateur Khronos, marche simulée dans toutes les pièces |
 | `python3 tests/test_echanges.py` | outils du village : installation, mise à jour, refus, retour en arrière |
 | `python3 tests/test_glb_three.py` | paquet d'intégration chargé dans Chrome |
-| `npm run compare:original` | fidélité à la version publiée |
+| `npm run compare:original` | écarts avec la version 1.0.0 publiée ; tout diffère depuis la refonte, utile seulement après un retour en arrière |
 
 ## Publier l'artefact claude.ai
 Les fichiers de `standalone/site/` forment l'artefact. N'envoyer que les fichiers changés, garder l'artefact privé.

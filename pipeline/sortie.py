@@ -25,6 +25,11 @@ def ecrire_geometrie(G):
         if gi: tab[f'{k}|grp']=np.array([gi.index(g) for g in o['grp']],'u1')
     tab['meta']=np.frombuffer(json.dumps(_j(meta),ensure_ascii=False).encode(),'u1')
     npz(GEO,tab);print('géométrie :',GEO,os.path.getsize(GEO)>>20,'Mo')
+def meme_geometrie(G):
+    """vrai si le fichier enregistré contient exactement les mêmes sommets et triangles que G"""
+    if not os.path.exists(GEO): return False
+    z=np.load(GEO);n={k.split('|')[0] for k in z.files if '|' in k}
+    return n==set(G['obj']) and all(z[f'{k}|{a}'].shape==np.shape(o[a]) and np.array_equal(z[f'{k}|{a}'],o[a]) for k,o in G['obj'].items() for a in('P','T'))
 def lire_geometrie(chemin=GEO):
     z=np.load(chemin);G=json.loads(z['meta'].tobytes().decode())
     for k,o in G['obj'].items():
@@ -34,21 +39,9 @@ def lire_geometrie(chemin=GEO):
         if gi: o['grp']=np.array(gi,object)[z[f'{k}|grp']]
     return G
 
-def corriger(G):
-    """petites corrections appliquées à toute sortie (héritées de l'export d'origine)"""
-    for k in('AA','AB'):
-        o=G['obj'][k];T_=o['T'][o['mi'][o['tp']]==o['mats'].index('chrome')].ravel();o['P'][T_,2]=np.maximum(o['P'][T_,2],G['ZH'][k[1]]+.858) # fond d'évier au-dessus du meuble
-    for k,o in G['obj'].items():
-        if 'tartan' in o['mats']: # plaid : faces retournées
-            ti=o['mats'].index('tartan');tt=np.nonzero((o['mi'][o['tp']]==ti)&(o['P'][o['T'][:,0],1]>2.2))[0]
-            o['T'][tt]=o['T'][tt][:,::-1];q_=np.unique(o['T'][tt]);o['N'][q_]*=-1
-    for s in G['solids']:
-        if not isinstance(s,dict) and abs(s[1]-3.55)<.01 and abs(s[3]-3.64)<.01 and s[5]>9.5: s[5]=8.62
-    G['MAT']['mur'].update(ns=.13,scale=1.6);G['MAT']['teinte'].update(ns=.13)
-    return G
 def lire_lumiere(G):
     L={}
-    for z in 'GABCX':
+    for z in 'GABCXN':
         f=RACINE+f'/core/lighting/D{z}.npz'
         if os.path.exists(f):
             with np.load(f) as q:

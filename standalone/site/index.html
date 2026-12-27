@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Intérieur du 1798 en 3D</title>
+<meta name="claude:search" content="Visite 3D à la première personne d'un projet d'aménagement de maison de montagne : deux logements, garages, abri à vélos, local à skis et combles. On marche de pièce en pièce et dehors, on ouvre les portes, on change d'étage et on regarde la maison en maquette ouverte avec des vues à thème : cotes, couchages, rangements, réseaux, chauffage. Ambiance chêne clair, pierre et vert sauge.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<style>
+:root{color-scheme:light;--ink:#20302b;--paper:#f7f4ee;--vert:#33473e;--ocre:#a8552a;--doux:#4c5d56}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#dfe3df;color:var(--ink);font:16px/1.45 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+button{font:inherit;font-weight:600;color:var(--ink);background:none;border:0;min-height:44px;padding:0 14px;border-radius:10px;cursor:pointer;touch-action:manipulation}
+button[aria-pressed=true]{background:var(--vert);color:#fff}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--ocre);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<style>
+#load{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:var(--vert);color:#fff;padding:24px;transition:opacity .7s}
+#load div{width:min(420px,100%)}#load h1{font-size:clamp(32px,8vw,48px);line-height:1.05;margin:0 0 10px;font-weight:700;letter-spacing:-.02em}
+#load p{margin:0 0 22px;color:#dbe5de}#load i{display:block;height:6px;border-radius:3px;background:#ffffff2e;overflow:hidden}#load b{display:block;height:100%;width:0;background:#f0b98a;transition:width .2s}
+#load.off{opacity:0;pointer-events:none}
+</style>
+<div id="load"><div><h1>Intérieur du 1798</h1><p id="msg">Projet d’aménagement : deux logements à visiter pièce par pièce.</p><i><b id="bar"></b></i></div></div>
+<canvas id="vue" tabindex="0" aria-label="Vue 3D de la maison"></canvas>
+<style>
+.pan{position:fixed;z-index:3;background:var(--paper);border-radius:14px;box-shadow:0 2px 14px #16211d33}
+.pan button:hover:not([aria-pressed=true]){background:#e6e4da}
+#ou{left:calc(14px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));padding:9px 16px;max-width:min(330px,calc(100vw - 150px))}
+#ou strong{display:block;font-size:18px;line-height:1.2}#ou span{font-size:14px;color:var(--doux)}
+#haut{right:calc(14px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));display:flex;gap:2px}
+#bas{left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;padding:4px;gap:2px;max-width:calc(100vw - 20px)}
+#bas button{white-space:nowrap;padding:0 16px}
+#pieces,#infos{z-index:5;right:calc(14px + env(safe-area-inset-right));top:calc(72px + env(safe-area-inset-top));width:min(360px,calc(100vw - 28px));max-height:calc(100vh - 160px);max-height:calc(100dvh - 160px);overflow:auto;padding:10px}
+#pieces h2,#infos h2{font-size:15px;margin:10px 8px 2px;color:var(--ocre)}#pieces h2:first-child{margin-top:4px}#pieces button{display:block;width:100%;text-align:left;padding:0 10px}
+#infos p{margin:4px 8px 10px;font-size:15px}
+#infos table{margin:4px 8px 10px;width:calc(100% - 16px);border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+#infos th{font-weight:400;text-align:left;padding:5px 8px 5px 0;border-top:1px solid #dcd8cc}#infos td{text-align:right;padding:5px 0 5px 8px;border-top:1px solid #dcd8cc;white-space:nowrap}#infos thead th,#infos thead td{border:0;color:var(--doux);font-size:14px}#infos td:last-child{font-weight:700}
+#infos summary{padding:9px 8px;font-weight:600;font-size:15px;cursor:pointer;border-radius:8px}#infos summary:hover{background:#e6e4da}
+#themes{left:calc(14px + env(safe-area-inset-left));top:calc(82px + env(safe-area-inset-top));display:flex;flex-direction:column;width:172px;padding:5px;gap:1px;max-height:calc(100dvh - 160px);overflow:auto}
+#themes button{min-height:40px;text-align:left;padding:0 11px;font-size:15px;flex:none}
+#legende{right:calc(14px + env(safe-area-inset-right));top:calc(72px + env(safe-area-inset-top));width:290px;max-height:calc(100dvh - 160px);overflow:auto;padding:13px 16px;font-size:15px;line-height:1.4}
+#legende h2{font-size:17px;margin:0 0 4px}#legende p{margin:0 0 8px;overflow-wrap:break-word}#legende p:last-child{margin-bottom:0}
+#legende ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px}#legende li{display:grid;grid-template-columns:14px 1fr;gap:9px;line-height:1.3}#legende i{width:14px;height:14px;border-radius:4px;margin-top:2px}
+#legende .point{display:grid;grid-template-columns:14px 1fr;column-gap:9px;margin-top:11px;line-height:1.35}#legende .point p{grid-column:2;margin:1px 0 0;font-size:14px;color:var(--doux)}
+.choix{display:grid;gap:3px;margin:2px -6px 9px}.choix button{text-align:left;min-height:40px;padding:0 10px;font-size:15px}.choix.ligne{grid-template-columns:1fr 1fr}.choix.ligne button{text-align:center;padding:0 6px}.choix.ligne:last-child{margin-bottom:-4px}
+body:not(.marche) #aide{display:none}#aide{left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));padding:9px 16px;font-size:15px;text-align:center;max-width:calc(100vw - 28px);transition:opacity .6s;pointer-events:none}
+#stick{position:fixed;z-index:3;left:calc(20px + env(safe-area-inset-left));bottom:calc(84px + env(safe-area-inset-bottom));width:116px;height:116px;border-radius:50%;background:#f7f4ee66;border:2px solid #f7f4eecc;touch-action:none;display:none}
+#stick i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:var(--paper);box-shadow:0 2px 8px #0004}
+@media (pointer:coarse){body.marche #stick{display:block}}
+#ets{position:fixed;inset:0;overflow:hidden;z-index:2;pointer-events:none}
+.et{position:absolute;left:0;top:0;background:var(--paper);border-radius:8px;padding:3px 9px;font-size:14px;font-weight:600;white-space:nowrap;text-align:center;line-height:1.25;box-shadow:0 1px 5px #0003;transition:opacity .15s}.et small{display:block;font-weight:400;font-size:13px}
+.et.cote{padding:0 5px;border-radius:5px;font-size:13px;color:#8f3c12;box-shadow:none;font-variant-numeric:tabular-nums}
+@media (max-width:899px){
+ #themes{top:auto;left:10px;right:10px;width:auto;bottom:calc(76px + env(safe-area-inset-bottom));flex-direction:row;overflow-x:auto;scrollbar-width:none;padding:4px}#themes button{white-space:nowrap;min-height:42px}
+ #legende{left:calc(14px + env(safe-area-inset-left));right:calc(14px + env(safe-area-inset-right));width:auto;max-height:27dvh;padding:10px 14px;font-size:14px}#legende ul{display:flex;flex-wrap:wrap;gap:4px 14px}.choix{display:flex;flex-wrap:wrap}
+}
+@media (max-width:640px){#ou{top:calc(68px + env(safe-area-inset-top));max-width:calc(100vw - 28px)}#haut{left:calc(14px + env(safe-area-inset-left));justify-content:space-between}#legende{top:calc(134px + env(safe-area-inset-top))}#aide{bottom:calc(214px + env(safe-area-inset-bottom));width:300px}}
+@media (max-width:520px){#bas button{padding:0 11px;font-size:15px}#haut button{padding:0 11px}#ou{padding:8px 12px}#ou strong{font-size:16px}.et{font-size:13px;padding:2px 7px}}
+@media (max-width:430px){#bas button{padding:0 8px;font-size:14px}}
+@media (max-width:345px){#bas button{padding:0 6px;font-size:13px}#haut button{padding:0 8px;font-size:15px}}
+</style>
+<div class="pan" id="ou"><strong id="piece">Séjour</strong><span id="etage">1er étage, logement 1</span></div>
+<div class="pan" id="haut"><button id="bmaq">Maquette</button><button id="bpie" aria-expanded="false">Pièces</button><button id="bnei" aria-pressed="false">Neige</button><button id="binf" aria-expanded="false" aria-label="À propos du projet">Infos</button></div>
+<div class="pan" id="themes" role="group" aria-label="Vues à thème" hidden></div>
+<div class="pan" id="legende" hidden></div>
+<div class="pan" id="pieces" hidden></div>
+<div class="pan" id="infos" hidden>
+<h2>Mesuré de l’extérieur</h2><p>Emprise de 10 × 7,05 m, hauteurs des étages, ouvertures, balcon, toit, garages, terrasse, escalier et passage à l’est : relevé laser IGN, cadastre et vues de rue des deux côtés, avec 10 à 30 cm d’incertitude.</p>
+<h2>Indiqué par la famille</h2><p>Dalles brutes, trémie déjà ouverte au milieu de la dalle des combles, un logement au 1er, un autre au 2e avec les combles. Chauffage au sol par pompe à chaleur air-eau.</p>
+<h2>Proposé, donc inventé</h2><p>Cloisons, escalier intérieur, cuisines, salles d’eau, matières et mobilier, trois fenêtres dans les pignons, porte entre la maison et les garages, implantation technique. Autour, le relief, les routes, les forêts et l’emplacement des maisons sont réels, d’après l’IGN ; leurs couleurs et leurs façades sont supposées, sauf chez les voisins immédiats.</p>
+<h2>À vérifier avant travaux</h2><p>La vue « À vérifier » de la maquette situe chaque point à mesurer, à calculer ou à faire autoriser. Rien ici ne vaut étude de structure, étude thermique ou accord d’urbanisme.</p>
+<h2>Avant et après la refonte</h2><div id="bilan"></div>
+<p>Matières et une partie des meubles : Poly Haven (CC0). Environs et lointain : IGN, LiDAR HD, RGE ALTI, BD Forêt et BD TOPO (Licence Ouverte 2.0).</p></div>
+<div class="pan" id="aide"></div>
+<div id="stick" aria-hidden="true"><i></i></div>
+<div class="pan" id="bas" role="group" aria-label="Étages"></div>
+<div id="ets"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

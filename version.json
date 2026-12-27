@@ -1,7 +1,7 @@
 {
- "modele": "1.0.0",
- "schema": "1.0.0",
- "contrat": "1.0.0",
+ "modele": "2.0.0",
+ "schema": "1.1.0",
+ "contrat": "1.1.0",
  "date_publication": "2026-12-27",
  "derniere_archive_source": "1.0.0",
  "derniere_archive_integration": "1.0.0"

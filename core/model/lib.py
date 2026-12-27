@@ -13,9 +13,9 @@ def srgb(h):
 MAT={}
 def mat(n,tex=None,scale=1,col='#ffffff',rough=.6,metal=0,kind='',tint=False,nor=None,ns=1,grain=None,emit=0,gain=1):
     MAT[n]=dict(tex=tex,scale=scale,col=srgb(col),rough=rough,metal=metal,kind=kind,tint=tint,nor=nor or tex,ns=ns,grain=grain,emit=emit,gain=gain)
-mat('mur',nor='painted_plaster_wall',scale=1.6,col='#ece7de',rough=.92,ns=.35)
+mat('mur',nor='painted_plaster_wall',scale=1.6,col='#ece7de',rough=.92,ns=.13)
 mat('plafond',col='#f3f1ec',rough=.95)
-mat('teinte',nor='painted_plaster_wall',scale=1.6,col='#6f7b70',rough=.92,ns=.35)
+mat('teinte',nor='painted_plaster_wall',scale=1.6,col='#6f7b70',rough=.92,ns=.13)
 mat('parquet','laminate_floor_02',2.2,rough=.42,grain='u',gain=1.15,ns=.8)
 mat('lambris','hinoki_planks',1.5,col='#fff3e4',rough=.6,grain='u',gain=1.55,ns=.8)
 mat('chene','oak_veneer_01',1.1,rough=.5,grain='v',ns=.6)
@@ -24,7 +24,7 @@ mat('pierre','stone_wall_04',1.9,col='#fff4e6',rough=.9,gain=1.25,ns=1.4)
 mat('zellige','long_white_tiles',1.0,rough=.22,gain=1.2)
 mat('granit','granite_tile_03',1.8,col='#f4f1ee',rough=.45,gain=1.9)
 mat('plan','slate_floor_02',2,tint=True,col='#4a4a4a',rough=.35,nor='plastered_stone_wall',ns=.15)
-mat('beton','concrete_floor_02',2.4,rough=.75)
+mat('beton','projet_beton',2.0,col='#ebe3d9',rough=.7,ns=.6)
 mat('betonmur','concrete_wall_008',2.4,rough=.9,col='#fffaf6',gain=1.2)
 mat('facade',nor='painted_plaster_wall',scale=1.3,col='#e9e6df',rough=.95,ns=.8)
 mat('ocre',nor='painted_plaster_wall',scale=1.3,col='#d9c39a',rough=.95,ns=.8)
@@ -51,7 +51,7 @@ mat('teddy','curly_teddy_natural',.45,col='#f3ece2',rough=1,ns=1.3)
 mat('tartan','wool_boucle',.55,rough=1)
 mat('bardage','weathered_brown_planks',2.2,col='#ffd2a8',rough=.8,grain='u',gain=1.5)
 mat('volet','weathered_brown_planks',1.6,col='#d8a883',rough=.7,grain='u')
-mat('bois_ext','oak_veneer_01',1.1,col='#8a5a3a',rough=.55,grain='v')
+mat('bois_ext','oak_veneer_01',1.1,col='#7f6047',rough=.6,grain='v')
 mat('bac',col='#8d9194',rough=.45,metal=.3)
 mat('cap',col='#34312e',rough=1)
 mat('ecorce','rock_wall_10',.5,col='#c9a98a',rough=1)
@@ -62,9 +62,18 @@ mat('feu',col='#ff7a22',emit=5,rough=1)
 mat('ecran',col='#0b0c0e',rough=.12)
 for i in range(1,4): mat(f'art{i}',tex=f'art{i}',rough=.8,nor='none')
 mat('bleu',col='#2f4a63',rough=.4); mat('rouge',col='#a53a2c',rough=.35)
+# matières ajoutées en 2026-12 : équipements, local à skis, garages, abords
+mat('inox',col='#b4b7ba',rough=.32,metal=1); mat('jaune',col='#d9a441',rough=.4); mat('vert',col='#3f6b52',rough=.4)
+mat('resine','projet_beton',2.0,tint=True,col='#8c9296',rough=.5,ns=.4)
+mat('caoutchouc',col='#161617',rough=.95); mat('isolant',col='#26282a',rough=.9); mat('cuivre',col='#b87448',rough=.35,metal=1)
+mat('auto1',col='#7f8a90',rough=.22,metal=.35); mat('auto2',col='#7a2c26',rough=.22,metal=.2); mat('auto3',col='#e4e3df',rough=.2)
+mat('asphalte','projet_enrobe',1.5,rough=.95,ns=.7); mat('trottoir','projet_beton',2.0,rough=.95,ns=.8)
+mat('herbe','projet_herbe',1.6,col='#f2e4d2',rough=1,ns=.9); mat('terre','projet_terre',1.2,rough=1,ns=.9)  # textures dessinées par assets/textures/genere_sols.py
+mat('voisin',nor='painted_plaster_wall',scale=1.6,col='#dccfba',rough=.95,ns=.5); mat('voisintoit',col='#7d6a5c',rough=.8)
+mat('ledvert',col='#7dff9a',emit=2.5,rough=1); mat('signal',col='#ffcf6a',emit=1.6,rough=1)
 
 PH={} # matières de modèles importés
-ZH={'G':0,'A':2.5,'B':5.26,'C':7.6,'X':0}
+ZH={'G':0,'A':2.5,'B':5.26,'C':7.6,'X':0,'N':0}
 patches=Suivi() # zone,mat,pts2d/tris...
 dense={}   # (zone|dyn)-> list of (mat, verts Nx3, faces, uv per corner, smooth)
 dyns={}
@@ -72,7 +81,8 @@ solids=Suivi();floors=Suivi();lights=Suivi();specials=Suivi();labels=[]
 dense_ob={}  # parallèle à dense : objet de chaque morceau
 cur=[None]
 class dyn:
-    def __init__(s,id,zone,pivot,ang,open0,tap=True): s.id=id;dyns[id]=dict(zone=zone,pivot=pivot,ang=ang,open=open0);
+    """partie mobile : pivot vertical, angle ouvert, état initial ; paire = vantail qui s'ouvre en même temps ; glisse = déplacement (dx,dy) d'une porte coulissante"""
+    def __init__(s,id,zone,pivot,ang,open0,paire=None,glisse=None): s.id=id;dyns[id]=dict(zone=zone,pivot=pivot,ang=ang,open=open0,paire=paire,glisse=glisse)
     def __enter__(s): cur[0]=s.id
     def __exit__(s,*a): cur[0]=None
 def solid(z,x0,y0,x1,y1,h0=0,h1=2.4): 
@@ -103,6 +113,8 @@ def poly(zone,m,o,U,Vv,pts,holes=(),rot=None,fit=False,lm=1,grp='',off=None):
         else:
             a,b=(p[1],p[0]) if rot else (p[0],p[1])
             uv.append((a/s+ou,b/s+ov))
+    if cur[0]:  # dans un vantail : la face doit suivre le mouvement, elle rejoint donc sa géométrie mobile
+        add(zone,m,[tuple(o+U*p[0]+Vv*p[1]) for p in co],T,[uv[i] for q in T for i in q],False);return
     patches.append(dict(zone=zone,mat=m,P=[tuple(o+U*p[0]+Vv*p[1]) for p in co],T=T,uv=uv,
         l=[(p[0]-min(us),p[1]-min(vs)) for p in co],w=w,h=h,lm=lm,grp=grp))
 def rect(zone,m,o,U,Vv,w,h,holes=(),**k):
@@ -137,7 +149,7 @@ def box(zone,m,a,b,skip='',lm=.7,rot=None,grp='',col=False):
     if col: solids.append([x0,y0,x1,y1,z0,z1])
 @gen
 def wall(zone,x0,y0,x1,y1,z0,z1,op=(),neg='mur',pos='mur',ends='mur',jamb='mur',lm=1,cap=True,grpn='',grpp='',coll=True):
-    """mur ; op=(a0,a1,z0,z1) le long du grand axe, altitudes absolues. neg = face côté S/W, pos = N/E (matière, ou liste [(a0,a1,mat)])"""
+    """mur ; op=(a0,a1,z0,z1) le long du grand axe, altitudes absolues. neg = face côté S/W, pos = N/E (matière, ou liste [(a0,a1,mat)]) ; ends = matière des abouts, ou (début,fin)"""
     alongx=(x1-x0)>(y1-y0); a0,a1=(x0,x1) if alongx else(y0,y1)
     def face(mm,side,grp):
         if mm is None: return
@@ -158,15 +170,15 @@ def wall(zone,x0,y0,x1,y1,z0,z1,op=(),neg='mur',pos='mur',ends='mur',jamb='mur',
         if jamb is None: break
         fl=alongx
         # joue gauche (regarde +A), droite, dessous linteau, appui
-        rect(zone,jamb,P(p,T if fl else 0,r),n(TT) if fl else TT,Zz,T,t-r,lm=lm)
-        rect(zone,jamb,P(q,0 if fl else T,r),TT if fl else n(TT),Zz,T,t-r,lm=lm)
+        rect(zone,jamb,P(p,0 if fl else T,r),TT if fl else n(TT),Zz,T,t-r,lm=lm)
+        rect(zone,jamb,P(q,T if fl else 0,r),n(TT) if fl else TT,Zz,T,t-r,lm=lm)
         rect(zone,jamb,P(p,T if fl else 0,t),A,n(TT) if fl else TT,q-p,T,lm=lm)
         if r>z0+.03: rect(zone,jamb,P(p,0 if fl else T,r),A,TT if fl else n(TT),q-p,T,lm=lm)
-    if ends:
-        fl=alongx
-        rect(zone,ends,P(a0,T if fl else 0,z0),n(TT) if fl else TT,Zz,T,z1-z0,lm=lm)
-        rect(zone,ends,P(a1,0 if fl else T,z0),TT if fl else n(TT),Zz,T,z1-z0,lm=lm)
-    if cap: rect(zone,'cap',P(a0,0 if alongx else T,z1+.001),A,TT if alongx else n(TT),a1-a0,T,lm=.05,grp='cap')
+    e0,e1=ends if isinstance(ends,tuple) else (ends,ends);fl=alongx
+    if e0: rect(zone,e0,P(a0,T if fl else 0,z0),n(TT) if fl else TT,Zz,T,z1-z0,lm=lm)
+    if e1: rect(zone,e1,P(a1,0 if fl else T,z0),TT if fl else n(TT),Zz,T,z1-z0,lm=lm)
+    e=.003 # les coupes débordent de 3 mm : bord à bord, un filet clair passe entre deux murs dans la maquette
+    if cap: rect(zone,'cap',P(a0-e,-e if alongx else T+e,z1+.001),A,TT if alongx else n(TT),a1-a0+2*e,T+2*e,lm=.05,grp='cap')
     if coll:
         segs=[a0]+[v for p,q,r,t in sorted(op) if r<z0+.5 for v in(p,q)]+[a1]
         for s,e in zip(segs[::2],segs[1::2]):
@@ -189,6 +201,12 @@ def xf(vs,loc=(0,0,0),rz=0,rx=0,ry=0,sc=1):
     M=Matrix.Translation(loc)@Matrix.Rotation(rz,4,'Z')@Matrix.Rotation(ry,4,'Y')@Matrix.Rotation(rx,4,'X')
     M=np.array(M);vs=np.asarray(vs,float)*sc
     return vs@M[:3,:3].T+M[:3,3]
+def plein(vs,fs):
+    """retourne les faces si le volume signé est négatif (maillage fermé attendu)"""
+    vs=np.asarray(vs,float);v=0
+    for f in fs:
+        for i in range(1,len(f)-1): v+=np.dot(vs[f[0]],np.cross(vs[f[i]],vs[f[i+1]]))
+    return [tuple(f) for f in fs] if v>0 else [tuple(f[::-1]) for f in fs]
 def cubegrid(n):
     vs={};fs=[]
     def vid(p):
@@ -250,6 +268,15 @@ def sweep(zone,m,pts,r,seg=10,close=True):
     add(zone,m,vs,fs)
 def arc(p,q,c,n=6): # coin arrondi quadratique
     p,q,c=V(p),V(q),V(c);return [tuple((1-t)**2*p+2*t*(1-t)*c+t*t*q) for t in np.linspace(0,1,n)]
+def couvercle(vs,fs,anneau,haut):
+    """ferme un anneau de sommets par des anneaux concentriques : la lumière, calculée par sommet, y reste régulière"""
+    A=np.array([vs[i] for i in anneau]);c=A.mean(0);n=len(anneau);r=np.linalg.norm(A-c,axis=1).max();L=list(anneau)
+    for k in ((.78,.5,.2) if r>.13 else (.6,.2) if r>.05 else ()):
+        b=len(vs);vs.extend(tuple(p) for p in c+(A-c)*k)
+        for i in range(n):
+            q=(L[i],L[(i+1)%n],b+(i+1)%n,b+i);fs.append(q if haut else q[::-1])
+        L=list(range(b,b+n))
+    fs.append(tuple(L) if haut else tuple(L)[::-1])
 def lathe(zone,m,prof,c,seg=28,sx=1,sy=1):
     vs=[];fs=[]
     for r,z in prof:
@@ -258,9 +285,9 @@ def lathe(zone,m,prof,c,seg=28,sx=1,sy=1):
     for i in range(len(prof)-1):
         for k in range(seg):
             k2=(k+1)%seg;fs.append((i*seg+k,i*seg+k2,(i+1)*seg+k2,(i+1)*seg+k))
-    if prof[0][0]>1e-4: fs.append(tuple(range(seg))[::-1])
-    if prof[-1][0]>1e-4: fs.append(tuple((len(prof)-1)*seg+k for k in range(seg)))
-    add(zone,m,vs,fs)
+    if prof[0][0]>1e-4: couvercle(vs,fs,range(seg),False)
+    if prof[-1][0]>1e-4: couvercle(vs,fs,[(len(prof)-1)*seg+k for k in range(seg)],True)
+    add(zone,m,vs,plein(vs,fs))
 def loft(zone,m,secs,seg=32,rz=0,loc=(0,0,0),cap0=True,cap1=True):
     vs=[];fs=[]
     for cx,cy,z,rx,ry,n in secs:
@@ -270,8 +297,8 @@ def loft(zone,m,secs,seg=32,rz=0,loc=(0,0,0),cap0=True,cap1=True):
     for i in range(len(secs)-1):
         for k in range(seg):
             k2=(k+1)%seg;fs.append((i*seg+k,i*seg+k2,(i+1)*seg+k2,(i+1)*seg+k))
-    if cap0: fs.append(tuple(range(seg))[::-1])
-    if cap1: fs.append(tuple((len(secs)-1)*seg+k for k in range(seg)))
+    if cap0: couvercle(vs,fs,range(seg),False)
+    if cap1: couvercle(vs,fs,[(len(secs)-1)*seg+k for k in range(seg)],True)
     add(zone,m,xf(vs,loc,rz),fs)
 def rbox(zone,m,a,b,r=.004,seg=2,rz=None):
     """boîte à arêtes adoucies, subdivisée"""

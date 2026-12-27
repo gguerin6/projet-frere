@@ -19,9 +19,9 @@ def extraire():
             else: tg=[ix[t] for t,q in zip(dense_ob[k],dense[k]) for _ in q[2]]
             assert len(tg)==len(me.polygons)
             out[kind+k]=dict(P=co.reshape(-1,3)[vi],N=no.reshape(-1,3),u0=u.reshape(-1,2),u1=u1,T=tl.reshape(-1,3),tp=tp,mi=mi,mats=[m.name for m in me.materials],grp=g,ob=np.array(tg,'i4'))
-    MM={k:{a:(b if a!='files' else {c:os.path.relpath(d,D) for c,d in sorted(b.items())}) for a,b in v.items()} for k,v in MAT.items() if k in used}
+    MM={k:{a:(b if a!='files' else {c:os.path.relpath(d,D).replace(os.sep,'/') for c,d in sorted(b.items())}) for a,b in v.items()} for k,v in MAT.items() if k in used}
     lum=[dict(objet=t,**{a:b for a,b in q.items() if a!='ob'}) for q,t in zip(lights,lights.tags)]
     return dict(obj=out,noms=noms,OBJ=OBJ,specials=specials,dyns={k:dict(v,objet=dense_ob[k][0]) for k,v in dyns.items()},
-        solids=list(solids),solids_ob=solids.tags,floors=list(floors),floors_ob=floors.tags,lights=lum,MAT=MM,VIEWS=VIEWS,ROOMS=ROOMS,ROOM_IDS=ROOM_IDS,ZH=ZH,ridge=ridge,sl=sl)
+        solids=list(solids),solids_ob=solids.tags,floors=list(floors),floors_ob=floors.tags,lights=lum,MAT=MM,VIEWS=VIEWS,ROOMS=ROOMS,ROOM_IDS=ROOM_IDS,ZH=ZH,ridge=ridge,sl=sl,xf=XR)
 if __name__=='__main__':
     ecrire_geometrie(extraire())

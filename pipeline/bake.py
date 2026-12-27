@@ -1,5 +1,7 @@
-"""Précalcul de la lumière (Blender Cycles, CPU). Usage : python3 pipeline/bake.py ABCGX 56 256 ; puis python3 pipeline/lumiere.py <mêmes zones>.
-Zones : G rdc, A 1er, B 2e, C combles, X extérieur. Compter 10 à 25 min par étage sur 2 cœurs."""
+"""Précalcul de la lumière (Blender Cycles, CPU). Usage : python3 pipeline/bake.py ABCGXN 72 256 ; puis python3 pipeline/lumiere.py <mêmes zones>.
+Zones : G rdc, A 1er, B 2e, C combles, X extérieur, N neige. Plusieurs zones peuvent être calculées en parallèle, dans des processus
+distincts (MAISON_THREADS = nombre de fils par processus), après un geometrie.py. Chaque carte est calculée en deux moitiés
+indépendantes (72 = 2 x 36 échantillons) : lumiere.py ne garde que les nuances présentes dans les deux."""
 from scene import *
 import time
 zs=sys.argv[1]; spp=int(sys.argv[2]) if len(sys.argv)>2 else 96; vs=int(sys.argv[3]) if len(sys.argv)>3 else 96
@@ -10,17 +12,20 @@ def sel(o):
     for q in bpy.data.objects:q.select_set(False)
     o.select_set(True);bpy.context.view_layer.objects.active=o
 from geometrie import extraire
-from sortie import ecrire_geometrie
-ecrire_geometrie(extraire())  # la lumière doit toujours correspondre à la géométrie enregistrée
+from sortie import ecrire_geometrie,meme_geometrie
+_g=extraire()
+if not meme_geometrie(_g): ecrire_geometrie(_g)  # la lumière doit toujours correspondre à la géométrie enregistrée
 for z in zs:
+    neige(z=='N')
     if spp:
         t=time.time();o,ps=ARCH[z];sel(o);R=RES[z];im=bpy.data.images.new('L'+z,R,R,alpha=True,float_buffer=True);im.colorspace_settings.name='Linear Rec.709' if 'Linear Rec.709' in [i.name for i in bpy.types.Image.bl_rna.properties['colorspace_settings'].fixed_type.properties['name'].enum_items] else im.colorspace_settings.name
         for m in o.data.materials:
             nt=m.node_tree;n=nt.nodes.get('BK') or nt.nodes.new('ShaderNodeTexImage');n.name='BK';n.image=im;nt.nodes.active=n
-        o.data.uv_layers.active=o.data.uv_layers['u1'];C.samples=spp
-        bpy.ops.object.bake(type='DIFFUSE',uv_layer='u1',use_clear=True,margin=4)
-        a=np.empty(R*R*4,'f');im.pixels.foreach_get(a);np.save(BK+f'L{z}.npy',a.reshape(R,R,4).astype('f2'))
-        print('BAKE L',z,round(time.time()-t),'s',a.reshape(-1,4)[:,:3].mean(),flush=True)
+        o.data.uv_layers.active=o.data.uv_layers['u1'];C.samples=max(1,spp//2)
+        for i in (1,2):
+            C.seed=i;bpy.ops.object.bake(type='DIFFUSE',uv_layer='u1',use_clear=True,margin=4)
+            a=np.empty(R*R*4,'f');im.pixels.foreach_get(a);np.save(BK+f'L{z}.{i}.npy',a.reshape(R,R,4).astype('f2'))
+        C.seed=0;print('BAKE L',z,round(time.time()-t),'s',a.reshape(-1,4)[:,:3].mean(),flush=True)
     if vs:
         t=time.time()
         for k,o in DENSE.items():

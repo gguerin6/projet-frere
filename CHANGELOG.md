@@ -2,7 +2,19 @@
 
 Cumulatif. Une version = un état du modèle. Rubriques possibles : visuel, géométrie, architecture, navigation, interactions, ancres, enveloppe, contrat, identifiants, migration.
 
-## Non publié
+## Non publié (2.0.0 en préparation, aucune archive produite)
+Refonte complète de l'aménagement. Raisons, comparaisons et chiffres : `docs/refonte-2026-12.md`.
+- **Architecture** : logement 1 pour 6 (8 au plus), logement 2 pour 7 (9 au plus) avec trois vraies chambres dans les combles, mezzanine supprimée, escalier nord-sud dans la trémie existante, un WC séparé et deux douches par logement, laverie dans chaque logement.
+- **Rez-de-chaussée** : trois voitures à l'abri, recharge électrique, local à skis réaffectable (20 paires, 24 paires de chaussures et 9 vestes au séchage, 20 casiers), local technique, abri à 17 vélos sous l'appentis conservé, recharge des batteries de vélos à l'établi.
+- **Atelier de bricolage** du propriétaire, demandé en cours de projet : garage est sous la terrasse, 13,7 m² fermés, cloison isolante à deux vantaux coulissants vers le garage voisin, porte vitrée au rythme de l'existante, fraiseuse existante, établi, perceuse, touret, scie, visserie, aspiration, tableau à clé et arrêt d'urgence, bac à laver dans le garage voisin. En échange, deux voitures à l'abri et une dans la cour au lieu de trois à l'abri.
+- **Technique** : pompe à chaleur air-eau (sans puissance), eau chaude, plancher chauffant, ventilation séparée par logement avec ses conduits, coffres et grilles, tableaux, détecteurs, réseaux et Wi-Fi décrits dans `core/data/reseaux.json`.
+- **Extérieur** : garages sous terrasse modélisés ; cour, escalier béton, passage, terrasse, remontée, plateforme et bûcher d'après les vues de rue et le LiDAR ; façades des voisins relevées ; relief, routes et 69 maisons à moins de 115 m ; lointain dessiné d'après l'IGN, été et hiver. Fenêtres de toit retirées, trois fenêtres de pignon proposées.
+- **Visuel** : textures de sol dessinées pour le projet, plinthes, prises, appareillage, neige à la demande, parois manquantes corrigées ; lumière débruitée en valeurs linéaires, enregistrée sans perte dedans, sans taches ni faces noires ; textiles, chaussures, casques et voitures redessinés.
+- **Navigation** : tous les vantaux s'ouvrent, portes d'entrée et de garage comprises ; toute la maison se parcourt à pied, dehors compris ; collisions des meubles bas.
+- **Application** : vues à thème, vues éclatées par logement, comparatif avant et après, miroirs limités à ce qui est en vue, maison voisine effacée quand elle passe devant la maquette, image redessinée seulement quand elle change.
+- **Sécurité** : barres d'appui aux fenêtres basses, appareils électriques à plus de 60 cm des douches, aération des garages, vingt points à faire vérifier dans `core/data/validations.json`.
+- **Outils** : `tests/test_navigation.py` (passages, portes, liaisons, 52 cm libres jusque devant chaque équipement), `tests/test_parois.py` (parois vues de dos ou absentes), `scripts/plans_svg.py` (quatre plans) ; les commandes `npm` trouvent Python sous Windows aussi.
+- **Contrat** : 1.1.0, ajouts seulement. **Identifiants** : 458 ajoutés, 26 remplacés, 87 retirés, 796 actifs. **Migration** : `integration/open-world/migrations/index.json`.
 
 ## 1.0.0 — 2026-12-27
 Premier export. Pas de version antérieure : aucune migration.

@@ -1,6 +1,6 @@
 # Décisions
 
-Auteur : **G** = demandé ou tranché par Guillaume ; **C** = choix de Claude, visible dans la version livrée, non contesté mais non validé explicitement. La plus récente l'emporte.
+Auteur : **G** = demandé ou tranché par le propriétaire ; **C** = choix de Claude, visible dans la version livrée, non contesté mais non validé explicitement. La plus récente l'emporte.
 
 | # | Décision | Auteur | Raison, historique |
 |---|---|---|---|
@@ -10,16 +10,28 @@ Auteur : **G** = demandé ou tranché par Guillaume ; **C** = choix de Claude, v
 | 4 | **Bâtiment ouest** : 3 ouvertures sur balcon bois au 1er, 3 fenêtres sans balcon au 2e | G | les cotes de départ décrivaient la voisine de l'est ; tout a été remesuré. Ne pas réutiliser les cotes de `brief-initial.txt` |
 | 5 | Une chambre de plus au 1er, au nord, sur la petite fenêtre existante | G | remplace la grande salle d'eau ; celle-ci est regroupée avec la buanderie, sans fenêtre |
 | 6 | **Pas de fenêtre à l'ouest pour l'instant** | G | mur trop proche de la limite de parcelle (0,4 à 1,6 m, il en faut 1,90 m pour une vue droite) ; propriétaire de la bande inconnu |
-| 7 | Combles : le dortoir devient une vraie chambre pour 3 | G | cloison, porte, lit 140 + lit 90 |
+| 7 | Combles : le dortoir devient une vraie chambre pour 3 | G | remplacée par la 17 et la 27 |
 | 8 | **Aucun poêle, nulle part** | G | PAC air-eau et chauffage au sol ; donc aucun radiateur non plus |
-| 9 | Optimiser le 2e avec la place gagnée | G | fait : table pour 6, banquette-coffre, placards sous l'escalier, un seul fauteuil |
-| 10 | Escalier droit d'est en ouest, trémie de 2,64 m | C | moins de démolition que les 3,3 m précédents, échappée suffisante |
+| 9 | Optimiser le 2e avec la place gagnée | G | refait en décembre 2026 : table pour 9, salon pour 9, WC séparé, cellier |
+| 10 | Escalier droit, trémie de 2,64 × 0,88 m | C | dimensions confirmées par la 20 ; sens changé, voir 20 |
 | 11 | Style : chêne clair, pierre, vert sauge, lin | C | chalet sobre |
-| 12 | Garage, atelier et local technique au rez-de-chaussée | C | non demandé en détail |
+| 12 | Garage, atelier et local technique au rez-de-chaussée | C | l'atelier devient le local à skis, voir 24 |
 | 13 | Entrée du logement 1 par la terrasse est, du logement 2 par le nord | C | ouvertures visibles de l'extérieur |
 | 14 | Murs doublés de 10 cm | C | isolation supposée |
-| 15 | Mezzanine : lecture, bureau, couchage d'appoint | C | |
-| 16 | Export sur demande explicite uniquement, distribution par ZIP, pas de service distant | G | demande d'export du 27/12/2026 |
+| 15 | Mezzanine : lecture, bureau, couchage d'appoint | C | supprimée, voir 27 |
+| 16 | Export sur demande explicite uniquement, distribution par ZIP, pas de service distant | G | demande du 27/12/2026, rappelée comme règle impérative pour la refonte |
+| 17 | Refonte complète permise, redistribution du logement 2 comprise ; la chambre pour 3 n'est plus imposée | G | mezzanine et chambre de 3 jugées insatisfaisantes |
+| 18 | Un lave-vaisselle et un micro-ondes par logement | G | il n'y en avait aucun |
+| 19 | Aucune machine à laver au garage | G | lave-linge et sèche-linge dans chaque logement (choix de Claude) |
+| 20 | **Trémie déjà creusée : dimensions retenues correctes, à peu près centrée ; sa position s'impose, le sens est libre** | G | sens nord-sud, départ au sud (choix de Claude, comparaison dans `refonte-2026-12.md`) |
+| 21 | Au moins 3 voitures, presque un vélo par occupant, une recharge électrique, deux si possible | G | 2 places sous la terrasse, 1 au rez-de-chaussée, 17 vélos, 1 borne et 2 places pré-équipées |
+| 22 | L'extérieur suit l'existant : escaliers, passages, pentes et bâtiments voisins relevés sur les vues de rue, le LiDAR et le cadastre | G | des escaliers inventés ont été retirés |
+| 23 | L'abri en tôle devant les garages peut être retiré, mais on le garde si on peut | G | gardé : vélos et pompe à chaleur (choix de Claude) |
+| 24 | Local à skis d'au moins autant de places que de couchages, **réaffectable** si l'activité de ski disparaît | G | rien n'y est scellé, trois autres usages étudiés |
+| 25 | Pompe à chaleur air-eau sans puissance fixée tant qu'il n'y a pas de bilan thermique | G | une machine, réglage et comptage par logement (choix de Claude) |
+| 26 | Tenir compte de la neige, surtout pour les ouvertures du toit | G | aucune fenêtre de toit ; trois fenêtres de pignon, auvents, arrêts de neige (choix de Claude) |
+| 27 | Combles : trois chambres, une salle d'eau, un palier ; plus de mezzanine | C | 7 couchages permanents au lieu de 5, sans plancher ajouté |
+| 28 | Le fond de l'application montre le vrai relief, dessiné d'après l'IGN | C | remplace une photo générique avec un lac |
 
 ## Essayé puis abandonné
 - Maison de l'est : mauvais bâtiment.
@@ -27,6 +39,11 @@ Auteur : **G** = demandé ou tranché par Guillaume ; **C** = choix de Claude, v
 - Penderie de la chambre 2 du 1er derrière le lit : inaccessible, lit déplacé.
 - Débruitage de la lumière sur l'image entière : bavures au bord des murs, fait désormais surface par surface.
 - Regrouper les images dans un fichier `images.bin` : refusé par l'hébergeur, images séparées.
+
+- Escalier d'est en ouest : le séjour du 2e tombait à 2,53 m de profondeur.
+- Local à skis dans le garage du rez-de-chaussée : une place de voiture perdue.
+- Pompe à chaleur au nord : air froid piégé, neige du déneigement, pas de soleil.
+- Fenêtres de toit : couvertes par la neige une partie de l'hiver, pente à la limite basse des notices.
 
 ## Contradiction à connaître
 Le brief initial demandait de vérifier « l'intérieur du 1798 sur tous les étages » avec les cotes de la maison est. La décision 4 l'annule. Le village a peut-être été construit avec ces anciennes cotes : voir `integration/open-world/INTEGRATION.md`, § 2.

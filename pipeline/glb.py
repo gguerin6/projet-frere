@@ -9,6 +9,12 @@ from sortie import *
 import textures,donnees
 CV=lambda P:np.c_[P[:,0],P[:,2],-P[:,1]]
 c3=lambda p:[round(float(p[0]),5),round(float(p[2]),5),round(float(-p[1]),5)]
+_lire=lambda n:json.load(open(donnees.OUT+n+'.json',encoding='utf-8'))
+def altitude(s,x,y):
+    """hauteur d'une surface de marche en (x, y) : constante, ou linéaire de z à z_arrivee le long de direction"""
+    if s['type']=='plat': return s['z']
+    x0,y0,x1,y1=s['rect'];dx,dy,_=s['direction'];t=((x-x0)/(x1-x0) if dx>0 else (x1-x)/(x1-x0)) if dx else ((y-y0)/(y1-y0) if dy>0 else (y1-y)/(y1-y0))
+    return s['z']+(s['z_arrivee']-s['z'])*t
 class Glb:
     def __init__(s,extras): s.b=bytearray();s.j=dict(asset=dict(version='2.0',generator='house-interior pipeline/glb.py',extras=extras),scene=0,scenes=[dict(name='scene',nodes=[])],nodes=[],meshes=[],materials=[],accessors=[],bufferViews=[],buffers=[{}])
     def vue(s,o,cible=None):
@@ -57,7 +63,7 @@ def matiere(g,n,MAT,cache):
         if M['kind']=='voile': m['doubleSided']=True
     g.j['materials'].append(m);cache[n]=len(g.j['materials'])-1;return cache[n]
 def maison(f,niveaux=None,objets=None,ver=None):
-    G,B,I=donnees.charger();LUM=lire_lumiere(G);bb=donnees.boites(G);inv={o['id']:o for o in json.load(open(donnees.OUT+'objets.json'))['objets']};inter=json.load(open(donnees.OUT+'interactions.json'))['interactions']
+    G,B,I=donnees.charger();LUM=lire_lumiere(G);bb=donnees.boites(G);inv={o['id']:o for o in _lire('objets')['objets']};inter=_lire('interactions')['interactions']
     ok=lambda i:(not niveaux or donnees.niveau(i) in niveaux) and (not objets or i in objets or i.split('--')[0] in objets)
     g=Glb(dict(batiment=B['id'],version_modele=ver));C={};N={};ND={}
     rac=g.noeud(B['id'],extras=dict(id=B['id'],type='batiment',nom=B['nom']))
@@ -73,7 +79,7 @@ def maison(f,niveaux=None,objets=None,ver=None):
         x=dict(id=i,nom=o['nom'],type='objet',categorie=o['categorie'],niveau=n,comportement=o['comportement'])
         if o['piece']: x['piece']=o['piece']
         q=next((q for q in inter if q['objet']==i),None)
-        if q: x['interaction']=q['id'];x['angle_ouvert_deg']=q['angle_ouvert_deg'];x['etat_par_defaut']=q['etat_par_defaut']
+        if q: x['interaction']=q['id'];x['angle_ouvert_deg']=q['angle_ouvert_deg'];x['etat_par_defaut']=q['etat_par_defaut'];x.update({'translation_ouverte_m':q['translation_ouverte_m']} if 'translation_ouverte_m' in q else {})
         ND[i]=g.noeud(i,pi,translation=c3(np.array(o['position'])-pp),extras=x);return ND[i]
     prim={}
     for i,k,d,t in donnees.morceaux(G):
@@ -103,8 +109,9 @@ def maison(f,niveaux=None,objets=None,ver=None):
     for q in inter:
         if q['objet'] not in ND: continue
         n=13;u=np.linspace(0,1,n);a=np.radians(q['angle_ouvert_deg'])*(u*u*(3-2*u))/2
-        t=g.acc((u*q['duree_s']).astype('f4'),'SCALAR',mm=True);r=g.acc(np.c_[0*u,np.sin(a),0*u,np.cos(a)].astype('f4'),'VEC4')
-        g.j.setdefault('animations',[]).append(dict(name='ouvrir:'+q['objet'],samplers=[dict(input=t,output=r)],channels=[dict(sampler=0,target=dict(node=ND[q['objet']],path='rotation'))],extras=dict(statut=q['statut'])))
+        t=g.acc((u*q['duree_s']).astype('f4'),'SCALAR',mm=True);gl=q.get('translation_ouverte_m')
+        r=g.acc((np.array(g.j['nodes'][ND[q['objet']]]['translation'])+(u*u*(3-2*u))[:,None]*np.array(c3(gl))).astype('f4'),'VEC3') if gl else g.acc(np.c_[0*u,np.sin(a),0*u,np.cos(a)].astype('f4'),'VEC4')
+        g.j.setdefault('animations',[]).append(dict(name='ouvrir:'+q['objet'],samplers=[dict(input=t,output=r)],channels=[dict(sampler=0,target=dict(node=ND[q['objet']],path='translation' if gl else 'rotation'))],extras=dict(statut=q['statut'])))
     g.ecrire(f)
 def _boite(b,P=None):
     x0,y0,x1,y1,z0,z1=b;F=[]
@@ -114,7 +121,7 @@ def _boite(b,P=None):
 def _simple(g,nom,parent,T,extras,orig=(0,0,0)):
     P=CV(T-np.array(orig)).astype('f4');u,ix=np.unique(np.round(P,5),axis=0,return_inverse=True);g.j['meshes'].append(dict(name=nom,primitives=[dict(attributes=dict(POSITION=g.acc(u.astype('f4'),'VEC3',34962,mm=True)),indices=g.acc(ix.ravel().astype('u2'),'SCALAR',34963))]));return g.noeud(nom,parent,mesh=len(g.j['meshes'])-1,translation=c3(orig),extras=extras)
 def collisions(f,ver=None):
-    nav=json.load(open(donnees.OUT+'navigation.json'));B=json.load(open(RACINE+'/core/data/building.json'));g=Glb(dict(batiment=B['id'],version_modele=ver,role='collisions'));r=g.noeud('collisions',extras=dict(id=B['id'],type='collisions'));c={};grp={k:g.noeud('col_'+k,r) for k in('obstacles','portes','sols','rampes')}
+    nav=_lire('navigation');B=json.load(open(RACINE+'/core/data/building.json',encoding='utf-8'));g=Glb(dict(batiment=B['id'],version_modele=ver,role='collisions'));r=g.noeud('collisions',extras=dict(id=B['id'],type='collisions'));c={};grp={k:g.noeud('col_'+k,r) for k in('obstacles','portes','sols','rampes')}
     def nm(o): c[o]=c.get(o,0)+1;return f'col-{o}-{c[o]}'
     for o in nav['obstacles']: _simple(g,nm(o['objet']),grp['obstacles'],_boite(o['boite']),dict(objet=o['objet'],niveau=o['niveau'],classe=o['classe']))
     for o in nav['portes']: _simple(g,nm(o['objet']),grp['portes'],_boite(o['boite']),dict(objet=o['objet'],interaction=o['interaction'],active_si='ferme',etat_par_defaut=o['etat_par_defaut']))
@@ -122,32 +129,42 @@ def collisions(f,ver=None):
         x0,y0,x1,y1=s['rect'];z=s['z']
         if s['type']=='plat': _simple(g,nm(s['objet']),grp['sols'],_boite([x0,y0,x1,y1,z-.1,z]),dict(objet=s['objet'],niveau=s['niveau']))
         else:
-            h=s['z_arrivee'];p=lambda x,y,d=0:(x,y,(h if x==x0 else z)-d);T=[];
+            p=lambda x,y,d=0:(x,y,altitude(s,x,y)-d);T=[]
             for q in((p(x0,y0),p(x1,y0),p(x1,y1),p(x0,y1)),(p(x0,y1,.12),p(x1,y1,.12),p(x1,y0,.12),p(x0,y0,.12)),(p(x0,y0,.12),p(x1,y0,.12),p(x1,y0),p(x0,y0)),(p(x1,y1,.12),p(x0,y1,.12),p(x0,y1),p(x1,y1)),(p(x0,y1,.12),p(x0,y0,.12),p(x0,y0),p(x0,y1)),(p(x1,y0,.12),p(x1,y1,.12),p(x1,y1),p(x1,y0))): T+=[q[0],q[1],q[2],q[0],q[2],q[3]]
-            _simple(g,nm(s['objet']),grp['rampes'],np.array(T,float),dict(objet=s['objet'],niveau=s['niveau'],note='rampe équivalente à l’escalier'))
+            _simple(g,nm(s['objet']),grp['rampes'],np.array(T,float),dict(objet=s['objet'],niveau=s['niveau'],note='rampe : escalier ou sol en pente'))
     g.ecrire(f)
 def navmesh(f,rayon=0.,hauteur=1.75,ver=None):
     from shapely.geometry import box as bx,Polygon
     from shapely.ops import unary_union
     from shapely import constrained_delaunay_triangles as cdt
-    nav=json.load(open(donnees.OUT+'navigation.json'));B=json.load(open(RACINE+'/core/data/building.json'));g=Glb(dict(batiment=B['id'],version_modele=ver,role='navmesh',rayon_agent=rayon,hauteur_agent=hauteur));r=g.noeud('navmesh',extras=dict(id=B['id'],type='navmesh',portes='considérées ouvertes'))
+    nav=_lire('navigation');B=json.load(open(RACINE+'/core/data/building.json',encoding='utf-8'));g=Glb(dict(batiment=B['id'],version_modele=ver,role='navmesh',rayon_agent=rayon,hauteur_agent=hauteur));r=g.noeud('navmesh',extras=dict(id=B['id'],type='navmesh',portes='considérées ouvertes'))
     zs={}
     for s in nav['surfaces']:
         if s['type']=='plat': zs.setdefault((s['niveau'],s['z']),[]).append(s['rect'])
-    ramp=next(s for s in nav['surfaces'] if s['type']=='rampe')
+    rampes=[s for s in nav['surfaces'] if s['type']=='rampe']
     for (n,z),L in sorted(zs.items()):
         u=unary_union([bx(*q) for q in L]).buffer(1e-4,join_style=2);ob=[bx(o['boite'][0]-rayon,o['boite'][1]-rayon,o['boite'][2]+rayon,o['boite'][3]+rayon) for o in nav['obstacles'] if o['boite'][4]<z+hauteur and o['boite'][5]>z+.36]
-        if n=='n2': x0,y0,x1,y1=ramp['rect'];ob.append(bx(x0,y0,x1-.45,y1)) # volume sous l'escalier
-        if n=='combles': u=u.intersection(bx(5-(11.55-8.72-hauteur)/.41,0,5+(11.55-8.72-hauteur)/.41,9)) # hauteur libre
+        for s in rampes: # sous une rampe qui part de ce sol, on ne passe pas : seuls ses 45 premiers centimètres sont de plain-pied
+            if s['niveau']!=n or abs(s['z']-z)>.3 or s['z_arrivee']<z+1: continue
+            (x0,y0,x1,y1),(dx,dy,_)=s['rect'],s['direction'];ob.append(bx(x0+.45*max(dx,0),y0+.45*max(dy,0),x1+.45*min(dx,0),y1+.45*min(dy,0)))
+        if n=='combles': d=(11.55-8.72-hauteur)/.41;u=u.intersection(bx(5-d,0,5+d,9)) # hauteur libre
         u=u.difference(unary_union(ob)).simplify(.005) if ob else u;T=[]
         for p in(u.geoms if u.geom_type!='Polygon' else [u]):
             if p.area<.15: continue
             for t in cdt(p).geoms: c=list(t.exterior.coords)[:3];c=c if t.exterior.is_ccw else c[::-1];T+=[(a,b,z) for a,b in c]
         if T: _simple(g,f'nav-{n}-{z:g}',r,np.array(T),dict(niveau=n,z=z,type='plat'))
-    x0,y0,x1,y1=ramp['rect'];p=lambda x,y:(x,y,ramp['z_arrivee'] if x==x0 else ramp['z']);y0,y1=3.64+rayon,4.49-rayon;_simple(g,'nav-n2-escalier',r,np.array([p(x0,y0),p(x1,y0),p(x1,y1),p(x0,y0),p(x1,y1),p(x0,y1)]),dict(niveau='n2',type='rampe',relie=['n2','combles']))
+    vus={}
+    for s in rampes:
+        (x0,y0,x1,y1),(dx,dy,_)=s['rect'],s['direction'];i=s['objet'];vus[i]=vus.get(i,0)+1;u=bx(x0+rayon*abs(dy),y0+rayon*abs(dx),x1-rayon*abs(dy),y1-rayon*abs(dx))
+        zm=(s['z'],s['z_arrivee']);ob=[bx(o['boite'][0]-rayon,o['boite'][1]-rayon,o['boite'][2]+rayon,o['boite'][3]+rayon) for o in nav['obstacles'] if o['niveau']==s['niveau']=='ext' and o['boite'][4]<min(zm)+hauteur and o['boite'][5]>max(zm)+.36]
+        u=u.difference(unary_union(ob)).simplify(.005) if ob else u;T=[]
+        for q in(u.geoms if u.geom_type!='Polygon' else [u]):
+            if q.area<.15: continue
+            for t in cdt(q).geoms: c=list(t.exterior.coords)[:3];c=c if t.exterior.is_ccw else c[::-1];T+=[(a,b,altitude(s,a,b)) for a,b in c]
+        if T: _simple(g,'nav-'+i+('' if vus[i]==1 else f'-{vus[i]}'),r,np.array(T),dict(niveau=s['niveau'],type='rampe',**(dict(relie=['n2','combles']) if i=='n2-escalier' else {})))
     g.ecrire(f)
 if __name__=='__main__':
     a=argparse.ArgumentParser();a.add_argument('--niveaux');a.add_argument('--objets');a.add_argument('--sortie');a.add_argument('--rayon',type=float,default=0);a.add_argument('--hauteur',type=float,default=1.75);q=a.parse_args()
-    v=json.load(open(RACINE+'/version.json'))['modele'];X=RACINE+'/exports/'
+    v=json.load(open(RACINE+'/version.json',encoding='utf-8'))['modele'];X=RACINE+'/exports/'
     if q.niveaux or q.objets: maison(os.path.abspath(q.sortie or X+'extrait.glb'),q.niveaux and q.niveaux.split(','),q.objets and q.objets.split(','),v)
     else: maison(X+'house.glb',ver=v);collisions(X+'house-collisions.glb',v);navmesh(X+'house-navmesh.glb',q.rayon,q.hauteur,v)

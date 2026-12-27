@@ -1,0 +1,314 @@
+"""2e étage, logement 2 : entrée nord, cuisine et repas, salon fermable, salle d'eau, WC, cellier, escalier dans la trémie existante."""
+from equipements import *
+from gros_oeuvre import *
+
+Z, H = zB, cB - zB
+HE = 2.40
+vol = lambda *d: dict(rangement=True, rangement_m3=round(float(np.prod(d)), 2))
+ESC = BAT["plan"]["escalier"]
+SX0, SX1, SY0 = ESC["x0"], ESC["x1"], ESC["depart_y"]
+NH, GI = ESC["hauteurs"], ESC["giron"]
+RH = (zC - zB) / NH
+RUN = (NH - 1) * GI
+TX0, TY0, TX1, TY1 = ESC["tremie"]
+CV0, CV1 = ESC["claire_voie_y"]
+
+# ---------------------------------------------------------------- gros œuvre et menuiseries
+coque("B", S=S2, N=N2, E=E2)
+for c in CLO:
+    if zone_de(c) == "B":
+        cloison(c, "chene" if c == "n2-cage-escalier-nord" else "mur")
+ob("n2-cage-escalier-ouest", CLO["n2-cage-escalier-ouest"]["nom"], "cloison")
+_x, _, _, _y = CLO["n2-cage-escalier-ouest"]["rect"]
+_p = CLO["n2-cloison-salle-bain-est"]["passages"][0]
+rect("B", "mur", (_x, _y, Z), (0, -1, 0), (0, 0, 1), _y - _p[0], _p[2])  # bout de la cage, visible dans la baie de la salle de bain
+sols("B")
+plafonds("B")
+F("B", "n2-sol-parquet", ix0, 0.2, ix1, iy1)
+for k, (a, b, c, d) in enumerate(S2):
+    ob(f"n2-fenetre-sud-{k + 1}", f"Fenêtre sud {k + 1}", "fenetre")
+    windowfix("B", "S", a, b, c, d, 0.30)
+    box("B", "chene", (a + 0.001, 0.32, c - 0.03), (b - 0.001, t + 0.05, c + 0.006), skip="S")
+    with place(2, (a + b) / 2, 0.33):
+        poignee_fenetre("B", 0, (c + d) / 2 - 0.1)
+ob("n2-rideaux-1", "Store occultant du salon", "decoration")
+with place(2, S2[0][1] + 0.06, t):
+    store("B", S2[0][1] - S2[0][0] + 0.12, Z + 2.36, 0.40, "lin")
+ob("n2-rideaux-3", "Store de la cuisine", "decoration")
+with place(2, S2[2][1] + 0.06, t):
+    store("B", S2[2][1] - S2[2][0] + 0.12, Z + 2.36, 0.26, "linblanc")
+a, b, c, d = N2[0]
+ob("n2-fenetre-nord", "Fenêtre nord", "fenetre")
+windowfix("B", "N", a, b, c, d, DP - 0.25)
+box("B", "chene", (a + 0.001, iy1 - 0.05, c - 0.03), (b - 0.001, DP - 0.27, c + 0.006), skip="N")
+a, b, c, d = E2[0]
+ob("n2-fenetre-est", "Fenêtre est", "fenetre")
+windowfix("B", "W", a, b, c, d, W - 0.25)
+box("B", "chene", (ix1 - 0.02, a + 0.001, c - 0.03), (W - 0.27, b - 0.001, c + 0.006), skip="E")
+a, b, c, d = N2[1]
+m = a + 1.0
+ob("n2-porte-entree", "Porte d’entrée du logement 2", "porte")
+with place(0, a, DP - 0.25):
+    porte_entree("B", "eb", 1.0, d - c, Z, 1)
+ob("n2-baie-nord-fixe", "Châssis fixe de la baie nord", "fenetre")
+windowfix("B", "N", m, b, c, d, DP - 0.25)
+solids.append([m, DP - 0.30, b, DP - 0.20, c, d])
+ob("n2-seuil-entree", "Seuil de l’entrée nord", "sol")
+box("B", "granit", (a, iy1, c - 0.01), (b, DP + 0.012, c + 0.008), skip="BWE")
+F("B", "n2-seuil-entree", a, iy1 - 0.05, m, DP + 0.05)
+ob("n2-porte-sejour", "Porte entre l’entrée et la cuisine", "porte")
+door("B", "b4", "x", 7.35, 8.15, 4.355, Z, 2.04, 0, 86)
+ob("n2-porte-cellier", "Porte du cellier", "porte")
+door("B", "b2", "x", 0.88, 1.58, 4.405, Z, 2.04, 0, -86, open0=False)  # vers le salon : les machines et les étagères restent accessibles
+ob("n2-porte-salle-bain", "Porte de la salle d’eau", "porte")
+door("B", "b1", "y", 4.87, 5.54, 4.455, Z, 2.04, 1, -80)
+ob("n2-porte-wc", "Porte du WC", "porte")
+door("B", "b3", "y", 5.75, 6.41, 4.455, Z, 2.04, 1, 86, open0=False)
+
+# ---------------------------------------------------------------- escalier, dans la trémie existante
+ob("n2-escalier", "Escalier vers les combles, 16 hauteurs de 18,25 cm", "escalier")
+with place(0, SX0, SY0):  # local : montée vers +y
+    w = SX1 - SX0
+    for i in range(1, NH + 1):
+        y, zt = (i - 1) * GI, Z + i * RH
+        if i < NH:
+            rbox("B", "chene", (0.012, y - 0.025, zt - 0.045), (w - 0.012, y + GI + 0.012, zt), 0.006)
+            box("B", "laque", (0.014, y, zt - RH), (w - 0.014, y + 0.014, zt - 0.045), skip="TBEW", lm=0.6)
+    for x in (0, w - 0.012):
+        pts = [(-0.05, Z), (0.21, Z), (RUN, zC - 0.27), (RUN, zC), (RUN - 0.07, zC), (-0.05, Z + 0.20)]
+        poly("B", "noir", (x + 0.012, 0, 0), (0, 1, 0), (0, 0, 1), pts, lm=0.6)
+        poly("B", "noir", (x, 0, 0), (0, -1, 0), (0, 0, 1), [(-p, q) for p, q in pts][::-1], lm=0.6)
+        for p, q in zip(pts, pts[1:] + pts[:1]):
+            A, B_, e = V((x, p[0], p[1])), V((x, q[0], q[1])), V((0.012, 0, 0))
+            L = (B_ - A).length
+            patches.append(dict(zone="B", mat="noir", P=[tuple(A), tuple(A + e), tuple(B_ + e), tuple(B_)], T=[(0, 2, 1), (0, 3, 2)], uv=[(0, 0)] * 4, l=[(0, 0), (0.012, 0), (0.012, L), (0, L)], w=0.012, h=L, lm=0.5, grp=""))
+    # joues pleines sous les premières marches
+    yj = CV1 - SY0
+    zj = Z + (yj - 0.21) * (zC - 0.27 - Z) / (RUN - 0.21)
+    tri = [(0.21, Z), (yj, Z), (yj, zj)]
+    for x, s in ((0.006, -1), (w - 0.006, 1)):
+        poly("B", "chene", (x, 0, 0), (0, s, 0), (0, 0, 1), tri if s > 0 else [(-p, q) for p, q in tri][::-1], lm=0.6)
+floors.append([SX0 - 0.02, SY0 - 0.05, SX1 + 0.02, TY1, zB, zC, "y+"])
+ob("n2-escalier-main-courante", "Main courante de l’escalier", "garde-corps")
+pente = (zC - zB) / RUN
+for x in (TX0 + 0.045, TX1 - 0.045):
+    sweep("B", "chene", [(x, SY0 - 0.04, Z + 0.93), (x, SY0 + 0.02, Z + 0.95), (x, TY1 - 0.05, zC + 0.86)], 0.020, 10)
+    for y in (2.75, 3.60, 4.45):
+        zz = Z + 0.95 + (y - SY0) * pente * 0.985
+        sweep("B", "noir", [(x, y, zz - 0.02), (x, y, zz - 0.06), (TX0 if x < 5 else TX1, y, zz - 0.07)], 0.007, 6)
+ob("n2-escalier-claire-voie", "Claires-voies de l’escalier, vitrées côté salon", "garde-corps")
+n = 10
+for x, s in ((4.495, -1), (5.465, 1)):
+    for i in range(n):
+        y = CV0 + 0.01 + i * (CV1 - CV0 - 0.05) / (n - 1)
+        box("B", "chene", (x, y, Z), (x + 0.04, y + 0.035, cB), skip="TB", lm=0.5)
+    solids.append([x - 0.03, CV0, x + 0.07, CV1, Z, cB])
+specials.append(dict(kind="glass", zone="B", frost=True, P=[(4.55, CV0, Z + 0.02), (4.55, CV1, Z + 0.02), (4.55, CV1, cB), (4.55, CV0, cB)]))
+ob("n2-tremie", "Habillage de la trémie existante", "escalier")
+for o, U, L in (((TX1, TY0, cB), (-1, 0, 0), TX1 - TX0), ((TX0, TY1, cB), (1, 0, 0), TX1 - TX0), ((TX0, TY0, cB), (0, 1, 0), TY1 - TY0), ((TX1, TY1, cB), (0, -1, 0), TY1 - TY0)):
+    rect("B", "chene", o, U, (0, 0, 1), L, zC - cB)
+ob("n2-placard-escalier-1", "Placard sous l’escalier, côté entrée", "mobilier", usage=vol(0.86, 0.95, 1.9))
+with place(2, 5.38, 4.925):
+    for i in range(2):
+        facade("B", "chene", i * 0.38, i * 0.38 + 0.38, Z + 0.02, Z + 2.03, 0)
+        poignee_v("B", 0.38 + (0.05 if i else -0.05), 0, Z + 0.95, Z + 1.17)
+solids.append([4.6, 4.84, 5.4, 4.95, Z, Z + 2.04])
+ob("n2-placard-escalier-2", "Coffres sous l’escalier, côté salon", "mobilier", usage=vol(1.36, 0.85, 0.7))
+with place(3, 4.47, 3.98):
+    for i in range(2):
+        facade("B", "chenefonce", i * 0.68, i * 0.68 + 0.68, Z + 0.06, Z + 0.72, -0.02)
+        poignee_h("B", i * 0.68, i * 0.68 + 0.68, -0.02, Z + 0.68)
+
+# ---------------------------------------------------------------- salon, fermable pour la nuit
+ob("n2-porte-salon", "Porte coulissante du salon", "porte")
+box("B", "mur", (4.47, iy0, Z + 2.12), (4.56, CV0, cB), skip="STN", lm=1)
+with place(3, 4.47, 1.62):
+    porte_coulissante("B", "bs", 1.05, 2.08, Z, (-1.05, 0), True)
+ob("n2-canape", "Grand canapé convertible", "mobilier", usage=dict(places_salon=4, couchages=2, permanent=False, literie="convertible 140 × 190"))
+sofa("B", ix0 + 0.49, 1.95, Z, pi / 2, 2.70, "sofa2", ("tartan", "teddy"), 0.94, 4, 0.12)
+solid("B", ix0, 0.60, 1.50, 3.30, 0, 0.85)
+ob("n2-canape-2", "Canapé sous la fenêtre", "mobilier", usage=dict(places_salon=3))
+sofa("B", 2.56, 0.57 + 0.45, Z, pi, 2.10, "sofa2", ("teddy", "linocre"), 0.88, 3, 0.14)
+solid("B", 1.50, 0.55, 3.61, 1.48, 0, 0.85)
+ob("n2-pouf", "Poufs", "mobilier", usage=dict(places_salon=2))
+pouf("B", 3.30, 2.12, Z, 0.45, "linocre")
+pouf("B", 3.28, 2.70, Z, 0.42, "linvert", 0.38)
+ob("n2-tapis-salon", "Tapis du salon", "decoration")
+rug("B", "teddy", 1.42, 1.38, 3.72, 3.40, Z)
+ob("n2-table-basse", "Table basse ronde", "mobilier")
+ph("B", "coffee_table_round_01", (2.45, 2.42, Z + 0.02), 0.3, 0.68)
+solid("B", 2.05, 2.02, 2.85, 2.82, 0, 0.5)
+ob("n2-bol", "Bol", "decoration")
+ph("B", "wooden_bowl_01", (2.45, 2.44, Z + 0.355), 1.1, 0.8)
+ob("n2-bibliotheque", "Bibliothèque, jeux et rangements", "mobilier", usage=vol(2.35, 0.28, 2.2))
+with place(0, 1.75, 4.36):
+    bibliotheque("B", Z, 2.35, 0.28, 2.20, 4, graine=7)
+ob("n2-ecran", "Écran", "equipement")
+with place(3, 4.47, 3.98):
+    ecran("B", 0.63, Z + 0.86, 1.22)
+ob("n2-lampadaire", "Lampadaire", "eclairage")
+lx, ly = 3.86, 0.80
+lathe("B", "noir", [(0.14, 0), (0.14, 0.015), (0.012, 0.025), (0.011, 1.42)], (lx, ly, Z), 24)
+lathe("B", "lampe", [(0.20, 1.36), (0.13, 1.61)], (lx, ly, Z), 30)
+light("point", (lx, ly, Z + 1.48), 0.08, 16)
+solid("B", 3.72, 0.66, 4.00, 0.94)
+ob("n2-applique-salon", "Applique du salon", "eclairage")
+with place(1, ix0, 3.62):
+    applique("B", Z + 1.60, 8)
+ob("n2-tableau-salon", "Tableau du salon", "decoration")
+pic("B", "art1", (ix0, 1.95, Z + 1.62), 1.15, 0.78, "E")
+
+# ---------------------------------------------------------------- repas : table pour neuf
+ob("n2-banquette", "Banquette-coffre du coin repas", "mobilier", usage=vol(2.29, 0.44, 0.33))
+with place(1, 5.53, 2.00):
+    banquette("B", Z, 2.29, 0.47, "linocre", 4)
+ob("n2-table-repas", "Table de repas 210 × 95, quatre chaises et un tabouret", "mobilier", usage=dict(places_table=9))
+table_seule("B", 6.515, 3.15, 2.10, 0.95, Z, pi / 2)
+for i, y in enumerate((2.38, 2.90, 3.42, 3.94)):
+    part(f"chaise-{i + 1}", "chaise", "mobilier")
+    chair("B", 7.20, y, Z, -pi / 2, "linocre", 0.48)
+part("tabouret", "tabouret d’appoint, bout de table", "mobilier")
+tabouret("B", 6.515, 2.24, Z)
+part(None)
+for i, y in enumerate((2.60, 3.70)):
+    ob(f"n2-suspension-{i + 1}", f"Suspension {i + 1}", "eclairage")
+    pendant("B", 6.515, y, Z + 1.60, cB, 0.17, "laquev", 24)
+ob("n2-vase-table", "Vase de la table", "decoration")
+ph("B", "ceramic_vase_02", (6.515, 3.15, Z + 0.75), 0, 0.8)
+ob("n2-tableau-repas", "Tableau du coin repas", "decoration")
+pic("B", "art2", (5.53, 3.35, Z + 1.62), 1.0, 0.66, "E")
+
+# ---------------------------------------------------------------- cuisine en L
+ob("n2-cuisine", "Cuisine en L : lave-vaisselle, four et micro-ondes en colonne, plaque 80", "mobilier",
+   usage=dict(lave_vaisselle=1, micro_ondes=1, four=1, refrigerateur=1, plan_travail_m=3.2, rangement=True, rangement_m3=3.6))
+with place(3, 9.45, 4.25):
+    lineaire("B", Z, H, [("four_mo", 0.60), ("froid", 0.60), ("tiroirs", 0.70), ("plaque", 0.80), ("angle", 1.00)], "laque", hauts=[(1.20, 1.90, "meuble"), (2.70, 3.70, "meuble")], hotte=(1.90, 2.70))
+with place(2, 8.85, 0.55):
+    lineaire("B", Z, H, [("angle", 0.35), ("lv", 0.60), ("evier", 0.80), ("tiroirs", 0.60)], "laque", hauts=[(-0.25, 0.55, "meuble"), (1.78, 2.35, "etagere")], fenetre=(0.59, 1.71, 1.09), plan=(0.025, 2.35), joues=(False, True), retour=0.60)
+ob("n2-objets-cuisine", "Objets de cuisine", "decoration")
+bouilloire("B", 9.27, 2.86, Z + 0.90)
+cafetiere("B", 9.27, 2.52, Z + 0.90)
+pot_ustensiles("B", 9.29, 1.40, Z + 0.90)
+ph("B", "wooden_cutting_board", (9.05, 0.68, Z + 0.90), 0.1)
+ph("B", "wooden_bowl_01", (6.78, 0.80, Z + 0.90), 0.4, 0.9)
+ph("B", "food_pears_asian_01", (6.76, 0.80, Z + 0.952), 0, 1.1)
+vaisselle("B", 6.56, 0.66, Z + 1.83, 5)
+assiettes("B", 6.68, 0.68, Z + 1.48, 8, 0.11)
+assiettes("B", 6.93, 0.68, Z + 1.48, 6, 0.10)
+ph("B", "potted_plant_04", (6.62, 0.68, Z + 2.18), 0, 0.8)
+ph("B", "ceramic_vase_01", (6.92, 0.68, Z + 2.18), 0, 0.6)
+
+# ---------------------------------------------------------------- entrée
+ob("n2-vestiaire", "Grand vestiaire de l’entrée", "mobilier", usage=vol(1.60, 0.53, 2.40))
+with place(2, 7.15, 4.40):
+    placard("B", Z, 1.60, 0.55, 2.40, 4, jusqu_a=H)
+ob("n2-chaussures", "Meuble à chaussures et vide-poches", "mobilier", usage=vol(1.15, 0.33, 0.95))
+with place(2, 9.40, 4.40):
+    placard("B", Z, 1.15, 0.35, 0.95, 2, poignees=False)
+    box("B", "chene", (-0.005, -0.36, Z + 0.95), (1.155, 0, Z + 0.975), skip="N")
+ob("n2-objets-entree", "Vide-poches et vase", "decoration")
+ph("B", "wooden_bowl_01", (8.55, 4.58, Z + 0.975), 0.3, 0.7)
+ph("B", "ceramic_vase_01", (9.20, 4.57, Z + 0.975), 0, 0.7)
+ob("n2-banc-entree", "Banc d’entrée", "mobilier", usage=vol(1.55, 0.35, 0.40))
+with place(3, 9.45, 6.35):
+    box("B", "chene", (0, -0.40, Z + 0.42), (1.55, 0, Z + 0.46), skip="N")
+    for x in (0, 0.76, 1.52):
+        box("B", "chene", (x, -0.40, Z), (x + 0.03, 0, Z + 0.42), skip="NB")
+    box("B", "chene", (0.03, -0.38, Z + 0.20), (1.52, 0, Z + 0.22), skip="NEW")
+    for a, b in ((0.02, 0.77), (0.78, 1.53)):
+        soft("B", "linvert", ((a + b) / 2, -0.20, Z + 0.485), (b - a, 0.38, 0.05), 0.02, 0.005, 10)
+    solid("B", 0, -0.40, 1.55, 0, 0, 0.5)
+ob("n2-pateres", "Patères", "mobilier")
+with place(3, 9.45, 6.42):
+    box("B", "chene", (0, -0.025, Z + 1.60), (0.94, 0, Z + 1.72), skip="N")
+    for i in range(6):
+        x = 0.08 + i * 0.156
+        sweep("B", "noir", [(x, -0.02, Z + 1.65), (x, -0.07, Z + 1.64), (x, -0.08, Z + 1.69)], 0.006, 8)
+    manteau("B", 0.24, -0.13, Z + 1.66, "linocre", 0, 0.78, 0.92)
+    manteau("B", 0.70, -0.13, Z + 1.66, "bleu", 0, 0.72, 0.92)
+ob("n2-plante", "Plante", "decoration")
+ph("B", "potted_plant_01", (6.15, 6.18, Z), 1.1, 0.85, 0.12)
+solid("B", 5.98, 6.0, 6.32, 6.36)
+ob("n2-tapis-entree", "Tapis d’entrée", "decoration")
+box("B", "joint", (7.30, 5.55, Z), (8.60, 6.40, Z + 0.012), skip="B", lm=1)
+
+# ---------------------------------------------------------------- salle d'eau, WC
+ob("n2-salle-bain", "Douche 91 × 120 et double vasque 120", "sanitaire", usage=dict(douche=1, vasque=2))
+with place(0, 1.89, 6.50):
+    douche("B", Z, 0.91, 1.20, [(0.56, -1.20, 0.91, -1.20)], 0.50, niche=0.03)
+with place(2, 3.65, 4.45):
+    vasque("B", Z, 1.20, 2, 0.46, puissance=12)
+ob("n2-seche-serviettes", "Échelle porte-serviettes de la salle d’eau", "equipement")
+with place(1, 1.89, 4.55):
+    porte_serviettes("B", Z, 0.50, 0.55, 12, "linblanc")
+ob("n2-wc-cuvette", "WC indépendant", "sanitaire", usage=dict(wc=1))
+with place(1, 3.20, 6.08):
+    wc_mural("B", Z, 0.84)
+ob("n2-wc-lave-mains", "Lave-mains", "sanitaire")
+with place(0, 3.88, 6.50):
+    lave_mains("B", Z, 0.36, 0.20)
+ob("n2-gaine-technique", "Colonne technique", "cloison")
+a, b, c, d = BAT["plan"]["gaine_technique"]["n2"]
+box("B", "mur", (a, b, Z), (c, d, Z + HE), skip="NSTB", lm=1)
+solid("B", a, b, c, d, 0, H)
+for x, y, p in ((3.30, 5.10, 15), (2.32, 5.85, 14), (3.85, 5.95, 16), (1.25, 5.20, 30)):
+    ob(f"n2-spot-{round(x * 100)}-{round(y * 100)}", "Spot étanche", "eclairage")
+    spot("B", x, y, Z + HE, p)
+
+# ---------------------------------------------------------------- cellier, buanderie, distribution
+ob("n2-lave-linge", "Lave-linge et sèche-linge superposés", "electromenager", usage=dict(lave_linge=1, seche_linge=1))
+with place(0, 0.55, 6.50):
+    colonne_linge("B", Z, 0.61, 0.62)
+ob("n2-refrigerateur-2", "Second réfrigérateur-congélateur", "electromenager", usage=dict(refrigerateur=1))
+with place(0, 1.18, 6.50):
+    refrigerateur("B", Z, 0.61, 0.62)
+ob("n2-cellier-etageres", "Étagères du cellier", "mobilier", usage=vol(0.70, 0.33, 2.1))
+with place(1, 0.55, 4.47):
+    etageres("B", Z, 0.70, 0.33, (0.35, 0.80, 1.20, 1.60, 2.00))
+    rbox("B", "teddy", (0.06, -0.31, Z + 0.822), (0.36, -0.03, Z + 1.06), 0.02)
+    for i, m in enumerate(("bleu", "blanc", "vert", "rouge", "blanc")):
+        rbox("B", m, (0.06 + i * 0.11, -0.26, Z + 1.222), (0.13 + i * 0.11, -0.13, Z + 1.45), 0.012)
+    linge_plie("B", 0.20, -0.17, Z + 1.622, 3)
+    linge_plie("B", 0.50, -0.17, Z + 1.622, 8, 2)
+aspirateur("B", 0.72, 4.66, Z, False)  # sous l'étagère basse
+ob("n2-distribution", "Collecteur du plancher chauffant, vannes et tableau du logement 2", "equipement", usage=dict(technique=True))
+with place(3, 1.80, 5.45):
+    trappe("B", 0.05, 0.70, Z + 0.30, Z + 0.90)
+    rbox("B", "blanc", (0.05, -0.08, Z + 1.30), (0.70, 0, Z + 1.85), 0.01)
+    for k in range(3):
+        box("B", "noir", (0.09, -0.083, Z + 1.36 + k * 0.16), (0.66, -0.08, Z + 1.44 + k * 0.16), skip="N", lm=0.3)
+
+# ---------------------------------------------------------------- éclairage et régulation
+for x, y, p in ((2.10, 3.45, 10), (3.40, 2.20, 10), (1.90, 1.75, 9), (4.95, 1.15, 10), (8.10, 3.60, 11), (8.10, 2.20, 11), (7.50, 1.55, 11), (7.70, 5.55, 11), (6.20, 5.50, 10), (5.00, 5.70, 9), (8.90, 5.30, 8)):
+    ob(f"n2-spot-{round(x * 100)}-{round(y * 100)}", "Spot", "eclairage")
+    spot("B", x, y, cB, p)
+ob("n2-balisage", "Balisage de nuit, au pied de l’escalier", "eclairage")
+with place(3, 5.44, 2.62):
+    balise("B", Z)
+ob("n2-detecteur-fuite", "Détecteur de fuite du cellier", "equipement")
+detecteur_fuite("B", 1.17, 5.76, Z)
+ob("n2-thermostats", "Thermostats d’ambiance, un par zone de chauffage", "equipement")
+for k, x, y in ((3, 4.47, 4.17), (0, 8.55, 4.31), (1, 4.50, 5.645)):
+    with mural("B", k, x, y, 1.45):
+        thermostat("B", Z)
+appareillage("B", [
+    ("i", 0, 7.13, 6.50, 1.10, 2), ("i", 0, 8.30, 4.31, 1.10, 2), ("i", 2, 8.34, 4.40, 1.10, 1), ("i", 2, 4.22, 0.55, 1.10, 1), ("i", 2, 5.62, 0.55, 1.10, 2), ("i", 1, 4.50, 5.645, 1.10, 1), ("i", 0, 1.69, 4.36, 1.10, 1),
+    ("p", 3, 9.45, 2.70, 1.12, 2, 0.008), ("p", 2, 6.80, 0.55, 1.12, 2, 0.008), ("p", 3, 4.47, 4.17, 0.30, 3), ("p", 1, 0.55, 3.50, 0.30, 2), ("p", 2, 4.14, 0.55, 0.30, 1), ("p", 2, 5.95, 0.55, 0.30, 1), ("p", 0, 6.80, 6.50, 0.30, 1),
+    ("p", 2, 3.78, 4.45, 1.10, 1), ("p", 1, 0.55, 5.30, 1.10, 2),
+])
+ob("n2-wifi", "Point d’accès Wi-Fi du 2e", "equipement")
+point_wifi("B", (5.62, 5.55, cB))
+ob("n2-ventilation", "Bouches d’extraction et de soufflage", "equipement")
+for x, y in ((2.75, 5.30), (4.10, 6.25), (1.50, 4.85)):  # extraction dans les pièces d'eau
+    bouche_vmc("B", x, y, Z + HE)
+for x, y in ((2.90, 4.36), (6.90, 4.31)):  # soufflage du salon, depuis le faux plafond de la salle d'eau ; extraction de la cuisine, par le bandeau du vestiaire
+    with place(0, x, y):
+        grille_air("B", 0, Z + 2.53)
+ob("n2-coffre-ventilation", "Coffre du conduit entre le vestiaire et la salle d’eau", "equipement")
+box("B", "mur", (4.50, 4.93, Z + HE), (5.80, 5.20, cB), skip="TWS", grp="plaf", lm=0.8)
+for i, (x, y) in enumerate(((3.05, 2.75), (7.35, 3.05), (6.95, 5.60))):
+    ob(f"n2-detecteur-{i + 1}", f"Détecteur de fumée interconnecté {i + 1}", "equipement")
+    detecteur("B", x, y, cB)
+a, b, c, d = BAT["plan"]["gaine_technique"]["n2"]
+PLINTHES["B"] += [("y", a, b, d, "O"), ("y", c, b, d, "E")]
+plinthes("B")

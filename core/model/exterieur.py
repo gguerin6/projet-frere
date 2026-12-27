@@ -1,0 +1,858 @@
+"""Extérieur : façades, toiture, appentis, terrasse, escaliers et passage existants, terrain, voisins, neige.
+
+Les surfaces extérieures sont posées sur une grille commune (SURF, par ordre de priorité) ; ce qui n'est couvert par aucune
+surface décrite est le terrain relevé (terrain.json). Les murets entre deux surfaces de niveau différent sont générés seuls.
+"""
+import json
+
+from equipements import *
+from gros_oeuvre import F, GAR, praticable
+from voisinage import Mur, baie, balustrade, caisse, maison, neige_toit, percements, tranche
+
+AB = BAT["abords"]
+APP = BAT["appentis"]
+_t = json.load(open(RACINE + "/core/data/terrain.json", encoding="utf-8"))
+_z = np.array(_t["z"], float)
+XA, XB, YA, YB, ZS = -9.0, 22.0, -12.0, 15.5, -2.1  # étendue de la maquette, dessous du socle
+TX, TY, tz = GAR["x"][1] + 0.05, GAR["y"][1], GAR["dessus_terrasse"]
+TN = AB["terrasse_est"]
+ex0, ey0, ex1, ey1 = AB["escalier_est"]["rect"]
+px0, py0, px1, py1 = AB["passage_est"]["rect"]
+PX = px1 + 0.03  # nu du bâtiment voisin, bord des marches et du passage
+COIN = max(y for x, y in AB["voisins"][0]["contour"] if abs(x - PX) < 0.05)  # angle nord-ouest du bâtiment voisin
+nx0, ny0, nx1, ny1 = AB["escalier_nord_est"]["rect"]
+hx0, hy0, hx1, hy1 = AB["plateforme_nord"]["rect"]
+ax0, ay0, ax1, ay1 = APP["rect"]
+rt, DB, y0r, y1r = 11.90, 1.0, -1.0, DP + 0.75  # toiture : faîtage extérieur, débords
+
+
+# ---------------------------------------------------------------- terrain relevé et surfaces
+def z_relief(x: float, y: float) -> float:
+    if -1.0 < x < 0.6 and -0.2 < y < 7.4:
+        x = -1.0  # au pied du mur ouest, le relevé est lissé avec la maison : on prend la valeur à 1 m
+    a, b = np.clip((x - _t["x0"]) / _t["pas"], 0, _z.shape[1] - 1.001), np.clip((y - _t["y0"]) / _t["pas"], 0, _z.shape[0] - 1.001)
+    i, j = int(a), int(b)
+    u, v = a - i, b - j
+    return float((_z[j, i] * (1 - u) + _z[j, i + 1] * u) * (1 - v) + (_z[j + 1, i] * (1 - u) + _z[j + 1, i + 1] * u) * v)
+
+
+def plan_y(y0: float, za: float, y1: float, zb: float):
+    return lambda x, y: za + (zb - za) * min(1, max(0, (y - y0) / (y1 - y0)))
+
+
+def plan_x(x0: float, za: float, x1: float, zb: float):
+    return lambda x, y: za + (zb - za) * min(1, max(0, (x - x0) / (x1 - x0)))
+
+
+_c, _b = AB["cour"], AB["bande_plantee"]
+_e0, _h, _g = AB["escalier_est"]["premier_nez_z"], AB["escalier_est"]["hauteur"], AB["escalier_est"]["giron"]
+
+
+def z_cour(x: float, y: float) -> float:
+    """de la façade à la route sans ressaut : la pente rejoint la chaussée relevée, et la cour voisine à l'est"""
+    z = _c["z"][0] + (z_relief(x, _c["y"][0]) - _c["z"][0]) * min(1, max(0, (y - _c["y"][1]) / (_c["y"][0] - _c["y"][1])))
+    u = min(1, max(0, (x - 15.4) / (_c["x"][1] - 15.4)))
+    return z + (z_relief(x, y) - z) * u * u * (3 - 2 * u)
+
+
+z_marches = lambda x, y: _e0 + _h * min(AB["escalier_est"]["marches"], max(0, (y - ey0) / _g))
+_pz = AB["passage_est"]["z"]
+
+
+def z_passage(x: float, y: float) -> float:
+    z = AB["passage_est"]["palier_z"]
+    for a, b in AB["passage_est"]["marches_hautes"]:
+        z = b if y >= a - 1e-6 else z
+    return z
+
+
+# (id, rectangle, altitude, matière ou None si rien à dessiner)
+SURF = [
+    ("maison", (0, 0, W, DP), None, None),
+    ("appentis", (ax0, ay0, ax1, ay1), None, None),
+    ("terrasse", (W, 0, TX, TY), lambda x, y: tz, "granit"),
+    ("terrasse-nord", (W, TY, TX, TN["rect"][3]), plan_y(TN["replat_jusqu_a_y"], tz, TN["rect"][3], TN["z_nord"]), "granit"),
+    ("escalier-est", (TX, ey0, PX, py0), z_marches, None),
+    ("passage", (px0, py0, PX, py1), z_passage, None),
+    ("marche-basse", (TX, *AB["escalier_est"]["marche_basse"][1:4]), lambda x, y: AB["escalier_est"]["marche_basse"][4], None),
+    ("bande", (_b["rect"][0], _b["rect"][1], _b["rect"][2], ay0), plan_x(_b["rect"][0], _b["z"][0], _b["rect"][2], _b["z"][1]), "terre"),
+    ("cour", (ax1, _c["y"][0], _c["x"][1], _c["y"][1]), z_cour, "asphalte"),
+    ("plateforme", (hx0, hy0, hx1, hy1), lambda x, y: AB["plateforme_nord"]["z"], "trottoir"),
+    ("creux-nord", tuple(AB["cour_nord_ouest"]["rect"]), lambda x, y: AB["cour_nord_ouest"]["z"], "terre"),
+    ("montee", (px0, ny0, PX, ny1), plan_y(ny0, AB["escalier_nord_est"]["z"][0], ny1, AB["escalier_nord_est"]["z"][1]), None),
+]
+ZF = {s[0]: s[2] for s in SURF}
+SANS_MURET = [{"terrasse", "cour"}, {"terrasse", "escalier-est"}, {"terrasse", "terrasse-nord"}]
+
+
+def nature(x: float, y: float) -> str:
+    for id, r, _f, _m in SURF:
+        if r[0] < x < r[2] and r[1] < y < r[3]:
+            return id
+    if y < _c["y"][0]:
+        return "route-launes" if y > AB["route_des_launes"]["y"][0] else "talus"
+    if AB["route_du_camp"]["y_bord"] < y < (YB if -4.0 < x < 19.4 else 15.2):  # chaussée, et aire devant les garages d'en face
+        return "route-camp"
+    if x > _c["x"][1] and y < -0.4:
+        return "cour-voisine"
+    return "relief"
+
+
+def biais(x: float, y: float) -> float:
+    """la route du Camp est oblique : elle s'écarte vers le nord à l'ouest de la maison et se rapproche à l'est ; la grille la suit"""
+    yb = AB["route_du_camp"]["y_bord"]
+    if x > 16.7 and y < YB:
+        return y - 0.57 * min(5.0, x - 16.7) * min(1.0, max(0.0, (y - 7.9) / (yb - 7.9)))
+    return min(YB, y + max(0.0, (4.6 - x) * 0.17) * min(1.0, max(0.0, y - yb + 1.0))) if y < YB else y
+
+
+def altitude(k: str, x: float, y: float) -> float:
+    return ZF[k](x, y) if ZF.get(k) else z_relief(x, biais(x, y))
+
+
+def lignes(a: float, b: float, pas: float, fixes: list, mini: float = 0.07) -> list:
+    L = sorted({round(v, 4) for v in fixes if a - 1e-6 <= v <= b + 1e-6} | {a, b})
+    out = [L[0]]
+    for v in L[1:]:
+        if v - out[-1] < mini:
+            continue
+        n = max(1, round((v - out[-1]) / pas))
+        u = out[-1]
+        out += [u + (v - u) * i / n for i in range(1, n + 1)]
+    return out
+
+
+def nappe(zone: str, m: str, cellules: list, zf, grp: str, lm: float, lisse: bool = True) -> None:
+    """surface en relief : cellules (x0,y0,x1,y1), altitude zf(x,y). Une seule carte de lumière, projetée à plat"""
+    ix, P, T_ = {}, [], []
+
+    def v(x: float, y: float) -> int:
+        k = (round(x, 4), round(y, 4))
+        if k not in ix:
+            ix[k] = len(P)
+            P.append((x, biais(x, y) if zone in "XN" else y, zf(x, y)))
+        return ix[k]
+
+    for x0, y0, x1, y1 in cellules:
+        a, b, c, d = v(x0, y0), v(x1, y0), v(x1, y1), v(x0, y1)
+        T_ += [(a, b, c), (a, c, d)] if abs(P[a][2] - P[c][2]) <= abs(P[b][2] - P[d][2]) else [(a, b, d), (b, c, d)]
+    if not P:
+        return
+    x0, y0 = min(p[0] for p in P), min(p[1] for p in P)
+    s = MAT[m]["scale"]
+    patches.append(dict(zone=zone, mat=m, P=P, T=T_, uv=[(p[0] / s, p[1] / s) for p in P], l=[(p[0] - x0, p[1] - y0) for p in P],
+                        w=max(p[0] for p in P) - x0, h=max(p[1] for p in P) - y0, lm=lm, grp=grp, lisse=lisse))
+
+
+def muret(zone: str, m: str, pts: list, axe: str, sens: int, grp: str, lm: float = 0.6) -> None:
+    """paroi verticale entre deux profils : pts = [(abscisse, z bas, z haut)], sur la droite d'axe x (y=cote) ou y (x=cote)"""
+    (cote, L) = pts
+    a0, zb = L[0][0], min(p[1] for p in L)
+    f = (lambda a, z: (a, cote, z)) if axe == "x" else (lambda a, z: (cote, a, z))
+    n, s = len(L), MAT[m]["scale"]
+    P = [f(a, z) for a, z, _ in L] + [f(a, z) for a, _, z in L]
+    q = [(a - a0, z - zb) for a, z, _ in L] + [(a - a0, z - zb) for a, _, z in L]
+    T_ = []
+    # axe x : le sens direct regarde -y ; axe y : il regarde +x
+    direct = (sens < 0) if axe == "x" else (sens > 0)
+    for i in range(n - 1):
+        for t_ in ((i, i + 1, n + i + 1), (i, n + i + 1, n + i)):
+            T_.append(t_ if direct else (t_[0], t_[2], t_[1]))
+    patches.append(dict(zone=zone, mat=m, P=P, T=T_, uv=[(a / s, b / s) for a, b in q], l=q, w=max(p[0] for p in q), h=max(p[1] for p in q), lm=lm, grp=grp))
+
+
+_fx = [v for s in SURF for v in (s[1][0], s[1][2])] + [-4.0, 4.0, 19.4]
+_fy = [v for s in SURF for v in (s[1][1], s[1][3])] + [AB["route_des_launes"]["y"][0], AB["route_du_camp"]["y_bord"], 15.2]
+GX, GY = lignes(XA, XB, 0.5, _fx), lignes(YA, YB, 0.5, _fy)
+NAT = [[nature((a + b) / 2, (c + d) / 2) for a, b in zip(GX, GX[1:])] for c, d in zip(GY, GY[1:])]
+MAT_RELIEF = dict(relief="herbe", talus="herbe", **{"route-launes": "asphalte", "route-camp": "asphalte", "cour-voisine": "asphalte"})
+
+
+def terrain() -> None:
+    noms = dict(relief=("ext-terrain", "Terrain naturel"), talus=("ext-terrain", "Terrain naturel"), **{
+        "route-launes": ("ext-route-des-launes", "Route des Launes"), "route-camp": ("ext-route-du-camp", "Route du Camp"), "cour-voisine": ("ext-terrain", "Terrain naturel"),
+        "cour": ("ext-cour", "Cour en enrobé"), "bande": ("ext-bande-plantee", "Bande plantée devant l’appentis"), "terrasse": ("ext-terrasse", "Terrasse est"),
+        "terrasse-nord": ("ext-terrasse", "Terrasse est"), "plateforme": ("ext-plateforme-nord", "Plateforme de l’entrée nord"), "creux-nord": ("ext-terrain-nord", "Creux derrière la maison")})
+    par: dict[str, list] = {}
+    for j, (c, d) in enumerate(zip(GY, GY[1:])):
+        for i, (a, b) in enumerate(zip(GX, GX[1:])):
+            par.setdefault(NAT[j][i], []).append((a, c, b, d))
+    dessin = {s[0]: s[3] for s in SURF}
+    for k, L in par.items():
+        m = MAT_RELIEF.get(k) or dessin.get(k)
+        if not m:
+            continue
+        ob(*noms[k], "terrain" if k in MAT_RELIEF or k in ("bande", "creux-nord") else "exterieur")
+        nappe("X", m, L, lambda x, y, k=k: altitude(k, x, y), "ter" if k.startswith("terrasse") or k == "plateforme" else "terrain", 1.0 if k.startswith(("terrasse", "cour", "plate")) else 0.45)
+    ob("ext-murets", "Murets et soutènements", "exterieur")
+    # murets : arêtes communes à deux surfaces de niveaux différents
+    def arete(axe: str, cote: float, a0: float, a1: float, k0: str, k1: str, runs: dict) -> None:
+        if k0 == k1 or {"maison", "appentis", "marche-basse"} & {k0, k1} or {k0, k1} in SANS_MURET:
+            return
+        if axe == "y" and abs(cote - PX) < 1e-6:  # le mur du voisin ferme ce côté jusqu'à son angle
+            a0 = max(a0, COIN)
+            if a1 - a0 < 1e-3:
+                return
+        e = 1e-3
+        p = (lambda a, s: (a, cote + s)) if axe == "x" else (lambda a, s: (cote + s, a))
+        Z0 = [altitude(k0, *p(a, -e)) for a in (a0, a1)]
+        Z1 = [altitude(k1, *p(a, e)) for a in (a0, a1)]
+        for sens, H_, B_ in ((1, Z0, Z1), (-1, Z1, Z0)):
+            if max(h - b for h, b in zip(H_, B_)) > 0.015:
+                runs.setdefault((axe, cote, sens), []).append((a0, a1, B_, [max(h, b) for h, b in zip(H_, B_)]))
+    runs: dict = {}
+    for j in range(1, len(GY) - 1):
+        for i in range(len(GX) - 1):
+            arete("x", GY[j], GX[i], GX[i + 1], NAT[j - 1][i], NAT[j][i], runs)
+    for i in range(1, len(GX) - 1):
+        for j in range(len(GY) - 1):
+            arete("y", GX[i], GY[j], GY[j + 1], NAT[j][i - 1], NAT[j][i], runs)
+    for (axe, cote, sens), L in runs.items():
+        cur_, h_ = [], 0.0
+        for a0, a1, B_, H_ in [*L, (1e9, 1e9, (0, 0), (0, 0))]:
+            if cur_ and abs(cur_[-1][0] - a0) > 1e-6:
+                h_ = max(p[2] - p[1] for p in cur_)
+                muret("X", "betonmur" if h_ > 0.30 else "trottoir", (cote, cur_), axe, sens, "ter" if h_ > 0.30 else "terrain")
+                cur_ = []
+            if a0 < 1e8:
+                if not cur_:
+                    cur_.append((a0, B_[0], H_[0]))
+                elif abs(cur_[-1][1] - B_[0]) + abs(cur_[-1][2] - H_[0]) > 0.02:
+                    cur_.append((a0 + 1e-4, B_[0], H_[0]))
+                cur_.append((a1, B_[1], H_[1]))
+    # socle de la maquette
+    ob("ext-socle", "Socle de la maquette", "terrain")
+    for axe, cote, sens, G_, j_ in (("x", YA, -1, GX, 0), ("x", YB, 1, GX, -1), ("y", XA, -1, GY, 0), ("y", XB, 1, GY, -1)):
+        L = []
+        for i, bouts in enumerate(zip(G_, G_[1:])):  # une tranche par maille : elle suit exactement le bord du terrain
+            k = NAT[j_][i] if axe == "x" else NAT[i][j_]
+            if axe == "y" and biais(cote, bouts[1]) - biais(cote, bouts[0]) < 0.001:
+                continue
+            for a, e in zip(bouts, (1e-4 if i else 0.0, 0.0)):
+                L.append(((a if axe == "x" else biais(cote, a)) + e, ZS, altitude(k, *((a, cote) if axe == "x" else (cote, a)))))
+        muret("X", "trottoir", (cote, L), axe, sens, "terrain", 0.25)
+
+
+terrain()
+
+# ---------------------------------------------------------------- escaliers, passage, terrasse
+E_ = AB["escalier_est"]
+ob("ext-escalier-est", "Escalier béton existant, de la cour à la terrasse", "exterieur")
+for i in range(E_["marches"]):
+    y, z = ey0 + i * _g, _e0 + i * _h
+    box("X", "trottoir", (TX, y, z - _h - 0.02), (PX, y + _g + 0.001, z), skip="BWEN", grp="ter", lm=0.9)
+    box("X", "caoutchouc", (TX + 0.05, y + 0.015, z), (px1 - 0.03, y + 0.05, z + 0.003), skip="BNSEW", grp="ter", lm=0.4)
+_, b, c, d, z = E_["marche_basse"]
+a = TX
+box("X", "trottoir", (a, b, -0.6), (c, d, z), skip="B", grp="ter", lm=0.8)
+ob("ext-passage-est", "Passage carrelé existant", "exterieur")
+P_ = [(py0 - 0.002, AB["passage_est"]["palier_z"])] + [tuple(q) for q in AB["passage_est"]["marches_hautes"]]
+for i, (y, z) in enumerate(P_):
+    y2 = P_[i + 1][0] if i + 1 < len(P_) else py1
+    box("X", "granit", (px0, y, z - 0.20), (PX, y2, z), skip="BWEN", grp="ter", lm=1)
+ob("ext-montee-nord-est", "Remontée existante vers la route du Camp", "exterieur")
+n_, (za, zb) = AB["escalier_nord_est"]["marches"], AB["escalier_nord_est"]["z"]
+gi = (ny1 - ny0) / n_
+for i in range(n_):
+    y, z = ny0 + i * gi, za + (zb - za) * (i + 1) / n_
+    box("X", "trottoir", (px0, y, z - (zb - za) / n_ - 0.02), (PX, y + gi + 0.001, z), skip="BWEN", grp="ter", lm=0.8)
+    for x, s in ((px0, -1), (PX, 1)):  # joue de la marche, au-dessus du limon en pente
+        poly("X", "trottoir", (x + s * 0.002, 0, 0), (0, s, 0), (0, 0, 1), [(s * y, z - (zb - za) / n_), (s * (y + gi), z), (s * y, z)], grp="ter", lm=0.8)
+
+
+@gen
+def main_courante(pts, h=0.95, m="fonte"):
+    """main courante sur poteaux, le long d'une rampe"""
+    sweep("X", m, [(x, y, z + h) for x, y, z in pts], 0.021, 8)
+    for (x0, y0, z0), (x1, y1, z1) in zip(pts, pts[1:]):
+        k = max(1, round(math.dist((x0, y0), (x1, y1)) / 1.1))
+        for i in range(k + 1):
+            u = i / k
+            x, y, z = x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, z0 + (z1 - z0) * u
+            sweep("X", m, [(x, y, z - 0.02), (x, y, z + h)], 0.014, 6)
+
+
+ob("ext-main-courante", "Mains courantes des escaliers extérieurs", "garde-corps")
+main_courante([(px1 - 0.07, ey0 + 0.1, _e0), (px1 - 0.07, py0 + 0.1, AB["passage_est"]["palier_z"])])
+main_courante([(px1 - 0.09, ny0 + 0.05, za + 0.1), (px1 - 0.09, ny1, zb)])
+
+
+@gen
+def grille(p, q, zf, h=0.98):
+    """garde-corps métallique à barreaux fins, comme l'existant"""
+    L = math.dist(p, q)
+    n = int(L / 0.12)
+    pt = lambda i: (p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n)
+    for k in (h, 0.12):
+        sweep("X", "fonte", [(*pt(i), zf(*pt(i)) + k) for i in (0, n // 2, n)], 0.017, 6)
+    for i in range(n + 1):
+        x, y = pt(i)
+        sweep("X", "fonte", [(x, y, zf(x, y)), (x, y, zf(x, y) + h)], 0.02 if i in (0, n) or i % 12 == 0 else 0.006, 5 if i % 12 == 0 else 4, close=False)
+
+
+zt = lambda x, y: ZF["terrasse-nord"](x, y) if y > TY else tz
+og = AB["ouverture_garde_corps"]
+ob("ext-terrasse-garde-corps", "Garde-corps de la terrasse", "garde-corps")
+grille((W + 0.06, 0.06), (TX - 0.04, 0.06), zt)
+grille((og["x"], 0.06), (og["x"], og["y"][0]), zt)
+grille((og["x"], og["y"][1]), (og["x"], py1), zt)
+solids.extend([[W, -0.1, TX, 0.12, tz - 0.4, tz + 1], [TX - 0.10, 0, TX + 0.02, og["y"][0], tz - 0.6, tz + 1], [TX - 0.10, og["y"][1], TX + 0.02, py1, tz - 0.6, tz + 1],
+               [TX - 0.02, py1, TX + 0.10, ny1, tz - 0.6, 6.2], [W, TN["rect"][3], TX, TN["rect"][3] + 0.2, tz, 6]])
+solids.extend([[px1, -0.3, px1 + 0.3, py1, -0.5, 5.5], [px1, py1, px1 + 0.2, ny1, 2.5, 6.2], [ex0, ey0, TX, py0, -0.3, tz - 0.4]])
+
+
+@gen
+def lisse(p, q, z, h=1.02, m="bois_ext"):
+    """garde-corps en bois à lisses horizontales"""
+    L = math.dist(p, q)
+    k = max(1, round(L / 1.3))
+    for i in range(k + 1):
+        x, y = p[0] + (q[0] - p[0]) * i / k, p[1] + (q[1] - p[1]) * i / k
+        box("X", m, (x - 0.045, y - 0.045, z - 0.10), (x + 0.045, y + 0.045, z + h), skip="B", grp="ter")
+    for a_, e in ((h - 0.02, 0.045), (h - 0.32, 0.06), (h - 0.62, 0.06), (h - 0.90, 0.06)):
+        box("X", m, (min(p[0], q[0]) - 0.02, min(p[1], q[1]) - 0.02, z + a_ - e), (max(p[0], q[0]) + 0.02, max(p[1], q[1]) + 0.02, z + a_ + e * 0.3), grp="ter", lm=0.5)
+
+
+ob("ext-plateforme-garde-corps", "Garde-corps de la plateforme nord", "garde-corps")
+zp = AB["plateforme_nord"]["z"]
+lisse((hx0 + 0.06, DP + 0.06), (hx0 + 0.06, hy1 - 0.25), zp)
+lisse((hx1 - 0.06, DP + 0.06), (hx1 - 0.06, hy1 - 0.25), zp)
+solids.extend([[hx0 - 0.1, DP, hx0 + 0.12, hy1 - 0.2, zp - 0.5, zp + 1], [hx1 - 0.12, DP, hx1 + 0.1, hy1 - 0.2, zp - 0.5, zp + 1]])
+
+# surfaces praticables : de la route des Launes à la route du Camp, sans interruption
+_r = AB["route_des_launes"]
+praticable("ext-route-des-launes", XA + 0.3, _r["y"][0], XB - 0.3, _r["y"][1], _r["z"])
+praticable("ext-cour", ax1, _c["y"][0], _c["x"][1], _c["y"][1], _c["z"][1], _c["z"][0], "y+")
+praticable("ext-escalier-est", a, b, c, d, E_["marche_basse"][4])
+praticable("ext-escalier-est", TX, ey0 - 0.25, px1, py0, E_["marche_basse"][4], AB["passage_est"]["palier_z"], "y+")
+_mh = AB["passage_est"]["marches_hautes"]
+praticable("ext-passage-est", px0, py0, px1, _mh[0][0] - 0.3, AB["passage_est"]["palier_z"])
+praticable("ext-passage-est", px0, _mh[0][0] - 0.3, px1, _mh[-1][0], AB["passage_est"]["palier_z"], _pz, "y+")
+praticable("ext-passage-est", px0 - 0.1, _mh[-1][0], px1, py1, _pz)
+praticable("ext-terrasse", W - t - 0.02, 0.0, TX, TN["replat_jusqu_a_y"], tz)
+praticable("ext-terrasse", W, TN["replat_jusqu_a_y"], TX, TN["rect"][3], tz, TN["z_nord"], "y+")
+praticable("ext-montee-nord-est", px0, ny0, px1, ny1, za, zb, "y+")
+_rc = AB["route_du_camp"]
+praticable("ext-montee-nord-est", px0, ny1, px1, _rc["y_bord"] + 0.4, zb, z_relief(16.0, _rc["y_bord"] + 0.4), "y+")
+praticable("ext-route-du-camp", _rc["x"][0], _rc["y_bord"] - 0.25, 21.0, 15.2, _rc["z"][0], _rc["z"][1] - 0.4 * (_rc["z"][0] - _rc["z"][1]) / 1.0 * 5 / 12 * 2.4, "x+")
+praticable("ext-plateforme-nord", hx0, hy0 - t, hx1, hy1, zp)
+
+# ---------------------------------------------------------------- mobilier extérieur et seuils d'hiver
+ob("ext-table-terrasse", "Table et bancs de la terrasse", "mobilier")
+qx, qy = 13.55, 2.10
+box("X", "bois_ext", (qx - 0.45, qy - 1.15, tz + 0.70), (qx + 0.45, qy + 1.15, tz + 0.75), grp="ter")
+for s in (-1, 1):
+    box("X", "bois_ext", (qx + s * 0.75 - 0.16, qy - 1.1, tz + 0.42), (qx + s * 0.75 + 0.16, qy + 1.1, tz + 0.46), grp="ter")
+    for y in (qy - 0.95, qy + 0.86):
+        box("X", "bois_ext", (qx + s * 0.75 - 0.12, y, tz), (qx + s * 0.75 + 0.12, y + 0.09, tz + 0.419), grp="ter")
+        box("X", "bois_ext", (qx + s * 0.28 - 0.05, y, tz), (qx + s * 0.28 + 0.05, y + 0.09, tz + 0.699), grp="ter")
+solids.append([qx - 0.95, qy - 1.15, qx + 0.95, qy + 1.15, tz, tz + 0.8])
+ob("ext-banc-terrasse", "Bancs de lecture au nord de la terrasse", "mobilier")
+for x, y in ((13.3, 8.2), (11.2, 8.2)):
+    z = zt(x, y)
+    for k in range(4):
+        box("X", "bois_ext", (x - 0.85, y - 0.28 + k * 0.13, z + 0.40), (x + 0.85, y - 0.17 + k * 0.13, z + 0.435), grp="ter")
+    for k in range(3):
+        box("X", "bois_ext", (x - 0.85, y + 0.25, z + 0.52 + k * 0.14), (x + 0.85, y + 0.28, z + 0.63 + k * 0.14), grp="ter")
+    for u in (-0.72, 0.66):
+        box("X", "fonte", (x + u, y - 0.24, z - 0.05), (x + u + 0.05, y + 0.25, z + 0.40), grp="ter", lm=0.4)
+        box("X", "fonte", (x + u, y + 0.281, z), (x + u + 0.05, y + 0.30, z + 0.92), grp="ter", lm=0.4)
+    solids.append([x - 0.85, y - 0.3, x + 0.85, y + 0.3, z, z + 0.9])
+
+
+@gen
+def coffre_hiver(x, y, z, L=1.0):
+    """coffre à sel, pelles et balai près d'une entrée"""
+    box("X", "bois_ext", (x, y, z), (x + 0.45, y + L, z + 0.70), skip="B", grp="ter")
+    box("X", "bac", (x - 0.02, y - 0.02, z + 0.70), (x + 0.48, y + L + 0.02, z + 0.74), grp="ter", lm=0.5)
+    for i, m in enumerate(("rouge", "bleu")):
+        a_ = y + L + 0.18 + i * 0.28
+        sweep("X", "chene", [(x + 0.05, a_, z + 0.35), (x + 0.03, a_, z + 1.45)], 0.014, 6)
+        rbox("X", m, (x + 0.02, a_ - 0.13, z + 0.04), (x + 0.07, a_ + 0.13, z + 0.42), 0.012)
+    solids.append([x, y, x + 0.45, y + L + 0.6, z, z + 1])
+
+
+ob("ext-coffre-hiver-1", "Coffre à sel et pelles, entrée du logement 1", "equipement")
+coffre_hiver(W + 0.02, 5.45, tz, 0.95)
+ob("ext-coffre-hiver-2", "Coffre à sel et pelles, entrée du logement 2", "equipement")
+coffre_hiver(hx0 + 0.13, DP + 0.12, zp, 0.80)
+ob("ext-grille-n1", "Grille gratte-neige, entrée du logement 1", "equipement")
+box("X", "fonte", (W + 0.03, E1[0][0], tz), (W + 0.85, E1[0][1], tz + 0.012), skip="B", grp="ter")
+for i in range(15):
+    box("X", "joint", (W + 0.06, E1[0][0] + 0.04 + i * 0.068, tz + 0.012), (W + 0.82, E1[0][0] + 0.075 + i * 0.068, tz + 0.013), skip="BNSEW", grp="ter", lm=0.4)
+ob("ext-grille-n2", "Grille gratte-neige, entrée du logement 2", "equipement")
+box("X", "fonte", (7.28, DP + 0.03, zp), (8.28, DP + 0.80, zp + 0.012), skip="B", grp="ter")
+for i in range(14):
+    box("X", "joint", (7.32 + i * 0.068, DP + 0.06, zp + 0.012), (7.355 + i * 0.068, DP + 0.77, zp + 0.013), skip="BNSEW", grp="ter", lm=0.4)
+ob("ext-caniveau-garages", "Caniveau devant les portes de garage", "equipement")
+box("X", "inox", (6.55, -0.30, -0.06), (GP[1][1] + 0.1, -0.16, -0.026), skip="B", grp="terrain", lm=0.8)
+for i in range(int((GP[1][1] - 6.6) / 0.16)):
+    box("X", "joint", (6.58 + i * 0.16, -0.285, -0.026), (6.70 + i * 0.16, -0.175, -0.0255), skip="BNSEW", grp="terrain", lm=0.3)
+
+# troisième place : dans la cour, le long des garages, sur la parcelle ; l'enrobé descend vers la route, la voiture suit la pente
+_p = next(v["rect"] for v in BAT["stationnement"]["voitures"] if v["id"] == "P2")
+_x, _y = (_p[0] + _p[2]) / 2, (_p[1] + _p[3]) / 2
+ob("rdc-voiture-2", "Voiture 2, dans la cour (gabarit 4,40 × 1,82 m)", "vehicule", usage=dict(voitures_cour=1))
+voiture("X", _x, _y, z_cour(_x, _y), 0, _p[2] - _p[0], _p[3] - _p[1], 1.56, "auto2", devers=math.atan(z_cour(_x, _y + 0.5) - z_cour(_x, _y - 0.5)))
+
+
+@gen
+def applique(x, y, z, dx, dy):
+    """applique extérieure, éclairage vers le bas"""
+    c = (x + dx * 0.09, y + dy * 0.09)
+    cylindre("X", "noir", (*c, z - 0.10), (*c, z + 0.10), 0.05, 14)
+    barre("X", (x, y, z), (*c, z), "noir", 0.012)
+    lathe("X", "lampe", [(0.0001, -0.104), (0.04, -0.104)], (*c, z), 12)
+
+
+for i, (nom, *q) in enumerate((("entrée du logement 1", W, 3.32, 4.50, 1, 0), ("entrée du logement 2", 7.07, DP, 7.42, 0, 1), ("garage du rez-de-chaussée", 6.30, 0, 2.15, 0, -1), ("garages sous terrasse", 12.32, 0, 2.25, 0, -1), ("escalier extérieur", TX, 1.9, 2.35, 1, 0))):
+    ob(f"ext-applique-{i + 1}", f"Applique extérieure, {nom}", "eclairage")
+    applique(*q)
+
+# ---------------------------------------------------------------- façades
+H = lambda L, z=0: [(a, c - z, b, d - z) for a, b, c, d in L]
+ev = 9.62
+ob("ext-facade-sud", "Façade sud", "facade")
+rect("X", "pierre", (0, 0, 0), (1, 0, 0), (0, 0, 1), W, 2.68, [*H(SG), (ax0 + 0.06, 0, ax1 - 0.06, APP["z_toit"][1] - 0.10)], grp="ext")
+rect("X", "facade", (0, 0, 2.68), (1, 0, 0), (0, 0, 1), W, 6.12, H(S1 + S2, 2.68), grp="ext")
+ob("ext-facade-ouest", "Façade ouest", "facade")
+rect("X", "ocre", (0, DP, 0), (0, -1, 0), (0, 0, 1), DP, ev, grp="ext")
+ob("ext-facade-est", "Façade est", "facade")
+rect("X", "ocre", (W, 0, tz), (0, 1, 0), (0, 0, 1), DP, ev - tz, H(E1 + E2, tz), grp="ext")
+_g8 = lambda z0: [(0, 0), (W, 0), (W, ev - z0), (W / 2, 11.72 - z0), (0, ev - z0)]
+ob("ext-pignon-sud", "Pignon sud en bardage", "facade")
+poly("X", "bardage", (0, -0.02, 8.8), (1, 0, 0), (0, 0, 1), _g8(8.8), [[(a, c - 8.8), (b, c - 8.8), (b, d - 8.8), (a, d - 8.8)] for a, b, c, d in [LUC, *PS]], grp="ext", rot=True)
+ob("ext-facade-nord", "Façade nord et pignon", "facade")
+rect("X", "ocre", (W, DP, 0), (-1, 0, 0), (0, 0, 1), W, 8.8, [(W - b, c, W - a, d) for a, b, c, d in N1 + N2], grp="ext")
+poly("X", "ocre", (W, DP, 8.8), (-1, 0, 0), (0, 0, 1), _g8(8.8), [[(W - b, c - 8.8), (W - a, c - 8.8), (W - a, d - 8.8), (W - b, d - 8.8)] for a, b, c, d in PN], grp="ext")
+ob("ext-linteaux-n2", "Linteaux béton du 2e étage", "facade")
+for a, b, c, d in S2:
+    box("X", "betonmur", (a - 0.18, -0.035, d), (b + 0.18, 0, d + 0.13), skip="N", grp="ext")
+ob("ext-encadrements-pignons", "Encadrements des fenêtres proposées dans les pignons", "menuiserie")
+for (a, b, c, d), s in [(q, -1) for q in PS] + [(q, 1) for q in PN]:
+    y0, y1 = (-0.05, -0.02) if s < 0 else (DP, DP + 0.03)
+    for p, q in (((a - 0.09, c - 0.09), (a, d + 0.11)), ((b, c - 0.09), (b + 0.09, d + 0.11)), ((a, d), (b, d + 0.11)), ((a, c - 0.09), (b, c))):
+        box("X", "volet", (p[0], y0, p[1]), (q[0], y1, q[1]), skip="N" if s < 0 else "S", grp="ext")
+ob("combles-barres-appui", "Barres d’appui des fenêtres du pignon sud", "garde-corps")
+for a, b, c, d in PS:  # l'allège n'a que 75 cm : protection jusqu'à 1 m du sol, dans l'épaisseur du mur
+    for h in (0.88, 1.00):
+        barre("X", (a + 0.004, 0.07, zC + h), (b - 0.004, 0.07, zC + h), "noir", 0.016, 10)
+ob("ext-grilles-ventilation", "Grilles de façade : rejet d’air du local à skis, ventilation haute des garages", "equipement")
+with place(0, 5.95, 0.0):
+    grille_air("X", 0, 2.41, 0.24, 0.20, "bac")
+for a, b, _q, d in GP:
+    with place(0, (a + b) / 2, 0.0):
+        grille_air("X", 0, d + 0.095, 1.20, 0.09, "bac")
+C_ = AB["conduit_est"]
+ob("ext-conduit-est", "Conduit en saillie sur la façade est", "facade")
+a, b, c, d = C_["rect"]
+box("X", "ocre", (a, b, C_["z_bas"]), (c, d, rt - (c - XR) * sl - 0.12), skip="W", grp="ext")
+
+# façade et murs des garages sous terrasse
+ob("ext-garages-voisins", "Garages sous la terrasse", "exterieur")
+rect("X", "ocre", (W, 0, -0.03), (1, 0, 0), (0, 0, 1), TX - W, tz + 0.03, [(a - W, 0, b - W, d + 0.03) for a, b, c, d in GP], grp="ter")
+rect("X", "ocre", (TX, 0, -0.03), (0, 1, 0), (0, 0, 1), py0, tz + 0.03, grp="ter")
+box("X", "betonmur", (W, -0.05, tz - 0.12), (TX + 0.03, 0, tz + 0.015), grp="ter")
+
+# balcon bois du 1er étage
+ob("ext-balcon", "Balcon bois du 1er étage", "exterieur")
+z, yb = 2.80, -1.05
+box("X", "volet", (0, yb, z - 0.10), (W, 0, z), skip="N", grp="bal")
+for x in np.linspace(0.35, W - 0.35, 6):
+    if not ax0 - 0.2 < x < ax1 + 0.2:  # ailleurs, le toit de l'appentis touche le plancher du balcon
+        box("X", "volet", (x - 0.06, yb + 0.08, z - 0.26), (x + 0.06, 0, z - 0.10), skip="NT", grp="bal")
+P_ = [(0.05, -0.05), (0.05, yb + 0.05), (W - 0.05, yb + 0.05), (W - 0.05, -0.05)]
+for a, b in zip(P_, P_[1:]):
+    retour = a[0] == b[0]  # les lisses de côté s'arrêtent contre celle de face
+    for h, q in ((0.93, 0.0315), (0.10, 0.0245)):
+        box("X", "volet", (min(a[0], b[0]) - q, min(a[1], b[1]) + (q if retour else -q), z + h - 0.035), (max(a[0], b[0]) + q, max(a[1], b[1]) + q, z + h + 0.035), skip="S" if retour else "", grp="bal", lm=0.5)
+    L = math.dist(a, b)
+    n_ = int(L / 0.15)
+    for i in range(1, n_):
+        x, y = a[0] + (b[0] - a[0]) * i / n_, a[1] + (b[1] - a[1]) * i / n_
+        lathe("X", "volet", [(0.017, 0.13), (0.03, 0.22), (0.018, 0.32), (0.032, 0.50), (0.018, 0.68), (0.03, 0.80), (0.017, 0.90)], (x, y, z), 6)
+solids.extend([[0, yb - 0.1, W, yb + 0.12, z - 0.3, z + 1], [-0.2, yb, 0.1, 0, z - 0.3, z + 1], [W - 0.1, yb, W + 0.1, 0, z - 0.3, z + 1]])
+floors.append([0, yb, W, t + 0.01, z + 0.02])
+for i, (a, b, c, d) in enumerate(S1):
+    ob(f"ext-volets-{i + 1}", f"Volets de la porte-fenêtre {i + 1}", "menuiserie")
+    w = (b - a) / 2 + 0.02
+    for x in (a - w - 0.03, b + 0.03):
+        box("X", "volet", (x, -0.05, 2.88), (x + w, -0.012, d), skip="N", grp="ext")
+        for h in (0.35, 1.75):
+            box("X", "volet", (x + 0.02, -0.07, 2.88 + h), (x + w - 0.02, -0.05, 2.88 + h + 0.1), skip="N", grp="ext")
+
+
+@gen
+def auvent(cote, a, b, zm, zb_, d):
+    """auvent sur consoles, protège une entrée de la neige du toit ; cote = plan du mur, a..b le long du mur, d = débord"""
+    est = cote == W
+    f = (lambda u, v, z: (cote + u, v, z)) if est else (lambda u, v, z: (v, cote + u, z))
+    k = math.hypot(d, zm - zb_)
+    if est:
+        rect("X", "bac", f(d, a, zb_ + 0.07), (0, 1, 0), (-d / k, 0, (zm - zb_) / k), b - a, k, grp="ext", lm=0.8)
+        rect("X", "chene", f(d, b, zb_), (0, -1, 0), (-d / k, 0, (zm - zb_) / k), b - a, k, grp="ext", lm=0.8)
+        box("X", "bac", (cote + d - 0.01, a, zb_ - 0.02), (cote + d + 0.02, b, zb_ + 0.09), grp="ext", lm=0.4)
+    else:
+        rect("X", "bac", f(d, b, zb_ + 0.07), (-1, 0, 0), (0, -d / k, (zm - zb_) / k), b - a, k, grp="ext", lm=0.8)
+        rect("X", "chene", f(d, a, zb_), (1, 0, 0), (0, -d / k, (zm - zb_) / k), b - a, k, grp="ext", lm=0.8)
+        box("X", "bac", (a, cote + d - 0.01, zb_ - 0.02), (b, cote + d + 0.02, zb_ + 0.09), grp="ext", lm=0.4)
+    for v in (a, b):
+        q = [f(0, v, zm), f(d, v, zb_), f(d, v, zb_ + 0.07), f(0, v, zm + 0.07)]
+        s = (v == b) != est
+        poly_ = q if s else q[::-1]
+        P0 = V(poly_[0])
+        U_ = (V(poly_[1]) - P0).normalized()
+        N_ = U_.cross(V(poly_[2]) - P0).normalized()
+        V_ = N_.cross(U_)
+        poly("X", "bac", tuple(P0), tuple(U_), tuple(V_), [((V(p) - P0).dot(U_), (V(p) - P0).dot(V_)) for p in poly_], grp="ext", lm=0.4)
+    for v in (a + 0.12, b - 0.12):  # deux consoles, de part et d'autre de la porte
+        sweep("X", "noir", [f(0.01, v, zb_ - 0.55), f(d * 0.86, v, zb_ - 0.02)], 0.022, 6)
+        sweep("X", "noir", [f(0.01, v, zb_ - 0.60), f(0.01, v, zm - 0.02)], 0.022, 6)
+
+
+ob("ext-auvent-n1", "Auvent de l’entrée du logement 1", "exterieur")
+auvent(W, 3.20, 5.25, 5.62, 5.34, 1.35)
+ob("ext-auvent-n2", "Auvent de l’entrée du logement 2", "exterieur")
+auvent(DP, 6.95, 9.35, 8.52, 8.26, 1.35)
+
+# ---------------------------------------------------------------- appentis existant : abri à vélos, niche de la pompe à chaleur
+az, (zs, zn) = APP["z_sol"], APP["z_toit"]
+dx0, dy0, dx1, dy1 = APP["niche_pac"]
+pe0, pe1 = APP["porte_est"]
+z_app = lambda y: zn + (zs - zn) * (y / ay0)  # sous-face du toit
+ob("ext-abri-tole", "Appentis en tôle : abri à vélos", "exterieur")
+db = APP["debord"]
+Lk = math.hypot(-ay0 + db, z_app(ay0 - db) - zn)
+dv = V((0, ay0 - db, z_app(ay0 - db) - zn)).normalized()
+A0 = V((ax0 - 0.1, 0, zn))
+rect("X", "tole", tuple(A0 + V((0, ay0 - db, z_app(ay0 - db) - zn + 0.06))), (1, 0, 0), tuple(-dv), ax1 - ax0 + 0.2, Lk, grp="abri", lm=0.6)
+rect("X", "volet", tuple(A0 + V((ax1 - ax0 + 0.2, ay0 - db, z_app(ay0 - db) - zn))), (-1, 0, 0), tuple(-dv), ax1 - ax0 + 0.2, db / abs(dv[1]), grp="abri", lm=0.4)
+box("X", "volet", (ax0 - 0.1, ay0 - db - 0.02, z_app(ay0 - db) - 0.06), (ax1 + 0.1, ay0 - db, z_app(ay0 - db) + 0.07), grp="abri", lm=0.5)
+for x in (ax0, ax1 + 0.1):  # sous-face des rives, de part et d'autre des parois
+    rect("X", "volet", (x, ay0, z_app(ay0)), (-1, 0, 0), tuple(-dv), 0.1, -ay0 / abs(dv[1]), grp="abri", lm=0.4)
+for x, s in ((ax0 - 0.1, -1), (ax1 + 0.1, 1)):
+    q = [(0, zn - 0.05), (ay0 - db, z_app(ay0 - db) - 0.05), (ay0 - db, z_app(ay0 - db) + 0.06), (0, zn + 0.06)]
+    if s < 0:
+        poly("X", "volet", (x, 0, 0), (0, -1, 0), (0, 0, 1), [(-u, v) for u, v in q], grp="abri", lm=0.5)
+    else:
+        poly("X", "volet", (x, 0, 0), (0, 1, 0), (0, 0, 1), q[::-1], grp="abri", lm=0.5)
+e_ = 0.06
+ob("ext-arret-neige-appentis", "Barres d’arrêt de neige de l’appentis, au-dessus de la pompe à chaleur", "toiture")
+ya = ay0 + 0.22
+zt_ = lambda y: z_app(y) + 0.06
+for h in (0.09, 0.19):
+    sweep("X", "bac", [(dx0 - 0.30, ya, zt_(ya) + h), (ax1 + 0.06, ya, zt_(ya) + h)], 0.015, 6)
+for x in np.linspace(dx0 - 0.20, ax1 - 0.04, 4):
+    sweep("X", "bac", [(float(x), ya, zt_(ya) + 0.21), (float(x), ya, zt_(ya))], 0.011, 5)
+    sweep("X", "bac", [(float(x), ya + 0.18, zt_(ya + 0.18)), (float(x), ya, zt_(ya) + 0.21)], 0.011, 5)
+ob("ext-abri-tole", "Appentis en tôle : abri à vélos", "exterieur")
+
+
+def paroi_app(zone: str, m: str, axe: str, cote: float, a: float, b: float, sens: int, trou: tuple | None = None, grp: str = "") -> None:
+    """paroi de l'appentis, dessus suivant la pente du toit"""
+    jeu = 0.0 if zone == "X" else 0.01  # la peau extérieure monte jusqu'à la sous-face du toit
+    zz = (lambda v: z_app(v) - jeu) if axe == "y" else (lambda v: z_app(cote) - jeu)
+    pts = [(a, az)] + ([(trou[0], az), (trou[0], trou[2]), (trou[1], trou[2]), (trou[1], az)] if trou else []) + [(b, az), (b, zz(b)), (a, zz(a))]
+    if axe == "x":
+        o, U = (0, cote, 0), (1, 0, 0) if sens < 0 else (-1, 0, 0)
+        inv = sens > 0
+    else:
+        o, U = (cote, 0, 0), (0, 1, 0) if sens > 0 else (0, -1, 0)
+        inv = sens < 0
+    poly(zone, m, o, U, (0, 0, 1), [(-u, v) for u, v in pts][::-1] if inv else pts, grp=grp, lm=0.7)
+
+
+for zone, d_, grp in (("X", 0.0, "abri"), ("G", e_, "")):
+    s = 1 if zone == "X" else -1
+    paroi_app(zone, "tole", "y", ax0 + d_, ay0 + d_, 0, -s, grp=grp)
+    paroi_app(zone, "tole", "x", ay0 + d_, ax0 + d_, dx0 - d_, -s, grp=grp)
+    paroi_app(zone, "tole", "y", ax1 - d_, dy1 + d_, 0, s, (pe0, pe1, 2.12), grp=grp)
+# tranches de la baie, entre les deux peaux de la paroi
+rect("G", "volet", (ax1, pe0, az), (-1, 0, 0), (0, 0, 1), e_, 2.12 - az, lm=0.5)
+rect("G", "volet", (ax1 - e_, pe1, az), (1, 0, 0), (0, 0, 1), e_, 2.12 - az, lm=0.5)
+rect("G", "volet", (ax1 - e_, pe0, 2.12), (0, 1, 0), (1, 0, 0), pe1 - pe0, e_, lm=0.5)
+# cloisons de la niche : vues de l'abri (G) et de l'extérieur (X)
+paroi_app("G", "tole", "y", dx0 - e_, ay0 + e_, dy1 + e_, -1)
+paroi_app("G", "tole", "x", dy1 + e_, dx0 - e_, ax1 - e_, 1)
+paroi_app("X", "bardage", "y", dx0, ay0, dy1, 1, grp="abri")
+paroi_app("X", "bardage", "x", dy1, dx0, ax1, -1, grp="abri")
+rect("X", "volet", (ax1, ay0, z_app(ay0)), (-1, 0, 0), tuple(-dv), ax1 - dx0, (dy1 - ay0) / abs(dv[1]), grp="abri", lm=0.4)  # sous-face du toit au-dessus de la niche
+rect("G", "beton", (ax0, ay0, az), (1, 0, 0), (0, 1, 0), ax1 - ax0, -ay0)
+rect("G", "pierre", (ax0 + e_, -0.006, az), (1, 0, 0), (0, 0, 1), ax1 - ax0 - 2 * e_, zn - az - 0.01)
+rect("G", "tole", (ax0 + e_, 0, zn - 0.01), (1, 0, 0), tuple(dv), ax1 - ax0 - 2 * e_, math.hypot(ay0, zn - zs), grp="plaf", lm=0.7)
+box("X", "betonmur", (ax0 - 0.02, ay0 - 0.02, -0.35), (ax1 + 0.02, ay0, az), skip="N", grp="abri", lm=0.4)
+box("X", "betonmur", (ax1, ay0, -0.35), (ax1 + 0.02, 0, az), skip="WS", grp="abri", lm=0.4)
+box("X", "volet", (ax1 - 0.09, ay0, az), (ax1, ay0 + 0.09, z_app(ay0) - 0.01), skip="TB", grp="abri", lm=0.5)
+solids.extend([[ax0 - 0.05, ay0, ax0 + 0.1, 0, 0, 2.4], [ax0, ay0 - 0.05, ax1, ay0 + 0.1, 0, 2.4], [dx0 - 0.1, ay0, dx0 + 0.05, dy1 + 0.05, 0, 2.4], [dx0, dy1 - 0.05, ax1, dy1 + 0.1, 0, 2.4],
+               [ax1 - 0.08, ay0, ax1 + 0.05, pe0, 0, 2.4], [ax1 - 0.08, pe1, ax1 + 0.05, 0, 0, 2.4]])
+F("G", "ext-abri-tole", ax1 - 0.1, pe0, ax1 + 0.35, pe1, az - 0.03)
+ob("ext-claustra-pac", "Claustra ajouré de la pompe à chaleur", "exterieur")
+for i in range(11):
+    z = az + 0.10 + i * 0.19
+    box("X", "bois_ext", (ax1 - 0.035, ay0 + 0.10, z), (ax1 - 0.005, dy1 - 0.01, z + 0.085), grp="abri", lm=0.4)
+ob("ext-abri-porte", "Porte de l’abri à vélos", "porte")
+with dyn("pv", "G", (ax1 - 0.03, pe1 - 0.02, az), 96, True):
+    part("vantail", "vantail", "porte")
+    rbox("G", "volet", (ax1 - 0.05, pe0 + 0.02, az + 0.04), (ax1 - 0.01, pe1 - 0.02, 2.10), 0.004)
+    for y in (pe0 + 0.02, pe1 - 0.11):
+        box("G", "bac", (ax1 - 0.055, y, az + 0.03), (ax1 - 0.005, y + 0.09, 2.11), lm=0.5)
+    for s in (-0.055, -0.005):
+        sweep("G", "noir", [(ax1 + s, pe0 + 0.10, az + 0.95), (ax1 + s + (0.05 if s > -0.03 else -0.05), pe0 + 0.10, az + 0.95), (ax1 + s + (0.05 if s > -0.03 else -0.05), pe0 + 0.10, az + 1.12)], 0.010, 6)
+part(None)
+solids.append(dict(door="pv", r=[ax1 - 0.1, pe0, ax1 + 0.05, pe1, az, 2.1]))
+
+# ---------------------------------------------------------------- bûcher existant, au nord
+B_ = AB["bucher"]
+bx0, by0, bx1, by1 = B_["rect"]
+bz, (bh, bb) = B_["z_sol"], B_["z_toit"]
+bh = min(bh, N2[0][2] - 0.04)
+ob("ext-bucher", "Bûcher adossé au nord", "exterieur")
+Lb = math.hypot(by1 - by0, bh - bb)
+u_ = ((by0 - by1) / Lb, (bh - bb) / Lb)
+rect("X", "bac", (bx1 + 0.1, by1, bb), (-1, 0, 0), (0, *u_), bx1 - bx0 + 0.2, Lb, grp="ter", lm=0.6)
+rect("X", "bardage", (bx0 - 0.1, by1, bb - 0.05), (1, 0, 0), (0, *u_), bx1 - bx0 + 0.2, Lb, grp="ter", lm=0.4)
+box("X", "volet", (bx0 - 0.1, by1, bb - 0.10), (bx1 + 0.1, by1 + 0.02, bb + 0.02), grp="ter", lm=0.5)
+for x, s in ((bx0 - 0.1, -1), (bx1 + 0.1, 1)):
+    q = [(by0, bh - 0.10), (by0, bh + 0.02), (by1, bb + 0.02), (by1, bb - 0.10)]
+    poly("X", "volet", (x, 0, 0), (0, 1, 0) if s > 0 else (0, -1, 0), (0, 0, 1), [(u if s > 0 else -u, v) for u, v in (q[::-1] if s > 0 else q)], grp="ter", lm=0.4)
+for x in (bx0 + 0.02, (bx0 + bx1) / 2, bx1 - 0.14):
+    box("X", "volet", (x, by1 - 0.22, bz), (x + 0.12, by1 - 0.10, bb - 0.04), skip="TB", grp="ter")
+rnd = random.Random(5)
+for r in range(5):
+    for i in range(22):
+        x = bx0 + 0.25 + i * 0.15 + (0.07 if r % 2 else 0)
+        cylindre("X", "ecorce" if (i + r) % 3 else "bois_ext", (x, by1 - 0.95, bz + 0.075 + r * 0.125), (x, by1 - 0.55, bz + 0.075 + r * 0.125), rnd.uniform(0.055, 0.074), 7)
+
+# ---------------------------------------------------------------- toiture
+ob("ext-toiture", "Toiture bac acier", "toiture")
+HW, wd, k_ = 5.0 + DB, y1r - y0r, math.hypot(1, sl)
+for s in (-1, 1):
+    L = HW * k_
+    ex, ez = XR + s * HW, rt - HW * sl
+    U = V((0, -1, 0)) if s < 0 else V((0, 1, 0))
+    Vv = V((-s, 0, sl)).normalized()
+    o = V((ex, y1r if s < 0 else y0r, ez))
+    rect("X", "bac", o, U, Vv, wd, L, grp="toit", lm=0.5)
+    o2 = o - V((0, 0, 0.14))
+    rect("X", "bardage", o2 + U * wd, -U, Vv, wd, L, grp="toit", lm=0.5)
+    rect("X", "bac", o2, U, (0, 0, 1), wd, 0.14, grp="toit", lm=0.4)
+    for yy, dr in ((y0r, 1), (y1r, -1)):
+        a, b = V((XR, yy, rt - 0.14)), V((ex, yy, ez - 0.14))
+        p, q = (b, a) if (s < 0) == (dr > 0) else (a, b)
+        patches.append(dict(zone="X", mat="bac", P=[tuple(p), tuple(q), tuple(q + V((0, 0, 0.14))), tuple(p + V((0, 0, 0.14)))], T=[(0, 1, 2), (0, 2, 3)], uv=[(0, 0), (0, 5), (0.1, 5), (0.1, 0)], l=[(0, 0), (L, 0), (L, 0.14), (0, 0.14)], w=L, h=0.14, lm=0.4, grp="toit"))
+    for d_ in (1.9, 4.55):  # abouts de pannes
+        x, zz = XR + s * d_, rt - 0.16 - d_ * sl
+        box("X", "betonmur", (x - 0.10, y0r + 0.12, zz - 0.26), (x + 0.10, 0, zz), skip="N", grp="toit")
+        box("X", "betonmur", (x - 0.10, DP, zz - 0.26), (x + 0.10, y1r - 0.12, zz), skip="S", grp="toit")
+    for i in range(1, 13):  # joints debout
+        y = y0r + wd * i / 13
+        a, b = V((XR + s * 0.05, y, rt - 0.05 * sl)), V((ex, y, ez))
+        sweep("X", "bac", [tuple(a), tuple(b)], 0.014, 4)
+ob("ext-faitage", "Faîtière", "toiture")
+for s in (-1, 1):
+    rect("X", "bac", (XR + s * 0.22, y1r + 0.02 if s < 0 else y0r - 0.02, rt - 0.22 * sl + 0.025), (0, -1, 0) if s < 0 else (0, 1, 0), tuple(V((-s, 0, sl)).normalized()), wd + 0.04, 0.22 * k_, grp="toit", lm=0.4)
+ob("ext-arrets-neige", "Barres d’arrêt de neige", "toiture")
+for s in (-1, 1):
+    for d_ in (2.6, 4.75):
+        x, zz = XR + s * d_, rt - d_ * sl
+        for h in (0.09, 0.19):
+            sweep("X", "bac", [(x, y0r + 0.15, zz + h), (x, y1r - 0.15, zz + h)], 0.017, 6)
+        for i in range(8):
+            y = y0r + 0.4 + i * (wd - 0.8) / 7
+            sweep("X", "bac", [(x - s * 0.16, y, zz + 0.16 * sl), (x, y, zz + 0.21)], 0.012, 5)
+            sweep("X", "bac", [(x, y, zz + 0.21), (x, y, zz)], 0.012, 5)
+ob("ext-cheminees", "Souches de cheminée", "toiture")
+for x, y, h in ((6.30, 1.0, 1.1), (5.35, 6.35, 0.9)):
+    box("X", "ocre", (x - 0.32, y - 0.28, rz_(x) + 0.2), (x + 0.32, y + 0.28, rt + h - 0.35), skip="B", grp="toit")
+    box("X", "bac", (x - 0.38, y - 0.34, rt + h - 0.28), (x + 0.38, y + 0.34, rt + h - 0.22), grp="toit")
+
+# ---------------------------------------------------------------- bâtiments voisins : façades sud relevées sur les vues de rue, le reste est supposé
+def facette(m: str, P: list, dehors: tuple, lm: float = 0.35, grp: str = "voisin", zone: str = "X") -> None:
+    """polygone plan quelconque, orienté à l'opposé du point « dehors » et coupé aux limites de la maquette"""
+    for axe, v, s in ((0, XA + 0.001, 1), (0, XB - 0.001, -1)):
+        P = tranche(P, axe, v, s) if P else P
+    if len(P) < 3:
+        return
+    p0 = V(P[0])
+    n = V((0, 0, 0))
+    for i in range(1, len(P) - 1):
+        n += (V(P[i]) - p0).cross(V(P[i + 1]) - p0)
+    if n.length < 1e-6:
+        return
+    n.normalize()
+    c = sum((V(p) for p in P), V((0, 0, 0))) / len(P)
+    if n.dot(c - V(dehors)) < 0:
+        P, n = P[::-1], -n
+        p0 = V(P[0])
+    U_ = V((-n.y, n.x, 0)).normalized() if abs(n.z) < 0.98 else V((1, 0, 0))
+    V_ = n.cross(U_)
+    q = [((V(p) - p0).dot(U_), (V(p) - p0).dot(V_)) for p in P]
+    poly(zone, m, tuple(p0), tuple(U_), tuple(V_), q, grp=grp, lm=lm, rot=True if m == "bardage" else None)  # planches verticales
+
+
+def bouchon(C: list, zb: float, pans: list) -> None:
+    """ferme la coupe d'un bâtiment voisin au bord de la maquette ; en marchant, sa suite la cache"""
+    plans = []
+    for p, q, r, _ in pans:
+        n = (V(q) - V(p)).cross(V(r) - V(p))
+        plans.append((-n.x / n.z, -n.y / n.z, V(p).dot(n) / n.z))
+    for x, s in ((XA + 0.004, -1), (XB - 0.004, 1)):
+        y = sorted(p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0]) for p, q in zip(C, C[1:] + C[:1]) if (p[0] - x) * (q[0] - x) < 0)
+        if len(y) < 2:
+            continue
+        z = [lambda t, a=a, b=b, c=c: a * x + b * t + c for a, b, c in plans]
+        if len(z) == 2 and abs(plans[0][1] - plans[1][1]) > 1e-6:
+            t = -(z[0](0) - z[1](0)) / (plans[0][1] - plans[1][1])
+            y = sorted([*y, t]) if y[0] < t < y[-1] else y
+        facette("cap", [(x, y[0], zb), (x, y[-1], zb), *[(x, t, min(k(t) for k in z)) for t in y[::-1]]], (x - s, y[0], zb), 0.05)
+
+
+def voisin(i: int, pose, dedans: bool = True) -> list:
+    """un bâtiment voisin ; dedans : partie comprise dans la maquette, sinon la suite, vue en marchant (environs.py). Renvoie les pans du toit"""
+    v = AB["voisins"][i]
+    C, ze, zf_, zb_ = [tuple(p) for p in v["contour"]], v["egout_z"], v["faitage_z"], ZS + 0.05
+    M = [Mur(C[j], C[(j + 1) % 4]) for j in range(4)]
+    borne = lambda m, a: (min(a, (XB - 0.03 - m.p[0]) / m.u[0]) if dedans else max(a, (XB + 0.03 - m.p[0]) / m.u[0]))
+    if i == 0:  # à l'est : pignon blanc sur la route, deux balcons filants à barreaux, deux garages
+        P_ = [(a, a + 1.03, z, z + h, "fenetre", "gd") for z, h in ((5.12, 2.0), (2.22, 2.1)) for a in (1.35, 6.20)]
+        B_ = {0: [*P_, (1.47, 3.68, -0.45, 1.69, "garage"), (5.0, 7.2, -0.45, 1.69, "garage"), (4.2, 4.8, 8.4, 9.1, "fenetre", "")], 2: [(4.45, 5.3, 7.35, 9.1, "porte"), (1.2, 2.05, 6.2, 7.3)]}
+        pans = maison(pose, C, zb_, ze, zf_, lambda j: [(7.5, "voisin_blanc"), (99, "bardage")] if j == 0 else [(99, "voisin_blanc")], lambda j, m, h: B_.get(j) or (percements(m, h, -0.3, z_relief) if j == 1 else []), v.get("faitage", ""), "pans", "voisintoit2")
+        caisse(pose, "pierre", M[0], 3.86, 4.82, 0, 0.05, zb_, 1.95)
+        for z in (2.02, 4.96):
+            caisse(pose, "voisin_blanc", M[0], 0.5, 8.5, 0, 0.95, z, z + 0.14)
+            bouts = (0.55, borne(M[0], 8.45)) if dedans else (borne(M[0], 0.55), 8.45)
+            grille(M[0](bouts[0], 0, 0.9)[:2], M[0](bouts[1], 0, 0.9)[:2], lambda x, y, z=z: z + 0.14, 0.95)
+            k = 0.55 if dedans else 8.45
+            grille(M[0](k, 0, 0.9)[:2], M[0](k, 0, 0.03)[:2], lambda x, y, z=z: z + 0.14, 0.95)
+        n = 11
+        for k in range(n):  # escalier de bois du pignon nord, vers la porte des combles
+            z, a = 5.35 + (7.35 - 5.35) * (k + 1) / n, 8.0 - 2.6 * (k + 1) / n
+            caisse(pose, "bois_ext", M[2], a, a + 0.27, 0.05, 0.95, z - 0.05, z)
+        caisse(pose, "bois_ext", M[2], 4.3, 5.4, 0.05, 0.98, 7.28, 7.35)
+        balustrade(pose, M[2], 4.3, 5.4, 0.95, 7.35)
+        for a in (4.36, 5.34):
+            caisse(pose, "bois_ext", M[2], a - 0.05, a + 0.05, 0.85, 0.95, 4.2, 7.28)
+        for x, y in ((18.9, 5.6), (22.6, 2.4)):
+            b = Mur((x - 0.3, y - 0.3), (x + 0.3, y - 0.3))
+            caisse(pose, "voisin_blanc", b, 0, 0.6, -0.6, 0, 7.9, 10.6, sans="B")
+            caisse(pose, "voisintoit2", b, -0.06, 0.66, -0.66, 0.06, 10.6, 10.68)
+    elif i == 1:  # à l'ouest : maison en pierre, pignon en planches
+        B_ = [(2.26, 3.91, 0.3, 2.07, "porte"), (4.83, 5.57, 1.39, 2.22, "fenetre", ""), (2.23, 3.17, 2.5, 4.12), (4.7, 5.45, 3.43, 4.24), (4.42, 5.46, 6.17, 7.4, "fenetre", "d"), (3.0, 3.75, 8.35, 9.05)]
+        pans = maison(pose, C, zb_, ze, zf_, lambda j: [(ze, "pierre"), (99, "bardage")] if j in (0, 2) else [(99, "pierre")], lambda j, m, h: B_ if j == 0 else [b for b in percements(m, h, 2.6, z_relief) if j != 1 or b[0] > 7.6], v.get("faitage", ""), "pans", "voisintoit")
+        caisse(pose, "bois_ext", M[0], 0.1, 4.1, 0, 0.9, 5.12, 5.24)
+        balustrade(pose, M[0], 0.1, 4.1, 0.86, 5.24)
+    elif i == 2:  # son garage, surmonté d'une véranda : le toit descend vers l'est
+        W_ = [C[3], C[0], C[1], C[2]]
+        pans = maison(pose, W_, zb_, ze, zf_, lambda j: [(2.45, "voisin_blanc"), (99, "vitre_voisin")], lambda j, m, h: [(0.35, 2.6, 0.1, 2.05, "garage")] if j == 1 else [], "", "appentis", "voisin_blanc", debord=0.25)
+        for m in (Mur(W_[1], W_[2]), Mur(W_[2], W_[3])):
+            balustrade(pose, m, 0.02, m.L - 0.02, 0.05, 2.45)
+            for k in range(math.ceil(m.L / 1.2) + 1):
+                a = 0.05 + (m.L - 0.1) * k / math.ceil(m.L / 1.2)
+                caisse(pose, "voisin_blanc", m, a - 0.04, a + 0.04, -0.02, 0.05, 2.45, ze + 0.02 if m.u[1] > 0.5 else ze + (zf_ - ze) * (1 - a / m.L))
+    else:  # au nord-ouest : maison en pierre, balcon et cheminée sur le pignon est
+        B_ = {1: [(3.95, 4.75, 5.6, 7.3, "porte"), (0.5, 1.0, 3.95, 4.6, "fenetre", ""), (3.2, 3.95, 7.65, 9.2, "fenetre", "")]}
+        pans = maison(pose, C, zb_, ze, zf_, lambda j: [(99, "pierre")], lambda j, m, h: B_.get(j) or percements(m, h, 4.6, z_relief), v.get("faitage", ""), "pans", "voisintoit")
+        caisse(pose, "voisin", M[1], 2.4, 2.9, 0, 0.36, 3.0, zf_ + 0.95)
+        caisse(pose, "bois_ext", M[1], 0.05, 4.2, 0, 0.9, 7.42, 7.54)
+        balustrade(pose, M[1], 0.05, 4.2, 0.86, 7.54)
+    return pans
+
+
+TOITS_VOISINS = []
+for i, v in enumerate(AB["voisins"]):
+    ob(f"ext-voisin-{i + 1}", v["nom"], "terrain")
+    TOITS_VOISINS.append(pans := voisin(i, facette))
+    bouchon([tuple(p) for p in v["contour"]], ZS + 0.05, pans)
+
+# ---------------------------------------------------------------- neige : zone à part, affichée à la demande
+AUVENTS = [(W, 3.20, W + 1.35, 5.25, 5.69, 5.41, "x"), (6.95, DP, 9.35, DP + 1.35, 8.59, 8.33, "y")]
+DENEIGE = [  # surfaces dégagées : cour et stationnement, devant de la pompe à chaleur, escaliers, passages, entrées, routes
+    (5.75, -5.45, 15.25, -0.02), (3.95, -5.45, 5.80, -3.92), (15.2, -1.5, px1 + 0.1, py1), (px0, ny0 - 0.1, px1 + 0.1, 11.9), (10.02, 4.95, 15.6, 6.35), (10.02, 3.55, 11.35, 6.35),
+    (6.95, DP, 9.1, 11.9), (XA - 1, -11.3, XB + 1, -5.35), (3.4, 11.75, XB + 1, 15.0), (XA - 1, 13.2, 3.6, 15.4),
+]
+
+
+def d_rect(x: float, y: float, r: tuple) -> float:
+    return math.hypot(max(r[0] - x, 0, x - r[2]), max(r[1] - y, 0, y - r[3]))
+
+
+def epaisseur(x: float, y: float) -> float:
+    """neige au sol : 45 cm, bourrelets de déneigement au bord des surfaces dégagées, accumulation au pied des rives du toit"""
+    d = min(d_rect(x, y, r) for r in DENEIGE)
+    e = 0.45 + 0.03 * math.sin(x * 1.7 + y * 0.9) + 0.025 * math.sin(y * 2.3 - x * 1.1)
+    e += 0.34 * math.exp(-(((d - 0.60) / 0.36) ** 2))
+    for xc, y0, y1 in ((-0.95, -0.6, DP + 0.4), (11.05, 0.3, DP + 0.4)):  # chute des versants ouest et est
+        q = max(y0 - y, 0, y - y1)
+        e += (0.55 if xc < 0 else 0.42) * math.exp(-(((x - xc) / 0.75) ** 2)) * math.exp(-((q / 0.5) ** 2))
+    return e * (1 - math.exp(-d / 0.16)) if d > 0 else 0.0
+
+
+def neige() -> None:
+    fx = _fx + [v + s for r in DENEIGE for v, s in ((r[0], 0), (r[0], -0.16), (r[0], -0.4), (r[2], 0), (r[2], 0.16), (r[2], 0.4))]
+    fy = _fy + [v + s for r in DENEIGE for v, s in ((r[1], 0), (r[1], -0.16), (r[1], -0.4), (r[3], 0), (r[3], 0.16), (r[3], 0.4))]
+    X_, Y_ = lignes(XA, XB, 0.42, fx), lignes(YA, YB, 0.42, fy)
+    par: dict[str, list] = {}
+    bord = []
+    N_ = {}
+    for c, d in zip(Y_, Y_[1:]):
+        for a, b in zip(X_, X_[1:]):
+            k = nature((a + b) / 2, (c + d) / 2)
+            m_ = max(epaisseur(x, y) for x in (a, b) for y in (c, d))
+            if k in ("maison", "appentis") or m_ < 0.02:
+                continue
+            if k in ("escalier-est", "passage", "marche-basse", "montee"):
+                continue
+            par.setdefault(k, []).append((a, c, b, d))
+            N_[(a, c)] = (k, b, d)
+    for k, L in par.items():
+        maison_ = k.startswith("terrasse") or k in ("plateforme", "cour", "bande")
+        ob(*(("ext-neige-sol", "Neige sur la terrasse, la cour et la plateforme", "neige") if maison_ else ("ext-neige-terrain", "Neige sur le terrain", "neige-terrain")))
+        nappe("N", "neige", L, lambda x, y, k=k: altitude(k, x, y) + epaisseur(x, y) + 0.004, "", 0.8 if k in ("terrasse", "terrasse-nord", "plateforme") else 0.5)
+    # tranches de neige au bord des surfaces en surplomb et de la maquette
+    ob("ext-neige-terrain", "Neige sur le terrain", "neige-terrain")
+    for (a, c), (k, b, d) in N_.items():
+        for axe, cote, s, v0, v1, m in (("x", c, -1, a, b, ((a + b) / 2, c - 0.02)), ("x", d, 1, a, b, ((a + b) / 2, d + 0.02)), ("y", a, -1, c, d, (a - 0.02, (c + d) / 2)), ("y", b, 1, c, d, (b + 0.02, (c + d) / 2))):
+            dehors = not (XA < m[0] < XB and YA < m[1] < YB)
+            q = None if dehors else nature(*m)
+            if q == k or (not dehors and q in ("maison", "appentis")):
+                continue
+            f = (lambda u: (u, cote)) if axe == "x" else (lambda u: (cote, u))
+            L = [(u if axe == "x" else biais(cote, u), altitude(k, *f(u)), altitude(k, *f(u)) + epaisseur(*f(u)) + 0.004) for u in (v0, v1)]
+            if not dehors and all(altitude(q, *f(u)) + epaisseur(*f(u)) > h - 0.01 for u, (_a, _z0, h) in zip((v0, v1), L)):
+                continue
+            bord.append((axe, cote, s, L))
+    bord.sort(key=lambda t_: (t_[0], t_[1], t_[2], t_[3][0][0]))
+    cur_: list = []
+    cle = None
+    for axe, cote, s, L in [*bord, ("z", 0, 0, [(0, 0, 0)])]:
+        k = (axe, cote, s)
+        if cur_ and (k != cle or abs(cur_[-1][0] - L[0][0]) > 1e-6):
+            muret("N", "neige", (cle[1] + 0.004 * cle[2], cur_), cle[0], cle[2], "", 0.4)  # 4 mm devant le mur qu'elle recouvre
+            cur_ = []
+        cle = k
+        cur_ += L if not cur_ else L[1:]
+
+    def pan(m: str, x0: float, x1: float, y0: float, y1: float, zf, e: float, lm: float = 0.5, r: float = 0.10) -> None:
+        """couche de neige sur un pan de toit : épaisseur nulle aux bords, arrondie"""
+        gx = sorted({x0, x0 + r * 0.4, x0 + r * 1.2, x0 + r * 2.6, *np.linspace(x0 + r * 4, x1 - r * 4, max(2, int((x1 - x0) / 0.7))), x1 - r * 2.6, x1 - r * 1.2, x1 - r * 0.4, x1})
+        gy = sorted({y0, y0 + r * 0.4, y0 + r * 1.2, y0 + r * 2.6, *np.linspace(y0 + r * 4, y1 - r * 4, max(2, int((y1 - y0) / 0.7))), y1 - r * 2.6, y1 - r * 1.2, y1 - r * 0.4, y1})
+        ff = lambda x, y: zf(x, y) + e * (1 - math.exp(-min(x - x0, x1 - x, y - y0, y1 - y) / r)) * (1 + 0.05 * math.sin(x * 2.1 + y * 1.3))
+        nappe("N", m, [(a, c, b, d) for a, b in zip(gx, gx[1:]) for c, d in zip(gy, gy[1:])], ff, "", lm)
+
+    ob("ext-neige-toit", "Neige sur le toit, 45 cm", "neige")
+    pan("neige", XR - HW, XR + HW, y0r, y1r, lambda x, y: rt - abs(x - XR) * sl, 0.46, 0.7)
+    ob("ext-neige-petits-toits", "Neige sur l’appentis, les auvents et le bûcher", "neige")
+    pan("neige", ax0 - 0.1, ax1 + 0.1, ay0 - db, 0, lambda x, y: z_app(y) + 0.06, 0.42)
+    for x0, y0, x1, y1, h0, h1, ax_ in AUVENTS:
+        pan("neige", x0, x1, y0, y1, (lambda x, y, a=x0, b=x1, h0=h0, h1=h1: h0 + (h1 - h0) * (x - a) / (b - a)) if ax_ == "x" else (lambda x, y, a=y0, b=y1, h0=h0, h1=h1: h0 + (h1 - h0) * (y - a) / (b - a)), 0.30, r=0.07)
+    pan("neige", bx0 - 0.1, bx1 + 0.1, by0, by1, lambda x, y: bh + (bb - bh) * (y - by0) / (by1 - by0), 0.42)
+    pan("neige", qx - 0.47, qx + 0.47, qy - 1.17, qy + 1.17, lambda x, y: tz + 0.75, 0.30, r=0.06)
+    ob("ext-neige-voisins", "Neige sur les toits voisins", "neige-terrain")
+    for i, pans in enumerate(TOITS_VOISINS):
+        part(f"toit-{i + 1}", AB["voisins"][i]["nom"])
+        for g3 in pans:
+            neige_toit(lambda m, P, c, lm: facette(m, P, c, lm, "", "N"), g3)
+    part(None)
+
+
+neige()

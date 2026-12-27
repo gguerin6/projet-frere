@@ -16,7 +16,7 @@
    ]
   },
   "abords": {
-   "description": "Balcon, terrasse, garages voisins, abri, bûcher et leur mobilier",
+   "description": "Balcon, terrasse, abri à vélos, bûcher, escaliers et cour, avec leur mobilier",
    "noeuds": [
     "ext_exterieur",
     "ext_garde-corps",
@@ -24,7 +24,7 @@
    ]
   },
   "terrain_demo": {
-   "description": "Neige de démonstration : à masquer dans le village",
+   "description": "Terrain, routes, bâtiments voisins et environs de démonstration : à masquer dans le village",
    "noeuds": [
     "ext_terrain"
    ]
@@ -57,13 +57,14 @@
    ]
   },
   "plafonds": {
-   "description": "Plafonds et rampants",
+   "description": "Plafonds, rampants, charpente apparente et poutre des garages",
    "noeuds": [
     "combles_plafond",
     "combles_structure",
     "n1_plafond",
     "n2_plafond",
-    "rdc_plafond"
+    "rdc_plafond",
+    "rdc_structure"
    ]
   },
   "circulations": {
@@ -80,6 +81,7 @@
     "combles_fenetre",
     "combles_porte",
     "ext_menuiserie",
+    "ext_porte",
     "n1_fenetre",
     "n1_porte",
     "n2_fenetre",
@@ -88,19 +90,21 @@
    ]
   },
   "mobilier": {
-   "description": null,
+   "description": "Meubles, cuisines, sanitaires, électroménager et revêtements",
    "noeuds": [
     "combles_mobilier",
+    "combles_revetement",
+    "combles_sanitaire",
     "n1_electromenager",
-    "n1_equipement",
     "n1_mobilier",
+    "n1_revetement",
     "n1_sanitaire",
     "n2_electromenager",
     "n2_mobilier",
+    "n2_revetement",
     "n2_sanitaire",
-    "rdc_electromenager",
-    "rdc_equipement",
-    "rdc_mobilier"
+    "rdc_mobilier",
+    "rdc_sanitaire"
    ]
   },
   "decoration": {
@@ -116,9 +120,38 @@
    "description": "Corps des luminaires (matières émissives)",
    "noeuds": [
     "combles_eclairage",
+    "ext_eclairage",
     "n1_eclairage",
     "n2_eclairage",
     "rdc_eclairage"
+   ]
+  },
+  "equipements": {
+   "description": "Équipements techniques : chauffage, eau chaude, électricité, ventilation, détection, pompe à chaleur",
+   "noeuds": [
+    "combles_equipement",
+    "ext_equipement",
+    "n1_equipement",
+    "n2_equipement",
+    "rdc_equipement"
+   ]
+  },
+  "vehicules": {
+   "description": "Voitures, vélos et luges de démonstration : à masquer si le village gère ses propres véhicules",
+   "noeuds": [
+    "rdc_vehicule"
+   ]
+  },
+  "neige": {
+   "description": "Neige d’hiver sur la maison, la terrasse et la cour : facultative, masquée par défaut",
+   "noeuds": [
+    "ext_neige"
+   ]
+  },
+  "neige_demo": {
+   "description": "Neige sur le terrain et les bâtiments de démonstration : à masquer dans le village",
+   "noeuds": [
+    "ext_neige-terrain"
    ]
   }
  },
@@ -129,12 +162,23 @@
     "enveloppe_exterieure",
     "toiture_exterieure",
     "abords",
-    "terrain_demo"
+    "terrain_demo",
+    "neige",
+    "neige_demo",
+    "vehicules"
    ]
   },
   "maison_complete": {
    "masquer": [
-    "terrain_demo"
+    "terrain_demo",
+    "neige",
+    "neige_demo"
+   ]
+  },
+  "maison_hiver": {
+   "masquer": [
+    "terrain_demo",
+    "neige_demo"
    ]
   }
  }

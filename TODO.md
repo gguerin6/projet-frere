@@ -1,29 +1,27 @@
 # Suite du projet intérieur
 
-Dernière tâche terminée : premier export complet (1.0.0). Aucune tâche en cours.
+Dernier travail : refonte complète (`docs/refonte-2026-12.md`), version 2.0.0 en préparation, **aucune archive produite**. L'export attend une demande explicite.
 
-## Demandes de l'utilisateur en attente
-Aucune demande de modification en attente. Réponses attendues de lui :
+## À relever ou à trancher par l'utilisateur
+Le détail et la raison de chaque point sont dans `core/data/validations.json` (thème « À vérifier » de l'application).
 
-| Question | Change quoi | Où |
+| Point | Change quoi | Où |
 |---|---|---|
-| Taille et place de la petite fenêtre nord du 1er (photo) | `n1-fenetre-nord`, aujourd'hui supposée | building.json |
-| Taille du trou existant entre 2e et combles | trémie 2,64 × 0,88 m supposée, donc l'escalier | building.json |
-| Épaisseur réelle des murs, isolation prévue | surfaces | building.json |
-| Poteaux ou murs porteurs intérieurs, hauteurs entre dalles | tout le plan | building.json |
-| Arrivées d'eau, électricité, évacuations | place des pièces d'eau | plan.py |
-| À qui est la bande de terrain à l'ouest | possibilité de fenêtres à l'ouest | decisions.md |
-| Une PAC commune ou une par logement ; où mettre l'unité extérieure (suggéré : nord) | local technique, extérieur | plan.py |
+| Cotes exactes de la trémie | escalier intérieur | building.json, `escalier` |
+| Poteaux, porteurs, hauteurs entre dalles, épaisseur des murs | tout le plan | building.json |
+| Profondeur des garages, mur ou non entre les deux | stationnement | building.json, `garages` |
+| Largeur utile de la porte du rez-de-chaussée | troisième voiture | niveau_rdc.py |
+| Droit de passage partagé avec le voisin de l'est | accès du logement 1 | hors modèle |
+| Nature des plaques de l'appentis (amiante possible) | abri à vélos, niche de la pompe à chaleur | hors modèle |
+| Arrivées d'eau, égout, puissance électrique | colonnes, local technique | reseaux.json |
+| Petite fenêtre nord du 1er (photo) | `n1-fenetre-nord` | building.json |
 
-## Corrections connues
-Voir `docs/problemes-connus.md`. Priorité : déduire le chauffage au sol des hauteurs ; test sur un vrai iPhone.
+## À confier à un professionnel avant travaux
+Bilan thermique (puissance et emplacement de la pompe à chaleur) ; structure (trois fenêtres de pignon, porte vers les garages, percements des dalles pour les gaines, tranchée sous la dalle, auvents, charge de neige, poids des chapes) ; sortie des combles en cas de feu ; autorisation d'urbanisme pour les percements.
 
-## Améliorations proposées par Claude, NON validées
-| Idée | Priorité proposée | Acceptée quand |
-|---|---|---|
-| Porte d'entrée nord ouvrable dans l'application | haute | on entre au 2e par le nord ; contrat inchangé |
-| Sols relevés de 6 à 10 cm, plafonds inchangés | haute | hauteurs libres recalculées, combles vérifiés à 1,75 m |
-| Cartes de lumière plus fines, bois et tissus plus détaillés | moyenne | comparaison avant/après aux mêmes points de vue |
-| Placards, tiroirs et fenêtres ouvrants | moyenne | nouveaux vantaux avec identifiants et interactions |
-| Lumières allumables, version nuit | moyenne | deuxième précalcul |
-| Unité extérieure de PAC, suppression des cheminées inutiles | basse | décision de Guillaume |
+## Améliorations possibles, non demandées
+| Idée | Intérêt |
+|---|---|
+| Version de nuit, lampes allumables | deuxième calcul de lumière, 1 h |
+| Placards et fenêtres ouvrants | montrer les rangements de l'intérieur |
+| Essai sur un vrai téléphone | jamais fait |

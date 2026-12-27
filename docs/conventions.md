@@ -20,14 +20,14 @@ Fusion : déclarer chaque ancien avec `--remplace ancien nouveau`. Division : `-
 ## Provenance des données
 | Valeur | Sens |
 |---|---|
-| `utilisateur` | dit par Guillaume |
-| `photographie` | mesuré sur trois vues de rue calées sur le LiDAR |
+| `utilisateur` | dit par le propriétaire |
+| `photographie` | mesuré sur des vues de rue calées sur le LiDAR, au sud et au nord |
 | `lidar` | IGN LiDAR HD |
 | `calcul` | déduit d'autres valeurs |
 | `hypothese` | supposé, à confirmer |
 | `proposition_claude` | choix d'aménagement de Claude |
 
-Tout ce qui est dans `plan.py` est une proposition, sauf mention. Précision (`precision_m`) et confiance sont indiquées par cote dans `building.json`.
+Tout ce qui est dans `core/model/` est une proposition, sauf mention. Précision (`precision_m`) et confiance sont indiquées par cote dans `building.json`.
 
 ## Versions
 `version.json` : modèle, schéma des données, contrat. Majeure du modèle : l'enveloppe ou une ancre bouge. Mineure : intérieur modifié. Correctif : visuel ou erreur. Le contrat ne passe en majeure que si l'origine, les axes, le format, une entrée ou un champ disparaissent. La révision est une empreinte de tous les fichiers de référence, de la géométrie, de la lumière et des ressources.
