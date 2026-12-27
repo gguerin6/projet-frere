@@ -94,7 +94,7 @@ Avec la solution 1 et sans ombres intérieures, la lumière du soleil traverse l
 
 ## 9. Chargement et performances
 
-Mesuré : <!-- mesures --> 578 000 triangles, 631 lots de dessin, 75 matières, 37 Mo (1.0.0). **Non mesuré** : coût dans le village.
+Mesuré : <!-- mesures --> 1 245 000 triangles, 1 699 lots de dessin, 103 matières, 65 Mo, dont plus d'un tiers pour les canapés, les lits et les banquettes (1.0.0 : 578 000 triangles, 631 lots, 75 matières, 37 Mo). **Non mesuré** : coût dans le village.
 
 - Ne charger qu'à l'approche (par exemple 40 m) et décharger plus loin (60 m), avec une marge pour éviter les allers-retours.
 - N'afficher que l'étage occupé, et `n2` + `combles` ensemble à cause de la trémie. Dehors, seules les couches extérieures suffisent.

@@ -13,9 +13,7 @@
    "url": "https://polyhaven.com/a/concrete_floor_02",
    "licence": "CC0 1.0",
    "recuperation": "api.polyhaven.com/files/concrete_floor_02 (résolution 1k), voir original/pipeline/telecharge_assets.py",
-   "objets": [
-    "rdc-sol"
-   ]
+   "objets": []
   },
   {
    "id": "asset-concrete-wall-008",
@@ -30,11 +28,20 @@
    "licence": "CC0 1.0",
    "recuperation": "api.polyhaven.com/files/concrete_wall_008 (résolution 1k), voir original/pipeline/telecharge_assets.py",
    "objets": [
+    "ext-abri-tole",
+    "ext-garages-voisins",
     "ext-linteaux-n2",
+    "ext-murets",
     "ext-toiture",
     "rdc-cloison-garage",
     "rdc-cloison-technique",
-    "rdc-plafond"
+    "rdc-cloison-technique-est",
+    "rdc-garages-murs",
+    "rdc-garages-poutre",
+    "rdc-mur-est",
+    "rdc-mur-sud",
+    "rdc-plafond",
+    "rdc-porte-passage-garages"
    ]
   },
   {
@@ -52,15 +59,18 @@
    "objets": [
     "combles-ch1-tapis",
     "combles-ch2-tapis",
-    "combles-mezz-matelas",
-    "combles-mezz-tapis",
     "n1-canape",
+    "n1-canape-2",
     "n1-ch1-tapis",
-    "n1-ch2-tapis",
-    "n1-tapis-salon",
-    "n2-banquette",
+    "n1-ch2-etagere",
+    "n1-lave-linge--etagere",
+    "n1-pouf",
+    "n1-salle-eau-etageres",
+    "n2-bibliotheque--livres",
     "n2-canape",
-    "n2-tapis-salon"
+    "n2-canape-2",
+    "n2-cellier-etageres",
+    "n2-lave-linge--etagere"
    ]
   },
   {
@@ -76,6 +86,10 @@
    "licence": "CC0 1.0",
    "recuperation": "api.polyhaven.com/files/granite_tile_03 (résolution 1k), voir original/pipeline/telecharge_assets.py",
    "objets": [
+    "combles-salle-eau--douche",
+    "combles-sol-salle-eau",
+    "ext-environs-maisons",
+    "ext-passage-est",
     "ext-terrasse",
     "n1-porte-fenetre-1",
     "n1-porte-fenetre-2",
@@ -84,9 +98,9 @@
     "n1-salle-eau--douche",
     "n1-sol-entree",
     "n1-sol-salle-eau",
+    "n1-suite-douche--douche",
     "n2-salle-bain--douche",
     "n2-seuil-entree",
-    "n2-sol-cellier",
     "n2-sol-entree",
     "n2-sol-salle-bain"
    ]
@@ -139,16 +153,24 @@
    "licence": "CC0 1.0",
    "recuperation": "api.polyhaven.com/files/long_white_tiles (résolution 1k), voir original/pipeline/telecharge_assets.py",
    "objets": [
+    "combles-cloison-salle-eau-est",
+    "combles-pignon-nord",
+    "combles-salle-eau-vasque--meuble-vasque",
+    "combles-salle-eau-wc--wc",
+    "n1-cloison-suite-nord",
     "n1-cuisine--credence",
     "n1-mur-nord",
     "n1-mur-ouest",
-    "n1-salle-eau--wc",
+    "n1-salle-eau--meuble-vasque",
+    "n1-suite-vasque--meuble-vasque",
+    "n1-suite-wc--wc",
+    "n1-wc-cuvette--wc",
     "n2-cloison-cellier-est",
-    "n2-cloison-salle-bain-est",
-    "n2-cloison-salle-bain-sud",
+    "n2-cloison-wc",
     "n2-cuisine--credence",
     "n2-mur-nord",
-    "n2-salle-bain--wc"
+    "n2-salle-bain--meuble-vasque",
+    "n2-wc-cuvette--wc"
    ]
   },
   {
@@ -164,59 +186,97 @@
    "licence": "CC0 1.0",
    "recuperation": "api.polyhaven.com/files/oak_veneer_01 (résolution 1k), voir original/pipeline/telecharge_assets.py",
    "objets": [
-    "combles-ch1-bureau",
-    "combles-ch1-chaise",
-    "combles-ch1-chevet-nord",
-    "combles-ch1-chevet-sud",
-    "combles-ch1-lit",
+    "combles-ch1-coffre",
+    "combles-ch1-lit-2",
+    "combles-ch1-lit-2--tete",
+    "combles-ch1-lit-3",
+    "combles-ch1-lit-3--tete",
+    "combles-ch1-lit-90",
+    "combles-ch1-penderie",
+    "combles-ch1-store",
+    "combles-ch1-store-lucarne",
     "combles-ch1-tableau-est",
-    "combles-ch1-tableau-sud",
-    "combles-ch2-chevet-est",
-    "combles-ch2-chevet-ouest",
-    "combles-ch2-etageres",
-    "combles-ch2-lit-140",
-    "combles-ch2-lit-90",
+    "combles-ch2-chevets",
+    "combles-ch2-coffre--coffre",
+    "combles-ch2-lit",
     "combles-ch2-pateres",
+    "combles-ch2-penderie",
+    "combles-ch2-store",
     "combles-ch2-tableau",
-    "combles-fenetre-toit-1-est",
-    "combles-fenetre-toit-1-ouest",
-    "combles-fenetre-toit-2-est",
-    "combles-fenetre-toit-2-ouest",
+    "combles-ch3-coffre",
+    "combles-ch3-lit-1",
+    "combles-ch3-lit-2",
+    "combles-ch3-penderie",
+    "combles-ch3-store",
+    "combles-coffrage-ventilation",
+    "combles-fenetre-pignon-ne",
+    "combles-fenetre-pignon-se",
+    "combles-fenetre-pignon-so",
     "combles-garde-corps",
     "combles-lucarne",
-    "combles-mezz-bureau",
-    "combles-mezz-chaise",
     "combles-panne-est",
     "combles-panne-faitiere",
     "combles-panne-ouest",
-    "combles-pied-droit-est",
-    "combles-pied-droit-ouest",
-    "combles-pignon-sud",
+    "combles-placards-palier",
     "combles-porte-chambre1",
     "combles-porte-chambre1--vantail",
     "combles-porte-chambre2",
     "combles-porte-chambre2--vantail",
+    "combles-porte-chambre3",
+    "combles-porte-chambre3--vantail",
+    "combles-porte-salle-eau",
+    "combles-porte-salle-eau--vantail",
+    "combles-salle-eau-etageres",
+    "combles-salle-eau-vasque--meuble-vasque",
+    "combles-salle-eau-vasque--objets",
+    "combles-salle-eau-wc--wc",
+    "combles-tableau-palier",
+    "combles-trappe-bagagerie--vantail",
+    "ext-auvent-n1",
+    "ext-auvent-n2",
+    "ext-banc-terrasse",
+    "ext-bucher",
+    "ext-claustra-pac",
+    "ext-claustra-pac--portillon",
+    "ext-coffre-hiver-1",
+    "ext-coffre-hiver-2",
+    "ext-environs-maisons",
+    "ext-plateforme-garde-corps",
     "ext-table-terrasse",
+    "ext-voisin-1",
+    "ext-voisin-2",
+    "ext-voisin-3",
+    "ext-voisin-4",
     "n1-banc-entree",
-    "n1-buanderie",
-    "n1-buffet-cuisine",
+    "n1-banquette--coffre",
     "n1-canape",
-    "n1-ch1-chevet-nord",
-    "n1-ch1-chevet-sud",
+    "n1-canape-2",
     "n1-ch1-lit",
-    "n1-ch1-penderie",
+    "n1-ch1-penderie--penderie-1",
+    "n1-ch1-penderie--penderie-2",
+    "n1-ch1-penderie--placards-hauts",
+    "n1-ch1-penderie--tete",
     "n1-ch1-tableau",
+    "n1-ch2-bacs",
     "n1-ch2-bureau",
+    "n1-ch2-casiers",
     "n1-ch2-chaise",
-    "n1-ch2-chevet",
     "n1-ch2-etagere",
-    "n1-ch2-lit",
-    "n1-ch2-penderie",
-    "n1-ch2-tableau",
-    "n1-claustra",
-    "n1-cuisine--etageres",
+    "n1-ch2-lits-est--echelle",
+    "n1-ch2-lits-est--liseuses",
+    "n1-ch2-lits-est--structure",
+    "n1-ch2-lits-nord--echelle",
+    "n1-ch2-lits-nord--liseuses",
+    "n1-ch2-lits-nord--structure",
+    "n1-ch2-pateres",
+    "n1-ch2-store",
+    "n1-cuisine--meubles-hauts",
     "n1-fenetre-est",
     "n1-fenetre-nord",
+    "n1-lave-linge--etagere",
+    "n1-meuble-tv",
+    "n1-objets-cuisine",
+    "n1-placard-menage",
     "n1-porte-chambre1",
     "n1-porte-chambre1--vantail",
     "n1-porte-chambre2",
@@ -230,60 +290,109 @@
     "n1-porte-fenetre-3",
     "n1-porte-fenetre-3--vantail-1",
     "n1-porte-fenetre-3--vantail-2",
+    "n1-porte-placard-menage",
+    "n1-porte-placard-menage--vantail",
     "n1-porte-salle-eau",
     "n1-porte-salle-eau--vantail",
+    "n1-porte-suite",
+    "n1-porte-suite--vantail",
     "n1-porte-terrasse",
     "n1-porte-terrasse--vantail",
+    "n1-porte-wc",
+    "n1-porte-wc--vantail",
+    "n1-salle-eau--douche",
     "n1-salle-eau--meuble-vasque",
-    "n1-salle-eau--wc",
-    "n1-table-repas--chaise-ne",
-    "n1-table-repas--chaise-no",
-    "n1-table-repas--chaise-se",
-    "n1-table-repas--chaise-so",
+    "n1-salle-eau--objets",
+    "n1-salle-eau-etageres",
+    "n1-suite-douche--douche",
+    "n1-suite-vasque--meuble-vasque",
+    "n1-suite-vasque--objets",
+    "n1-suite-wc--wc",
+    "n1-table-basse",
+    "n1-table-repas--chaise-1",
+    "n1-table-repas--chaise-2",
+    "n1-table-repas--chaise-3",
     "n1-table-repas--plateau",
+    "n1-table-repas--tabouret",
     "n1-tableau-repas",
     "n1-tableau-salon",
+    "n1-vestiaire",
+    "n1-wc-cuvette--wc",
+    "n1-wc-lave-mains--lave-mains",
     "n2-baie-nord-fixe",
     "n2-banc-entree",
-    "n2-banquette",
+    "n2-banquette--coffre",
+    "n2-bibliotheque--caissons",
+    "n2-bibliotheque--structure",
+    "n2-cage-escalier-ouest",
     "n2-canape",
-    "n2-cellier-armoire",
+    "n2-canape-2",
     "n2-cellier-etageres",
+    "n2-chaussures",
+    "n2-claire-voie-salon",
     "n2-cuisine--etageres",
+    "n2-cuisine--meubles-hauts",
     "n2-escalier",
     "n2-escalier-claire-voie",
+    "n2-escalier-main-courante",
     "n2-fenetre-est",
     "n2-fenetre-nord",
     "n2-fenetre-sud-1",
     "n2-fenetre-sud-2",
     "n2-fenetre-sud-3",
+    "n2-lave-linge--etagere",
+    "n2-objets-cuisine",
     "n2-pateres",
-    "n2-placard-escalier-1",
+    "n2-placard-entree",
     "n2-placard-escalier-2",
-    "n2-placard-escalier-3",
+    "n2-placard-salle-bain",
     "n2-porte-cellier",
     "n2-porte-cellier--vantail",
     "n2-porte-entree",
+    "n2-porte-entree--vantail",
     "n2-porte-salle-bain",
     "n2-porte-salle-bain--vantail",
+    "n2-porte-salon--vantail",
+    "n2-porte-sejour--vantail",
+    "n2-porte-wc",
+    "n2-porte-wc--vantail",
+    "n2-rideaux-1",
+    "n2-rideaux-3",
+    "n2-salle-bain--douche",
     "n2-salle-bain--meuble-vasque",
-    "n2-salle-bain--wc",
-    "n2-table-repas--chaise-n",
-    "n2-table-repas--chaise-ne",
-    "n2-table-repas--chaise-no",
-    "n2-table-repas--chaise-s",
-    "n2-table-repas--chaise-se",
-    "n2-table-repas--chaise-so",
+    "n2-salle-bain--objets",
+    "n2-seuil-claire-voie",
+    "n2-table-repas--chaise-1",
+    "n2-table-repas--chaise-2",
+    "n2-table-repas--chaise-3",
+    "n2-table-repas--chaise-4",
     "n2-table-repas--plateau",
+    "n2-table-repas--tabouret",
+    "n2-tableau-entree",
     "n2-tableau-repas",
     "n2-tableau-salon",
     "n2-tremie",
-    "rdc-banc",
-    "rdc-etabli",
-    "rdc-panneau-outils",
+    "n2-vestiaire",
+    "n2-wc-cuvette--wc",
+    "n2-wc-lave-mains--lave-mains",
+    "rdc-banc--banc",
+    "rdc-casiers--casiers",
+    "rdc-entretien-velos",
+    "rdc-entretien-velos--plateau",
+    "rdc-etabli--plateau",
+    "rdc-etagere-metal-1",
+    "rdc-outils-neige",
+    "rdc-panneau-atelier--outils",
+    "rdc-porte-atelier--vantail-1",
+    "rdc-porte-atelier--vantail-2",
     "rdc-porte-atelier-technique",
-    "rdc-porte-garage-atelier",
-    "rdc-ratelier-skis"
+    "rdc-porte-local-entree",
+    "rdc-porte-local-sortie",
+    "rdc-porte-passage-garages",
+    "rdc-ratelier-planches",
+    "rdc-ratelier-skis--support",
+    "rdc-tabouret-atelier",
+    "rdc-tenue-atelier"
    ]
   },
   {
@@ -327,9 +436,143 @@
    "licence": "CC0 1.0",
    "recuperation": "api.polyhaven.com/files/poly_wool_herringbone (résolution 1k), voir original/pipeline/telecharge_assets.py",
    "objets": [
-    "combles-mezz-matelas",
     "n1-canape",
-    "n2-canape"
+    "n1-canape-2",
+    "n2-canape",
+    "n2-canape-2"
+   ]
+  },
+  {
+   "id": "asset-projet-berbere",
+   "fichiers": [
+    "assets/textures/projet_berbere/Diffuse.jpg",
+    "assets/textures/projet_berbere/nor_gl.jpg"
+   ],
+   "role": "matière dessinée",
+   "origine": "généré par assets/textures/genere_objets.py",
+   "licence": "création du projet",
+   "objets": [
+    "n1-tapis-salon",
+    "n2-tapis-salon"
+   ]
+  },
+  {
+   "id": "asset-projet-beton",
+   "fichiers": [
+    "assets/textures/projet_beton/Diffuse.jpg",
+    "assets/textures/projet_beton/nor_gl.jpg"
+   ],
+   "role": "matière dessinée",
+   "origine": "généré par assets/textures/genere_sols.py",
+   "licence": "création du projet",
+   "objets": [
+    "ext-abri-tole",
+    "ext-escalier-est",
+    "ext-montee-nord-est",
+    "ext-murets",
+    "ext-plateforme-nord",
+    "ext-socle",
+    "rdc-sol",
+    "rdc-sol-atelier",
+    "rdc-sol-garages",
+    "rdc-sol-local",
+    "rdc-sol-technique",
+    "rdc-touret"
+   ]
+  },
+  {
+   "id": "asset-projet-couverture",
+   "fichiers": [
+    "assets/textures/projet_couverture/Diffuse.jpg"
+   ],
+   "role": "matière dessinée",
+   "origine": "généré par assets/textures/genere_objets.py",
+   "licence": "création du projet",
+   "objets": [
+    "combles-ch1-coffre--objets",
+    "combles-ch2-chevets--objets",
+    "n1-ch1-penderie--objets",
+    "n1-objets-table-basse"
+   ]
+  },
+  {
+   "id": "asset-projet-enrobe",
+   "fichiers": [
+    "assets/textures/projet_enrobe/Diffuse.jpg",
+    "assets/textures/projet_enrobe/nor_gl.jpg"
+   ],
+   "role": "matière dessinée",
+   "origine": "généré par assets/textures/genere_sols.py",
+   "licence": "création du projet",
+   "objets": [
+    "ext-cour",
+    "ext-environs-routes",
+    "ext-route-des-launes",
+    "ext-route-du-camp",
+    "ext-terrain"
+   ]
+  },
+  {
+   "id": "asset-projet-herbe",
+   "fichiers": [
+    "assets/textures/projet_herbe/Diffuse.jpg",
+    "assets/textures/projet_herbe/nor_gl.jpg"
+   ],
+   "role": "matière dessinée",
+   "origine": "généré par assets/textures/genere_sols.py",
+   "licence": "création du projet",
+   "objets": [
+    "ext-environs-relief",
+    "ext-terrain"
+   ]
+  },
+  {
+   "id": "asset-projet-osier",
+   "fichiers": [
+    "assets/textures/projet_osier/Diffuse.jpg",
+    "assets/textures/projet_osier/nor_gl.jpg"
+   ],
+   "role": "matière dessinée",
+   "origine": "généré par assets/textures/genere_objets.py",
+   "licence": "création du projet",
+   "objets": [
+    "n1-banc-entree",
+    "n1-ch2-etagere",
+    "n1-salle-eau-etageres",
+    "n2-banc-entree",
+    "n2-cellier-etageres"
+   ]
+  },
+  {
+   "id": "asset-projet-reliures",
+   "fichiers": [
+    "assets/textures/projet_reliures/Diffuse.jpg"
+   ],
+   "role": "matière dessinée",
+   "origine": "généré par assets/textures/genere_objets.py",
+   "licence": "création du projet",
+   "objets": [
+    "combles-ch1-coffre--objets",
+    "combles-ch2-chevets--objets",
+    "n1-ch1-penderie--objets",
+    "n1-ch2-etagere",
+    "n1-objets-table-basse",
+    "n2-bibliotheque--livres"
+   ]
+  },
+  {
+   "id": "asset-projet-terre",
+   "fichiers": [
+    "assets/textures/projet_terre/Diffuse.jpg",
+    "assets/textures/projet_terre/nor_gl.jpg"
+   ],
+   "role": "matière dessinée",
+   "origine": "généré par assets/textures/genere_sols.py",
+   "licence": "création du projet",
+   "objets": [
+    "ext-bande-plantee",
+    "ext-environs-routes",
+    "ext-terrain-nord"
    ]
   },
   {
@@ -361,41 +604,66 @@
    "licence": "CC0 1.0",
    "recuperation": "api.polyhaven.com/files/rough_linen (résolution 1k), voir original/pipeline/telecharge_assets.py",
    "objets": [
-    "combles-ch1-chaise",
-    "combles-ch1-lit",
-    "combles-ch2-lit-140",
-    "combles-ch2-lit-90",
-    "combles-ch2-objets",
-    "combles-mezz-chaise",
-    "combles-mezz-livres",
-    "combles-mezz-matelas",
+    "combles-bagagerie",
+    "combles-ch1-lit-2",
+    "combles-ch1-lit-2--tete",
+    "combles-ch1-lit-3",
+    "combles-ch1-lit-3--tete",
+    "combles-ch1-lit-90",
+    "combles-ch1-lit-90--tete",
+    "combles-ch1-store",
+    "combles-ch1-store-lucarne",
+    "combles-ch2-lit",
+    "combles-ch2-lit--tete",
+    "combles-ch2-store",
+    "combles-ch3-lit-1",
+    "combles-ch3-lit-1--tete",
+    "combles-ch3-lit-2",
+    "combles-ch3-lit-2--tete",
+    "combles-ch3-objets",
+    "combles-ch3-store",
+    "combles-salle-eau-etageres",
+    "combles-salle-eau-seche-serviettes--seche-serviettes",
     "n1-banc-entree",
-    "n1-buanderie",
+    "n1-banquette--assise",
     "n1-canape",
+    "n1-canape-2",
     "n1-ch1-lit",
     "n1-ch2-chaise",
     "n1-ch2-etagere",
-    "n1-ch2-lit",
+    "n1-ch2-lits-est--literie",
+    "n1-ch2-lits-nord--literie",
+    "n1-ch2-store",
+    "n1-cuisine--four",
+    "n1-lave-linge--etagere",
+    "n1-pouf",
     "n1-rideaux-1",
     "n1-rideaux-2",
     "n1-rideaux-3",
-    "n1-salle-eau--seche-serviettes",
-    "n1-table-repas--chaise-ne",
-    "n1-table-repas--chaise-no",
-    "n1-table-repas--chaise-se",
-    "n1-table-repas--chaise-so",
+    "n1-salle-eau-etageres",
+    "n1-seche-serviettes--seche-serviettes",
+    "n1-suite-seche-serviettes--seche-serviettes",
+    "n1-table-repas--chaise-1",
+    "n1-table-repas--chaise-2",
+    "n1-table-repas--chaise-3",
+    "n1-table-repas--chemin",
     "n2-banc-entree",
-    "n2-banquette",
-    "n2-banquette-objets",
+    "n2-banquette--assise",
+    "n2-canape",
+    "n2-canape-2",
+    "n2-cellier-etageres",
+    "n2-cuisine--four",
+    "n2-lave-linge--etagere",
+    "n2-pateres",
+    "n2-pouf",
     "n2-rideaux-1",
     "n2-rideaux-3",
-    "n2-salle-bain--seche-serviettes",
-    "n2-table-repas--chaise-n",
-    "n2-table-repas--chaise-ne",
-    "n2-table-repas--chaise-no",
-    "n2-table-repas--chaise-s",
-    "n2-table-repas--chaise-se",
-    "n2-table-repas--chaise-so"
+    "n2-seche-serviettes--seche-serviettes",
+    "n2-table-repas--chaise-1",
+    "n2-table-repas--chaise-2",
+    "n2-table-repas--chaise-3",
+    "n2-table-repas--chaise-4",
+    "n2-table-repas--chemin"
    ]
   },
   {
@@ -411,10 +679,10 @@
    "licence": "CC0 1.0",
    "recuperation": "api.polyhaven.com/files/slate_floor_02 (résolution 1k), voir original/pipeline/telecharge_assets.py",
    "objets": [
-    "n1-buanderie",
-    "n1-buffet-cuisine",
+    "combles-salle-eau-vasque--meuble-vasque",
     "n1-cuisine--plan-de-travail",
     "n1-salle-eau--meuble-vasque",
+    "n1-suite-vasque--meuble-vasque",
     "n2-cuisine--plan-de-travail",
     "n2-salle-bain--meuble-vasque"
    ]
@@ -432,7 +700,12 @@
    "licence": "CC0 1.0",
    "recuperation": "api.polyhaven.com/files/stone_wall_04 (résolution 1k), voir original/pipeline/telecharge_assets.py",
    "objets": [
+    "ext-abri-tole",
+    "ext-environs-maisons",
     "ext-facade-sud",
+    "ext-voisin-1",
+    "ext-voisin-2",
+    "ext-voisin-4",
     "n2-mur-ouest",
     "rdc-mur-est",
     "rdc-mur-nord",
@@ -453,15 +726,31 @@
    "licence": "CC0 1.0",
    "recuperation": "api.polyhaven.com/files/weathered_brown_planks (résolution 1k), voir original/pipeline/telecharge_assets.py",
    "objets": [
+    "ext-abri-porte--vantail",
+    "ext-abri-tole",
     "ext-balcon",
     "ext-bucher",
-    "ext-garages-voisins",
+    "ext-claustra-pac",
+    "ext-claustra-pac--cloison",
+    "ext-claustra-pac--portillon",
+    "ext-ecran-acoustique",
+    "ext-encadrements-pignons",
+    "ext-environs-maisons",
     "ext-pignon-sud",
     "ext-toiture",
+    "ext-voisin-1",
+    "ext-voisin-2",
+    "ext-voisin-3",
+    "ext-voisin-4",
     "ext-volets-1",
     "ext-volets-2",
     "ext-volets-3",
-    "rdc-porte-garage"
+    "rdc-garage-porte-1--vantail-1",
+    "rdc-garage-porte-1--vantail-2",
+    "rdc-garage-porte-2--vantail-1",
+    "rdc-garage-porte-2--vantail-2",
+    "rdc-porte-garage--vantail-1",
+    "rdc-porte-garage--vantail-2"
    ]
   },
   {
@@ -477,8 +766,13 @@
    "licence": "CC0 1.0",
    "recuperation": "api.polyhaven.com/files/wool_boucle (résolution 1k), voir original/pipeline/telecharge_assets.py",
    "objets": [
+    "combles-ch2-lit",
+    "combles-ch3-tapis",
     "n1-canape",
-    "n2-canape"
+    "n1-ch1-lit",
+    "n1-ch2-tapis",
+    "n2-canape",
+    "n2-canape-2"
    ]
   },
   {
@@ -496,7 +790,6 @@
    "licence": "CC0 1.0",
    "recuperation": "api.polyhaven.com/files/cardboard_box_01 (résolution 1k), voir original/pipeline/telecharge_assets.py",
    "objets": [
-    "n2-cellier-etageres",
     "rdc-cartons"
    ]
   },
@@ -515,12 +808,9 @@
    "licence": "CC0 1.0",
    "recuperation": "api.polyhaven.com/files/ceramic_vase_01 (résolution 1k), voir original/pipeline/telecharge_assets.py",
    "objets": [
-    "n1-buffet-objets",
-    "n1-cuisine--objets",
     "n1-vase-meuble-tv",
-    "n2-banquette-objets",
-    "n2-cuisine--objets",
-    "n2-vases-meuble-bas"
+    "n2-objets-cuisine",
+    "n2-objets-entree"
    ]
   },
   {
@@ -538,15 +828,8 @@
    "licence": "CC0 1.0",
    "recuperation": "api.polyhaven.com/files/ceramic_vase_02 (résolution 1k), voir original/pipeline/telecharge_assets.py",
    "objets": [
-    "combles-ch1-vase",
-    "combles-ch2-objets",
-    "n1-ch2-vase",
-    "n1-cuisine--objets",
-    "n1-objets-table-basse",
-    "n1-table-repas--vase",
-    "n2-cuisine--objets",
-    "n2-table-repas--vase",
-    "n2-vases-meuble-bas"
+    "combles-ch3-objets",
+    "n2-vase-table"
    ]
   },
   {
@@ -563,10 +846,7 @@
    "url": "https://polyhaven.com/a/ceramic_vase_03",
    "licence": "CC0 1.0",
    "recuperation": "api.polyhaven.com/files/ceramic_vase_03 (résolution 1k), voir original/pipeline/telecharge_assets.py",
-   "objets": [
-    "n1-salle-eau--objets",
-    "n2-salle-bain--objets"
-   ]
+   "objets": []
   },
   {
    "id": "asset-coffee-table-round-01",
@@ -601,8 +881,6 @@
    "licence": "CC0 1.0",
    "recuperation": "api.polyhaven.com/files/desk_lamp_arm_01 (résolution 1k), voir original/pipeline/telecharge_assets.py",
    "objets": [
-    "combles-ch1-lampe-bureau",
-    "combles-mezz-lampe-bureau",
     "n1-ch2-lampe-bureau"
    ]
   },
@@ -621,8 +899,8 @@
    "licence": "CC0 1.0",
    "recuperation": "api.polyhaven.com/files/food_pears_asian_01 (résolution 1k), voir original/pipeline/telecharge_assets.py",
    "objets": [
-    "n1-buffet-objets",
-    "n2-cuisine--objets"
+    "n1-objets-cuisine",
+    "n2-objets-cuisine"
    ]
   },
   {
@@ -660,9 +938,7 @@
    "url": "https://polyhaven.com/a/modern_arm_chair_01",
    "licence": "CC0 1.0",
    "recuperation": "api.polyhaven.com/files/modern_arm_chair_01 (résolution 1k), voir original/pipeline/telecharge_assets.py",
-   "objets": [
-    "n2-fauteuil"
-   ]
+   "objets": []
   },
   {
    "id": "asset-modern-coffee-table-01",
@@ -678,9 +954,7 @@
    "url": "https://polyhaven.com/a/modern_coffee_table_01",
    "licence": "CC0 1.0",
    "recuperation": "api.polyhaven.com/files/modern_coffee_table_01 (résolution 1k), voir original/pipeline/telecharge_assets.py",
-   "objets": [
-    "n1-table-basse"
-   ]
+   "objets": []
   },
   {
    "id": "asset-modern-wooden-cabinet",
@@ -696,10 +970,7 @@
    "url": "https://polyhaven.com/a/modern_wooden_cabinet",
    "licence": "CC0 1.0",
    "recuperation": "api.polyhaven.com/files/modern_wooden_cabinet (résolution 1k), voir original/pipeline/telecharge_assets.py",
-   "objets": [
-    "n1-meuble-tv",
-    "n2-meuble-bas"
-   ]
+   "objets": []
   },
   {
    "id": "asset-potted-plant-01",
@@ -719,6 +990,7 @@
    "licence": "CC0 1.0",
    "recuperation": "api.polyhaven.com/files/potted_plant_01 (résolution 1k), voir original/pipeline/telecharge_assets.py",
    "objets": [
+    "n1-plante-salon",
     "n2-plante"
    ]
   },
@@ -739,9 +1011,7 @@
    "url": "https://polyhaven.com/a/potted_plant_02",
    "licence": "CC0 1.0",
    "recuperation": "api.polyhaven.com/files/potted_plant_02 (résolution 1k), voir original/pipeline/telecharge_assets.py",
-   "objets": [
-    "n1-plante"
-   ]
+   "objets": []
   },
   {
    "id": "asset-potted-plant-04",
@@ -758,12 +1028,10 @@
    "licence": "CC0 1.0",
    "recuperation": "api.polyhaven.com/files/potted_plant_04 (résolution 1k), voir original/pipeline/telecharge_assets.py",
    "objets": [
-    "combles-ch2-objets",
-    "combles-mezz-plante",
-    "n1-buffet-objets",
-    "n1-cuisine--objets",
+    "combles-ch3-objets",
+    "n1-plante",
     "n1-plante-table",
-    "n2-cuisine--objets"
+    "n2-objets-cuisine"
    ]
   },
   {
@@ -780,10 +1048,7 @@
    "url": "https://polyhaven.com/a/steel_frame_shelves_01",
    "licence": "CC0 1.0",
    "recuperation": "api.polyhaven.com/files/steel_frame_shelves_01 (résolution 1k), voir original/pipeline/telecharge_assets.py",
-   "objets": [
-    "rdc-etagere-metal-1",
-    "rdc-etagere-metal-2"
-   ]
+   "objets": []
   },
   {
    "id": "asset-wicker-basket-01",
@@ -799,11 +1064,7 @@
    "url": "https://polyhaven.com/a/wicker_basket_01",
    "licence": "CC0 1.0",
    "recuperation": "api.polyhaven.com/files/wicker_basket_01 (résolution 1k), voir original/pipeline/telecharge_assets.py",
-   "objets": [
-    "n1-buanderie",
-    "n2-cellier-etageres",
-    "rdc-panier"
-   ]
+   "objets": []
   },
   {
    "id": "asset-wooden-bowl-01",
@@ -820,10 +1081,11 @@
    "licence": "CC0 1.0",
    "recuperation": "api.polyhaven.com/files/wooden_bowl_01 (résolution 1k), voir original/pipeline/telecharge_assets.py",
    "objets": [
-    "n1-buffet-objets",
+    "n1-objets-cuisine",
     "n1-objets-table-basse",
     "n2-bol",
-    "n2-cuisine--objets"
+    "n2-objets-cuisine",
+    "n2-objets-entree"
    ]
   },
   {
@@ -859,8 +1121,8 @@
    "licence": "CC0 1.0",
    "recuperation": "api.polyhaven.com/files/wooden_cutting_board (résolution 1k), voir original/pipeline/telecharge_assets.py",
    "objets": [
-    "n1-buffet-objets",
-    "n2-cuisine--objets"
+    "n1-objets-cuisine",
+    "n2-objets-cuisine"
    ]
   },
   {
@@ -877,10 +1139,7 @@
    "url": "https://polyhaven.com/a/wooden_display_shelves_01",
    "licence": "CC0 1.0",
    "recuperation": "api.polyhaven.com/files/wooden_display_shelves_01 (résolution 1k), voir original/pipeline/telecharge_assets.py",
-   "objets": [
-    "combles-mezz-bibliotheque-1",
-    "combles-mezz-bibliotheque-2"
-   ]
+   "objets": []
   },
   {
    "id": "asset-wooden-lantern-01",
@@ -899,9 +1158,7 @@
    "url": "https://polyhaven.com/a/wooden_lantern_01",
    "licence": "CC0 1.0",
    "recuperation": "api.polyhaven.com/files/wooden_lantern_01 (résolution 1k), voir original/pipeline/telecharge_assets.py",
-   "objets": [
-    "rdc-lanterne"
-   ]
+   "objets": []
   },
   {
    "id": "asset-lago-disola",
@@ -909,10 +1166,49 @@
     "assets/hdri/lago_disola_2k.hdr",
     "assets/hdri/lago_disola_4096.png"
    ],
-   "role": "ciel visible (4096 px, réduit depuis l’image tonemappée) et éclairage du précalcul (HDR 2k)",
+   "role": "lumière du ciel dans les calculs seulement (HDR 2k) : ce lac n’est pas à Beuil, ne jamais l’afficher ; image de 4096 px, ancien fond de l’application, inutilisée",
    "origine": "Poly Haven",
    "url": "https://polyhaven.com/a/lago_disola",
    "licence": "CC0 1.0",
+   "objets": []
+  },
+  {
+   "id": "asset-paysage",
+   "fichiers": [
+    "assets/paysage/donnees.npz",
+    "assets/paysage/ete.jpg",
+    "assets/paysage/hiver.jpg"
+   ],
+   "role": "fond de l’application : relief, forêts, routes et bâtiments réels, été et hiver ; données dans donnees.npz, dessin par pipeline/paysage.py",
+   "origine": "IGN, Géoplateforme : RGE ALTI, BD Forêt V2, BD TOPO V3 (pipeline/paysage_donnees.py)",
+   "url": "https://geoservices.ign.fr",
+   "licence": "Licence Ouverte Etalab 2.0 (données) ; images : création du projet",
+   "objets": []
+  },
+  {
+   "id": "asset-ortho",
+   "fichiers": [
+    "assets/ortho/loin.jpg",
+    "assets/ortho/loin.json",
+    "assets/ortho/moyen.jpg",
+    "assets/ortho/moyen.json",
+    "assets/ortho/pres.jpg",
+    "assets/ortho/pres.json"
+   ],
+   "role": "photographie aérienne du secteur, trois cadrages : source des tableaux",
+   "origine": "IGN, Géoplateforme : BD ORTHO",
+   "url": "https://geoservices.ign.fr",
+   "licence": "Licence Ouverte Etalab 2.0",
+   "objets": []
+  },
+  {
+   "id": "asset-tissus",
+   "fichiers": [
+    "assets/tissus.npz"
+   ],
+   "role": "plis des coussins, couettes, plaids et serviettes",
+   "origine": "simulation de tissu, pipeline/tissus.py",
+   "licence": "création du projet",
    "objets": []
   },
   {
@@ -920,9 +1216,9 @@
    "fichiers": [
     "assets/art/art1.png"
    ],
-   "role": "tableau",
-   "origine": "généré par assets/art/genere_tableaux.py",
-   "licence": "création du projet",
+   "role": "tableau : tirage de la photographie aérienne",
+   "origine": "généré par assets/textures/genere_objets.py à partir de assets/ortho (IGN – BD ORTHO)",
+   "licence": "Licence Ouverte Etalab 2.0",
    "objets": [
     "combles-ch2-tableau",
     "n1-tableau-salon",
@@ -934,12 +1230,11 @@
    "fichiers": [
     "assets/art/art2.png"
    ],
-   "role": "tableau",
-   "origine": "généré par assets/art/genere_tableaux.py",
-   "licence": "création du projet",
+   "role": "tableau : tirage de la photographie aérienne",
+   "origine": "généré par assets/textures/genere_objets.py à partir de assets/ortho (IGN – BD ORTHO)",
+   "licence": "Licence Ouverte Etalab 2.0",
    "objets": [
-    "combles-ch1-tableau-est",
-    "n1-ch1-tableau",
+    "combles-tableau-palier",
     "n1-tableau-repas",
     "n2-tableau-repas"
    ]
@@ -949,12 +1244,13 @@
    "fichiers": [
     "assets/art/art3.png"
    ],
-   "role": "tableau",
-   "origine": "généré par assets/art/genere_tableaux.py",
-   "licence": "création du projet",
+   "role": "tableau : tirage de la photographie aérienne",
+   "origine": "généré par assets/textures/genere_objets.py à partir de assets/ortho (IGN – BD ORTHO)",
+   "licence": "Licence Ouverte Etalab 2.0",
    "objets": [
-    "combles-ch1-tableau-sud",
-    "n1-ch2-tableau"
+    "combles-ch1-tableau-est",
+    "n1-ch1-tableau",
+    "n2-tableau-entree"
    ]
   },
   {
