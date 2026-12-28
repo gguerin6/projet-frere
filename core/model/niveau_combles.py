@@ -361,7 +361,7 @@ for i, (x, y, p) in enumerate(((3.45, 1.80, 17), (5.00, 3.52, 13), (5.00, 4.42, 
     ob(f"combles-luminaire-faitage-{i + 1}", f"Luminaire {i + 1} des combles", "eclairage")
     z = rz_(x) - (0.0 if abs(x - XR) > 0.08 else VB if TY0 < y < 4.84 else 0.16)
     light("point", (x, y, z - 0.14), 0.06, p)
-    lathe("CT", "lampe", [(0.0001, -0.09), (0.045, -0.075), (0.062, -0.045), (0.045, -0.012), (0.0001, 0.03)], (x, y, z), 18)
+    lathe("CT", "lampe", [(max(0.0001, 0.062 * math.sin(t)), -0.03 - 0.06 * math.cos(t)) for t in np.linspace(0, math.pi, 13)], (x, y, z), 24)  # globe opale, à demi pris dans le lambris
 ob("combles-balisage", "Balisage de nuit du palier", "eclairage")
 with place(0, 3.40, 4.84):
     balise("C", Z)

@@ -165,7 +165,7 @@ Ce que le dessin prévoit contre ces trois défauts : châssis à 85 cm du sol, 
 | Matières lisses et neuves | enduits, bois, pierre, métal et carrelage refaits, avec leur relief et leur usure ; façades vieillies |
 | Dehors en décor peint | relief réel, 65 000 conifères, prairies et maisons calculés en volume, été et hiver ; vu de l'intérieur, le dehors reste lisible derrière les vitres |
 
-Aux principaux points de vue, l'appareil se place comme pour une photo d'intérieur (de niveau, à 1,36 m du sol, champ étroit) et une image calculée rayon par rayon remplace la vue 3D tant qu'on ne bouge pas.
+Aux principaux points de vue, l'appareil se place comme pour une photo d'intérieur (de niveau, à 1,36 m du sol, champ étroit) et une image calculée rayon par rayon remplace la vue 3D tant qu'on ne bouge pas. Depuis la 2.3.0, un bouton « 360° » entoure le visiteur d'une photo du même calcul, en 23 points de la maison et de ses abords, à deux ou trois mètres les uns des autres dans les grandes pièces.
 
 ## 3. Avant et après
 

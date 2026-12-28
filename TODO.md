@@ -1,6 +1,6 @@
 # Suite du projet intérieur
 
-Dernier travail : maison plus aérée, demandée après la première revue (décisions 37 à 50), rendu photoréaliste dedans et dehors, relecture (2.1.0) ; puis garage et atelier échangés, placards à linge ouvrables (51 et 52, version 2.2.0). Toute nouvelle archive attend une demande explicite.
+Dernier travail : maison plus aérée, demandée après la première revue (décisions 37 à 50), rendu photoréaliste dedans et dehors, relecture (2.1.0) ; puis garage et atelier échangés, placards à linge ouvrables (51 et 52, version 2.2.0) ; vues à 360° en qualité photo, étiquettes masquables et placards à ménage ouvrables (53 à 55, version 2.3.0). Toute nouvelle archive attend une demande explicite.
 
 ## À relever ou à trancher par l'utilisateur
 Le détail et la raison de chaque point sont dans `core/data/validations.json` (thème « À vérifier » de l'application).
@@ -17,7 +17,7 @@ Le détail et la raison de chaque point sont dans `core/data/validations.json` (
 | Droit de passage partagé avec le voisin de l'est | accès du logement 1 | hors modèle |
 | Nature des plaques de l'appentis (amiante possible) | local vélos et skis | hors modèle |
 | Arrivées d'eau, égout, puissance électrique | colonnes, local technique | reseaux.json |
-| Petite fenêtre nord du 1er : photo et dimensions, l'agrandir ? | lumière de la chambre 2 | building.json, `n1-fenetre-nord` |
+| Petite fenêtre nord du 1er : photo et dimensions. Laissée telle quelle pour l'instant (28/12/2026) | lumière de la chambre 2 | building.json, `n1-fenetre-nord` |
 
 ## À confier à un professionnel avant travaux
 Bilan thermique (puissance et emplacement de la pompe à chaleur) ; structure (deux fenêtres de pignon, porte entre l'atelier et le garage, percements des dalles pour les gaines, tranchée sous la dalle, dalle sous la fraiseuse, auvents, charge de neige, poids des chapes) ; bruit et feu entre l'atelier et le logement 1 (faux plafond, plots) ; sortie des combles en cas de feu, l'escalier étant ouvert sur la pièce de vie ; autorisation d'urbanisme pour les percements.

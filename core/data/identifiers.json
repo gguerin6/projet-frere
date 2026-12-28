@@ -28,7 +28,7 @@
   },
   "anc-cour": {
    "type": "ancre",
-   "nom": "Cour, au pied de la porte du garage",
+   "nom": "Cour, au pied de la porte de l’atelier",
    "depuis": "2.0.0",
    "statut": "actif"
   },
@@ -2230,6 +2230,18 @@
    "depuis": "2.0.0",
    "statut": "actif"
   },
+  "int-n1-salle-eau-etageres--vantail": {
+   "type": "interaction",
+   "nom": "n1-salle-eau-etageres--vantail",
+   "depuis": "2.3.0",
+   "statut": "actif"
+  },
+  "int-n2-cellier-etageres--vantail": {
+   "type": "interaction",
+   "nom": "n2-cellier-etageres--vantail",
+   "depuis": "2.3.0",
+   "statut": "actif"
+  },
   "int-n2-lave-linge--vantail": {
    "type": "interaction",
    "nom": "n2-lave-linge--vantail",
@@ -3470,6 +3482,30 @@
    "depuis": "2.0.0",
    "statut": "actif"
   },
+  "n1-salle-eau-etageres--etageres": {
+   "type": "objet",
+   "nom": "Placard : linge de maison, produits et aspirateur : étagères",
+   "depuis": "2.3.0",
+   "statut": "actif"
+  },
+  "n1-salle-eau-etageres--linge": {
+   "type": "objet",
+   "nom": "Placard : linge de maison, produits et aspirateur : linge de maison plié",
+   "depuis": "2.3.0",
+   "statut": "actif"
+  },
+  "n1-salle-eau-etageres--menage": {
+   "type": "objet",
+   "nom": "Placard : linge de maison, produits et aspirateur : aspirateur-balai, seau et produits d’entretien",
+   "depuis": "2.3.0",
+   "statut": "actif"
+  },
+  "n1-salle-eau-etageres--vantail": {
+   "type": "objet",
+   "nom": "Placard : linge de maison, produits et aspirateur : porte",
+   "depuis": "2.3.0",
+   "statut": "actif"
+  },
   "n1-seche-serviettes": {
    "type": "objet",
    "nom": "Échelle porte-serviettes, à côté de la douche",
@@ -4258,8 +4294,32 @@
   },
   "n2-cellier-etageres": {
    "type": "objet",
-   "nom": "Placard à linge et produits, sous l’escalier",
+   "nom": "Placard sous l’escalier : linge, produits et aspirateur",
    "depuis": "1.0.0",
+   "statut": "actif"
+  },
+  "n2-cellier-etageres--etageres": {
+   "type": "objet",
+   "nom": "Placard sous l’escalier : linge, produits et aspirateur : étagères",
+   "depuis": "2.3.0",
+   "statut": "actif"
+  },
+  "n2-cellier-etageres--linge": {
+   "type": "objet",
+   "nom": "Placard sous l’escalier : linge, produits et aspirateur : linge de maison plié",
+   "depuis": "2.3.0",
+   "statut": "actif"
+  },
+  "n2-cellier-etageres--menage": {
+   "type": "objet",
+   "nom": "Placard sous l’escalier : linge, produits et aspirateur : aspirateur-balai, seau et produits d’entretien",
+   "depuis": "2.3.0",
+   "statut": "actif"
+  },
+  "n2-cellier-etageres--vantail": {
+   "type": "objet",
+   "nom": "Placard sous l’escalier : linge, produits et aspirateur : porte",
+   "depuis": "2.3.0",
    "statut": "actif"
   },
   "n2-chaussures": {

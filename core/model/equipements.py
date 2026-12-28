@@ -706,7 +706,7 @@ def machine(zone: str, x: float, z: float, seche: bool = False, w: float = 0.60,
     y = -p
     rbox(zone, "blanc", (x + 0.004, y, z + 0.008), (x + w - 0.004, -0.02, z + 0.85), 0.012)
     cx, cz, R_ = x + w / 2, z + 0.40, 0.17
-    sweep(zone, "inox" if not seche else "noir", [(cx + R_ * math.cos(a), y - 0.008, cz + R_ * math.sin(a)) for a in np.linspace(0, 2 * pi, 25)], 0.02, 6)
+    sweep(zone, "inox" if not seche else "noir", [(cx + R_ * math.cos(a), y - 0.008, cz + R_ * math.sin(a)) for a in np.linspace(0, 2 * pi, 49)], 0.02, 10)
     poly(zone, "verrenoir", (cx, y - 0.006, cz), (1, 0, 0), (0, 0, 1), [(0.16 * math.cos(a), 0.16 * math.sin(a)) for a in np.linspace(0, 2 * pi, 20, endpoint=False)])
     box(zone, "noir", (x + 0.33, y - 0.004, z + 0.745), (x + w - 0.04, y, z + 0.815), skip="N", lm=0.3)
     box(zone, "ledvert", (x + 0.36, y - 0.006, z + 0.77), (x + 0.42, y - 0.004, z + 0.79), skip="N", lm=0.2)
@@ -860,10 +860,95 @@ def placard_linge(zone, id, objet, z, w, prof, h, m="laque", etagere=True):
         colonne_linge(zone, z + 0.06, 0.60, min(0.60, prof - 0.06), etagere)
     part("vantail", "porte", "porte")
     with dyn(id, zone, (w - J, -prof + 0.010, z), 95, False, dedans=objet):
-        box(zone, m, (J, -prof, z + 0.06 + J), (w - J, -prof + 0.02, z + h - J))
+        rbox(zone, m, (J, -prof, z + 0.06 + J), (w - J, -prof + 0.02, z + h - J), 0.0015, 1)  # subdivisée : la lumière y dessine le même dégradé que sur les portes voisines
         poignee_v(zone, w * 0.10, -prof, z + 0.95, z + 1.20)
     part(None)
     solids.append(dict(door=id, r=[0, -prof - 0.02, w, -prof + 0.03, z, z + h]))
+
+
+def pulverisateur(zone: str, x: float, y: float, z: float, m: str = "blanc", tete: str = "bleu") -> None:
+    """flacon à gâchette, bec tourné vers -y"""
+    lathe(zone, m, [(0.033, 0), (0.037, 0.005), (0.037, 0.115), (0.034, 0.140), (0.019, 0.168), (0.013, 0.176), (0.013, 0.190), (0.0001, 0.190)], (x, y, z), 24)
+    lathe(zone, tete, [(0.0165, 0.186), (0.0165, 0.206), (0.0001, 0.206)], (x, y, z), 20)
+    rbox(zone, tete, (x - 0.013, y - 0.050, z + 0.205), (x + 0.013, y + 0.030, z + 0.234), 0.007, 3)
+    cylindre(zone, tete, (x, y - 0.048, z + 0.222), (x, y - 0.062, z + 0.222), 0.0075, 14)
+    sweep(zone, tete, [(x, y - 0.030, z + 0.208), (x, y - 0.040, z + 0.188), (x, y - 0.036, z + 0.166)], 0.0048, 8)
+
+
+def bidon(zone: str, x: float, y: float, z: float, m: str = "bleu", bouchon: str = "blanc", w: float = 0.150, p: float = 0.085, h: float = 0.205) -> None:
+    """bidon de lessive : corps à arêtes rondes, étiquette, bouchon doseur à gauche, poignée à droite"""
+    rbox(zone, m, (x - w / 2, y - p / 2, z), (x + w / 2, y + p / 2, z + h), 0.022, 4)
+    rbox(zone, "blanc", (x - w * 0.34, y - p / 2 - 0.0012, z + h * 0.22), (x + w * 0.34, y - p / 2 + 0.004, z + h * 0.72), 0.0009, 1)
+    lathe(zone, bouchon, [(0.024, 0), (0.027, 0.003), (0.027, 0.036), (0.024, 0.040), (0.0001, 0.040)], (x - w * 0.24, y, z + h - 0.003), 24)
+    sweep(zone, m, [(x - w * 0.02, y, z + h - 0.010), (x + w * 0.02, y, z + h + 0.026), (x + w * 0.16, y, z + h + 0.034), (x + w * 0.32, y, z + h + 0.022), (x + w * 0.36, y, z + h - 0.010)], 0.0085, 10)
+
+
+def seau(zone: str, x: float, y: float, z: float, m: str = "bleu", torchon: str = "linocre") -> None:
+    """seau de ménage, anse rabattue devant, serpillière pliée sur le bord"""
+    lathe(zone, m, [(0.0001, 0.0), (0.094, 0.0), (0.098, 0.004), (0.121, 0.228), (0.129, 0.232), (0.129, 0.243), (0.120, 0.244), (0.117, 0.230), (0.095, 0.010), (0.0001, 0.010)], (x, y, z), 40)
+    sweep(zone, "noir", [(x + 0.131 * math.cos(q), y - 0.030 * math.sin(q) - 0.106 * math.sin(q), z + 0.228 - 0.085 * math.sin(q)) for q in np.linspace(0, pi, 17)], 0.0035, 8)
+    serviette(zone, torchon, x - 0.065, x + 0.075, y + 0.113, z + 0.249, 0.13, 0.15, 0.011, 7)
+
+
+def aspirateur_balai(zone: str, x: float, y: float, z: float, m: str = "bleu") -> None:
+    """aspirateur-balai de 1,09 m sur son pied de charge, brosse tournée dans la profondeur, face vers -y"""
+    rbox(zone, "noir", (x - 0.070, y - 0.115, z), (x + 0.070, y + 0.166, z + 0.012), 0.005, 2)
+    sweep(zone, "noir", [(x, y + 0.146, z + 0.008), (x, y + 0.146, z + 0.735), (x, y + 0.130, z + 0.757), (x, y + 0.030, z + 0.757)], 0.0095, 12)
+    z += 0.012
+    rbox(zone, "noir", (x - 0.047, y - 0.125, z), (x + 0.047, y + 0.125, z + 0.048), 0.014, 3)
+    cylindre(zone, m, (x, y - 0.128, z + 0.026), (x, y + 0.128, z + 0.026), 0.021, 18)
+    sweep(zone, "noir", [(x, y, z + 0.040), (x, y + 0.004, z + 0.075), (x, y + 0.014, z + 0.125)], [0.020, 0.019, 0.021], 14)
+    cylindre(zone, m, (x, y + 0.014, z + 0.120), (x, y + 0.014, z + 0.745), 0.0165, 18)
+    sweep(zone, "noir", [(x, y + 0.014, z + 0.715), (x, y + 0.014, z + 0.760), (x, y - 0.012, z + 0.800)], [0.021, 0.023, 0.030], 16)
+    lathe(zone, "verrenoir", [(0.0001, 0.780), (0.044, 0.780), (0.050, 0.788), (0.050, 0.930), (0.0001, 0.930)], (x, y - 0.018, z), 32)  # bac à poussière
+    lathe(zone, m, [(0.050, 0.928), (0.053, 0.932), (0.053, 0.946), (0.050, 0.950)], (x, y - 0.018, z), 32)
+    lathe(zone, "noir", [(0.051, 0.948), (0.054, 0.954), (0.054, 1.030), (0.046, 1.062), (0.020, 1.078), (0.0001, 1.080)], (x, y - 0.018, z), 32)  # moteur et filtre
+    sweep(zone, "noir", [(x, y + 0.022, z + 1.030), (x, y + 0.070, z + 1.036), (x, y + 0.112, z + 1.010), (x, y + 0.122, z + 0.955), (x, y + 0.112, z + 0.880), (x, y + 0.092, z + 0.835)], 0.0150, 14)
+    rbox(zone, "noir", (x - 0.030, y + 0.018, z + 0.778), (x + 0.030, y + 0.130, z + 0.842), 0.012, 3)  # batterie, sous la poignée
+
+
+@gen
+def placard_menage(zone, id, objet, z, w, prof, h, m="laque"):
+    """placard à linge et à ménage, dos à y=0 : à gauche une case pour l'aspirateur-balai, à droite des étagères ; s'il est plus haut que 1,80 m, deux étagères
+    de plus d'un mur à l'autre. Une porte qui s'ouvre dans l'application, charnières côté x=w ; fermé, il ressemble à placard()"""
+    etat = random.getstate()  # le fil du bois des meubles suivants ne dépend pas de ce que l'on range ici
+    e, f, fs, haut = 0.010, -prof + 0.0205, -prof + 0.050, h > 1.80
+    H1 = 1.42 if haut else h - e  # dessus de la case de l'aspirateur
+    for a, b, dos in (((0, f, z), (e, 0, z + h), "WTB"), ((w - e, f, z), (w, 0, z + h), "ETB"), ((e, -0.006, z), (w - e, 0, z + h), "NEWTB"), ((e, f, z + h - e), (w - e, -0.006, z + h), "NEWT"), ((e, f, z), (w - e, -0.006, z + 0.06), "NEWB")):
+        box(zone, m, a, b, skip=dos, lm=0.6)
+    solid(zone, 0, -prof, w, 0, 0, h)
+    part("etageres", "étagères", "mobilier")
+    rbox(zone, "joint", (0.002, -prof + 0.022, z + h - 0.006), (w - 0.002, -prof + 0.040, z + h + 0.0045), 0.001, 1)  # ferme le jeu sous le linteau : on y voyait la pièce de derrière
+    xs, p = 0.200, 0.018  # séparation de la case
+    box(zone, "chene", (xs, fs, z + 0.06), (xs + p, -0.006, z + H1), skip="NTB", lm=0.6)
+    x0, x1 = xs + p, w - e
+    for k in (0.44, 0.80, 1.13):
+        box(zone, "chene", (x0, fs, z + k - p), (x1, -0.006, z + k), skip="NEW", lm=0.6)
+    if haut:
+        for k in (H1 + p, 1.80):
+            box(zone, "chene", (e, fs, z + k - p), (x1, -0.006, z + k), skip="NEW", lm=0.6)
+    c, d, y = (x0 + x1) / 2, x1 - x0, fs + 0.165  # milieu et largeur des étagères, profondeur des piles
+    part("menage", "aspirateur-balai, seau et produits d’entretien", "decoration")
+    aspirateur_balai(zone, (e + xs) / 2, fs + 0.150, z + 0.06)
+    seau(zone, c, fs + 0.150, z + 0.06, "laquev")
+    bidon(zone, x0 + 0.095, fs + 0.110, z + 1.13, "bleu", "blanc")
+    pulverisateur(zone, x0 + 0.225, fs + 0.105, z + 1.13, "blanc", "laquev")
+    pulverisateur(zone, x0 + 0.310, fs + 0.125, z + 1.13, "laquev", "noir")
+    part("linge", "linge de maison plié", "decoration")
+    linge_plie(zone, c, y, z + 0.44, 12, 5, d - 0.07, 0.30, True)
+    linge_plie(zone, c, y, z + 0.80, 15, 4, d - 0.07, 0.30, True)
+    if haut:
+        t = (x1 - e) / 4
+        linge_plie(zone, e + t, y, z + H1 + p, 22, 5, 2 * t - 0.05, 0.32, True)
+        linge_plie(zone, e + 3 * t, y, z + H1 + p, 27, 4, 2 * t - 0.05, 0.32, True)
+        panier(zone, (e + 0.05, fs + 0.035, z + 1.80), (x1 - 0.05, fs + 0.375, z + 2.04), "linblanc")
+    part("vantail", "porte", "porte")
+    with dyn(id, zone, (w - J, -prof + 0.010, z), 95, False, dedans=objet):
+        rbox(zone, m, (J, -prof, z + 0.06 + J), (w - J, -prof + 0.02, z + h - J), 0.0015, 1)
+        poignee_v(zone, w * 0.10, -prof, z + min(h * 0.45, 0.95), z + min(h * 0.45, 0.95) + 0.25)
+    part(None)
+    solids.append(dict(door=id, r=[0, -prof - 0.02, w, -prof + 0.03, z, z + h]))
+    random.setstate(etat)
 
 
 @gen
@@ -877,13 +962,13 @@ def etageres(zone, z, w, prof, hauteurs, m="chene", montants=True, ep=0.022):
     solid(zone, 0, -prof, w, 0, 0, max(hauteurs))
 
 
-def linge_plie(zone: str, x: float, y: float, z: float, graine: int = 1, n: int = 3, w: float = 0.30, d: float = 0.25) -> None:
-    """pile de n serviettes éponge pliées en quatre, le gros pli devant (-y) ; w, d : largeur et profondeur"""
-    rnd, nx, c, pas = np.random.default_rng(graine), fin(12, 24), fin(7, 13), 0.0128
+def linge_plie(zone: str, x: float, y: float, z: float, graine: int = 1, n: int = 3, w: float = 0.30, d: float = 0.25, leger: bool = False) -> None:
+    """pile de n serviettes éponge pliées en quatre, le gros pli devant (-y) ; w, d : largeur et profondeur ; leger : maillage simple, pour les piles d'un placard"""
+    rnd, nx, c, m0, pas = np.random.default_rng(graine), fin(6 if leger else 12, 24), fin(5 if leger else 7, 13), fin(4 if leger else 12, 24), 0.0128
     for i in range(n):
         L, P, D, k = w * rnd.uniform(0.95, 1.0), d * rnd.uniform(0.95, 1.0), rnd.uniform(-0.006, 0.006, 2), np.linspace(0, pi, c)
         zs = [pas * (j + 0.5) for j in range(4)]  # nappes, de bas en haut ; une seule bande : dessous, dessus, puis les deux du milieu
-        plat = lambda j, u0, u1, m=fin(12, 24): [(u, zs[j]) for u in np.linspace(u0, u1, m)]
+        plat = lambda j, u0, u1, m=m0: [(u, zs[j]) for u in np.linspace(u0, u1, m)]
         demi = lambda u, a_, b_, s_: [(u + s_ * (zs[max(a_, b_)] - zs[min(a_, b_)]) / 2 * 1.15 * math.sin(q), (zs[a_] + zs[b_]) / 2 - (zs[b_] - zs[a_]) / 2 * math.cos(q)) for q in k[1:-1]]
         T = plat(0, P / 2, -P / 2 + 0.024) + demi(-P / 2 + 0.024, 0, 3, -1) + plat(3, -P / 2 + 0.024, P / 2 - 0.010) + demi(P / 2 - 0.010, 3, 2, 1) + plat(2, P / 2 - 0.010, -P / 2 + 0.026) + demi(-P / 2 + 0.026, 2, 1, -1) + plat(1, -P / 2 + 0.026, P / 2 - 0.004)
         T = np.array(T)

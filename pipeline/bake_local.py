@@ -206,6 +206,16 @@ def decode(z: str, a: np.ndarray) -> np.ndarray:
     return np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4) * PLAGES[z]
 
 
+def sans_grain(z: str, a: np.ndarray, b_: np.ndarray, m: np.ndarray) -> np.ndarray:
+    """écart entre deux lumières d'une même face, en niveaux de la carte, sans points isolés ni grain ; les ombres nettes, bien plus marquées que le grain, gardent leur bord"""
+    niveau = lambda x: l2s(np.clip(x / PLAGES[z], 0, 1)) * 255  # noqa: E731
+    d = prolonge((niveau(b_) - niveau(a)).astype("f4"), m)
+    if min(d.shape[:2]) < 3:
+        return d
+    d = cv2.medianBlur(np.ascontiguousarray(d), 3)
+    return cv2.bilateralFilter(d, 9, 9.0, 2.2, borderType=cv2.BORDER_REPLICATE)
+
+
 def rampe(x: np.ndarray, a: float, b_: float) -> np.ndarray:
     t = np.clip((x - a) / (b_ - a), 0, 1)
     return t * t * (3 - 2 * t)
@@ -343,7 +353,9 @@ def portes(zones: str, n: int, seules: list) -> None:
                 g = (g * rampe(bord, 0, 0.7 * marge(k)) * m)[..., None]
                 ecart.append(((a - c)[m].mean(), c[m].mean(), m.sum()))
                 # même tirage dans les deux calculs : leur différence a peu de grain, on l'ajoute à la carte enregistrée
-                neuf = np.where(g > 0.004, code(z, np.maximum(c + (b_ - a) * g, 0), q.x0, q.y0), D[s])
+                y, x = np.mgrid[q.y0 : q.y1, q.x0 : q.x1]
+                trame = np.array([[-0.375, 0.125], [0.375, -0.125]])[y % 2, x % 2][..., None]
+                neuf = np.where(g > 0.004, (D[s] + sans_grain(z, a, b_, m) * g + trame + 0.5).clip(0, 255).astype("u1"), D[s])
                 change = np.abs(neuf.astype(int) - D[s]).max(2) >= 2
                 if change.sum() < 4:
                     continue

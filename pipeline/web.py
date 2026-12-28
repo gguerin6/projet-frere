@@ -107,8 +107,16 @@ sz2=sum(os.path.getsize(O+v) for k,v in idx.items() if k not in('ciel_n','arbres
 photos={os.path.basename(p)[:-5]:'photos/'+os.path.basename(p) for p in sorted(glob.glob(RACINE+'/core/lighting/photos/*.webp'))}  # images calculées aux points de vue (photos.py)
 for k,p in photos.items(): # et sa petite version, pour la liste des pièces et le téléphone tenu debout
     os.makedirs(O+'photos',exist_ok=True);shutil.copy(RACINE+'/core/lighting/photos/'+k+'.webp',O+p);Image.open(O+p).convert('RGB').resize((400,225),Image.LANCZOS).save(O+p[:-5]+'-p.webp',quality=78,method=5)
+# vues à 360 degrés déjà calculées (tours.py) : lieu, altitude de l'œil, première direction, et passages d'un point à l'autre
+TD=lire('core/data/tours.json');f=RACINE+'/core/lighting/tours/tours.json';faits=json.load(open(f)) if os.path.exists(f) else {};tours=dict(points={},liens=[])
+for q in TD['points']:
+    if faits.get(q['id'],[0,0])[:2]!=q['lieu']: print('sans vue à 360 degrés :',q['id']);continue
+    tours['points'][q['id']]=dict(n=q['nom'],z=q['zone'],p=q['lieu'],o=faits[q['id']][2],v=q['vers'],**(dict(e=faits[q['id']][3]) if len(faits[q['id']])>3 else {}));os.makedirs(O+'tours',exist_ok=True)
+    for e in('','-p'): shutil.copy(RACINE+f"/core/lighting/tours/{q['id']}{e}.webp",O+'tours/')
+noms={q['id']:q['nom'] for q in TD['points']}
+tours['liens']=[[q['de'],q['a'],*(e or noms[k] for e,k in zip(q.get('etiquettes',(None,None)),(q['de'],q['a']))),q['aller'],q['retour'],q['par']] for q in TD['passages'] if q['de'] in tours['points'] and q['a'] in tours['points']]
 fz=lire('core/data/building.json')['enveloppe_info']['faitage_exterieur_z']['valeur']
-json.dump(dict(bin=BIN,photos=photos,lum=lum,expo=EXPO,toit=[round(float(G['ridge']),3),round(float(G['sl']),3),fz],images=dict(sorted(idx.items())),poids=sz2,parts=parts,mats=mats,special=sp,lampes=lampes,herbe=HERBE,dyns=dy,solids=sol,floors=fl,views=G['VIEWS'],rooms=G['ROOMS'],ids=G['ROOM_IDS'],zh=G['ZH']),open(O+'maison.json','w',encoding='utf-8'),separators=(',',':'),ensure_ascii=False)
+json.dump(dict(bin=BIN,photos=photos,tours=tours,lum=lum,expo=EXPO,toit=[round(float(G['ridge']),3),round(float(G['sl']),3),fz],images=dict(sorted(idx.items())),poids=sz2,parts=parts,mats=mats,special=sp,lampes=lampes,herbe=HERBE,dyns=dy,solids=sol,floors=fl,views=G['VIEWS'],rooms=G['ROOMS'],ids=G['ROOM_IDS'],zh=G['ZH']),open(O+'maison.json','w',encoding='utf-8'),separators=(',',':'),ensure_ascii=False)
 K=lire('core/generated/calques.json');json.dump({**{k:K[k] for k in('themes','aires')},'indicateurs':lire('core/generated/indicateurs.json')['tableaux']},open(O+'calques.json','w',encoding='utf-8'),separators=(',',':'),ensure_ascii=False)
 json.dump(live,open(RACINE+'/standalone/src/images.json','w',encoding='utf-8',newline='\n'),indent=0)
 for f in('index.html','app.js'): shutil.copy(RACINE+'/standalone/src/'+f,O+f)

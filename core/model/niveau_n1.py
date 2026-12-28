@@ -200,7 +200,7 @@ with place(2, 2.770, 3.64):
     placard_linge("A", "la", "n1-lave-linge", Z, 0.625, 0.67, HE - 0.004)
 ob("n1-salle-eau-etageres", "Placard : linge de maison, produits et aspirateur", "mobilier", usage=vol(0.60, 0.62, 2.3))
 with place(2, 3.398, 3.64):
-    placard("A", Z, 0.625, 0.67, HE - 0.004, 1, "laque")
+    placard_menage("A", "ma", "n1-salle-eau-etageres", Z, 0.625, 0.67, HE - 0.004)
 ob("n1-seche-serviettes", "Échelle porte-serviettes, à côté de la douche", "equipement")
 with place(1, 0.55, 4.41):
     porte_serviettes("A", Z, 0.60, 0.55, 11, "linblanc")

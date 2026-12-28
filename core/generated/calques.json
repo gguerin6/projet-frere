@@ -1053,13 +1053,13 @@
        2.9,
        3.413,
        4.358,
-       5.311
+       5.316
       ],
       [
        "t",
        3.086,
        3.992,
-       5.416,
+       5.421,
        "0,9 m³",
        ""
       ],
@@ -1128,13 +1128,13 @@
        5.8,
        5.033,
        4.098,
-       7.271
+       7.276
       ],
       [
        "t",
        4.72,
        3.842,
-       7.376,
+       7.381,
        "0,3 m³",
        ""
       ],
@@ -10572,162 +10572,6 @@
    "fantome": 0.75,
    "meubles": true,
    "zones": {
-    "C": {
-     "texte": "",
-     "legende": [
-      [
-       "#b3261e",
-       "Structure : bureau d’études"
-      ],
-      [
-       "#2b6cb0",
-       "Sécurité des personnes"
-      ],
-      [
-       "#c98a00",
-       "À mesurer sur place"
-      ]
-     ],
-     "el": [
-      [
-       "b",
-       "#b3261e",
-       6.05,
-       -0.11,
-       9.47,
-       7.01,
-       0.58,
-       10.45
-      ],
-      [
-       "b",
-       "#b3261e",
-       5.83,
-       6.47,
-       9.47,
-       6.79,
-       7.16,
-       10.45
-      ],
-      [
-       "t",
-       6.53,
-       0.235,
-       10.47,
-       "Deux fenêtres à percer dans les pignons",
-       ""
-      ],
-      [
-       "b",
-       "#2b6cb0",
-       4.57,
-       -0.03,
-       9.7,
-       5.18,
-       0.58,
-       10.43
-      ],
-      [
-       "t",
-       4.875,
-       0.275,
-       10.45,
-       "Une seule petite fenêtre dans la chambre 1",
-       ""
-      ],
-      [
-       "b",
-       "#c98a00",
-       3.65,
-       3.055,
-       8.72,
-       6.35,
-       3.995,
-       8.83
-      ],
-      [
-       "t",
-       5.0,
-       3.525,
-       8.85,
-       "Trémie existante",
-       ""
-      ],
-      [
-       "b",
-       "#c98a00",
-       2.27,
-       0.52,
-       10.1,
-       2.53,
-       6.53,
-       10.332
-      ],
-      [
-       "b",
-       "#c98a00",
-       7.47,
-       0.52,
-       10.1,
-       7.73,
-       6.53,
-       10.332
-      ],
-      [
-       "t",
-       2.4,
-       3.525,
-       10.352,
-       "Hauteur sous le toit et place des poutres",
-       ""
-      ],
-      [
-       "b",
-       "#2b6cb0",
-       5.83,
-       6.47,
-       9.47,
-       6.79,
-       7.16,
-       10.45
-      ],
-      [
-       "t",
-       6.31,
-       6.815,
-       10.47,
-       "Sortir des combles en cas de feu",
-       ""
-      ]
-     ],
-     "points": [
-      [
-       "#b3261e",
-       "Deux fenêtres à percer dans les pignons",
-       "Linteaux et reprise de charge à calculer. Autorisation d’urbanisme nécessaire. Elles remplacent les fenêtres de toit, que la neige recouvrirait. Allèges de 75 cm avec un lit dessous : barre d’appui et ouverture limitée à prévoir."
-      ],
-      [
-       "#2b6cb0",
-       "Une seule petite fenêtre dans la chambre 1",
-       "La lucarne existante, 55 × 70 cm, éclaire seule la chambre : peu de jour, et trop petite pour servir de sortie de secours. Elle doit au moins s’ouvrir. À relever : dimensions, ouverture et état."
-      ],
-      [
-       "#c98a00",
-       "Trémie existante",
-       "2,64 × 0,88 m, au milieu de l’étage, grand côté parallèle à la façade : position et dimensions exactes à relever. L’escalier est dessiné pour elle, aucun agrandissement n’est prévu."
-      ],
-      [
-       "#c98a00",
-       "Hauteur sous le toit et place des poutres",
-       "2,65 m au faîtage et 1,80 m sur 4 m de large, isolant et lambris déduits : calculés depuis le relevé laser du toit et 35 cm de toiture supposés. À mesurer en premier dans les combles, car les portes, les lits et la salle d’eau en dépendent. Les poutres sont placées d’après leurs bouts visibles dehors."
-      ],
-      [
-       "#2b6cb0",
-       "Sortir des combles en cas de feu",
-       "Cinq personnes dorment en haut, avec un seul escalier, maintenant ouvert sur la grande pièce : la fumée d’un feu de cuisine y monterait tout droit. Prévu : détecteurs reliés entre eux et une porte à chaque chambre. Cette fenêtre est la seule à portée d’échelle, à environ 4 m du sol. À revoir avec un professionnel, qui dira s’il faut un écran ou une porte en haut de l’escalier."
-      ]
-     ]
-    },
     "X": {
      "texte": "",
      "legende": [
@@ -11149,6 +10993,162 @@
        "#c98a00",
        "Conduits des souches existantes",
        "La souche nord doit recevoir quatre conduits, l’air neuf et l’air rejeté des deux ventilations : vérifier qu’elle est libre et assez large. La gaine droite de la salle d’eau des combles est dessinée juste dessous : sa place dépend de la position exacte de la souche. Si un conduit descend aussi le long du pignon sud, la fenêtre de la chambre 2 est à décaler."
+      ]
+     ]
+    },
+    "C": {
+     "texte": "",
+     "legende": [
+      [
+       "#b3261e",
+       "Structure : bureau d’études"
+      ],
+      [
+       "#2b6cb0",
+       "Sécurité des personnes"
+      ],
+      [
+       "#c98a00",
+       "À mesurer sur place"
+      ]
+     ],
+     "el": [
+      [
+       "b",
+       "#b3261e",
+       6.05,
+       -0.11,
+       9.47,
+       7.01,
+       0.58,
+       10.45
+      ],
+      [
+       "b",
+       "#b3261e",
+       5.83,
+       6.47,
+       9.47,
+       6.79,
+       7.16,
+       10.45
+      ],
+      [
+       "t",
+       6.53,
+       0.235,
+       10.47,
+       "Deux fenêtres à percer dans les pignons",
+       ""
+      ],
+      [
+       "b",
+       "#2b6cb0",
+       4.57,
+       -0.03,
+       9.7,
+       5.18,
+       0.58,
+       10.43
+      ],
+      [
+       "t",
+       4.875,
+       0.275,
+       10.45,
+       "Une seule petite fenêtre dans la chambre 1",
+       ""
+      ],
+      [
+       "b",
+       "#c98a00",
+       3.65,
+       3.055,
+       8.72,
+       6.35,
+       3.995,
+       8.83
+      ],
+      [
+       "t",
+       5.0,
+       3.525,
+       8.85,
+       "Trémie existante",
+       ""
+      ],
+      [
+       "b",
+       "#c98a00",
+       2.27,
+       0.52,
+       10.1,
+       2.53,
+       6.53,
+       10.332
+      ],
+      [
+       "b",
+       "#c98a00",
+       7.47,
+       0.52,
+       10.1,
+       7.73,
+       6.53,
+       10.332
+      ],
+      [
+       "t",
+       2.4,
+       3.525,
+       10.352,
+       "Hauteur sous le toit et place des poutres",
+       ""
+      ],
+      [
+       "b",
+       "#2b6cb0",
+       5.83,
+       6.47,
+       9.47,
+       6.79,
+       7.16,
+       10.45
+      ],
+      [
+       "t",
+       6.31,
+       6.815,
+       10.47,
+       "Sortir des combles en cas de feu",
+       ""
+      ]
+     ],
+     "points": [
+      [
+       "#b3261e",
+       "Deux fenêtres à percer dans les pignons",
+       "Linteaux et reprise de charge à calculer. Autorisation d’urbanisme nécessaire. Elles remplacent les fenêtres de toit, que la neige recouvrirait. Allèges de 75 cm avec un lit dessous : barre d’appui et ouverture limitée à prévoir."
+      ],
+      [
+       "#2b6cb0",
+       "Une seule petite fenêtre dans la chambre 1",
+       "La lucarne existante, 55 × 70 cm, éclaire seule la chambre : peu de jour, et trop petite pour servir de sortie de secours. Elle doit au moins s’ouvrir. À relever : dimensions, ouverture et état."
+      ],
+      [
+       "#c98a00",
+       "Trémie existante",
+       "2,64 × 0,88 m, au milieu de l’étage, grand côté parallèle à la façade : position et dimensions exactes à relever. L’escalier est dessiné pour elle, aucun agrandissement n’est prévu."
+      ],
+      [
+       "#c98a00",
+       "Hauteur sous le toit et place des poutres",
+       "2,65 m au faîtage et 1,80 m sur 4 m de large, isolant et lambris déduits : calculés depuis le relevé laser du toit et 35 cm de toiture supposés. À mesurer en premier dans les combles, car les portes, les lits et la salle d’eau en dépendent. Les poutres sont placées d’après leurs bouts visibles dehors."
+      ],
+      [
+       "#2b6cb0",
+       "Sortir des combles en cas de feu",
+       "Cinq personnes dorment en haut, avec un seul escalier, maintenant ouvert sur la grande pièce : la fumée d’un feu de cuisine y monterait tout droit. Prévu : détecteurs reliés entre eux et une porte à chaque chambre. Cette fenêtre est la seule à portée d’échelle, à environ 4 m du sol. À revoir avec un professionnel, qui dira s’il faut un écran ou une porte en haut de l’escalier."
       ]
      ]
     },

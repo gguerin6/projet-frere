@@ -22,8 +22,9 @@ def repere():
 def dimensions():
     B=lire('core/data/building.json');e=B['plan']['escalier'];h=(B['niveaux']['combles']['sol']-B['niveaux']['n2']['sol'])/e['hauteurs'];assert .17<=h<=.19,h
     N={n['id']:n for n in lire('core/generated/niveaux.json')['niveaux']};s=N['n1']['surface_interieure_m2'];assert abs(s-56)<4,s
+    O={o['id']:o for o in lire('core/generated/objets.json')['objets']};meuble=lambda i:O[O[i]['parent']]['categorie'] in('mobilier','electromenager') # une porte de placard n'est pas un passage
     for o in lire('core/generated/interactions.json')['interactions']:
-        b=o['boite_fermee'];assert b[5]-b[4]>=1.85 or 'trappe' in o['id'],o['id']
+        b=o['boite_fermee'];assert b[5]-b[4]>=1.85 or 'trappe' in o['id'] or meuble(o['objet']),o['id']
     return f'marche {h*100:.2f} cm, surface utile {s} m² par étage (56 annoncés)'
 def objets():
     O=lire('core/generated/objets.json')['objets'];P={p['id'] for p in lire('core/generated/pieces.json')['pieces']};I={o['id'] for o in O}
@@ -36,7 +37,10 @@ def lumiere():
     G=lire_geometrie();L=lire_lumiere(G);assert all(os.path.exists(R+f'core/lighting/L{z}.webp') for z in 'GABCXN')
     P=lire_portes(G);m=[k for k in G['dyns'] if 'l' not in P.get(k,{})];assert not m,f'abords des portes à recalculer (pipeline/bake_local.py portes) : {m[:6]}'
     V=[z+str(i) for z,q in G['VIEWS'].items() for i in range(len(q))];I=[v for v in V if os.path.exists(R+f'core/lighting/photos/{v}.webp')]  # une image absente n'est pas une faute : la vue 3D reste seule
-    return f'{len(L)} maillages éclairés, {len(P)} vantaux dans leurs deux positions, {len(I)} images calculées pour {len(V)} points de vue'
+    D=lire('core/data/tours.json');f=R+'core/lighting/tours/tours.json';T=json.load(open(f,encoding='utf-8')) if os.path.exists(f) else {};Q={q['id']:q for q in D['points']};assert len(Q)==len(D['points'])
+    z=[k for k,t in T.items() if k not in Q or t[:2]!=Q[k]['lieu'] or not all(os.path.exists(R+f'core/lighting/tours/{k}{e}.webp') for e in ('','-p'))];assert not z,f'vues à 360 degrés à refaire (pipeline/tours.py) : {z}'
+    z=[(p['de'],p['a']) for p in D['passages'] if p['de'] not in Q or p['a'] not in Q];assert not z,z
+    return f'{len(L)} maillages éclairés, {len(P)} vantaux dans leurs deux positions, {len(I)} images calculées pour {len(V)} points de vue, {len(T)} vues à 360 degrés sur {len(Q)}'
 def programme():
     """les exigences du projet restent vraies : couchages, tables, équipements, ski, vélos, voitures (docs/decisions.md, 37 à 52)"""
     U={};lieu={}

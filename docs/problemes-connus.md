@@ -1,4 +1,4 @@
-# Limites et problèmes connus (2.2.0)
+# Limites et problèmes connus (2.3.0)
 
 ## Ce qui n'est pas vérifié sur place
 - Aucune cote n'a été prise dans la maison. Façades : 10 à 25 cm d'incertitude selon la baie, 30 cm sur l'emprise. Extérieur : 10 à 40 cm selon l'ouvrage. La précision est notée objet par objet dans `building.json`.
@@ -25,6 +25,7 @@
 ## Application
 - Heure fixe : fin de matinée d'hiver ensoleillée, lampes allumées. Ouvrir une porte change les ombres du soleil et la lumière diffuse de ses abords (0,60 m autour du vantail, 1,50 m pour les portes qui donnent dehors), pas celle du reste de la pièce ni celle des meubles voisins. La neige ne change que les ombres et le paysage.
 - Les images calculées correspondent au mobilier et aux portes tels qu'ils sont à l'arrivée ; les refaire après toute modification visible (`pipeline/photos.py`). Elles ne s'affichent pas avec la neige. Sur un écran en hauteur, leur cadre ne convient pas à la vue 3D : elles s'ouvrent à part, depuis une vignette.
+- Les vues à 360 degrés sont prises d'un point fixe, l'été, portes dans leur position habituelle : à refaire après toute modification visible (`pipeline/tours.py`), comme les images. Pas de vue dans les deux WC, le dégagement du 1er ni le rangement bas des combles. Leur netteté est celle d'un écran d'ordinateur courant ; sur un téléphone récent, elles paraissent un peu douces.
 - Le lointain est une image : il ne bouge pas quand on se déplace. Son relief, ses forêts, ses routes et l'emplacement des maisons sont réels ; les couleurs, la forme de chaque arbre et l'aspect des maisons sont supposés.
 - Les neuf arbres isolés près de la maison sont des images plates, tournées vers elle : de près ou de côté, dehors, cela se voit. Ils sont en volume dans les images calculées.
 - Les maisons à moins de 115 m sont des volumes simples ; seules les plus proches suivent les vues de rue.

@@ -623,6 +623,42 @@
    "provenance": "proposition_claude"
   },
   {
+   "id": "n1-salle-eau-etageres",
+   "nom": "Placard : linge de maison, produits et aspirateur : porte",
+   "niveau": "n1",
+   "type": "vantail",
+   "vantail": "n1-salle-eau-etageres--vantail",
+   "passage": {
+    "largeur": 0.625,
+    "hauteur": 2.396
+   },
+   "charniere": [
+    2.7752,
+    4.3,
+    2.9
+   ],
+   "angle_ouvert_deg": 95,
+   "provenance": "proposition_claude"
+  },
+  {
+   "id": "n2-cellier-etageres",
+   "nom": "Placard sous l’escalier : linge, produits et aspirateur : porte",
+   "niveau": "n2",
+   "type": "vantail",
+   "vantail": "n2-cellier-etageres--vantail",
+   "passage": {
+    "largeur": 0.596,
+    "hauteur": 1.456
+   },
+   "charniere": [
+    4.4242,
+    4.04,
+    5.8
+   ],
+   "angle_ouvert_deg": 95,
+   "provenance": "proposition_claude"
+  },
+  {
    "id": "n2-lave-linge",
    "nom": "Lave-linge et sèche-linge superposés, dans un placard sous l’escalier : porte",
    "niveau": "n2",

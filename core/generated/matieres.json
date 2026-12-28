@@ -271,7 +271,7 @@
    "echelle_m_par_tuile": 1,
    "fil_du_bois": null,
    "source": null,
-   "utilisee_par": 112
+   "utilisee_par": 114
   },
   "bleu": {
    "couleur_lineaire": [
@@ -289,7 +289,7 @@
    "echelle_m_par_tuile": 1,
    "fil_du_bois": null,
    "source": null,
-   "utilisee_par": 31
+   "utilisee_par": 33
   },
   "bois_ext": {
    "couleur_lineaire": [
@@ -379,7 +379,7 @@
    "echelle_m_par_tuile": 1.1,
    "fil_du_bois": "v",
    "source": "assets/textures/oak_veneer_01",
-   "utilisee_par": 148
+   "utilisee_par": 150
   },
   "chenefonce": {
    "couleur_lineaire": [
@@ -739,7 +739,7 @@
    "echelle_m_par_tuile": 1,
    "fil_du_bois": null,
    "source": null,
-   "utilisee_par": 48
+   "utilisee_par": 50
   },
   "laquenoire": {
    "couleur_lineaire": [
@@ -775,7 +775,7 @@
    "echelle_m_par_tuile": 1,
    "fil_du_bois": null,
    "source": null,
-   "utilisee_par": 20
+   "utilisee_par": 22
   },
   "ledvert": {
    "couleur_lineaire": [
@@ -829,7 +829,7 @@
    "echelle_m_par_tuile": 0.28,
    "fil_du_bois": null,
    "source": "assets/textures/rough_linen",
-   "utilisee_par": 16
+   "utilisee_par": 18
   },
   "linocre": {
    "couleur_lineaire": [
@@ -847,7 +847,7 @@
    "echelle_m_par_tuile": 0.28,
    "fil_du_bois": null,
    "source": "assets/textures/rough_linen",
-   "utilisee_par": 20
+   "utilisee_par": 22
   },
   "linvert": {
    "couleur_lineaire": [
@@ -865,7 +865,7 @@
    "echelle_m_par_tuile": 0.28,
    "fil_du_bois": null,
    "source": "assets/textures/rough_linen",
-   "utilisee_par": 20
+   "utilisee_par": 22
   },
   "miroir": {
    "couleur_lineaire": [
@@ -955,7 +955,7 @@
    "echelle_m_par_tuile": 1,
    "fil_du_bois": null,
    "source": null,
-   "utilisee_par": 165
+   "utilisee_par": 167
   },
   "noirmat": {
    "couleur_lineaire": [
@@ -1027,7 +1027,7 @@
    "echelle_m_par_tuile": 0.2,
    "fil_du_bois": null,
    "source": "assets/textures/projet_osier",
-   "utilisee_par": 2
+   "utilisee_par": 3
   },
   "pages": {
    "couleur_lineaire": [
@@ -1729,7 +1729,7 @@
    "echelle_m_par_tuile": 1,
    "fil_du_bois": null,
    "source": null,
-   "utilisee_par": 22
+   "utilisee_par": 24
   },
   "vert": {
    "couleur_lineaire": [

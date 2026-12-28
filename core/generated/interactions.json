@@ -984,6 +984,55 @@
    "statut": "implemente"
   },
   {
+   "id": "int-n1-salle-eau-etageres--vantail",
+   "objet": "n1-salle-eau-etageres--vantail",
+   "noeud": "n1-salle-eau-etageres--vantail",
+   "type": "porte-battante",
+   "code_origine": "ma",
+   "niveau": "n1",
+   "axe_position": [
+    2.7752,
+    4.3,
+    2.9
+   ],
+   "axe_direction": [
+    0,
+    0,
+    1
+   ],
+   "angle_ferme_deg": 0,
+   "angle_ouvert_deg": 95,
+   "etat_par_defaut": "ferme",
+   "duree_s": 0.45,
+   "courbe": "smoothstep",
+   "liee_a": null,
+   "boite_fermee": [
+    2.773,
+    4.28,
+    3.398,
+    4.33,
+    2.9,
+    5.296
+   ],
+   "collision_active_si": "ferme",
+   "franchissable_a_partir_de": 0.35,
+   "declencheur": {
+    "type": "cylindre",
+    "centre": [
+     3.0855,
+     4.305,
+     2.9
+    ],
+    "rayon": 1.6
+   },
+   "actions_origine": [
+    "clic ou toucher à moins de 4,5 m",
+    "touche E à moins de 1,6 m",
+    "ouverture automatique au contact"
+   ],
+   "statut": "implemente"
+  },
+  {
    "id": "int-n2-porte-entree--vantail",
    "objet": "n2-porte-entree--vantail",
    "noeud": "n2-porte-entree--vantail",
@@ -1167,6 +1216,55 @@
     "type": "cylindre",
     "centre": [
      4.04,
+     4.045,
+     5.8
+    ],
+    "rayon": 1.6
+   },
+   "actions_origine": [
+    "clic ou toucher à moins de 4,5 m",
+    "touche E à moins de 1,6 m",
+    "ouverture automatique au contact"
+   ],
+   "statut": "implemente"
+  },
+  {
+   "id": "int-n2-cellier-etageres--vantail",
+   "objet": "n2-cellier-etageres--vantail",
+   "noeud": "n2-cellier-etageres--vantail",
+   "type": "porte-battante",
+   "code_origine": "mb",
+   "niveau": "n2",
+   "axe_position": [
+    4.4242,
+    4.04,
+    5.8
+   ],
+   "axe_direction": [
+    0,
+    0,
+    1
+   ],
+   "angle_ferme_deg": 0,
+   "angle_ouvert_deg": 95,
+   "etat_par_defaut": "ferme",
+   "duree_s": 0.45,
+   "courbe": "smoothstep",
+   "liee_a": null,
+   "boite_fermee": [
+    4.422,
+    4.02,
+    5.018,
+    4.07,
+    5.8,
+    7.256
+   ],
+   "collision_active_si": "ferme",
+   "franchissable_a_partir_de": 0.35,
+   "declencheur": {
+    "type": "cylindre",
+    "centre": [
+     4.72,
      4.045,
      5.8
     ],

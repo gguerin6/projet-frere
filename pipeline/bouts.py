@@ -2,7 +2,7 @@
 poignée ou dans un raccord. La lumière y est presque nulle, et toute la longueur visible serait noire dans la visite. Ces points reprennent ici la lumière
 des points visibles les plus proches, tournés du même côté. De même pour les vestes pendues, dont les épaisseurs se frôlent : celle de dessous, à l'ombre, perce
 par endroits celle de dessus. De même enfin pour les creux d'une étoffe (repli d'une couette,
-coussin pincé), qui ressortiraient en entailles noires.
+coussin pincé), qui ressortiraient en entailles noires. À l'inverse, le pied d'un lampadaire, mesuré dans son abat-jour, est ramené à la lumière qui l'entoure.
 Usage : python3 pipeline/bouts.py G A B C X   (lancé par lumiere.py ; le refaire ne change plus rien ; sans effet sur les images calculées)"""
 import sys
 import numpy as np
@@ -52,6 +52,18 @@ def plis(G,o,L):
                 b=(w[s]&(Y[s]>=.8*t[s][:,None]))[...,None];c=(L[r].astype('f8')[j[s]]*b).sum(1);L[v[s]]=c/c.mean(1)[:,None]*PLI*t[s][:,None];repris|=s
             n+=int(repris.sum())
     return n
+def pieds(G,o,L):
+    """pied de lampe : mesuré à ses deux bouts seulement, sous la lampe et dans l'abat-jour allumé, il serait cent fois trop clair sur toute sa hauteur ; il prend
+    la lumière des objets voisins de son milieu ; rend le nombre de points repris"""
+    P,T,ob=o['P'].astype('f8'),o['T'],o['ob'][o['tp']];l=np.array([q['p'] for q in G['lights'] if q['kind']=='point'],float).reshape(-1,3);n=0
+    e=np.stack([np.linalg.norm(P[T[:,i]]-P[T[:,(i+1)%3]],axis=1) for i in range(3)],1);f=(e.max(1)>.5)&(e.min(1)<.05)
+    if not len(l) or not f.any(): return 0
+    d,_=cKDTree(l).query(P);f&=(d[T]<.35).any(1)
+    for q in np.unique(ob[f]):
+        v=np.unique(T[f&(ob==q)]);r=np.setdiff1d(np.arange(len(P)),np.unique(T[ob==q]));m,i=cKDTree(P[r]).query(P[v].mean(0),k=min(400,len(r)));i=i[m<1.5]
+        if not len(i): continue
+        y=np.median(L[r[i]],0);x=L[v].mean(1)>4*y.mean();L[v[x]]=y;n+=int(x.sum())
+    return n
 def bouts(z,G,L):
     """L : lumière par sommet de chaque forme dense de l'étage, corrigée sur place ; rend le nombre de sommets repris"""
     O=G['obj'];K=[k for k in L if k in O];V,F,n=[],[],0
@@ -75,4 +87,4 @@ if __name__=='__main__':
     G=lire_geometrie();D=RACINE+'/core/lighting/'
     for z in sys.argv[1:]:
         with np.load(D+f'D{z}.npz') as q: L={k:q[k] for k in q}
-        n=bouts(z,G,L)+sum(f(G,G['obj'][k],L[k]) for f in(vestes,plis) for k in L if k in G['obj']);npz(D+f'D{z}.npz',L);print('BOUTS',z,n,'sommets repris',flush=True)
+        n=bouts(z,G,L)+sum(f(G,G['obj'][k],L[k]) for f in(vestes,plis,pieds) for k in L if k in G['obj']);npz(D+f'D{z}.npz',L);print('BOUTS',z,n,'sommets repris',flush=True)

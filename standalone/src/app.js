@@ -342,13 +342,13 @@ function etat(){frais=3;const maq=mode=='maquette',plan=maq&&vue!='X';
   dome.visible=!maq;S.background=maq?papier:null;for(const m of miroirs)m.visible=true;
   cam.near=maq?.4:.04;if(maq){prise=null;cam.fov=champ0()}else{cam.fov=E.champ;decale();for(const z in Z)Z[z].position.y=0}cam.updateProjectionMatrix()}
 let tourne;
-function entreMaquette(z){ferme();const neuve=mode!='maquette';let autre=neuve||z!=vue;mode='maquette';vue=z;if(!dispo(theme,z))theme=K.themes[0];
+function entreMaquette(z){quitte();ferme();const neuve=mode!='maquette';let autre=neuve||z!=vue;mode='maquette';vue=z;if(!dispo(theme,z))theme=K.themes[0];
   const az=theme.zones[z]?.az;autre||=az!=tourne;tourne=az;// certains thèmes montrent l'arrière de la maison
   if(autre){const haut=innerWidth<innerHeight;orb.el={E:groupe[2].length>1?.40:.85,X:.46}[z]??1.12;orb.az=az??{E:-.42,X:-.30}[z]??(haut?-1.4:-.28)}
   applique(salles.find(s=>s.z==({E:'A',X:'A'}[z]??z)),true);etat();maj();recadre(autre);if(neuve||vue!='E')for(const k in Z)Z[k].position.y=vue=='E'?ECART[k]||0:0;
   if(neuve){orb.cc.copy(orb.c);orb.dd=orb.d;orb.oox=orb.ox;orb.ooy=orb.oy}}
 function choisit(t){theme=t;entreMaquette(dispo(t,vue)?vue:[...'GABCX'].find(z=>dispo(t,z)))}
-function vers(z,p,q,c){mode='marche';c=cam.aspect<1?null:c;E.x=p[0];E.y=p[1];E.z=J.zh[z]+p[2];cibleM=null;const h=hauteur(E.x,E.y,E.z+.1);if(h>-5)E.z=h;ici=salleDe()||salles.find(s=>s.z==z);applique(ici);E.oeil=Math.min(c?c.oeil:1.62,plafond()-E.z);E.champ=c?c.champ:champ0();E.bas=c?c.bas:0;
+function vers(z,p,q,c){quitte();mode='marche';c=cam.aspect<1?null:c;E.x=p[0];E.y=p[1];E.z=J.zh[z]+p[2];cibleM=null;const h=hauteur(E.x,E.y,E.z+.1);if(h>-5)E.z=h;ici=salleDe()||salles.find(s=>s.z==z);applique(ici);E.oeil=Math.min(c?c.oeil:1.62,plafond()-E.z);E.champ=c?c.champ:champ0();E.bas=c?c.bas:0;
   const dx=q[0]-p[0],dy=q[1]-p[1],dz=J.zh[z]+q[2]-E.z-E.oeil;E.lacet=Math.atan2(-dx,dy);E.tangage=c?0:Math.atan2(dz,Math.hypot(dx,dy));E.dx=E.dy=0;prise=c?{...c,l:E.lacet,t:0,s:sortie()}:null;const i=J.views[z].findIndex(v=>v[1]==p);arret=i<0?null:{k:z+i,p:[E.x,E.y,E.lacet,E.tangage].map(v=>v.toFixed(4)).join()};etat();maj();canvas.focus({preventScroll:true})}
 
 // cadrage : la vue remplit la place laissée libre par les panneaux
@@ -368,10 +368,11 @@ function recadre(tout=true){const W=innerWidth,H=innerHeight,[x0,y0,x1,y1]=libre
 const typo=s=>String(s).replace(/ (?=[;:!?»])/g,'\u00a0').replace(/« /g,'«\u00a0').replace(/(\d) (?=(?:m[²³]?|cm|kg|L|kW|%)(?!\p{L}))/gu,'$1\u00a0');
 const cree=(t,txt,parent,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=typo(txt);if(cls)e.className=cls;parent?.append(e);return e};
 const boutons=(p,L,f)=>L.map(([k,n,...v])=>{const b=cree('button',n,p);b.onclick=()=>f(k,...v);return[k,b,...v]});
-const bEtages=[...boutons($('bas'),ETAGES,z=>mode=='marche'?vers(z,...J.views[z][0].slice(1)):entreMaquette(z)).map(b=>[...b.slice(0,2),'']),
- ...boutons($('bas'),[DEHORS],z=>vers(z,...J.views[z][0].slice(1))).map(b=>[...b.slice(0,2),'marche']),...boutons($('bas'),[ECLATEE,TOUT],z=>entreMaquette(z)).map(b=>[...b.slice(0,2),'maquette'])];
+const etage=z=>TR.on&&premier(z)?tour360(premier(z),true):vers(z,...J.views[z][0].slice(1));
+const bEtages=[...boutons($('bas'),ETAGES,z=>mode=='marche'?etage(z):entreMaquette(z)).map(b=>[...b.slice(0,2),'']),
+ ...boutons($('bas'),[DEHORS],etage).map(b=>[...b.slice(0,2),'marche']),...boutons($('bas'),[ECLATEE,TOUT],z=>entreMaquette(z)).map(b=>[...b.slice(0,2),'maquette'])];
 const bThemes=boutons($('themes'),K.themes.map(t=>[t,t.nom]),choisit);
-function maj(){const m=mode=='marche';document.body.classList.toggle('marche',m);$('bmaq').textContent=m?'Maquette':'Visiter';
+function maj(){const m=mode=='marche';document.body.classList.toggle('marche',m);document.body.classList.toggle('tour',TR.on);$('btou').setAttribute('aria-pressed',TR.on);$('bmaq').textContent=m?'Maquette':'Visiter';
   for(const[z,b,quand]of bEtages){b.hidden=!!quand&&quand!=mode;b.setAttribute('aria-pressed',z==(m?zoneDe():vue))}
   $('themes').hidden=m;for(const[t,b]of bThemes){b.setAttribute('aria-pressed',t==theme);if(t==theme&&!m&&innerWidth<900)b.scrollIntoView({inline:'center',block:'nearest'})}
   legende();etiquettes();
@@ -406,6 +407,7 @@ function placeEtiquettes(t){const W=innerWidth,H=innerHeight,refait=t-tri>140||!
 
 const mini=k=>J.photos?.[k]?.replace('.webp','-p.webp'),vignette=(e,src)=>{e.loading='lazy';e.alt='';e.src=src}; // petite version d'une image calculée (web.py)
 for(const[z,,t]of[...ETAGES,DEHORS]){cree('h2',t,$('pieces'));const g=cree('div',null,$('pieces'),'grille');
+  for(const k in J.tours?.points)if(J.tours.points[k].z==z){const b=cree('button',null,g,'im rond');vignette(cree('img',null,b),'tours/'+k+'-p.webp');cree('i','360°',b);cree('span',J.tours.points[k].n,b);b.onclick=()=>{ferme();tour360(k,true)}}
   J.views[z].forEach((v,i)=>{const m=mini(z+i),b=cree('button',null,g,m?'im':'');if(m)vignette(cree('img',null,b),m);cree('span',v[0],b);b.onclick=()=>{vers(z,...v.slice(1));ferme()}})}
 for(const w=document.createTreeWalker($('infos'),4);w.nextNode();)w.currentNode.data=typo(w.currentNode.data);
 for(const t of K.indicateurs){const d=cree('details',null,$('bilan'));d.open=t.titre=='Maison';cree('summary',t.titre,d);const q=cree('table',null,d),h=cree('tr',null,cree('thead',null,q));for(const n of['','Avant','Après'])cree(n?'td':'th',n,h);
@@ -413,15 +415,16 @@ for(const t of K.indicateurs){const d=cree('details',null,$('bilan'));d.open=t.t
 const PAN=[['pieces','bpie'],['infos','binf']];
 function ferme(){for(const[p,b]of PAN){$(p).hidden=true;$(b).setAttribute('aria-expanded',false)}}
 for(const[p,b]of PAN)$(b).onclick=()=>{const o=$(p).hidden;ferme();$(p).hidden=!o;$(b).setAttribute('aria-expanded',o)};
+$('betq').onclick=()=>{$('betq').setAttribute('aria-pressed',!document.body.classList.toggle('nu'))}; // étiquettes de la maquette et des vues à 360 degrés, affichées ou masquées
 $('bmaq').onclick=()=>{ferme();if(mode=='marche')entreMaquette(zoneDe());else{const z=vue=='E'?'A':vue;vers(z,...J.views[z][0].slice(1))}};
 async function saison(){const n=+neige;cieux[n]??=lointain(await tex('ciel_n','jpg'));if(n!=neige)return;ombres(0,1);dome.material.uniforms.t.value=cielEnv.material.uniforms.t.value=cieux[n];cielEnv.material.uniforms.g.value.setScalar(LOIN*J.expo.paysage[n]);
   const sapins=n?await tex('arbres_hiver'):TX[J.mats.arbres?.map];if(n!=neige)return;for(const k in MATS)if(k.startsWith('arbres|')&&sapins)MATS[k].map=sapins;
   for(const k in sondes){sondes[k].rt.dispose();delete sondes[k]}applique(mode=='marche'?ici:salles.find(s=>s.z==({E:'A',X:'A'}[vue]??vue)),mode!='marche')} // les reflets suivent la saison
-$('bnei').onclick=()=>{neige=!neige;$('bnei').setAttribute('aria-pressed',neige);saison();if(mode=='maquette'&&vue!='X'){theme=K.themes[0];entreMaquette('X')}else etat()};
+$('bnei').onclick=()=>{neige=!neige;if(neige)quitte();$('bnei').setAttribute('aria-pressed',neige);saison();if(mode=='maquette'&&vue!='X'){theme=K.themes[0];entreMaquette('X')}else etat()};
 
 // ---------- commandes ----------
 const T_={},CODES={KeyW:'av',ArrowUp:'av',KeyS:'re',ArrowDown:'re',KeyA:'ga',ArrowLeft:'tg',KeyD:'dr',ArrowRight:'td',ShiftLeft:'vite',ShiftRight:'vite'};
-addEventListener('keydown',e=>{if(e.target.closest?.('button')&&(e.code=='Space'||e.code=='Enter'))return;if(CODES[e.code]){T_[CODES[e.code]]=1;cibleM=null;e.preventDefault()}if(e.code=='Escape')ferme();
+addEventListener('keydown',e=>{if(e.target.closest?.('button')&&(e.code=='Space'||e.code=='Enter'))return;if(CODES[e.code]){T_[CODES[e.code]]=1;cibleM=null;e.preventDefault()}if(e.code=='Escape'){if($('pieces').hidden&&$('infos').hidden)quitte();ferme()}
   if(e.code=='KeyE'&&mode=='marche'){let k=null,d=1.6;for(const p of portes){const q=Math.hypot((p.r[0]+p.r[2])/2-E.x,(p.r[1]+p.r[3])/2-E.y);if(q<d&&Math.abs(p.r[4]-E.z)<.6){d=q;k=p.door}}k&&bascule(k)}});
 addEventListener('keyup',e=>{if(CODES[e.code])T_[CODES[e.code]]=0});addEventListener('blur',()=>{for(const k in T_)T_[k]=0});
 let cibleM=null;const pts=new Map;let depart=null,pince=0;
@@ -430,15 +433,15 @@ function glisse(dx,dy){const k=2*orb.d*Math.tan(cam.fov*Math.PI/360)/innerHeight
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY,e.button==2||e.shiftKey]);depart=pts.size==1&&!e.button?[e.clientX,e.clientY,performance.now()]:null;ferme();fini()});
 canvas.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];
-  if(mode=='marche'){const k=(tactile?.0052:.0036);E.lacet+=dx*k;E.tangage=Math.max(-1.35,Math.min(1.35,E.tangage+dy*k))}
+  if(mode=='marche'&&TR.on&&pts.size==2){}else if(mode=='marche'){const k=(tactile?.0052:.0036)*(TR.on?TR.z:1);E.lacet+=dx*k;E.tangage=Math.max(-1.35,Math.min(1.35,E.tangage+dy*k))}
   else if(pts.size==2)glisse(dx/2,dy/2);else if(p[2])glisse(dx,dy);else{orb.az-=dx*.006;orb.el=Math.max(.06,Math.min(1.54,orb.el+dy*.005))}
   p[0]=e.clientX;p[1]=e.clientY;if(depart&&Math.hypot(e.clientX-depart[0],e.clientY-depart[1])>8)depart=null;
-  if(mode!='marche'&&pts.size==2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pince)zoome(pince/d);pince=d}});
+  if((mode!='marche'||TR.on)&&pts.size==2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pince)mode=='marche'?grossit(pince/d):zoome(pince/d);pince=d}});
 const leve=e=>{pts.delete(e.pointerId);pince=0;if(depart&&e.type=='pointerup'&&performance.now()-depart[2]<350)clic(e.clientX,e.clientY);depart=null};
 canvas.addEventListener('pointerup',leve);canvas.addEventListener('pointercancel',leve);
-canvas.addEventListener('wheel',e=>{e.preventDefault();if(mode!='marche')zoome(Math.exp(e.deltaY*.001));else avance(-Math.sin(E.lacet)*-e.deltaY*.0016,Math.cos(E.lacet)*-e.deltaY*.0016)},{passive:false});
+canvas.addEventListener('wheel',e=>{e.preventDefault();if(mode!='marche')zoome(Math.exp(e.deltaY*.001));else if(TR.on)grossit(Math.exp(e.deltaY*.0008));else avance(-Math.sin(E.lacet)*-e.deltaY*.0016,Math.cos(E.lacet)*-e.deltaY*.0016)},{passive:false});
 const ray=new T.Raycaster;
-function clic(x,y){ray.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),cam);
+function clic(x,y){if(TR.on){clic360(x,y);return}ray.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),cam);
   const vu=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};
   const h=ray.intersectObjects(S.children,true).filter(i=>i.object!==dome&&i.object!==cielEnv&&vu(i.object));if(!h.length)return;
   let o=h[0].object;if(o.userData.vitre&&!o.parent.userData.porte&&h[1])o=(h.splice(0,1),h[0].object);
@@ -447,6 +450,9 @@ function clic(x,y){ray.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHei
       const r=salles.filter(s=>s.z==z).find(s=>s.rects.some(q=>X>q[0]&&X<q[2]&&Y>q[1]&&Y<q[3])),c=r&&[(r.grand[0]+r.grand[2])/2,(r.grand[1]+r.grand[3])/2],q=c&&Math.hypot(c[0]-X,c[1]-Y)>.7?c:[X+Math.sin(orb.az),Y+Math.cos(orb.az)];vers(z,[X,Y,z=='X'?s:s-b],[...q,(z=='X'?s:0)+1.2]);return}}return}
   if(o.parent.userData.porte&&h[0].distance<4.5){bascule(o.parent.userData.porte);return}
   const p=h[0].point;cibleM=[p.x,-p.z,0]}
+// dans une photo : près d'une étiquette, on y va ; sur une porte qui ne mène nulle part (placard, fenêtre), on revient à la vue 3D pour l'ouvrir
+function clic360(x,y){if(TR.va)return;ray.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),cam);let m=null,a=.2;for(const l of TR.liens){const e=ray.ray.direction.angleTo(v3.copy(l.v).sub(cam.position));if(e<a){a=e;m=l}}if(m){tour360(m.k);return}
+  const h=ray.intersectObjects(S.children,true).filter(i=>{for(let o=i.object;o;o=o.parent)if(!o.visible)return false;return i.object!==dome&&i.object!==cielEnv&&!i.object.userData.vitre})[0],k=h?.object.parent.userData.porte;if(k&&h.distance<4.5){quitte();bascule(k)}}
 const st=$('stick'),bout=st.firstElementChild;let J2=[0,0],sid=null;
 const jm=e=>{const b=st.getBoundingClientRect();let x=(e.clientX-b.left-58)/46,y=(e.clientY-b.top-58)/46;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}J2=[x,y];bout.style.transform=`translate(${x*34}px,${y*34}px)`};
 st.addEventListener('pointerdown',e=>{sid=e.pointerId;st.setPointerCapture(sid);jm(e);cibleM=null;fini()});st.addEventListener('pointermove',e=>e.pointerId===sid&&jm(e));
@@ -471,18 +477,19 @@ const PRISES=Object.entries(J.expo.vues).map(([k,e])=>{const[,p,q]=J.views[k[0]]
 function regle(){const t=J.expo.pieces[ici.id],v=prise&&arret&&J.expo.vues[arret.k];if(v)return v.forEach((x,i)=>regC[i]=x);if(!t)return;
   const[i,j,f]=tour();let n=1;for(let k=0;k<4;k++)regC[k]=t[i][k]*(1-f)+t[j][k]*f;
   for(const q of PRISES)if(q.s===ici){const a=Math.cos(E.lacet-q.l),p=a>0?4*a**3*Math.exp(-((E.x-q.x)**2+(E.y-q.y)**2)/1.5):0;n+=p;for(let k=0;k<4;k++)regC[k]+=p*q.e[k]}
+  for(const c in TOUR){const q=TOUR[c];if(q.s!==ici||!q.e)continue;const p=10*Math.exp(-((E.x-q.p[0])**2+(E.y-q.p[1])**2)/.8);n+=p;for(let k=0;k<4;k++)regC[k]+=p*(q.e[i][k]*(1-f)+q.e[j][k]*f)} // réglages mesurés aux points des vues à 360 degrés
   for(let k=0;k<4;k++)regC[k]/=n}
 function pas(dt,t){const vite=k=>Math.min(1,dt*k);let gi=1,ge=1,fa=0;coupe.value=mode=='maquette'&&vue!='X'?1:0;plat.value=coupe.value&&!theme.meubles?1:0;soleil.value=mode=='maquette'&&vue=='E'?0:1;RG.ext.coupe.value=mode=='maquette'&&vue=='X'?1:0;
   if(mode=='marche'){
     E.lacet+=((T_.tg||0)-(T_.td||0))*1.9*dt;let a=(T_.av||0)-(T_.re||0)-J2[1],b=(T_.dr||0)-(T_.ga||0)+J2[0];
-    if(a||b)cibleM=null;const s=Math.sin(E.lacet),c=Math.cos(E.lacet);let wx=-s*a+c*b,wy=c*a+s*b;
+    if(TR.va){a=b=0;trajet360(dt)}else if(TR.on&&(a||b||cibleM))quitte();if(a||b)cibleM=null;const s=Math.sin(E.lacet),c=Math.cos(E.lacet);let wx=-s*a+c*b,wy=c*a+s*b;
     if(cibleM){const dx=cibleM[0]-E.x,dy=cibleM[1]-E.y,d=Math.hypot(dx,dy);if(d<.25||cibleM[2]>.5)cibleM=null;else{wx=dx/d;wy=dy/d}}
     const l=Math.hypot(wx,wy),v=T_.vite?3:1.75;if(l>1){wx/=l;wy/=l}const k=1-Math.exp(-dt*11);vx+=(wx*v-vx)*k;vy+=(wy*v-vy)*k;
     if(Math.hypot(vx,vy)>.01){const X=E.x,Y=E.y;avance(vx*dt,vy*dt);if(cibleM&&Math.hypot(E.x-X,E.y-Y)<.3*Math.hypot(vx,vy)*dt)cibleM[2]+=dt}
     if(prise&&(a||b||cibleM||E.lacet!=prise.l||E.tangage!=prise.t)){if(prise.s){E.dx=E.x-prise.s[0];E.dy=E.y-prise.s[1];[E.x,E.y]=prise.s}prise=null}
     E.dx*=1-vite(5);E.dy*=1-vite(5);if(Math.abs(E.dx)+Math.abs(E.dy)<.002)E.dx=E.dy=0;
     if(!prise&&E.bas){const g=v=>Math.atan(2*v*Math.tan(E.champ*Math.PI/360)),n=Math.abs(E.bas)<.0015?0:E.bas*(1-vite(4));E.tangage-=g(E.bas)-g(n);E.bas=n} // le décentrement devient une inclinaison du regard
-    const f0=prise?prise.champ:champ0();E.champ=Math.abs(f0-E.champ)<.02?f0:E.champ+(f0-E.champ)*vite(4);cam.fov=E.champ;decale();cam.updateProjectionMatrix();
+    const f0=prise?prise.champ:champ0()*TR.z;E.champ=Math.abs(f0-E.champ)<.02?f0:E.champ+(f0-E.champ)*vite(4);cam.fov=E.champ;decale();cam.updateProjectionMatrix();
     const cible=Math.min(prise?prise.oeil:1.62,plafond()-E.z);E.oeil+=(Math.max(.8,cible)-E.oeil)*vite(prise?9:4);
     E.pz=(E.pz==null||Math.abs(E.pz-E.z)>1)?E.z:E.pz+(E.z-E.pz)*vite(12);
     cam.position.set(E.x+E.dx,Math.min(E.pz+E.oeil,E.z+Math.max(.8,plafond()-E.z)+.03),-E.y-E.dy);cam.rotation.set(E.tangage,E.lacet,0);
@@ -495,12 +502,11 @@ function pas(dt,t){const vite=k=>Math.min(1,dt*k);let gi=1,ge=1,fa=0;coupe.value
   for(let k=0;k<4;k++)reg[k]+=(regC[k]-reg[k])*vite(3.5);R.toneMappingExposure=2**reg[0];RG.int.wb.value.set(reg[1],reg[2],reg[3]);RG.ext.gain.value*=(ge/RG.ext.gain.value)**vite(3.5);RV.gain.value=ici.ext?RG.ext.gain.value:RG.int.gain.value;JOUR.value=ici.ext||RG.ext.gain.value>=1?RG.ext.gain.value:.45*RG.ext.gain.value;dome.material.uniforms.g.value.copy(RG.int.wb.value).multiplyScalar(LOIN*J.expo.paysage[+neige]*RG.ext.gain.value);fade.value+=(fa-fade.value)*vite(9);dome.position.copy(cam.position);
   const mues=Object.keys(DY).filter(k=>DY[k].t!==DY[k].cible);for(const k of mues){const d=DY[k];d.t+=Math.sign(d.cible-d.t)*Math.min(Math.abs(d.cible-d.t),dt*2.2);pose(d);bouge=true}if(mues.length)eclaire(mues);
   if(bouge&&(t-tOmbre>70||!Object.values(DY).some(d=>d.t!==d.cible))){bouge=false;tOmbre=t;ombres(0)}
-  for(const m of miroirs)m.visible=mode=='marche'&&enVue(m);
-}
+  for(const m of miroirs)m.visible=mode=='marche'&&enVue(m)&&TR.a<1;pas360(dt)}
 // au repos, rien n'est redessiné : l'image ne change que si la caméra, une porte, l'exposition ou l'affichage changent
 let vu0=-1;
 function empreinte(){let h=0;const a=v=>{h=(h*31+Math.round(v*2e4)+9e6)%4294967291},{position:p,quaternion:q}=cam;
-  for(const v of[p.x,p.y,p.z,q.x,q.y,q.z,q.w,cam.fov,E.bas,orb.oox/50,orb.ooy/50,...reg,RG.ext.gain.value,fade.value,coupe.value,plat.value])a(v);
+  for(const v of[p.x,p.y,p.z,q.x,q.y,q.z,q.w,cam.fov,E.bas,orb.oox/50,orb.ooy/50,...reg,RG.ext.gain.value,fade.value,coupe.value,plat.value,TR.a,TU.m.value])a(v);
   for(const k in DY)a(DY[k].t);for(const k in ECART)a(Z[k].position.y);return h}
 // caméra arrêtée : vues décalées d'une fraction de pixel, moyennées (bords nets, ombres sans grain)
 const REPOS={n:0,max:tactile?0:20,s:new T.Scene,c:new T.OrthographicCamera(-1,1,1,-1,0,1)};
@@ -522,11 +528,58 @@ const milieu=()=>{cadre.scrollLeft=(cadre.scrollWidth-cadre.clientWidth)/2},repl
 carte.onclick=()=>{const c=pres,g=new Image;if(!c)return;vers(c.z,...c.v.slice(1));grande.src=mini(c.k);g.onload=()=>{if(titre.dataset.k==c.k)grande.src=g.src};g.src=PH[c.k];titre.dataset.k=c.k;titre.textContent=typo(c.v[0]);plein.classList.remove('tout');plein.hidden=false;milieu();replier.focus()};
 replier.onclick=replie;grande.onclick=()=>{plein.classList.toggle('tout');milieu()};plein.onkeydown=e=>{if(e.code=='Escape')replie()};
 addEventListener('resize',()=>{const c=innerWidth>innerHeight;if(c==couche)return;couche=c;plein.hidden=true;if(mode=='marche'&&arret?.p==ici_())vers(arret.k[0],...J.views[arret.k[0]][+arret.k.slice(1)].slice(1))}); // téléphone tourné : même point de vue, avec le cadre du nouveau sens
-function photos(){const c=mode=='marche'&&!neige&&cam.aspect<=1?proche():null;if(c?.k!=pres?.k){pres=c;carte.hidden=!c;if(c)carte.firstElementChild.src=mini(c.k)}
-  const ok=mode=='marche'&&prise&&arret&&PH[arret.k]&&!neige&&cam.aspect>1&&arret.p==ici_()&&!Object.values(DY).some(d=>d.cible!=(d.o?1:0)),k=ok?arret.k:null;if(k==posee)return;posee=k;
+function photos(){const c=mode=='marche'&&!neige&&!TR.on&&cam.aspect<=1?proche():null;if(c?.k!=pres?.k){pres=c;carte.hidden=!c;if(c)carte.firstElementChild.src=mini(c.k)}
+  const ok=mode=='marche'&&!TR.on&&prise&&arret&&PH[arret.k]&&!neige&&cam.aspect>1&&arret.p==ici_()&&!Object.values(DY).some(d=>d.cible!=(d.o?1:0)),k=ok?arret.k:null;if(k==posee)return;posee=k;
   if(!k){photo.classList.remove('la');return}
   const im=new Image;im.onload=()=>{if(posee!=k)return;photo.src=im.src;forme=im.width/im.height;bords();photo.classList.add('la')};im.src=PH[k]}
-function boucle(t){const dt=Math.min(.05,(t-av)/1000);const brut=t-av;av=t;if(!window.__fige){pas(dt,t);const e=empreinte();if(e!=vu0){vu0=e;frais=3}if(frais>0){frais--;REPOS.n=0;R.render(S,cam)}else if(mode=='marche'&&REPOS.n<REPOS.max&&!document.hidden)repos();photos()
+// ---------- vues à 360 degrés (pipeline/tours.py) : une photo calculée tout autour d'un point. On y tourne la tête ; une étiquette mène au point voisin, à travers la vue 3D ----------
+// TR : on, mode choisi ; k, point où l'on se tient ; a, opacité de la photo ; va, trajet en cours ; z, grossissement ; tex, dernières photos chargées
+const TOUR=J.tours?.points||{},TR={on:false,k:null,vu:null,a:0,va:null,z:1,s:new T.Scene,tex:new Map,liens:[]},calme=matchMedia('(prefers-reduced-motion:reduce)').matches;
+for(const k in TOUR){const q=TOUR[k];q.s=salleDe(q.p[0],q.p[1],q.o-1.62)}
+{const m=TR.m=new T.Mesh(new T.BoxGeometry(2,2,2),new T.ShaderMaterial({side:T.BackSide,transparent:true,depthTest:false,depthWrite:false,uniforms:{c:{value:null},d:{value:null},a:{value:0},m:{value:0}},
+  vertexShader:'varying vec3 r;void main(){r=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);}',
+  fragmentShader:'uniform samplerCube c,d;uniform float a,m;varying vec3 r;void main(){gl_FragColor=vec4(mix(textureCube(c,r).rgb,textureCube(d,r).rgb,m),a);}'}));m.frustumCulled=false;TR.s.add(m)}
+const TU=TR.m.material.uniforms;
+function photo360(k){let q=TR.tex.get(k);if(q){TR.tex.delete(k);TR.tex.set(k,q);return q}
+  q=(async()=>{const f=await fetch('tours/'+k+'.webp');if(!f.ok)throw Error(f.status);const o={premultiplyAlpha:'none',colorSpaceConversion:'none'},im=await createImageBitmap(new Blob([await f.arrayBuffer()],{type:'image/webp'}),o),n=im.width,
+    t=new T.CubeTexture(await Promise.all([0,1,2,3,4,5].map(i=>createImageBitmap(im,0,i*n,n,n,o))));im.close();t.colorSpace=T.NoColorSpace;t.generateMipmaps=!tactile;t.minFilter=tactile?T.LinearFilter:T.LinearMipmapLinearFilter;t.needsUpdate=true;R.initTexture(t);for(const i of t.image)i.close();return t})();
+  TR.tex.set(k,q);q.catch(()=>TR.tex.delete(k));
+  for(const[i,p]of[...TR.tex])if(TR.tex.size>(tactile?2:6)&&i!=k&&i!=TR.k&&i!=TR.vu){TR.tex.delete(i);p.then(t=>{if(t!==TU.c.value&&t!==TU.d.value)t.dispose()},()=>{})}
+  return q}
+const grossit=f=>{TR.z=Math.max(.45,Math.min(1.12,TR.z*f))};
+const premier=z=>Object.keys(TOUR).find(k=>TOUR[k].z==z),proche360=()=>{let m=null,a=1e9;for(const k in TOUR){const q=TOUR[k],d=Math.hypot(q.p[0]-E.x,q.p[1]-E.y)+(q.s===ici?0:20)+(q.z==zoneDe()?0:100);if(d<a){a=d;m=k}}return m};
+const portesDepart=()=>{for(const k in DY)DY[k].cible=DY[k].o?1:0}; // les photos sont prises portes dans leur position habituelle
+function quitte(){if(!TR.on)return;TR.on=false;TR.k=TR.va=null;TR.z=1;etiquettes360();maj()}
+// va au point k : à pied s'il est voisin, sinon d'une photo à l'autre ; vise : regarder dans la direction prévue pour ce point
+function tour360(k,vise){const q=TOUR[k];if(!q)return;if(neige)$('bnei').click();
+  const l=TR.on&&mode=='marche'?TR.liens.find(l=>l.k==k):null,pres=l||mode=='marche'&&q.s===ici,P=[[E.x,E.y],...(l?l.par:[]),q.p],D=[];let d=0;for(let i=1;i<P.length;i++)D.push(d+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
+  photo360(k).then(()=>{if(TR.k==k)montre360(k)},()=>{if(TR.k==k)quitte()});
+  if(pres&&!vise&&d<9.5&&!calme){if(prise){if(prise.s)[E.x,E.y]=P[0]=prise.s;prise=null}cibleM=null;vx=vy=0;TR.on=true;TR.k=null;TR.z=1;TR.va={k,P,D,d,t:0};
+    for(const p of portes)for(let i=1;i<P.length;i++)if(traverse([p.r[0]-.05,p.r[1]-.05,p.r[2]+.05,p.r[3]+.05,0,1],P[i-1][0],P[i-1][1],.5,P[i][0],P[i][1],.5)&&Math.abs(p.r[4]-E.z)<3.2)bascule(p.door,true)}
+  else{const g=E.lacet,meme=TR.a>.9&&!vise;vers(q.z,[...q.p,q.o-1.62-J.zh[q.z]],[...q.v,q.o-J.zh[q.z]]);if(meme)E.lacet=g;TR.on=true;TR.k=k;TR.z=1;portesDepart();if(TR.a>.5&&TU.c.value){TU.d.value=TU.c.value;TU.m.value=1}}
+  etiquettes360();maj();if(!TR.aide){TR.aide=1;$('aide').textContent=tactile?'Glissez pour regarder, touchez une étiquette pour changer de pièce':'Glissez pour regarder, cliquez sur une étiquette pour changer de pièce';$('aide').style.opacity=1;clearTimeout(aideT);aideT=setTimeout(()=>{$('aide').style.opacity=0},6000)}}
+async function montre360(k){const t=await photo360(k);if(TR.k!=k||TR.vu==k&&TU.c.value===t)return;if(TU.m.value<=0)TU.d.value=TU.c.value||t;TU.c.value=t;TR.vu=k;frais=3;
+  if(!tactile)setTimeout(async()=>{for(const l of[...TR.liens])if(TR.k==k)await photo360(l.k).catch(()=>{})},1500)} // les points voisins d'avance, sur ordinateur
+function trajet360(dt){const v=TR.va;v.t=Math.min(1,v.t+dt/(.5+v.d/3));const s=v.d*(v.t<.5?2*v.t*v.t:1-2*(1-v.t)**2);let i=v.D.findIndex(d=>d>=s-1e-6);if(i<0)i=v.D.length-1;const a=v.P[i],b=v.P[i+1],o=v.D[i-1]||0,u=v.D[i]>o?(s-o)/(v.D[i]-o):1;
+  E.x=a[0]+(b[0]-a[0])*u;E.y=a[1]+(b[1]-a[1])*u;const h=hauteur(E.x,E.y,E.z);if(h>-5)E.z=h;
+  if(v.D[i]-o>.25){const c=Math.atan2(a[0]-b[0],b[1]-a[1])-E.lacet;E.lacet+=Math.atan2(Math.sin(c),Math.cos(c))*Math.min(1,dt*4)}E.tangage*=1-Math.min(1,dt*3);
+  if(v.t==1){TR.va=null;TR.k=v.k;portesDepart();montre360(v.k).catch(()=>{if(TR.k==v.k)quitte()});etiquettes360();maj()}}
+// étiquettes des points voisins, là où l'on passe
+function etiquettes360(){const p=$('sauts');p.replaceChildren();TR.liens=[];if(!TR.on||!TR.k)return;const o=TOUR[TR.k];
+  for(const[a,b,na,nb,ea,eb,par]of J.tours.liens){const ici_=a==TR.k;if(!ici_&&b!=TR.k)continue;const k=ici_?b:a,q=TOUR[k],e=ici_?ea:eb,c=cree('button',ici_?nb:na,p,'pan saut');c.onclick=()=>tour360(k);
+    TR.liens.push({k,e:c,par:ici_?par:[...par].reverse(),v:e?P3(e[0],e[1],o.o-1.62+e[2]):P3(...q.p,q.o-.55)})}
+  for(const l of TR.liens){l.w=l.e.offsetWidth/2+4;l.h=l.e.offsetHeight/2+3}}
+// hors du champ, l'étiquette attend au bord de l'écran, du côté où il faut tourner la tête
+function placeSauts(){if(!TR.liens.length)return;const W=innerWidth,H=innerHeight,pris=[],la=!!TR.k,cote=[0,0];cam.updateMatrixWorld();
+  const L=TR.liens.map(l=>{v3.copy(l.v).project(cam);const x=(v3.x*.5+.5)*W,y=(.5-v3.y*.5)*H;return[l,x,y,v3.z<1&&x>-.2*l.w&&x<W+.2*l.w]});
+  for(let[l,x,y,vu]of L.sort((a,b)=>b[3]-a[3])){let b=0;if(!vu){const p=TOUR[TR.k].p,c=Math.atan2(p[0]-l.v.x,-l.v.z-p[1])-E.lacet;b=Math.sin(c)>0?1:2;y=H*.46+(cote[b-1]++)*46;x=b==1?0:W}
+    x=Math.min(W-l.w-8,Math.max(l.w+8,x));y=Math.min(H-150,Math.max(130,y));for(let i=0;i<8&&pris.some(p=>Math.abs(p[0]-x)<p[2]+l.w&&Math.abs(p[1]-y)<p[3]+l.h);i++)y+=l.h;pris.push([x,y,l.w,l.h]);
+    l.e.classList.toggle('la',la);l.e.dataset.b=b;l.e.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`}}
+function pas360(dt){const v=TR.on&&TR.k&&TR.vu==TR.k&&!Object.values(DY).some(d=>d.t!==(d.o?1:0)&&d.z==TOUR[TR.k].z)?1:0;TR.a=v>TR.a?Math.min(1,TR.a+dt/.45):Math.max(TR.on&&!TR.va&&TU.m.value>0?TR.a:0,TR.a-(v<TR.a?dt/.3:0));TU.a.value=TR.a*TR.a*(3-2*TR.a);
+  if(TU.m.value>0&&TR.vu==TR.k)TU.m.value=Math.max(0,TU.m.value-dt/.6);placeSauts();$('btou').classList.toggle('attend',!!TR.k&&TR.vu!=TR.k)}
+function rendu(){const plein=TR.a>=1&&TU.c.value;if(!plein)R.render(S,cam);if(TR.a>0&&TU.c.value){R.autoClear=false;R.render(TR.s,cam);R.autoClear=true}}
+$('btou').hidden=!Object.keys(TOUR).length;$('btou').onclick=()=>{ferme();if(mode=='marche'&&TR.on)quitte();else if(mode=='marche')tour360(proche360());else tour360(premier(vue=='E'?'A':vue)||premier('A'),true)};
+function boucle(t){const dt=Math.min(.05,(t-av)/1000);const brut=t-av;av=t;if(!window.__fige){pas(dt,t);const e=empreinte();if(e!=vu0){vu0=e;frais=3}if(frais>0){frais--;REPOS.n=0;rendu()}else if(mode=='marche'&&REPOS.n<REPOS.max&&!document.hidden&&TR.a<=0)repos();photos()
   if(brut<400){lent=lent*.96+brut*.04;if(lent>27&&ratio>1&&t>6000){ratio=Math.max(1,ratio-.25);R.setPixelRatio(ratio);taille();lent=16}}}
   requestAnimationFrame(boucle)}
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();$('load').classList.remove('off');$('msg').textContent='L’affichage 3D s’est interrompu. Rechargez la page.'});
@@ -538,6 +591,6 @@ async function prepare(){const pause=ms=>new Promise(r=>setTimeout(r,ms));
   for(let k;(k=L.filter(p=>!p.isReady()).length);){$('bar').style.width=100*(1-k/n)+'%';await pause(40)}}
 taille();await prepare();
 ombres(0,1);vers('A',...J.views.A[0].slice(1));regle();regC.forEach((v,i)=>reg[i]=v);RG.ext.gain.value=dehorsVu()/2**reg[0];
-window.V={E,ombres,soleils,RG,reg,MAQUETTE,repos,REPOS,SC,vers,entreMaquette,choisit,pas,R,S,cam,Z,DY,bascule,avance,touche,hauteur,orb,maj,recadre,J,K,T,salles,get theme(){return theme},get ici(){return ici},neige:v=>{if(v!=neige)$('bnei').click()}};
+window.V={E,TR,TU,tour360,quitte,rendu,ombres,soleils,RG,reg,MAQUETTE,repos,REPOS,SC,vers,entreMaquette,choisit,pas,R,S,cam,Z,DY,bascule,avance,touche,hauteur,orb,maj,recadre,J,K,T,salles,get theme(){return theme},get ici(){return ici},neige:v=>{if(v!=neige)$('bnei').click()}};
 pas(.016,0);R.render(S,cam);$('bar').style.width='100%';$('load').classList.add('off');setTimeout(()=>$('load')?.remove(),900);setTimeout(()=>abords(ici.z),1500);setTimeout(herbe,2200);setTimeout(fini,6000);
 requestAnimationFrame(t=>{av=t;boucle(t)});

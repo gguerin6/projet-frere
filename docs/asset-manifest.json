@@ -235,6 +235,7 @@
     "n1-salle-eau--douche",
     "n1-salle-eau--meuble-vasque",
     "n1-salle-eau--objets",
+    "n1-salle-eau-etageres--etageres",
     "n1-table-basse",
     "n1-table-repas--chaise-1",
     "n1-table-repas--chaise-2",
@@ -253,6 +254,7 @@
     "n2-bibliotheque",
     "n2-cage-escalier-ouest",
     "n2-canape",
+    "n2-cellier-etageres--etageres",
     "n2-cuisine--meubles-hauts",
     "n2-distribution",
     "n2-escalier",
@@ -496,6 +498,7 @@
    "licence": "création du projet",
    "objets": [
     "n1-banc-entree",
+    "n1-salle-eau-etageres--linge",
     "n2-banc-entree"
    ]
   },
@@ -642,6 +645,8 @@
     "n1-rideaux-1",
     "n1-rideaux-2",
     "n1-rideaux-3",
+    "n1-salle-eau-etageres--linge",
+    "n1-salle-eau-etageres--menage",
     "n1-seche-serviettes--seche-serviettes",
     "n1-table-repas--chaise-1",
     "n1-table-repas--chaise-2",
@@ -651,6 +656,8 @@
     "n1-table-repas--chaise-6",
     "n2-banc-entree",
     "n2-canape",
+    "n2-cellier-etageres--linge",
+    "n2-cellier-etageres--menage",
     "n2-cuisine--four",
     "n2-fauteuil-lecture",
     "n2-pateres",

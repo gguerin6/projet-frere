@@ -575,31 +575,36 @@ def tour_d_horizon(x: float, y: float, z: str, h0: float, dehors: bool) -> tuple
     return a, b
 
 
-def pieces() -> None:
-    """réglages de l'appareil au milieu de chaque pièce, à hauteur d'homme, dans douze directions : l'application passe de l'un à l'autre en marchant.
-    Une seule image de l'horizon par pièce, où chaque direction est découpée comme par l'appareil (champ de 70 degrés, 16/9)"""
+def directions(a: np.ndarray, b: np.ndarray, dehors: bool) -> list:
+    """réglages de l'appareil dans douze directions, au nord puis en tournant vers l'ouest, d'après un tour d'horizon ; chacune y est découpée comme par
+    l'appareil (champ de 70 degrés, 16/9)"""
     import cv2
 
-    rects = {}
-    for r, i in zip(ROOMS, ROOM_IDS):
-        rects.setdefault(i, []).append(r)
     U, V_ = np.meshgrid((np.arange(160) + 0.5) / 80 - 1, 1 - (np.arange(90) + 0.5) / 45)
     f = math.tan(math.radians(35))
     droite, haut = np.arctan(U * f * 16 / 9), np.arctan2(V_ * f, np.hypot(1, U * f * 16 / 9))
+    T, k, wb = [], 3.2, (1, 1, 1)
+    for q in range(12):
+        u = (((droite / (2 * math.pi) - q / 12 + 0.5) % 1) * a.shape[1] - 0.5).astype("f4")
+        v = ((0.5 - haut / (2 * math.pi / 5)) * a.shape[0] - 0.5).astype("f4")
+        A, B = (cv2.remap(np.concatenate([m, m[:, :1]], 1), u, v, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for m in (a, b))
+        for _ in range(1 if dehors else 6):
+            k, wb = exposition(A + B * min(1.0, DEHORS[q] / 2**k), MOYENNE[dehors])
+        T.append([round(k, 2), *(round(v, 3) for v in wb)])
+    return T
+
+
+def pieces() -> None:
+    """réglages de l'appareil au milieu de chaque pièce, à hauteur d'homme, dans douze directions : l'application passe de l'un à l'autre en marchant"""
+    rects = {}
+    for r, i in zip(ROOMS, ROOM_IDS):
+        rects.setdefault(i, []).append(r)
     t0 = time.time()
     for i, L in rects.items():
         r = max(L, key=lambda r: (r[4] - r[2]) * (r[5] - r[3]))
         z, dehors = r[0], bool(len(r) > 6 and r[6])
         x, y = debout(L, z, r[8] if dehors else 0)
-        a, b = tour_d_horizon(x, y, z, r[8] if dehors else 0, dehors)
-        T, k, wb = [], 3.2, (1, 1, 1)
-        for q in range(12):  # au nord, puis en tournant vers l'ouest
-            u = (((droite / (2 * math.pi) - q / 12 + 0.5) % 1) * a.shape[1] - 0.5).astype("f4")
-            v = ((0.5 - haut / (2 * math.pi / 5)) * a.shape[0] - 0.5).astype("f4")
-            A, B = (cv2.remap(np.concatenate([m, m[:, :1]], 1), u, v, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for m in (a, b))
-            for _ in range(1 if dehors else 6):
-                k, wb = exposition(A + B * min(1.0, DEHORS[q] / 2**k), MOYENNE[dehors])
-            T.append([round(k, 2), *(round(v, 3) for v in wb)])
+        T = directions(*tour_d_horizon(x, y, z, r[8] if dehors else 0, dehors), dehors)
         note("pieces", i, T)
         print("PIECE", i, (round(x, 2), round(y, 2)), [t[0] for t in T], round(time.time() - t0), "s", flush=True)
 

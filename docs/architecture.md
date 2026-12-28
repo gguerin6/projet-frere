@@ -8,11 +8,12 @@ assets/ ─ pipeline/textures.py ─► .cache/t ──────────�
 pipeline/bake.py (Cycles) ─► .cache/bk ─ pipeline/lumiere.py ─► core/lighting/ ──────┴─► pipeline/glb.py     ─► exports/*.glb
 pipeline/bake_local.py (Cycles) ─► core/lighting/portes.npz ─► pipeline/web.py
 pipeline/photos.py (Cycles) ─► core/lighting/expositions.json, core/lighting/photos/*.webp ─► pipeline/web.py
+core/data/tours.json ─ pipeline/tours.py (Cycles) ─► core/lighting/tours/*.webp ─► pipeline/web.py
 core/model/textile.py (simulation, une seule fois par recette) ─► assets/tissus.npz ─► core/model/house.py
 pipeline/paysage_donnees.py (IGN, connexion) ─► assets/paysage/donnees.npz, core/data/environs.json ─ pipeline/panorama.py (Cycles) ─► assets/paysage/{ete,hiver}.jpg
 pipeline/arbres.py --planche (Cycles) ─► assets/textures/projet_arbres/{ete,hiver}.webp
 ```
-Blender ne sert qu'aux étapes `geometrie.py`, `bake.py`, `bake_piece.py`, `bake_local.py`, `photos.py`, `panorama.py` et `arbres.py`. Le reste demande numpy, pillow, scipy, shapely, opencv. Le paysage est déjà calculé : ne le refaire que si les données ou les couleurs changent. Celui d'hiver est enregistré à un quart de sa clarté, sinon la neige au soleil serait blanche et plate ; l'application et les images la lui rendent (`PAYSAGE`, `sortie.py`).
+Blender ne sert qu'aux étapes `geometrie.py`, `bake.py`, `bake_piece.py`, `bake_local.py`, `photos.py`, `tours.py`, `panorama.py` et `arbres.py`. Le reste demande numpy, pillow, scipy, shapely, opencv. Le paysage est déjà calculé : ne le refaire que si les données ou les couleurs changent. Celui d'hiver est enregistré à un quart de sa clarté, sinon la neige au soleil serait blanche et plate ; l'application et les images la lui rendent (`PAYSAGE`, `sortie.py`).
 
 ## Fichiers
 | Fichier | Rôle |
@@ -31,6 +32,7 @@ Blender ne sert qu'aux étapes `geometrie.py`, `bake.py`, `bake_piece.py`, `bake
 | `pipeline/geometrie.py` | écrit la géométrie ; `--garde GABCXN` conserve les formes denses déjà enregistrées de ces étages ; `reprend` les remet dans la scène avant un calcul de lumière ou une image, et s'arrête si un meuble a changé de plus de 3 cm sans que ce fichier ait été refait |
 | `pipeline/bake_local.py` | lumière d'un seul endroit, à partir des cartes enregistrées : une pièce, ou les abords de chaque porte dans son autre position |
 | `pipeline/photos.py` | images calculées aux points de vue ; mesure aussi l'exposition et la balance des blancs de chaque pièce, que l'application reprend ; lit dans `app.js` le contraste et la saturation ; retire de la scène les plaques qui ferment le haut des murs dans la maquette (`cap`), qui débordent les façades de 3 mm |
+| `core/data/tours.json`, `pipeline/tours.py` | vues à 360 degrés : lieux, passages de l'un à l'autre ; six images par point, avec les fonctions et la scène de `photos.py`, enregistrées dans l'ordre d'une texture cubique WebGL. L'exposition et le filtre des fenêtres suivent la direction du regard ; un débord de chaque face sur ses voisines efface les raccords |
 | `pipeline/lumiere.py` | retire le soleil direct, que l'application dessine ; débruitage par îlot, en valeurs linéaires ; ne garde que les nuances présentes dans les deux moitiés du calcul ; rend leur lumière aux sommets noyés dans un autre objet |
 | `pipeline/bouts.py` | lancé par `lumiere.py` : les objets longs et minces (manche de pelle, tube de vélo, barreau) n'ont de points de mesure qu'à leurs bouts, enfouis dans un raccord ; ils reprennent la lumière des points visibles voisins, comme la doublure des vestes ; les creux de la literie sont éclaircis (`plis`) |
 | `core/model/textile.py` | coussins, assises, oreillers, couettes, plaids, vestes et rideaux par simulation de tissu ; chaque recette n'est calculée qu'une fois |
@@ -81,15 +83,16 @@ python3 pipeline/bake.py A 0 0 32     # le soleil direct seul
 python3 pipeline/bake.py GABCX 72 256 32 --metaux --affine                                                         # la lumière des métaux seule : une minute par zone
 python3 pipeline/bake.py CX 72 256 32 --pans --affine                                                              # celle des grandes faces sans point au milieu seule : deux minutes
 python3 pipeline/bake_piece.py G 0.45,4.05,4.35,6.6  # à la place de bake.py quand une seule pièce change et que .cache/bk contient le dernier calcul de l'étage
-python3 pipeline/bake_local.py portes A 64 --affine       # abords des portes et contenu des placards à linge, après toute nouvelle carte de l'étage : 1 min par porte
+python3 pipeline/bake_local.py portes A 64 --affine       # abords des portes et contenu des placards, après toute nouvelle carte de l'étage : 1 min par porte ; 512 au lieu de 64 pour une porte que l'on regarde de près, 3 à 6 min
 python3 pipeline/bake_local.py piece G 0.15,-3.95,5.75,0 256   # sans .cache/bk : faces planes d'une seule pièce (x0,y0,x1,y1, puis z0,z1 si besoin), si le nombre et la taille des faces n'ont pas changé
 python3 pipeline/photos.py --enregistre .cache/maison.blend        # scène complète, une fois après chaque modification, 2 min
 python3 pipeline/photos.py --expositions --scene .cache/maison.blend   # exposition de chaque pièce, à refaire si la lumière change (supprimer d'abord les pièces à refaire dans expositions.json)
 python3 pipeline/photos.py A0 A2 --scene .cache/maison.blend       # images calculées des points de vue touchés (étage et rang dans VIEWS), 4 à 7 min chacune ; reprend la lumière de .cache/bk si elle y est, sinon --complet, quatre fois plus long ; --essai pour un aperçu
 python3 pipeline/photos.py A0 --redeveloppe --ev 0.05              # reprend l'exposition sans recalculer
+python3 pipeline/tours.py n1-sejour --scene .cache/maison.blend    # vues à 360 degrés des points touchés (core/data/tours.json), 10 à 13 min chacune ; --essai pour un aperçu d'une minute
 npm run build:data && npm run ids && npm run validate && npm run build:web && npm start
 ```
-Mémoire : `photos.py` 6 à 8,5 Go, `panorama.py` 9 Go, `bake.py` et `bake_local.py` 3,5 Go. Sur une machine de 16 Go, pas plus de deux de ces calculs à la fois, et jamais deux images ni une image avec un paysage : le système arrête sans prévenir celui qui dépasse. Le paysage reprend où il en était (bandes gardées dans `.cache`).
+Mémoire : `photos.py` et `tours.py` 6 à 8,5 Go, `panorama.py` 9 Go, `bake.py` et `bake_local.py` 3,5 Go. Sur une machine de 16 Go, pas plus de deux de ces calculs à la fois, et jamais deux images ni une image avec un paysage : le système arrête sans prévenir celui qui dépasse. Le paysage reprend où il en était (bandes gardées dans `.cache`).
 
 B et C se voient par la trémie : recalculer les deux si l'un change près de l'escalier. Une modification sur un étage déplace les cartes de cet étage seulement.
 
@@ -100,6 +103,7 @@ Changer uniquement une couleur, une texture, un texte ou un comportement ne dema
 |---|---|
 | `npm run validate` | schémas, identifiants, repère, dimensions, objets, ressources, lumière |
 | `python3 tests/test_navigation.py` | toute la maison accessible à pied, logements séparés, 52 cm au moins jusque devant chaque équipement et chaque fenêtre |
+| `python3 tests/test_tours.py` | vues à 360 degrés : points dégagés, trajets libres de l'un à l'autre, aucun point isolé ; lit la visite assemblée |
 | `python3 tests/test_parois.py` | aucune paroi absente ou vue de dos, par lancer de rayons, ni faces superposées |
 | `npm run validate:full` | en plus : GLB, validateur Khronos, marche simulée dans toutes les pièces |
 | `python3 tests/test_echanges.py` | outils du village : installation, mise à jour, refus, retour en arrière |

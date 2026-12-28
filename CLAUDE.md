@@ -18,15 +18,15 @@ Procédure : `docs/exporter.md`. Une archive publiée est immuable : nouveau con
 ## Fichiers qui font autorité
 - `core/data/building.json` : cotes, niveaux, ouvertures, cloisons principales, escalier, abords et voisins, provenance de chaque mesure.
 - `core/model/niveau_*.py` : cloisons et mobilier de chaque niveau. `exterieur.py`, `voisinage.py`, `environs.py` : dehors. `house.py`, `equipements.py`, `atelier.py`, `vehicules.py` : modèles de meubles, d'équipements, de machines et de voitures. `plan.py` : points de vue. `textile.py` : tissus simulés.
-- `core/data/reseaux.json`, `validations.json` : tracés techniques, points à faire valider.
+- `core/data/reseaux.json`, `validations.json` : tracés techniques, points à faire valider. `core/data/tours.json` : lieux des vues à 360°.
 - `core/data/integration.json` : entrées, couches, interactions proposées, collisions complémentaires.
 - `core/data/identifiers.json` : registre permanent. `standalone/src/` : application.
 
 Générés, **ne jamais éditer** : `core/generated/`, `core/geometry/`, `core/lighting/`, `standalone/site/`, `exports/`, `docs/plans/`, `docs/asset-manifest.json`, `dist/`. `original/` est une archive intouchable.
 
 ## Après une modification
-1. Géométrie changée : `python3 pipeline/geometrie.py` (`--garde` pour les étages non touchés, surtout si l'on change de machine) puis recalcul de la lumière des étages touchés, des abords de leurs portes et des images calculées où le changement se voit (`docs/architecture.md`, « Modifier »). Sans la lumière, l'application refuse de s'assembler si le nombre de sommets a changé.
-2. `tests/test_parois.py` et `tests/test_navigation.py`, puis `npm run build:data`, `npm run ids`, `npm run validate`, `npm run build:web`, puis regarder dans `npm start`.
+1. Géométrie changée : `python3 pipeline/geometrie.py` (`--garde` pour les étages non touchés, surtout si l'on change de machine) puis recalcul de la lumière des étages touchés, des abords de leurs portes et des images calculées et vues à 360° (`pipeline/tours.py`) où le changement se voit (`docs/architecture.md`, « Modifier »). Sans la lumière, l'application refuse de s'assembler si le nombre de sommets a changé.
+2. `tests/test_parois.py` et `tests/test_navigation.py`, puis `npm run build:data`, `npm run ids`, `npm run validate`, `npm run build:web`, `tests/test_tours.py`, puis regarder dans `npm start`.
 3. Ajouter une ligne à `CHANGELOG.md` (section « Non publié ») et, si l'utilisateur a tranché quelque chose, à `docs/decisions.md`.
 
 ## À respecter

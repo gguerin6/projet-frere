@@ -268,10 +268,10 @@ ob("n2-lave-linge", "Lave-linge et sèche-linge superposés, dans un placard sou
 p, q, h = CLO["n2-cage-escalier-nord"]["passages"][0]
 with place(2, q - 0.002, 4.05 - 0.65):
     placard_linge("B", "lb", "n2-lave-linge", Z, q - p - 0.004, 0.65, h - 0.004, etagere=False)
-ob("n2-cellier-etageres", "Placard à linge et produits, sous l’escalier", "mobilier", usage=vol(0.58, 0.42, 1.42))
+ob("n2-cellier-etageres", "Placard sous l’escalier : linge, produits et aspirateur", "mobilier", usage=vol(0.58, 0.42, 1.42))
 p, q, h = CLO["n2-cage-escalier-nord"]["passages"][1]
 with place(2, q - 0.002, 4.05 - 0.45):
-    placard("B", Z, q - p - 0.004, 0.45, h - 0.004, 1, "laque")
+    placard_menage("B", "mb", "n2-cellier-etageres", Z, q - p - 0.004, 0.45, h - 0.004)
 ob("n2-seche-serviettes", "Échelle porte-serviettes, à portée de la baignoire", "equipement")
 with place(3, 5.77, 5.60):
     porte_serviettes("B", Z, 0.50, 0.55, 12, "linblanc")

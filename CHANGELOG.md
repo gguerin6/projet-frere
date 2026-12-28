@@ -2,6 +2,17 @@
 
 Cumulatif. Une version = un état du modèle. Rubriques possibles : visuel, géométrie, architecture, navigation, interactions, ancres, enveloppe, contrat, identifiants, migration.
 
+## Non publié (2.3.0)
+Vues à 360 degrés, demandées par le propriétaire (décision 53). Le plan ne change pas.
+- **Visuel** : dans chaque pièce et dehors, une photo calculée tout autour d'un point, en même qualité que les images fixes : 23 points, deux ou trois dans les grandes pièces (`core/data/tours.json`).
+- **Application** : bouton « 360° », et vues à 360 degrés en tête de chaque étage dans la liste des pièces. On tourne la tête dans la photo, la molette grossit ; une étiquette mène au point voisin, à pied à travers la vue 3D, escaliers et portes compris, puis la photo s'affiche. Marcher, ouvrir un placard ou afficher la neige ramène à la vue 3D. Bouton « Étiquettes » : les affiche ou les masque, dans la maquette et les vues à 360 degrés (décision 54).
+- **Visuel, application** : près de chaque point, la vue 3D prend l'exposition mesurée sur place, ce qui éclaire les coins sombres, comme celui de l'écran au 2e ; le pied du lampadaire du 2e, cent fois trop clair, est redevenu noir (`pieds`, `pipeline/bouts.py`).
+- **Géométrie** : portes des placards à linge subdivisées, pour que la lumière y soit la même que sur les portes voisines ; globes des combles et hublots des machines à laver arrondis, ils étaient anguleux.
+- **Interactions** : dans les salles de bains du 1er et du 2e, le placard voisin des machines s'ouvre aussi : aspirateur-balai, seau, produits d'entretien et linge plié (décision 55).
+- **Visuel** : jeu de 4 mm bouché au-dessus du petit placard du 2e, on voyait la pièce de derrière au travers ; murs sans taches autour de ces quatre portes quand elles sont ouvertes (`sans_grain`, `pipeline/bake_local.py`).
+- **Outils** : `pipeline/tours.py` calcule ces vues d'après la même scène que `photos.py` ; `npm run validate` contrôle qu'elles sont à leur place.
+- **Identifiants** : quatre parties nouvelles dans chacun de ces deux placards (porte, étagères, linge, ménage), rien de retiré. **Contrat**, **migration** : inchangés.
+
 ## Non publié (2.2.0)
 Deux demandes du propriétaire (décisions 51 et 52), le reste de la maison ne change pas.
 - **Architecture, rez-de-chaussée** : garage et atelier échangés. Deux voitures à l'abri sous la terrasse, une derrière chaque porte existante, et la cour libre ; atelier de 45,5 m² sous la maison au lieu de 27, le métal à l'est, le bois contre le local technique, le milieu libre. Faux plafond isolant de 10 cm au-dessus des machines, qui sont maintenant sous le logement 1.

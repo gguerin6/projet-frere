@@ -3294,6 +3294,19 @@
    "etat_par_defaut": "ferme"
   },
   {
+   "objet": "n1-salle-eau-etageres--vantail",
+   "interaction": "int-n1-salle-eau-etageres--vantail",
+   "boite": [
+    2.773,
+    4.28,
+    3.398,
+    4.33,
+    2.9,
+    5.296
+   ],
+   "etat_par_defaut": "ferme"
+  },
+  {
    "objet": "n2-porte-entree--vantail",
    "interaction": "int-n2-porte-entree--vantail",
    "boite": [
@@ -3342,6 +3355,19 @@
     4.07,
     5.8,
     7.836
+   ],
+   "etat_par_defaut": "ferme"
+  },
+  {
+   "objet": "n2-cellier-etageres--vantail",
+   "interaction": "int-n2-cellier-etageres--vantail",
+   "boite": [
+    4.422,
+    4.02,
+    5.018,
+    4.07,
+    5.8,
+    7.256
    ],
    "etat_par_defaut": "ferme"
   },
