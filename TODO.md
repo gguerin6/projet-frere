@@ -1,6 +1,6 @@
 # Suite du projet intérieur
 
-Dernier travail : maison plus aérée, demandée après la première revue (décisions 37 à 50), rendu photoréaliste dedans et dehors, relecture (2.1.0) ; puis garage et atelier échangés, placards à linge ouvrables (51 et 52, version 2.2.0) ; vues à 360° en qualité photo, étiquettes masquables et placards à ménage ouvrables (53 à 55, version 2.3.0). Toute nouvelle archive attend une demande explicite.
+Dernier travail : maison plus aérée, demandée après la première revue (décisions 37 à 50), rendu photoréaliste dedans et dehors, relecture (2.1.0) ; puis garage et atelier échangés, placards à linge ouvrables (51 et 52, version 2.2.0) ; vues à 360° en qualité photo, étiquettes masquables et placards à ménage ouvrables (53 à 55, version 2.3.0) ; ouverture directe en vue à 360° (56, version 2.3.1). Toute nouvelle archive attend une demande explicite.
 
 ## À relever ou à trancher par l'utilisateur
 Le détail et la raison de chaque point sont dans `core/data/validations.json` (thème « À vérifier » de l'application).

@@ -2,6 +2,12 @@
 
 Cumulatif. Une version = un état du modèle. Rubriques possibles : visuel, géométrie, architecture, navigation, interactions, ancres, enveloppe, contrat, identifiants, migration.
 
+## Non publié (2.3.1)
+La visite s'ouvre directement en vue à 360 degrés, demandé par le propriétaire (décision 56). Le modèle ne change pas.
+- **Application** : la photo d'accueil, dans le séjour du 1er, s'affiche avant le chargement de la maison ; on y tourne la tête pendant que la vue 3D se prépare derrière, et le regard reste où on l'a laissé. « Visiter », les étages et un clic dans la maquette mènent à une photo ; marcher, appuyer sur « 360° » ou sur Échap rend la vue 3D, qui reste alors le mode de visite. Sans photo d'accueil, la visite s'ouvre en 3D, comme avant.
+- **Application** : le mode d'emploi s'affiche une fois pour les photos, une fois pour la marche ; si le navigateur interrompt l'affichage 3D, le message s'affiche de nouveau (l'écran de chargement avait été retiré de la page).
+- **Contrat**, **identifiants**, **migration** : inchangés.
+
 ## Non publié (2.3.0)
 Vues à 360 degrés, demandées par le propriétaire (décision 53). Le plan ne change pas.
 - **Visuel** : dans chaque pièce et dehors, une photo calculée tout autour d'un point, en même qualité que les images fixes : 23 points, deux ou trois dans les grandes pièces (`core/data/tours.json`).

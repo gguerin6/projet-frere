@@ -59,6 +59,7 @@ Auteur : **G** = demandé ou tranché par le propriétaire ; **C** = choix de Cl
 | 53 | **Vues à 360° en qualité photo** | G | 28/12/2026. Un bouton dans la visite, un point au moins par pièce, sauf les deux WC, le dégagement du 1er et le rangement bas des combles, trop petits (choix de Claude) ; on passe d'un point à l'autre par des étiquettes, à travers la vue 3D (choix de Claude) |
 | 54 | **Bouton pour afficher ou masquer les étiquettes** | G | 28/12/2026. Elles cachaient parfois ce que l'on voulait voir. Un seul bouton, en bas à droite, pour la maquette et les vues à 360° ; affichées au départ (choix de Claude) |
 | 55 | **Placard voisin des machines, au 2e : l'ouvrir et voir ce qu'il contient** | G | 28/12/2026. Sa petite porte blanche était fixe et rien ne disait à quoi elle sert. Elle s'ouvre : aspirateur-balai, seau, produits en hauteur, linge plié. Même chose pour son pendant du 1er (choix de Claude) |
+| 56 | **La visite s'ouvre en vue à 360°** | G | 28/12/2026. Dans le séjour du 1er, comme avant (choix de Claude). La photo s'affiche dès le début du chargement, on y tourne déjà la tête. « Visiter », les étages et un clic dans la maquette mènent aussi à une photo, tant que l'on n'a pas choisi de marcher |
 
 ## Essayé puis abandonné
 - Maison de l'est : mauvais bâtiment.

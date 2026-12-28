@@ -1,4 +1,4 @@
-# Limites et problèmes connus (2.3.0)
+# Limites et problèmes connus (2.3.1)
 
 ## Ce qui n'est pas vérifié sur place
 - Aucune cote n'a été prise dans la maison. Façades : 10 à 25 cm d'incertitude selon la baie, 30 cm sur l'emprise. Extérieur : 10 à 40 cm selon l'ouvrage. La précision est notée objet par objet dans `building.json`.
@@ -30,7 +30,7 @@
 - Les neuf arbres isolés près de la maison sont des images plates, tournées vers elle : de près ou de côté, dehors, cela se voit. Ils sont en volume dans les images calculées.
 - Les maisons à moins de 115 m sont des volumes simples ; seules les plus proches suivent les vues de rue.
 - Jamais testé sur un vrai téléphone, seulement en simulation de taille d'écran, debout et couché.
-- Durée du premier affichage : 30 s mesurées sur un poste chargé avec la 2.0.0, dont 26 à préparer les programmes graphiques. La 2.1.0 en prépare 58 au lieu de 93, en parallèle, sans figer la page ; le gain n'a pas été mesuré sur une vraie carte graphique.
+- Durée du premier affichage : 30 s mesurées sur un poste chargé avec la 2.0.0, dont 26 à préparer les programmes graphiques. La 2.1.0 en prépare 58 au lieu de 93, en parallèle, sans figer la page ; le gain n'a pas été mesuré sur une vraie carte graphique. Depuis la 2.3.1, on ne l'attend plus : une photo à 360 degrés s'affiche d'abord, en 0,8 à 1,3 s sur la machine d'essai, sans carte graphique et avec un débit simulé de 40 Mbit/s ou plus ; elle peut se figer par moments pendant que la maison se prépare.
 
 ## Technique
 - Coordonnées absolues dans les modules de niveau : déplacer une cloison ne déplace pas les meubles voisins.

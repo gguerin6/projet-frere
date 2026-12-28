@@ -20,10 +20,14 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--ocre);outline
 </head>
 <body>
 <style>
-#load{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:var(--vert);color:#fff;padding:24px;transition:opacity .7s}
+#load{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:var(--vert);color:#fff;padding:24px;transition:opacity .7s,background .7s}
 #load div{width:min(420px,100%)}#load h1{font-size:clamp(32px,8vw,48px);line-height:1.05;margin:0 0 10px;font-weight:700;letter-spacing:-.02em}
 #load p{margin:0 0 22px;color:#dbe5de}#load i{display:block;height:6px;border-radius:3px;background:#ffffff2e;overflow:hidden}#load b{display:block;height:100%;width:0;background:#f0b98a;transition:width .2s}
 #load.off{opacity:0;pointer-events:none}
+/* photo d'accueil affichée : le chargement continue dans un petit panneau, les commandes attendent la fin */
+#load.petit{place-items:end center;background:transparent;pointer-events:none;padding-bottom:calc(24px + env(safe-area-inset-bottom))}#load.petit h1{display:none}#load.petit div{width:min(400px,100%);padding:12px 18px 15px;border-radius:14px;background:var(--paper);box-shadow:0 2px 14px #16211d33;animation:pose .6s}
+#load.petit p{margin:0 0 9px;color:var(--ink);font-size:15px;text-align:center}#load.petit i{height:5px;background:#33473e26}#load.petit b{background:var(--vert)}@keyframes pose{from{opacity:0}}
+body.accueil .pan{visibility:hidden}
 </style>
 <div id="load"><div><h1>Intérieur du 1798</h1><p id="msg">Projet d’aménagement : deux logements à visiter pièce par pièce.</p><i><b id="bar"></b></i></div></div>
 <canvas id="vue" tabindex="0" aria-label="Vue 3D de la maison"></canvas>
