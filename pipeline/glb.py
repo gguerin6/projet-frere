@@ -60,7 +60,8 @@ def matiere(g,n,MAT,cache):
             k=('n',M['nmap'])
             if k not in cache: b=io.BytesIO();Image.open(textures.image(M['nmap'],MAT)).convert('RGB').save(b,'JPEG',quality=90,subsampling=0);cache[k]=g.image(b.getvalue(),'image/jpeg',M['nmap'])
             m['normalTexture']=dict(index=cache[k],scale=float(M['ns'] or 1))
-        if M['kind']=='voile': m['doubleSided']=True
+        if M['kind'] in('voile','decoupe'): m['doubleSided']=True
+        if M['kind']=='decoupe': m['alphaMode']='BLEND'
     g.j['materials'].append(m);cache[n]=len(g.j['materials'])-1;return cache[n]
 def maison(f,niveaux=None,objets=None,ver=None):
     G,B,I=donnees.charger();LUM=lire_lumiere(G,False);bb=donnees.boites(G);inv={o['id']:o for o in _lire('objets')['objets']};inter=_lire('interactions')['interactions']

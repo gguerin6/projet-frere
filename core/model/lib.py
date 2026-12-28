@@ -6,6 +6,8 @@ from objets import *
 RACINE=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 D=RACINE+'/assets/'
 random.seed(4)
+FIN=os.environ.get('MAISON_FIN')=='1' # images calculées : mêmes formes que l'application, plus finement découpées
+fin=lambda n,haut=72: min(max(n,haut),n*2) if FIN else n
 def srgb(h):
     c=[int(h[i:i+2],16)/255 for i in(1,3,5)]
     return tuple(x/12.92 if x<=.04045 else((x+.055)/1.055)**2.4 for x in c)
@@ -20,35 +22,36 @@ mat('parquet','laminate_floor_02',2.2,rough=.42,grain='u',gain=1.15,ns=.8)
 mat('lambris','hinoki_planks',1.5,col='#fff3e4',rough=.6,grain='u',gain=1.55,ns=.8)
 mat('chene','oak_veneer_01',1.1,rough=.5,grain='v',ns=.6)
 mat('chenefonce','oak_veneer_01',1.1,col='#8a6a50',rough=.5,grain='v',ns=.6)
-mat('pierre','stone_wall_04',1.9,col='#fff4e6',rough=.9,gain=1.25,ns=1.4)
-mat('zellige','long_white_tiles',1.0,rough=.22,gain=1.2)
+mat('pierre','projet_pierre',1.9,rough=.9,ns=1.2)  # stone_wall_04 rejointoyée à la chaux par assets/textures/genere_sols.py
+mat('quartzite','projet_quartzite',3.0,rough=.24,ns=.5); mat('calcaire','projet_calcaire',2.4,rough=.46,ns=.8)  # plaque veinée des crédences ; grandes dalles des pièces d'eau (assets/textures/genere_pierres.py)
 mat('granit','granite_tile_03',1.8,col='#f4f1ee',rough=.45,gain=1.9)
 mat('plan','slate_floor_02',2,tint=True,col='#4a4a4a',rough=.35,nor='plastered_stone_wall',ns=.15)
 mat('beton','projet_beton',2.0,col='#ebe3d9',rough=.7,ns=.6)
-mat('betonmur','concrete_wall_008',2.4,rough=.9,col='#fffaf6',gain=1.2)
+mat('betonmur','concrete_wall_008',2.4,tint=True,col='#b6b3ac',rough=.9)  # béton brut clair : le motif de la photo, sans sa teinte jaune
 mat('facade',nor='painted_plaster_wall',scale=1.3,col='#e9e6df',rough=.95,ns=.8)
 mat('ocre',nor='painted_plaster_wall',scale=1.3,col='#d9c39a',rough=.95,ns=.8)
-mat('tole',col='#cbc4a6',rough=.7)
+mat('tole',col='#cbc4a6',rough=.7); mat('toleext',col='#c6bfa3',rough=.74)  # plaques ondulées de l'appentis, dedans et dehors
 mat('neige',nor='painted_plaster_wall',scale=2.2,col='#f4f6f8',rough=.9)
 mat('laque',col='#dedbd2',rough=.38)
 mat('laquev',col='#59675c',rough=.4)
 mat('blanc',col='#f1f0ed',rough=.25)
 mat('ceram',col='#f4f3f0',rough=.08)
-mat('noir',col='#1b1b1c',rough=.45,metal=.6)
-mat('fonte',col='#1a1a1b',rough=.6,metal=.2)
+mat('noir',col='#1b1b1c',rough=.42)  # métal peint : c'est la peinture qu'on voit
+mat('fonte',col='#1a1a1b',rough=.55)
 mat('verrenoir',col='#08090a',rough=.06)
 mat('chrome',col='#d9dadb',rough=.12,metal=1)
-mat('laiton',col='#c9a368',rough=.28,metal=1)
+mat('laiton',col='#cdab74',rough=.26,metal=1)
 mat('joint',col='#2a2826',rough=.9)
 mat('lin','rough_linen',.28,tint=True,col='#cfc6b8',rough=.95)
 mat('linblanc','rough_linen',.28,tint=True,col='#ebe7df',rough=.95)
 mat('linvert','rough_linen',.28,tint=True,col='#66756a',rough=.95)
 mat('linocre','rough_linen',.28,tint=True,col='#96694c',rough=.95)
+mat('toilebleue','rough_linen',.18,tint=True,col='#3f5670',rough=.95)
 mat('voile','rough_linen',.35,tint=True,col='#f3f0ea',rough=.95,kind='voile')
 mat('sofa','poly_wool_herringbone',.35,tint=True,col='#b3a894',rough=.95)
 mat('sofa2','poly_wool_herringbone',.35,tint=True,col='#77756f',rough=.95)
 mat('teddy','curly_teddy_natural',.45,tint=True,col='#d9cfbd',rough=1,ns=1.3)
-mat('tartan','wool_boucle',.55,rough=1)
+mat('tartan','wool_boucle',.36,rough=1); mat('coco',col='#6a5138',rough=1)
 mat('bardage','weathered_brown_planks',2.2,col='#ffd2a8',rough=.8,grain='u',gain=1.5)
 mat('volet','weathered_brown_planks',1.6,col='#d8a883',rough=.7,grain='u')
 mat('bois_ext','oak_veneer_01',1.1,col='#7f6047',rough=.6,grain='v')
@@ -57,24 +60,25 @@ mat('cap',col='#34312e',rough=1)
 mat('ecorce','rock_wall_10',.5,col='#c9a98a',rough=1)
 mat('verre',kind='glass',col='#ffffff',rough=.03)
 mat('miroir',kind='mirror',col='#ffffff',rough=.0,metal=1)
-mat('lampe',col='#ffd9a6',emit=3.2,rough=1)
+mat('lampe',col='#ffd9a6',emit=.55,rough=1)
 mat('feu',col='#ff7a22',emit=5,rough=1)
 mat('ecran',col='#0b0c0e',rough=.12)
 for i in range(1,4): mat(f'art{i}',tex=f'art{i}',rough=.8,nor='none')
-mat('reliures','projet_reliures',1.0,rough=.62,nor='none'); mat('pages',col='#e6dfcf',rough=.95); mat('couverture','projet_couverture',1.0,rough=.35,nor='none'); mat('cafe',col='#2a1509',rough=.08); mat('berbere','projet_berbere',.90,rough=1,ns=1.3); mat('osier','projet_osier',.20,rough=.75,ns=1.2)  # textures dessinées par assets/textures/genere_objets.py
+mat('reliures','projet_reliures',1.0,rough=.62,nor='none'); mat('pages',col='#e6dfcf',rough=.95); mat('couverture','projet_couverture',1.0,rough=.35,nor='none'); mat('cafe',col='#2a1509',rough=.08); mat('berbere','projet_berbere',.90,rough=1,ns=1.3); mat('osier','projet_osier',.20,rough=.75,ns=1.2); mat('skis','projet_skis',1.0,rough=.22,nor='none')  # textures dessinées par assets/textures/genere_objets.py
 mat('bleu',col='#2f4a63',rough=.4); mat('rouge',col='#a53a2c',rough=.35)
 # matières ajoutées en 2026-12 : équipements, local à skis, garages, abords
 mat('inox',col='#b4b7ba',rough=.32,metal=1); mat('jaune',col='#d9a441',rough=.4); mat('vert',col='#3f6b52',rough=.4)
 mat('vertmachine',col='#4c7657',rough=.42); mat('acier',col='#86888b',rough=.38,metal=1)  # machine-outil : tôles peintes, table et glissières
-mat('resine','projet_beton',2.0,tint=True,col='#8c9296',rough=.5,ns=.4)
+mat('resine','projet_beton',2.0,tint=True,col='#93938f',rough=.5,ns=.4)
 mat('caoutchouc',col='#161617',rough=.95); mat('isolant',col='#26282a',rough=.9); mat('cuivre',col='#b87448',rough=.35,metal=1)
 mat('auto1',col='#6f787d',rough=.16,metal=.45); mat('auto2',col='#2c3d48',rough=.14,metal=.3); mat('auto3',col='#e2e2de',rough=.13)
 mat('laquenoire',col='#0b0c0d',rough=.12); mat('noirmat',col='#1d1e1f',rough=.72); mat('vitreauto',col='#0d1112',rough=.03); mat('jante',col='#a3a6a9',rough=.3,metal=.9)
 mat('optique',col='#c9d0d4',rough=.06,metal=.55); mat('feuauto',col='#5e0b0e',rough=.08); mat('miroirauto',col='#c8ccce',rough=.03,metal=1)
 mat('asphalte','projet_enrobe',1.5,rough=.95,ns=.7); mat('trottoir','projet_beton',2.0,rough=.95,ns=.8)
-mat('herbe','projet_herbe',1.6,col='#f2e4d2',rough=1,ns=.9); mat('terre','projet_terre',1.2,rough=1,ns=.9)  # textures dessinées par assets/textures/genere_sols.py
+mat('herbe','projet_herbe',1.6,col='#d3d5d3',rough=1,ns=.9); mat('terre','projet_terre',1.2,rough=1,ns=.9)  # textures dessinées par assets/textures/genere_sols.py
 mat('voisin',nor='painted_plaster_wall',scale=1.6,col='#dccfba',rough=.95,ns=.5); mat('voisintoit',col='#7d6a5c',rough=.8)
-mat('ledvert',col='#7dff9a',emit=2.5,rough=1); mat('signal',col='#ffcf6a',emit=1.6,rough=1)
+mat('ledvert',col='#7dff9a',emit=.5,rough=1); mat('signal',col='#ffcf6a',emit=.4,rough=1)
+mat('coque',nor='painted_plaster_wall',scale=.4,col='#3b3e41',rough=.9,ns=.45)  # mousse grise des groupes hydrauliques
 
 PH={} # matières de modèles importés
 ZH={'G':0,'A':2.5,'B':5.26,'C':7.6,'X':0,'N':0}
@@ -85,8 +89,9 @@ solids=Suivi();floors=Suivi();lights=Suivi();specials=Suivi();labels=[]
 dense_ob={}  # parallèle à dense : objet de chaque morceau
 cur=[None]
 class dyn:
-    """partie mobile : pivot vertical, angle ouvert, état initial ; paire = vantail qui s'ouvre en même temps ; glisse = déplacement (dx,dy) d'une porte coulissante"""
-    def __init__(s,id,zone,pivot,ang,open0,paire=None,glisse=None): s.id=id;dyns[id]=dict(zone=zone,pivot=pivot,ang=ang,open=open0,paire=paire,glisse=glisse)
+    """partie mobile : pivot vertical, angle ouvert, état initial ; paire = vantail qui s'ouvre en même temps ; glisse = déplacement (dx,dy) d'une porte coulissante ;
+    dedans = objet que la porte cache quand elle est fermée : sa lumière se calcule porte ouverte (bake_local.py)"""
+    def __init__(s,id,zone,pivot,ang,open0,paire=None,glisse=None,dedans=None): s.id=id;dyns[id]=dict(zone=zone,pivot=pivot,ang=ang,open=open0,paire=paire,glisse=glisse)|(dict(dedans=dedans) if dedans else {})
     def __enter__(s): cur[0]=s.id
     def __exit__(s,*a): cur[0]=None
 def solid(z,x0,y0,x1,y1,h0=0,h1=2.4): 
@@ -229,6 +234,7 @@ def cubegrid(n):
 CG={}
 TAPIS=[] # tapis posés : (zone, matière, x0, y0, x1, y1, dessus)
 def soft(zone,m,c,size,r=.05,bulge=0,n=8,rz=0,rx=0,ry=0,sag=0):
+    n=fin(n,28)
     if n not in CG: CG[n]=cubegrid(n)
     p,fs=CG[n];p=p.copy();h=np.array(size)/2
     # répartition : concentre les points vers les bords
@@ -253,13 +259,13 @@ def pillow(zone,m,c,w,h,t,rz=0,rx=0,ry=0,n=14):
             for i in range(n):
                 f=[o+j*N+i,o+j*N+i+1,o+j*N+N+i+1,o+j*N+N+i];fs.append(f if s>0 else f[::-1])
     add(zone,m,xf(vs,c,rz,rx,ry),fs)
-TISSUS={}
+COUSSINS={}
 def gonfle(zone,m,forme,c,size,rz=0,rx=0,ry=0,mou=1.,ganse=None,k=None):
-    """coussin simulé (assets/tissus.npz, écrit par pipeline/tissus.py) ramené à la taille voulue (largeur, profondeur, épaisseur).
-    mou : 0 = boîte nette, 1 = tout gonflé ; ganse = matière du passepoil ; k = variante, sinon une différente à chaque appel"""
-    if not TISSUS: TISSUS.update(np.load(D+'tissus.npz'));TISSUS['n']={}
-    N=TISSUS['n'];i=N[forme]=N.get(forme,-1)+1;nb=sum(q.startswith(forme) and q.endswith('.v') for q in TISSUS)
-    q=f'{forme}{(i if k is None else k)%nb}';R=np.asarray(TISSUS[q+'.r'],float);W_=R*(1-mou)+np.asarray(TISSUS[q+'.v'],float)*mou;Fc=TISSUS[q+'.f']
+    """coussin simulé (textile.py) ramené à la taille voulue (largeur, profondeur, épaisseur).
+    mou : 0 = pièce nette, 1 = tout gonflé ; ganse = matière du passepoil ; k = variante, sinon une différente à chaque appel"""
+    import textile
+    i=COUSSINS[forme]=COUSSINS.get(forme,-1)+1;nb=textile.FORMES[forme][6]
+    Q,R,Fc,G=textile.forme(forme,(i if k is None else k)%nb);W_=R*(1-mou)+Q*mou;Fc=np.array(Fc)
     if i//nb%2: W_=W_*(-1,1,1);R=R*(-1,1,1);Fc=Fc[:,::-1]
     e=np.array(size)/np.ptp(W_,axis=0);W_=(W_-(W_.max(0)+W_.min(0))/2)*e;R=R*(size[0]/np.ptp(R[:,0]),size[1]/np.ptp(R[:,1]),e[2])
     # fil du tissu : mis à plat sur la pièce non gonflée, décalé d'un coussin à l'autre
@@ -267,9 +273,10 @@ def gonfle(zone,m,forme,c,size,rz=0,rx=0,ry=0,mou=1.,ganse=None,k=None):
     uv=np.stack([P[I,np.arange(4),ax[:,:1]],P[I,np.arange(4),ax[:,1:]]],2)/s+(i*.37%1,i*.61%1)
     vs=xf(W_,c,rz,rx,ry);add(zone,m,vs,[tuple(int(v) for v in g) for g in Fc],[tuple(p) for p in uv.reshape(-1,2)],ang=75)
     if ganse:
-        for g in TISSUS[q+'.g']: P=vs[g];sweep(zone,ganse,[tuple(p) for p in P]+[tuple(P[0])],.0036,4,False)
+        for g in G: P=vs[g];sweep(zone,ganse,[tuple(p) for p in P]+[tuple(P[0])],.0034,5 if FIN else 4,False)
 def sweep(zone,m,pts,r,seg=10,close=True):
-    pts=[V(p) for p in pts];R=r if hasattr(r,'__len__') else [r]*len(pts);vs=[];fs=[]
+    """tube le long de pts ; r : rayon, ou un rayon par point. Sur une matière à fil (bois), le fil suit la longueur"""
+    pts=[V(p) for p in pts];R=r if hasattr(r,'__len__') else [r]*len(pts);vs=[];fs=[];seg=fin(seg,24)
     up=None;rond=close and len(pts)>3 and (pts[0]-pts[-1]).length<1e-5 # anneau : les deux bouts partagent la même section (les coutures des coussins, close=False, gardent leur tracé)
     for i,p in enumerate(pts):
         t=((pts[i]-pts[i-1]).normalized() if i else (pts[-1]-pts[-2]).normalized() if rond else V())+((pts[i+1]-pts[i]).normalized() if i<len(pts)-1 else (pts[1]-pts[0]).normalized() if rond else V())
@@ -284,8 +291,15 @@ def sweep(zone,m,pts,r,seg=10,close=True):
     for i in range(n-1):
         for k in range(seg):
             k2=(k+1)%seg;fs.append((i*seg+k,i*seg+k2,(i+1)*seg+k2,(i+1)*seg+k))
-    if close: fs.append(tuple(range(seg))[::-1]);fs.append(tuple((n-1)*seg+k for k in range(seg)))
-    add(zone,m,vs,fs)
+    uv=None;g=MAT[m]['grain'] if m in MAT else None
+    if g:
+        e=MAT[m]['scale'];l=np.r_[0,np.cumsum([(pts[i+1]-pts[i]).length for i in range(n-1)])];h=(vs[0][0]*3.7+vs[0][1]*5.3+vs[0][2])%1;r_=max(R)
+        uv=[((k_/seg*2*math.pi*r_/e+h),l[i_]/e+h*.7) for i in range(n-1) for k in range(seg) for k_,i_ in((k,i),(k+1,i),(k+1,i+1),(k,i+1))]
+        if g=='u': uv=[(v_,u_) for u_,v_ in uv]
+    if close:
+        fs.append(tuple(range(seg))[::-1]);fs.append(tuple((n-1)*seg+k for k in range(seg)))
+        if uv: uv+=[(vs[i][0]/e,vs[i][1]/e) for f_ in fs[-2:] for i in f_]
+    add(zone,m,vs,fs,uv)
 def arc(p,q,c,n=6): # coin arrondi quadratique
     p,q,c=V(p),V(q),V(c);return [tuple((1-t)**2*p+2*t*(1-t)*c+t*t*q) for t in np.linspace(0,1,n)]
 def couvercle(vs,fs,anneau,haut):
@@ -298,7 +312,7 @@ def couvercle(vs,fs,anneau,haut):
         L=list(range(b,b+n))
     fs.append(tuple(L) if haut else tuple(L)[::-1])
 def lathe(zone,m,prof,c,seg=28,sx=1,sy=1):
-    vs=[];fs=[]
+    vs=[];fs=[];seg=fin(seg)
     for r,z in prof:
         for k in range(seg):
             q=2*math.pi*k/seg;vs.append((c[0]+r*sx*math.cos(q),c[1]+r*sy*math.sin(q),c[2]+z))
@@ -309,7 +323,7 @@ def lathe(zone,m,prof,c,seg=28,sx=1,sy=1):
     if prof[-1][0]>1e-4: couvercle(vs,fs,[(len(prof)-1)*seg+k for k in range(seg)],True)
     add(zone,m,vs,plein(vs,fs))
 def loft(zone,m,secs,seg=32,rz=0,loc=(0,0,0),cap0=True,cap1=True):
-    vs=[];fs=[]
+    vs=[];fs=[];seg=fin(seg)
     for cx,cy,z,rx,ry,n in secs:
         for k in range(seg):
             q=2*math.pi*k/seg;c,s=math.cos(q),math.sin(q)
@@ -333,7 +347,7 @@ def rbox(zone,m,a,b,r=.004,seg=2,rz=None):
                 bmesh.ops.bisect_plane(bm,geom=bm.verts[:]+bm.edges[:]+bm.faces[:],plane_co=co,plane_no=no)
     r=min(r,min(S)*.45)
     ed=[e for e in bm.edges if len(e.link_faces)==2 and e.calc_face_angle(0)>.5]
-    bmesh.ops.bevel(bm,geom=ed,offset=r,segments=seg,profile=.5,affect='EDGES')
+    bmesh.ops.bevel(bm,geom=ed,offset=r,segments=fin(seg,3),profile=.5,affect='EDGES')
     bm.verts.index_update();vs=[tuple(v.co) for v in bm.verts];fs=[[v.index for v in f.verts] for f in bm.faces];bm.free()
     # fil du bois : uv boîte orientées
     M=MAT[m];g=M['grain'];s=M['scale'];uv=None
@@ -350,6 +364,7 @@ def rbox(zone,m,a,b,r=.004,seg=2,rz=None):
 RATIO=dict(cardboard_box_01=.08,modern_wooden_cabinet=.35,wicker_basket_01=.4,wicker_basket_02=.45,ceramic_vase_01=.18,ceramic_vase_02=.5,ceramic_vase_03=.4,wooden_bowl_01=.22,desk_lamp_arm_01=.3,metal_tool_chest=.4,wooden_lantern_01=.5,food_pears_asian_01=.3,potted_plant_04=.7,wooden_cutting_board=.5,wooden_crate_01=.5)
 @gen
 def ph(zone,name,loc,rz=0,sc=1,ratio=None,only=None,drop=None,remat=None):
+    if FIN: ratio=1
     if ratio is None: ratio=RATIO.get(name,1)
     k=(name,ratio,only)
     if k not in PH:

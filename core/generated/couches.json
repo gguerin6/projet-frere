@@ -18,7 +18,7 @@
    ]
   },
   "abords": {
-   "description": "Balcon, terrasse, abri à vélos, bûcher, escaliers et cour, avec leur mobilier",
+   "description": "Balcon, terrasse, local vélos et skis, abri de la pompe à chaleur, escaliers et cour, avec leur mobilier",
    "visible_par_defaut": true,
    "noeuds": [
     "ext_exterieur",
@@ -64,7 +64,7 @@
    ]
   },
   "plafonds": {
-   "description": "Plafonds, rampants, charpente apparente et poutre des garages",
+   "description": "Plafonds, rampants, charpente apparente et poutre du garage",
    "visible_par_defaut": true,
    "noeuds": [
     "combles_plafond",

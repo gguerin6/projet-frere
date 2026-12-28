@@ -5,16 +5,14 @@
  "niveaux": [
   {
    "id": "rdc",
-   "nom": "Rez-de-chaussée : local à skis évolutif, technique, garages, atelier, vélos",
+   "nom": "Rez-de-chaussée : atelier, technique, garage, vélos et skis",
    "z_sol": 0.0,
    "z_plafond": 2.65,
    "hauteur_sous_plafond": 2.65,
    "surface_interieure_m2": null,
    "pieces": [
     "rdc-garage",
-    "rdc-local-evolutif",
     "rdc-technique",
-    "rdc-garages-terrasse",
     "rdc-atelier-bricolage",
     "rdc-abri-velos"
    ],
@@ -33,11 +31,9 @@
     "n1-sejour-cuisine",
     "n1-chambre1",
     "n1-chambre2",
-    "n1-suite",
     "n1-salle-eau",
     "n1-wc",
-    "n1-degagement",
-    "n1-placard-menage"
+    "n1-degagement"
    ],
    "provenance": "photographie",
    "precision_m": 0.2,
@@ -51,13 +47,11 @@
    "hauteur_sous_plafond": 2.67,
    "surface_interieure_m2": 52.95,
    "pieces": [
-    "n2-salon",
     "n2-sejour-cuisine",
     "n2-cage-escalier",
     "n2-entree",
     "n2-salle-bain",
-    "n2-wc",
-    "n2-cellier"
+    "n2-wc"
    ],
    "provenance": "photographie",
    "precision_m": 0.2,

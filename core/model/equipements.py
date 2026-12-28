@@ -53,6 +53,15 @@ def cylindre(zone: str, m: str, p: tuple, q: tuple, r: float, seg: int = 16) -> 
     sweep(zone, m, [p, q], r, seg)
 
 
+def douchette(zone: str, x: float, z: float, metal: str, flexible: list) -> None:
+    """douchette en bâton sur son support mural, le bas à la hauteur z ; flexible = suite de points depuis la sortie d'eau, sans le dernier"""
+    cylindre(zone, metal, (x, 0, z + 0.085), (x, -0.006, z + 0.085), 0.024, 20)
+    cylindre(zone, metal, (x, -0.006, z + 0.085), (x, -0.042, z + 0.085), 0.011, 14)
+    lathe(zone, metal, [(0.0125, 0.070), (0.0185, 0.071), (0.0185, 0.099), (0.0125, 0.100)], (x, -0.056, z), 18)
+    sweep(zone, metal, [(x, -0.056, z - 0.016), (x, -0.056, z), (x, -0.056, z + 0.006), (x, -0.056, z + 0.205), (x, -0.056, z + 0.215), (x, -0.056, z + 0.219)], [0.0085, 0.0085, 0.0122, 0.0122, 0.0105, 0.006], 16)
+    sweep(zone, metal, souple([*flexible, (x, -0.056, z - 0.060), (x, -0.056, z - 0.014)], 26), 0.0062, 8)
+
+
 def livre(zone: str, o: tuple, w: float, p: float, h: float, k: int, couche: float | None = None) -> None:
     """livre relié : dos arrondi, plats et tranche ; k = reliure (0 à 63, texture projet_reliures) ; o = angle bas avant gauche, dos vers -y.
     couche = angle en plan d'un livre posé à plat, o étant alors son centre au niveau de la table"""
@@ -146,11 +155,12 @@ COLONNES = ("froid", "four_mo", "mo", "rangement")
 
 
 @gen
-def lineaire(zone, z, H, modules, front="laque", hauts=(), hotte=None, fenetre=None, plan=None, cred="zellige", joues=(False, False), sens=1, retour=0.0):
+def lineaire(zone, z, H, modules, front="laque", hauts=(), hotte=None, fenetre=None, plan=None, cred="quartzite", joues=(False, False), sens=1, retour=0.0, motif=(0.0, 0.095)):
     """Linéaire de cuisine, dos à y=0. modules : [(type, largeur)] de gauche à droite, vu de face.
 
     Types : froid, four_mo, mo, rangement (colonnes) ; tiroirs, porte, evier, lv, four_plaque, plaque, angle (bas).
-    hauts : [(x0, x1, 'meuble' | 'mo' | 'etagere')] ; fenetre : (x0, x1, hauteur d'allège) ; plan : (x0, x1) du plan de travail ; retour : crédence prolongée dans l'angle.
+    hauts : [(x0, x1, 'meuble' | 'mo' | 'etagere')] ; fenetre : (x0, x1, hauteur d'allège) ; plan : (x0, x1) du plan de travail ; retour : crédence prolongée dans l'angle ;
+    motif : endroit de la plaque de pierre où la crédence est taillée.
     """
     P, zt = 0.60, z + 0.90
     x, pos = 0.0, []
@@ -213,14 +223,8 @@ def lineaire(zone, z, H, modules, front="laque", hauts=(), hotte=None, fenetre=N
                 facade(zone, front, a, b, z + 0.105, z + 0.862, -P)
             elif ty == "lv":
                 part("lave-vaisselle", "lave-vaisselle 60 cm", "electromenager")
-                facade(zone, "inox", a, b, z + 0.105, z + 0.775, -P)
-                facade(zone, "verrenoir", a, b, z + 0.775, z + 0.862, -P)
-                barre(zone, (a + 0.05, -P - 0.036, z + 0.735), (b - 0.05, -P - 0.036, z + 0.735), "inox", 0.009, 8)
-                for q in (a + 0.08, b - 0.08):
-                    barre(zone, (q, -P, z + 0.735), (q, -P - 0.036, z + 0.735), "inox", 0.006)
-                box(zone, "ledvert", (b - 0.16, -P - 0.002, z + 0.812), (b - 0.10, -P, z + 0.832), skip="N", lm=0.2)
-                for i in range(4):
-                    cylindre(zone, "inox", (a + 0.09 + i * 0.045, -P, z + 0.822), (a + 0.09 + i * 0.045, -P - 0.004, z + 0.822), 0.008, 8)
+                facade(zone, front, a, b, z + 0.105, z + 0.862, -P)  # entièrement intégré : la même façade que les meubles
+                poignee_h(zone, a, b, -P, z + 0.827)
             elif ty == "four_plaque":
                 part("four", "four encastré", "electromenager")
                 facade(zone, front, a, b, z + 0.105, z + 0.255, -P)
@@ -243,7 +247,7 @@ def lineaire(zone, z, H, modules, front="laque", hauts=(), hotte=None, fenetre=N
         cc = [(c0, b1, 0.55)] if not fenetre else [(c0, fenetre[0], 0.55), (fenetre[0], fenetre[1], fenetre[2] - 0.90), (fenetre[1], b1, 0.55)]
         for a, b, h in cc:
             if b - a > 0.02 and h > 0.02:
-                rect(zone, cred, (a, -0.008, zt), (1, 0, 0), (0, 0, 1), b - a, h)
+                rect(zone, cred, (a, -0.008, zt), (1, 0, 0), (0, 0, 1), b - a, h, off=(motif[0] + (a - c0) / MAT[cred]["scale"], motif[1]))  # une seule plaque : les veines se suivent
                 rect(zone, cred, (a, -0.008, zt + h), (1, 0, 0), (0, 1, 0), b - a, 0.008, lm=0.2)
     if hotte:
         part("hotte", "hotte intégrée", "electromenager")
@@ -416,9 +420,26 @@ def table_seule(zone, cx, cy, L, l, z, rz=0.0, m="chene", pieds="noir", chemin="
             sweep(zone, pieds, [f(sx * (L / 2 - 0.14), sy * (l / 2 - 0.12), 0.71), f(sx * (L / 2 - 0.07), sy * (l / 2 - 0.08), 0)], 0.017, 8)
     if chemin:
         part("chemin", "chemin de table", "decoration")
-        jete(zone, chemin, deb, lambda c: f(*c), rz, (0.36, L + 0.30), (0, 0, pi / 2), 0.775, 40)
+        jete(zone, chemin, deb, lambda c: f(*c), rz, (0.36, L + 0.30), (0, 0, pi / 2), 0.765, ("table", L, l), fronce=0.0, franges=False, ep=0.0025)
     part(None)
     solid(zone, a[0], a[1], b[0], b[1], 0, 0.8)
+
+
+@gen
+def table_ronde(zone, cx, cy, d, z, m="chene", pieds="noir", h=0.75):
+    """table ronde à pied central : rien ne gêne les genoux, on s'assoit tout autour ; d = diamètre"""
+    r = d / 2
+    part("plateau", "plateau", "mobilier")
+    lathe(zone, m, [(r * 0.30, h - 0.034), (r * 0.62, h - 0.034), (r - 0.030, h - 0.034), (r - 0.008, h - 0.029), (r, h - 0.018), (r - 0.002, h - 0.007), (r - 0.010, h), (r * 0.80, h), (r * 0.60, h), (r * 0.40, h)], (cx, cy, z), 72)
+    part("pied", "pied central", "mobilier")
+    lathe(zone, pieds, [(0.185, h - 0.050), (0.185, h - 0.035)], (cx, cy, z), 28)
+    lathe(zone, pieds, [(0.052, 0.10), (0.046, 0.22), (0.046, h - 0.12), (0.080, h - 0.052)], (cx, cy, z), 24)
+    for i in range(4):
+        q = pi / 4 + i * pi / 2
+        P = lambda a, b: (cx + a * math.cos(q), cy + a * math.sin(q), z + b)
+        sweep(zone, pieds, [P(0.02, 0.19), P(0.14, 0.135), P(0.26, 0.065), P(0.375, 0.022)], [0.030, 0.026, 0.021, 0.018], 12)
+    part(None)
+    solid(zone, cx - r * 0.80, cy - r * 0.80, cx + r * 0.80, cy + r * 0.80, 0, h)
 
 
 @gen
@@ -434,9 +455,9 @@ def banquette(zone, z, L, prof=0.45, m="linvert", n=None, dossier=True, bois="ch
     part("assise", "assise", "mobilier")
     for i in range(k):
         a, b = L * i / k, L * (i + 1) / k
-        gonfle(zone, m, "assise", ((a + b) / 2, -prof / 2 - 0.005, z + h - 0.028), (b - a - 0.006, prof - 0.02, 0.10), mou=0.35, ganse=m)
+        gonfle(zone, m, "assise", ((a + b) / 2, -prof / 2 - 0.005, z + h - 0.028), (b - a - 0.006, prof - 0.02, 0.10), mou=0.70, ganse=m)
         if dossier:
-            gonfle(zone, m, "dossier", ((a + b) / 2, -0.066, z + h + 0.215), (b - a - 0.012, 0.37, 0.125), rx=pi / 2 - 0.10, mou=0.45, ganse=m)
+            gonfle(zone, m, "dossier", ((a + b) / 2, -0.066, z + h + 0.215), (b - a - 0.012, 0.37, 0.125), rx=pi / 2 - 0.10, mou=0.85, ganse=m)
     part(None)
     solid(zone, 0, -prof, L, 0, 0, h)
 
@@ -537,8 +558,8 @@ def pouf(zone, x, y, z, l=0.45, m="linocre", h=0.40):
 
 # ---------------------------------------------------------------- sanitaires
 @gen
-def vasque(zone, z, w, n=1, prof=0.48, m="chene", miroir=(1.20, 2.05), metal="laiton", puissance=9, joues=(True, True)):
-    """meuble vasque suspendu, miroir éclairé (bas, haut) ; n vasques"""
+def vasque(zone, z, w, n=1, prof=0.48, m="chene", miroir=(1.20, 2.05), metal="laiton", puissance=9, joues=(True, True), dessus="quartzite", motif=(0.10, 0.55)):
+    """meuble vasque suspendu, plateau et dosseret d'une même plaque jusqu'au miroir éclairé (bas, haut) ; n vasques ; motif : endroit de la plaque où il est taillé"""
     part("meuble-vasque", "meuble vasque", "sanitaire")
     box(zone, m, (0, -prof + 0.02, z + 0.36), (w, 0, z + 0.82), skip="NS" + ("" if joues[0] else "W") + ("" if joues[1] else "E"))
     fond(zone, 0, w, z + 0.36, z + 0.82, -prof + 0.0205)
@@ -547,8 +568,11 @@ def vasque(zone, z, w, n=1, prof=0.48, m="chene", miroir=(1.20, 2.05), metal="la
         for c, d in ((0.36, 0.59), (0.59, 0.82)):
             facade(zone, m, w * i / k, w * (i + 1) / k, z + c, z + d, -prof)
             poignee_h(zone, w * i / k, w * (i + 1) / k, -prof, z + d - 0.03, metal)
-    box(zone, "plan", (0, -prof - 0.01, z + 0.82), (w, 0, z + 0.85), skip="N")
-    rect(zone, "zellige", (0, -0.008, z + 0.85), (1, 0, 0), (0, 0, 1), w, 0.30)
+    box(zone, dessus, (0, -prof - 0.01, z + 0.82), (w, 0, z + 0.85), skip="NT")
+    rect(zone, dessus, (0, -prof - 0.01, z + 0.85), (1, 0, 0), (0, 1, 0), w, prof + 0.01, off=motif)
+    k = (miroir[0] if miroir else 1.15) - 0.85
+    rect(zone, dessus, (0, -0.012, z + 0.85), (1, 0, 0), (0, 0, 1), w, k, off=(motif[0], motif[1] + (prof + 0.01) / MAT[dessus]["scale"]))
+    rect(zone, dessus, (0, -0.012, z + 0.85 + k), (1, 0, 0), (0, 1, 0), w, 0.012, lm=0.2)
     R_ = min(0.215, prof / 2 - 0.02, w / n / 2 - 0.02)
     for i in range(n):
         cx, cy = w * (i + 0.5) / n, -prof / 2 - 0.005
@@ -588,25 +612,25 @@ def lave_mains(zone, z, w=0.36, prof=0.22):
 def douche(zone, z, w, d, vitres=(), cx=None, metal="laiton", niche=None, hv=2.0, hh=2.10):
     """receveur extra-plat de w x d, colonne au dos (y=0). vitres : segments [(x0,y0,x1,y1)] de paroi fixe, de hauteur hv ; niche : abscisse d'une niche ; hh : hauteur de la pomme"""
     part("douche", "douche", "sanitaire")
-    box(zone, "granit", (0, -d, z), (w, 0, z + 0.014), skip="B", lm=1)
+    box(zone, "calcaire", (0, -d, z), (w, 0, z + 0.014), skip="B", lm=1)
     cx = w / 2 if cx is None else cx
     box(zone, "noir", (cx - 0.32, -0.11, z + 0.014), (cx + 0.32, -0.05, z + 0.017), skip="B", lm=0.4)
     poteaux = set()
     for x0, y0, x1, y1 in vitres:
         lx = abs(x1 - x0) > abs(y1 - y0)
         specials.append(dict(kind="glass", zone=zone, P=[(x0, y0, z + 0.03), (x1, y1, z + 0.03), (x1, y1, z + hv), (x0, y0, z + hv)]))
-        e = 0.012
+        e = 0.0065  # profilés de 13 mm
         a, b = (min(x0, x1), min(y0, y1)), (max(x0, x1), max(y0, y1))
-        for q in ((z + 0.014, z + 0.034), (z + hv, z + hv + 0.02)):
+        for q in ((z + 0.014, z + 0.032), (z + hv, z + hv + 0.013)):
             box(zone, metal, (a[0] - (0 if lx else e), a[1] - (e if lx else 0), q[0]), (b[0] + (0 if lx else e), b[1] + (e if lx else 0), q[1]))
         for px, py in {(x0, y0), (x1, y1)} - poteaux:
-            box(zone, metal, (px - e, py - e, z + 0.034), (px + e, py + e, z + hv), skip="TB")
+            box(zone, metal, (px - e, py - e, z + 0.032), (px + e, py + e, z + hv), skip="TB")
         poteaux |= {(x0, y0), (x1, y1)}
         solids.append([a[0] - 0.03, a[1] - 0.03, b[0] + 0.03, b[1] + 0.03, z, z + 2])
     sweep(zone, metal, [(cx, -0.004, z + 1.05), (cx, -0.06, z + 1.05), (cx, -0.06, z + hh - 0.05), *arc((cx, -0.06, z + hh - 0.05), (cx, -0.12, z + hh), (cx, -0.06, z + hh), 5), (cx, -0.38, z + hh)], 0.011, 8)
     lathe(zone, metal, [(0.12, -0.03), (0.12, -0.018), (0.02, -0.01), (0.012, 0.0)], (cx, -0.38, z + hh), 28)
     box(zone, metal, (cx - 0.14, -0.05, z + 1.02), (cx + 0.14, 0, z + 1.06), skip="N")
-    sweep(zone, metal, [(cx + 0.10, -0.05, z + 1.04), (cx + 0.16, -0.10, z + 0.70), (cx + 0.17, -0.08, z + 1.35), (cx + 0.12, -0.06, z + 1.62)], 0.007, 6)
+    douchette(zone, cx + 0.205, z + 1.42, metal, [(cx + 0.10, -0.030, z + 1.022), (cx + 0.10, -0.036, z + 0.90), (cx + 0.112, -0.046, z + 0.72), (cx + 0.150, -0.054, z + 0.645), (cx + 0.190, -0.058, z + 0.72), (cx + 0.205, -0.058, z + 0.95)])
     if niche is not None:
         box(zone, "chene", (niche, -0.10, z + 1.12), (niche + 0.32, 0, z + 1.14), skip="N")
         for i, m in enumerate(("laquev", "blanc", "laiton")):
@@ -615,8 +639,41 @@ def douche(zone, z, w, d, vitres=(), cx=None, metal="laiton", niche=None, hv=2.0
 
 
 @gen
-def wc_mural(zone, z, larg=0.64, fond_="zellige"):
-    """WC suspendu, axe x=0 ; bâti-support et tablette"""
+def baignoire(zone, z, L=1.70, l=0.75, h=0.57, metal="laiton", pierre="quartzite", bloc=(0.0, 1.70, 0.75), x0=0.0, y0=0.0, robinet=None, motif=(0.0, 0.0)):
+    """baignoire encastrée dans un bloc de pierre, dos à y=0 ; bloc : abscisses de ses bouts, profondeur ; x0, y0 : écart de la cuve au bout gauche et au mur ;
+    dossier en pente côté x=0, robinet mural à l'abscisse robinet ; pied en creux, pour approcher ; motif : endroit de la plaque où le bloc est taillé"""
+    part("bloc", "bloc de pierre et banc", "mobilier")
+    zr, c, m, a, b = z + h, x0 + L / 2, -y0 - l / 2, L / 2, l / 2
+    p, q, d = bloc
+    zd, s = zr - 0.010, MAT[pierre]["scale"]  # le rebord de la cuve dépasse d'un centimètre
+    rect(zone, pierre, (p, -d, zd), (1, 0, 0), (0, 1, 0), q - p, d, [(x0 - p + 0.025, d - y0 - l + 0.025, x0 - p + L - 0.025, d - y0 - 0.025)], off=(motif[0], motif[1] + (zd - z) / s))
+    rect(zone, pierre, (p, -d, z + 0.07), (1, 0, 0), (0, 0, 1), q - p, zd - z - 0.07, off=(motif[0], motif[1] + 0.07 / s))
+    rect(zone, pierre, (p, -d + 0.05, z + 0.07), (1, 0, 0), (0, -1, 0), q - p, 0.05, lm=0.3)
+    rect(zone, "noirmat", (p, -d + 0.05, z), (1, 0, 0), (0, 0, 1), q - p, 0.07, lm=0.4)
+    part("baignoire", "baignoire", "sanitaire")
+    # rebord plat aux arêtes rondes, puis cuve : sections emboîtées (centre, altitude, demi-axes, carrure des angles)
+    loft(zone, "ceram", [(c, m, zr - 0.032, a, b, 28), (c, m, zr - 0.012, a, b, 28), (c, m, zr - 0.0035, a - 0.0035, b - 0.0035, 26), (c, m, zr, a - 0.012, b - 0.012, 24),
+                         (c, m, zr, a - 0.046, b - 0.046, 8), (c, m, zr - 0.003, a - 0.054, b - 0.054, 7.2), (c + 0.002, m, zr - 0.014, a - 0.062, b - 0.060, 6.8), (c + 0.010, m, zr - 0.08, a - 0.084, b - 0.072, 6.2),
+                         (c + 0.024, m, zr - 0.18, a - 0.122, b - 0.088, 5.6), (c + 0.042, m, zr - 0.29, a - 0.172, b - 0.110, 5.0), (c + 0.056, m, zr - 0.365, a - 0.218, b - 0.136, 4.6),
+                         (c + 0.066, m, zr - 0.408, a - 0.262, b - 0.172, 4.2), (c + 0.072, m, zr - 0.424, a - 0.315, b - 0.215, 3.8), (c + 0.075, m, zr - 0.428, a - 0.40, b - 0.28, 3.2)], 84, cap0=False)
+    cylindre(zone, metal, (c + 0.40, m, zr - 0.429), (c + 0.40, m, zr - 0.424), 0.030, 24)
+    x = c if robinet is None else robinet
+    zf = z + 0.80
+    sweep(zone, metal, [(x, 0, zf), (x, -0.135, zf), *arc((x, -0.135, zf), (x, -0.160, zf - 0.025), (x, -0.135, zf - 0.025), 4)], 0.013, 12)
+    for e in (-0.12, 0.12):
+        cylindre(zone, metal, (x + e, 0, zf), (x + e, -0.012, zf), 0.030, 24)
+        cylindre(zone, metal, (x + e, -0.012, zf), (x + e, -0.060, zf), 0.019, 20)
+    xs, xd = x + 0.23, x + 0.34  # sortie d'eau, puis douchette sur son support, flexible en boucle
+    cylindre(zone, metal, (xs, 0, zf), (xs, -0.012, zf), 0.024, 20)
+    sweep(zone, metal, [(xs, -0.012, zf), (xs, -0.026, zf), *arc((xs, -0.026, zf), (xs, -0.040, zf - 0.014), (xs, -0.040, zf), 4), (xs, -0.040, zf - 0.028)], 0.0095, 12)
+    douchette(zone, xd, zf - 0.085, metal, [(xs, -0.040, zf - 0.022), (xs + 0.002, -0.042, zf - 0.085), (xs + 0.020, -0.048, zf - 0.158), (xs + 0.055, -0.053, zf - 0.192), (xs + 0.090, -0.056, zf - 0.182)])
+    part(None)
+    solid(zone, p, -d, q, 0, 0, h)
+
+
+@gen
+def wc_mural(zone, z, larg=0.64, fond_="teinte"):
+    """WC suspendu, axe x=0 ; bâti-support de la teinte du mur, tablette de chêne"""
     part("wc", "WC suspendu", "sanitaire")
     wc(zone, 0, -0.31, z, 0)
     a = larg / 2
@@ -680,13 +737,10 @@ def _matelas(zone: str, a: tuple, b: tuple, z: float, tete: str, couette: str = 
     x0, x1, y0, y1 = a[0], b[0], a[1], b[1]
     L, l = x1 - x0, y1 - y0
     soft(zone, "linblanc", ((x0 + x1) / 2, (y0 + y1) / 2, z + ep / 2), (L, l, ep), 0.04, 0, 8)
-    s = 1 if tete == "O" else -1
-    xt = x0 if tete == "O" else x1
-    c0, c1 = xt + s * 0.55, xt + s * (L - 0.03)
-    q = -s * pi / 2  # pied de la couette vers le pied du lit
-    gonfle(zone, couette, "couette", ((c0 + c1) / 2, (y0 + y1) / 2, z + ep + 0.034), (l + 0.02, abs(c1 - c0), 0.10), q)
-    gonfle(zone, "linblanc", "repli", (xt + s * 0.60, (y0 + y1) / 2, z + ep + 0.066), (l + 0.015, 0.27, 0.075), q)
-    gonfle(zone, "linblanc", "oreiller", (xt + s * 0.29, (y0 + y1) / 2, z + ep + 0.075), (min(0.62, l - 0.08), 0.44, 0.17), q + 0.03 * s, rx=0.16, mou=0.9)
+    q = pi / 2 if tete == "O" else -pi / 2
+    f = lambda p: tuple(xf([p], ((x0 + x1) / 2, (y0 + y1) / 2, z), q)[0])
+    literie(zone, f, q, l, L, ep, couette, -0.005, 0.56, 0.24, graine=round(z * 100) % 97)
+    gonfle(zone, "linblanc", "oreiller", f((0, L / 2 - 0.255, ep + 0.082)), (min(0.62, l - 0.10), 0.44, 0.15), q + 0.03, rx=0.26, mou=1.0)
 
 
 def liseuse(zone: str, x: float, y: float, z: float, dx: float = 0.0, dy: float = -1.0) -> None:
@@ -717,7 +771,7 @@ def superposes(zone, z, L=1.98, l=0.97, tete="O", echelle="E", zhaut=1.42, m="ch
     e0, e1 = (L - 0.52, L - q) if echelle == "E" else (q, 0.52)
     b0, b1 = (q, e0) if echelle == "E" else (e1, L - q)
     for zz in (zhaut + 0.27, zhaut + 0.40):
-        box(zone, m, (b0, -l + 0.004, z + zz), (b1, -l + 0.026, z + zz + 0.07))
+        box(zone, m, (b0 - 0.0005, -l + 0.004, z + zz), (b1 - 0.0005, -l + 0.026, z + zz + 0.07))
         for x in (0.008, L - 0.030):
             box(zone, m, (x, -l + p, z + zz), (x + 0.022, -p, z + zz + 0.07))
     box(zone, m, (b1 - 0.03 if echelle == "E" else b0, -l + 0.002, z + zhaut + 0.11), (b1 if echelle == "E" else b0 + 0.03, -l + 0.028, z + zhaut + 0.47))
@@ -795,6 +849,24 @@ def placard(zone, z, w, prof, h, n=None, m="chene", poignees=True, jusqu_a=None)
 
 
 @gen
+def placard_linge(zone, id, objet, z, w, prof, h, m="laque", etagere=True):
+    """placard à linge, dos à y=0 : caisse ouverte devant, lave-linge et sèche-linge superposés sur un socle, porte qui s'ouvre dans
+    l'application, charnières côté x=w ; fermé, il ressemble à placard()"""
+    e, f = 0.010, -prof + 0.0205
+    for a, b, dos in (((0, f, z), (e, 0, z + h), "WTB"), ((w - e, f, z), (w, 0, z + h), "ETB"), ((e, -0.006, z), (w - e, 0, z + h), "NEWTB"), ((e, f, z + h - e), (w - e, -0.006, z + h), "NEWT"), ((e, f, z), (w - e, -0.006, z + 0.06), "NEWB")):
+        box(zone, m, a, b, skip=dos, lm=0.6)
+    solid(zone, 0, -prof, w, 0, 0, h)
+    with place(0, (w - 0.60) / 2, 0):
+        colonne_linge(zone, z + 0.06, 0.60, min(0.60, prof - 0.06), etagere)
+    part("vantail", "porte", "porte")
+    with dyn(id, zone, (w - J, -prof + 0.010, z), 95, False, dedans=objet):
+        box(zone, m, (J, -prof, z + 0.06 + J), (w - J, -prof + 0.02, z + h - J))
+        poignee_v(zone, w * 0.10, -prof, z + 0.95, z + 1.20)
+    part(None)
+    solids.append(dict(door=id, r=[0, -prof - 0.02, w, -prof + 0.03, z, z + h]))
+
+
+@gen
 def etageres(zone, z, w, prof, hauteurs, m="chene", montants=True, ep=0.022):
     e = 0.02 if montants else 0
     for h in hauteurs:
@@ -805,10 +877,27 @@ def etageres(zone, z, w, prof, hauteurs, m="chene", montants=True, ep=0.022):
     solid(zone, 0, -prof, w, 0, 0, max(hauteurs))
 
 
-def linge_plie(zone: str, x: float, y: float, z: float, graine: int = 1, n: int = 3, w: float = 0.30) -> None:
-    rnd = random.Random(graine)
+def linge_plie(zone: str, x: float, y: float, z: float, graine: int = 1, n: int = 3, w: float = 0.30, d: float = 0.25) -> None:
+    """pile de n serviettes éponge pliées en quatre, le gros pli devant (-y) ; w, d : largeur et profondeur"""
+    rnd, nx, c, pas = np.random.default_rng(graine), fin(12, 24), fin(7, 13), 0.0128
     for i in range(n):
-        soft(zone, rnd.choice(["linblanc", "linvert", "teddy", "linocre", "lin"]), (x, y, z + 0.045 + i * 0.085), (w, 0.26, 0.085), 0.03, 0.004, 6)
+        L, P, D, k = w * rnd.uniform(0.95, 1.0), d * rnd.uniform(0.95, 1.0), rnd.uniform(-0.006, 0.006, 2), np.linspace(0, pi, c)
+        zs = [pas * (j + 0.5) for j in range(4)]  # nappes, de bas en haut ; une seule bande : dessous, dessus, puis les deux du milieu
+        plat = lambda j, u0, u1, m=fin(12, 24): [(u, zs[j]) for u in np.linspace(u0, u1, m)]
+        demi = lambda u, a_, b_, s_: [(u + s_ * (zs[max(a_, b_)] - zs[min(a_, b_)]) / 2 * 1.15 * math.sin(q), (zs[a_] + zs[b_]) / 2 - (zs[b_] - zs[a_]) / 2 * math.cos(q)) for q in k[1:-1]]
+        T = plat(0, P / 2, -P / 2 + 0.024) + demi(-P / 2 + 0.024, 0, 3, -1) + plat(3, -P / 2 + 0.024, P / 2 - 0.010) + demi(P / 2 - 0.010, 3, 2, 1) + plat(2, P / 2 - 0.010, -P / 2 + 0.026) + demi(-P / 2 + 0.026, 2, 1, -1) + plat(1, -P / 2 + 0.026, P / 2 - 0.004)
+        T = np.array(T)
+        u = np.linspace(-0.5, 0.5, nx + 1)
+        a_, b_ = rnd.uniform(0, 6.28, 4), rnd.uniform(0.7, 1.3, 4)
+        G = np.empty((len(T), nx + 1, 3))
+        for j, (q, h) in enumerate(T):
+            t = j / len(T)
+            mou = 1 - 0.10 * np.clip(np.abs(u) * 2 - 0.75, 0, 1) / 0.25  # les bords s'affaissent un peu
+            G[j, :, 0] = x + D[0] + u * L * (1 + 0.012 * math.sin(9 * t + a_[0])) + 0.0025 * math.sin(7 * t * 3 + a_[1])
+            G[j, :, 1] = y + D[1] + q + 0.0022 * np.sin(b_[0] * 9 * u + a_[2] + 3 * t)
+            G[j, :, 2] = z + h * mou + 0.0012 * (h / zs[3]) * np.sin(b_[1] * 11 * u + a_[3]) * math.cos(14 * q + a_[1])
+        feuille(zone, "linblanc" if graine % 2 == 0 else "linvert", G, L, 4 * P, 0.0112)
+        z += 4 * pas - 0.0015
 
 
 def _anneaux(S: list, n: int) -> list:
@@ -822,25 +911,41 @@ def _anneaux(S: list, n: int) -> list:
     return [*out, tuple(map(float, S[-1]))]
 
 
-def manteau(zone: str, x: float, y: float, z: float, m: str, rz: float = 0.0, h: float = 0.80, sc: float = 1.0) -> None:
-    """vêtement suspendu : z = hauteur de la patère ; col, capuche, épaules tombantes, manches, fermeture ; le devant regarde -y"""
-    pose = lambda P: xf([(a * sc, b * sc, -d * sc) for a, b, d in P], (x, y, z), rz)
-    S = _anneaux([(-0.015, 0.046, 0.042), (0.03, 0.058, 0.052), (0.07, 0.132, 0.068), (0.11, 0.174, 0.080), (0.17, 0.186, 0.088), (0.30, 0.188, 0.092), (0.48, 0.196, 0.094), (h - 0.04, 0.212, 0.100), (h, 0.206, 0.094)], 2)
-    seg = 28
-    pli = lambda q, d: 1 + 0.055 * min(1.0, max(0.0, d) / 0.45) * math.sin(6 * q + d * 2.2)
-    vs = [(a * pli(q, d) * math.cos(q), b * pli(q, d) * math.sin(q), d) for d, a, b in S for q in (2 * pi * k / seg for k in range(seg))]
-    fs = [(i * seg + k, i * seg + (k + 1) % seg, (i + 1) * seg + (k + 1) % seg, (i + 1) * seg + k) for i in range(len(S) - 1) for k in range(seg)]
-    fs += [tuple(range(seg)), tuple((len(S) - 1) * seg + k for k in range(seg))[::-1]]
-    vs = pose(vs)
-    add(zone, m, vs, plein(vs, fs))
-    c = pose([(0, 0.052, 0.085)])[0]
-    soft(zone, m, tuple(c), (0.215 * sc, 0.075 * sc, 0.175 * sc), 0.035 * sc, 0.006, 6, rz, rx=-0.10)  # capuche rabattue
-    sweep(zone, "noir", [tuple(p) for p in pose([(0.003, -b * pli(-pi / 2, d) - 0.0015, d) for d, a, b in S if 0.02 < d < h - 0.01])], 0.0035 * sc, 5)  # fermeture
-    for s in (-1, 1):
-        T = _anneaux([(s * 0.150, 0.004, 0.105), (s * 0.196, 0.000, 0.190), (s * 0.224, -0.008, 0.330), (s * 0.234, -0.024, 0.480), (s * 0.230, -0.046, 0.630)], 3)
-        R_ = np.interp(np.linspace(0, 1, len(T)), [0, 0.2, 0.6, 0.95, 1], [0.050, 0.058, 0.052, 0.047, 0.041])
-        sweep(zone, m, [tuple(p) for p in pose(T)], [r * sc for r in R_], 14)
-        sweep(zone, "noir", [tuple(p) for p in pose([(s * 0.2300, -0.0445, 0.622), (s * 0.2293, -0.0490, 0.655)])], 0.037 * sc, 14)  # poignet
+def manteau(zone: str, x: float, y: float, z: float, m: str, l: float = 0.70, graine: int = 1) -> None:
+    """veste pendue par l'attache de son col à la patère (x, y, z), mur à 62 mm derrière ; taillée à plat puis tombée par simulation (textile.py)"""
+    import textile
+
+    D, Q = textile.veste(l, graine)
+    if FIN:
+        E, R = D, Q
+    else:  # même veste, taillée plus gros
+        E, Q = textile.patron_veste(l, 0.023), textile.adoucie(D, Q)
+        R = np.r_[textile.sur_veste(D, Q, E["P"]), textile.sur_veste(D, Q, E["P"][E["libre"]], True)]
+        S = np.setdiff1d(np.arange(len(E["P"])), E["libre"])
+        R[S] = (R[S] + textile.sur_veste(D, Q, E["P"][S], True)) / 2
+    F = np.r_[E["devant"], E["dos"]]
+    n = np.zeros_like(R)
+    k = np.cross(R[F[:, 1]] - R[F[:, 0]], R[F[:, 2]] - R[F[:, 0]])
+    for i in range(3):
+        np.add.at(n, F[:, i], k)
+    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+    N, a = len(R), (x, y, z)
+    W = np.r_[R, R - n * 0.0032] + a  # doublure : le bas, le col et les poignets montrent une épaisseur
+    G = [*map(tuple, F.tolist()), *(tuple(N + i for i in f[::-1]) for f in F.tolist()), *((p, q, N + q, N + p) for p, q in E["bord"])]
+    plat, s = np.r_[E["P"], E["P"][E["libre"]] + (1.3, 0)] / MAT[m]["scale"], MAT[m]["scale"]
+    add(zone, m, W, G, [tuple(plat[i % N]) for f in G for i in f], ang=70)
+    def ligne(P: list, n_: int, r: float, c: str) -> None:
+        P = np.array(P, float)
+        t = np.linspace(0, 1, n_)
+        p = P[0] + (P[1] - P[0]) * t[:, None]
+        A, d = textile.sur_veste(D, Q, p), 0.004
+        u, v = textile.sur_veste(D, Q, p + (d, 0)) - textile.sur_veste(D, Q, p - (d, 0)), textile.sur_veste(D, Q, p + (0, d)) - textile.sur_veste(D, Q, p - (0, d))
+        w = np.cross(u, v)
+        A = A + w / np.maximum(np.linalg.norm(w, axis=1, keepdims=True), 1e-12) * r * 0.55
+        sweep(zone, c, [tuple(q + a) for q in A], r, fin(5, 8))
+    ligne([(0, 0.050), (0, -l)], fin(24, 90), 0.0026, "noir")  # fermeture
+    for c in (-1, 1):
+        ligne([(c * 0.112, -l * 0.60), (c * 0.150, -l * 0.60 - 0.15)], fin(8, 24), 0.0020, "noir")  # poches
 
 
 def valise(zone: str, x: float, y: float, z: float, m: str, l: float = 0.44, p: float = 0.27, h: float = 0.64) -> None:
@@ -851,25 +956,49 @@ def valise(zone: str, x: float, y: float, z: float, m: str, l: float = 0.44, p: 
     sweep(zone, "noir", [(x - 0.09, y, z + h), (x - 0.09, y, z + h + 0.05), (x + 0.09, y, z + h + 0.05), (x + 0.09, y, z + h)], 0.009, 6)
 
 
-# ---------------------------------------------------------------- local évolutif : usage skis
+# ---------------------------------------------------------------- skis, chaussures, banc
+DECORS = ("noir", "bleu", "rouge", "blanc", "laquev", "jaune", "bois", "gris")  # colonnes de projet_skis (assets/textures/genere_objets.py)
+
+
+def _planche_glisse(zone: str, m: str, S: list, L: float, x: float, y: float, z: float, sens: int, ep: float) -> None:
+    """ski ou snowboard vertical : sections (hauteur, demi-largeur, relevé), dessus décoré et bombé, chants droits ; sens = côté vers lequel il se relève (+1 vers -y)"""
+    S = souple(S, len(S) * 3 if FIN else len(S) + 3)
+    c = DECORS.index(m) if m in DECORS else sum(map(ord, m)) % 8
+    T = [(-1, 0), (-0.90, 1), (-0.45, 1.12), (0, 1.16), (0.45, 1.12), (0.90, 1), (1, 0)] if FIN else [(-1, 0), (-0.90, 1), (0.90, 1), (1, 0)]
+    k = len(T)
+    vs = [(x + u * max(w, 0.002), y + sens * d + (ep * (1 - t) if sens > 0 else ep * t), z + h) for h, w, d in S for u, t in T]
+    q = [(i * k + j, i * k + j + 1, (i + 1) * k + j + 1, (i + 1) * k + j) for i in range(len(S) - 1) for j in range(k - 1)]
+    dos = [(i * k + k - 1, i * k, (i + 1) * k, (i + 1) * k + k - 1) for i in range(len(S) - 1)]
+    bouts = [tuple(range(k))[::-1], tuple((len(S) - 1) * k + j for j in range(k))]
+    F = plein(vs, q + dos + bouts)
+    uv = [((c + 0.5 + 0.49 * T[v % k][0]) / 8, 0.004 + 0.992 * min(1, max(0, S[v // k][0] / L))) if len(set(w % k for w in f) & {0, k - 1}) < 2 else ((c + 0.01) / 8, 0.5) for f in F for v in f]
+    add(zone, "skis", vs, F, uv, ang=48)
+
+
 def _ski(zone: str, x: float, y: float, z: float, m: str, L: float = 1.70, sens: int = 1) -> None:
-    """un ski vertical ; sens = côté vers lequel la spatule se relève (+1 vers -y)"""
-    pts = [(0.0, 0.040, 0), (0.06, 0.046, 0), (0.45 * L, 0.036, 0), (0.80 * L, 0.049, 0), (0.88 * L, 0.047, -0.006), (0.94 * L, 0.040, -0.024), (0.98 * L, 0.024, -0.050), (L, 0.006, -0.070)]
-    vs, fs = [], []
-    for h, w, d in pts:
-        d *= sens
-        vs += [(x - w, y + d, z + h), (x + w, y + d, z + h), (x + w, y + d + 0.012, z + h), (x - w, y + d + 0.012, z + h)]
-    n = len(pts)
-    for j in range(n - 1):
-        for e in range(4):
-            fs.append((j * 4 + e, j * 4 + (e + 1) % 4, j * 4 + 4 + (e + 1) % 4, j * 4 + 4 + e))
-    fs += [(3, 2, 1, 0), (n * 4 - 4, n * 4 - 3, n * 4 - 2, n * 4 - 1)]
-    add(zone, m, vs, plein(vs, fs))
+    """un ski vertical, taille creusée, spatule relevée"""
+    _planche_glisse(zone, m, [(0.0, 0.028, 0.004), (0.012, 0.044, 0.002), (0.10, 0.0545, 0), (0.30 * L, 0.0415, 0), (0.45 * L, 0.0375, 0), (0.62 * L, 0.0435, 0), (0.84 * L, 0.0605, -0.001), (0.90 * L, 0.0585, -0.010), (0.95 * L, 0.0465, -0.030), (0.982 * L, 0.0270, -0.052), (L, 0.004, -0.066)], L, x, y, z, sens, 0.011)
 
 
 def _bloc(zone: str, m: str, a: tuple, b: tuple, biseau: float) -> None:
-    """petit bloc posé sur le plan y=a[1], face avant y=b[1] rétrécie du biseau"""
+    """petit bloc posé sur le plan y=a[1], face avant y=b[1] rétrécie du biseau ; arêtes adoucies dans les images"""
     (x0, y0, z0), (x1, y1, z1), c = a, b, biseau
+    if FIN:
+        n = 6
+        P, F = cubegrid(n)
+        q = np.sign(P) * np.abs(P) ** 0.8
+        h = np.array([(x1 - x0) / 2, abs(y1 - y0) / 2, (z1 - z0) / 2])
+        r = min(h.min() * 0.55, 0.006)
+        q = q * h
+        d = q - np.clip(q, -(h - r), h - r)
+        l = np.linalg.norm(d, axis=1, keepdims=True)
+        q = np.where(l > 1e-9, q - d + d / np.maximum(l, 1e-9) * np.minimum(r, np.abs(d).max(1, keepdims=True)), q)
+        t = (q[:, 1] * (1 if y1 > y0 else -1) / h[1] + 1) / 2
+        q[:, 0] *= 1 - t * c / h[0]
+        q[:, 2] *= 1 - t * c / h[2]
+        vs = q + ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)
+        add(zone, m, vs, plein(vs, F), ang=50)
+        return
     vs = [(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1), (x0 + c, y1, z0 + c), (x1 - c, y1, z0 + c), (x1 - c, y1, z1 - c), (x0 + c, y1, z1 - c)]
     add(zone, m, vs, plein(vs, [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]), ang=30)
 
@@ -878,37 +1007,40 @@ def paire_skis(zone: str, x: float, y: float, z: float, m: str, L: float = 1.70,
     """paire tenue verticalement, spatules en haut ; y = plan du râtelier"""
     _ski(zone, x, y - 0.045, z, m, L)
     _ski(zone, x + 0.003, y - 0.031, z, m, L, -1)
-    f = y - 0.045  # nu du ski visible : décor, puis fixation (talonnière en bas, butée en haut)
-    a = 0.66 * L
-    add(zone, "blanc" if m != "blanc" else "bleu", [(x - 0.036, f - 0.0008, z + a), (x + 0.036, f - 0.0008, z + a + 0.03), (x + 0.036, f - 0.0008, z + a + 0.17), (x - 0.036, f - 0.0008, z + a + 0.14)], [(0, 1, 2, 3)])
-    _bloc(zone, "noir", (x - 0.024, f, z + 0.37 * L), (x + 0.024, f - 0.010, z + 0.37 * L + 0.33), 0.004)
-    _bloc(zone, "noir", (x - 0.027, f - 0.010, z + 0.37 * L), (x + 0.027, f - 0.044, z + 0.37 * L + 0.085), 0.014)
-    _bloc(zone, "inox", (x - 0.025, f - 0.010, z + 0.37 * L + 0.255), (x + 0.025, f - 0.034, z + 0.37 * L + 0.325), 0.012)
+    f, h = y - 0.047, z + 0.355 * L  # nu du ski visible ; talon de la fixation
+    _bloc(zone, "noirmat", (x - 0.030, f, h), (x + 0.030, f - 0.008, h + 0.115), 0.003)  # embase et talonnière
+    _bloc(zone, "noirmat", (x - 0.026, f - 0.008, h + 0.030), (x + 0.026, f - 0.040, h + 0.100), 0.007)
+    _bloc(zone, "noir", (x - 0.021, f - 0.040, h + 0.022), (x + 0.021, f - 0.066, h + 0.060), 0.008)
+    _bloc(zone, "inox", (x - 0.012, f - 0.028, h + 0.092), (x + 0.012, f - 0.052, h + 0.112), 0.004)
+    b = h + 0.345
+    _bloc(zone, "noirmat", (x - 0.031, f, b), (x + 0.031, f - 0.010, b + 0.130), 0.003)  # butée avant
+    _bloc(zone, "noirmat", (x - 0.028, f - 0.010, b + 0.045), (x + 0.028, f - 0.038, b + 0.118), 0.008)
+    for s in (-1, 1):
+        sweep(zone, "noir", [(x + s * 0.012, f - 0.028, b + 0.060), (x + s * 0.032, f - 0.032, b + 0.030), (x + s * 0.035, f - 0.030, b + 0.006)], [0.009, 0.008, 0.005], 8)
+        sweep(zone, "inox", [(x + s * 0.030, f - 0.010, h + 0.112), (x + s * 0.046, f - 0.006, h + 0.150), (x + s * 0.047, f + 0.004, h + 0.215)], 0.0027, 6)  # stop-ski
+        sweep(zone, "noir", [(x + s * 0.047, f + 0.003, h + 0.205), (x + s * 0.047, f + 0.006, h + 0.240)], 0.0052, 6)
     if batons:
         for d in (-0.054, 0.058):
-            sweep(zone, "noir", [(x + d, y - 0.075, z + 0.02), (x + d, y - 0.06, z + 1.10)], 0.0045, 5)
-            lathe(zone, "joint", [(0.010, 1.08), (0.014, 1.11), (0.012, 1.19), (0.015, 1.21), (0.0001, 1.22)], (x + d, y - 0.06, z), 7)
+            sweep(zone, "noir", [(x + d, y - 0.075, z + 0.02), (x + d, y - 0.06, z + 1.10)], [0.0052, 0.0078], 8)
+            lathe(zone, "joint", [(0.004, 0.055), (0.030, 0.062), (0.031, 0.068), (0.006, 0.072)], (x + d, y - 0.0745, z), 14)  # rondelle
+            lathe(zone, "caoutchouc", [(0.0085, 1.075), (0.0165, 1.085), (0.0135, 1.105), (0.0150, 1.135), (0.0135, 1.165), (0.0155, 1.195), (0.0185, 1.208), (0.0140, 1.218), (0.0001, 1.221)], (x + d, y - 0.06, z), 12)
+            sweep(zone, "noir", [(x + d, y - 0.070, z + 1.205), (x + d - 0.012, y - 0.088, z + 1.13), (x + d - 0.004, y - 0.092, z + 1.03), (x + d + 0.006, y - 0.086, z + 1.12), (x + d, y - 0.070, z + 1.203)], 0.0030, 5)  # dragonne
 
 
 def snowboard(zone: str, x: float, y: float, z: float, m: str, L: float = 1.55) -> None:
-    pts = [(0, 0.03, -0.05), (0.05, 0.10, -0.02), (0.18, 0.135, 0), (L * 0.5, 0.122, 0), (L - 0.18, 0.135, 0), (L - 0.05, 0.10, -0.02), (L, 0.03, -0.05)]
-    vs, fs = [], []
-    for h, w, d in pts:
-        vs += [(x - w, y + d, z + h), (x + w, y + d, z + h), (x + w, y + d + 0.012, z + h), (x - w, y + d + 0.012, z + h)]
-    n = len(pts)
-    for j in range(n - 1):
-        for e in range(4):
-            fs.append((j * 4 + e, j * 4 + (e + 1) % 4, j * 4 + 4 + (e + 1) % 4, j * 4 + 4 + e))
-    fs += [(3, 2, 1, 0), (n * 4 - 4, n * 4 - 3, n * 4 - 2, n * 4 - 1)]
-    add(zone, m, vs, plein(vs, fs))
-    for h in (0.31, 0.61):  # fixations : embase, coque arrière et sangle
-        _bloc(zone, "noir", (x - 0.065, y, z + h * L), (x + 0.065, y - 0.022, z + h * L + 0.13), 0.010)
-        _bloc(zone, "joint", (x - 0.058, y - 0.022, z + h * L + 0.012), (x + 0.058, y - 0.085, z + h * L + 0.045), 0.012)
-        _bloc(zone, "laque", (x - 0.055, y - 0.022, z + h * L + 0.085), (x + 0.055, y - 0.048, z + h * L + 0.112), 0.008)
+    r = lambda n: [(h, w, d) for h, w, d in n]
+    bas = [(0.0, 0.020, -0.056), (0.012, 0.062, -0.050), (0.045, 0.106, -0.032), (0.10, 0.134, -0.010), (0.18, 0.146, 0)]
+    _planche_glisse(zone, m, r(bas) + [(0.32 * L, 0.131, 0), (0.5 * L, 0.1255, 0), (0.68 * L, 0.131, 0)] + [(L - h, w, d) for h, w, d in bas[::-1]], L, x, y, z, 1, 0.011)
+    for h in (0.30, 0.62):  # fixations : embase, coque arrière, sangles
+        zf = z + h * L
+        _bloc(zone, "noirmat", (x - 0.110, y, zf), (x + 0.110, y - 0.018, zf + 0.115), 0.008)
+        soft(zone, "noirmat", (x + 0.088, y - 0.085, zf + 0.058), (0.030, 0.150, 0.150), 0.012, 0.0, 6, ry=0.10)
+        for d, l in ((-0.052, 0.050), (0.040, 0.040)):
+            sweep(zone, "noirmat", [tuple(p) for p in souple([(x + d, y - 0.012, zf - 0.002), (x + d + 0.006, y - 0.078, zf + 0.018), (x + d + 0.006, y - 0.092, zf + 0.058), (x + d + 0.006, y - 0.078, zf + 0.098), (x + d, y - 0.012, zf + 0.117)], 11)], [0.007, *[0.0125] * 9, 0.007], 8)
 
 
 @gen
-def ratelier(zone, z, w, paires, snowboards, couleurs=("rouge", "bleu", "blanc", "laquev", "jaune", "noir"), rail=True):
+def ratelier(zone, z, w, paires, snowboards, couleurs=("noir", "bleu", "bois", "blanc", "laquev", "gris", "rouge", "jaune"), rail=True):
     """râtelier mural sur rails continus, dos à y=0 : skis (pas de 14,5 cm) puis snowboards (pas de 30 cm)"""
     part("support", "rails et râtelier", "mobilier")
     for h in (0.10, 1.12):
@@ -928,7 +1060,7 @@ def ratelier(zone, z, w, paires, snowboards, couleurs=("rouge", "bleu", "blanc",
     for i in range(paires + 1):
         barre(zone, (i * p, -0.05, z + 1.17), (i * p, -0.24, z + 1.20), "noir", 0.007, 5)
     part(None)
-    solid(zone, 0, -0.34, w, 0, 0, 1.9)
+    solid(zone, 0, -0.34, w, 0, z, z + 1.9)
 
 
 _BOOT: list = []
@@ -939,7 +1071,9 @@ def _botte() -> list:
     if _BOOT:
         return _BOOT
     S = [(0.018, -0.030, 0.045, 0.150), (0.050, -0.026, 0.050, 0.148), (0.088, -0.008, 0.050, 0.122), (0.130, 0.020, 0.051, 0.087), (0.185, 0.030, 0.055, 0.078), (0.250, 0.018, 0.058, 0.080), (0.315, 0.002, 0.060, 0.082)]
-    seg = 14
+    p_ = 2 if FIN else 1
+    seg = 14 * p_
+    S = _anneaux(S, 4) if FIN else S
 
     def anneau(z: float, cy: float, rx: float, ry: float, d: float = 0.0, u=range(seg), n: float = 2.3) -> list:
         q = [2 * pi * k / seg for k in u]
@@ -959,7 +1093,7 @@ def _botte() -> list:
     _BOOT.append(("noir", [p for r in sangle for p in r], paroi_(sangle)))
     vs, fs = [], []
     for z in (0.078, 0.112, 0.190, 0.240):  # crochets, sur le devant
-        r = [anneau(z + dz, *a_z(z + dz), 0.004, range(9, 13)) for dz in (-0.006, 0.006)]
+        r = [anneau(z + dz, *a_z(z + dz), 0.004, range(9 * p_, 12 * p_ + 1)) for dz in (-0.006, 0.006)]
         fs += [tuple(len(vs) + i for i in f) for f in paroi_(r, False)]
         vs += [p for q in r for p in q]
     _BOOT.append(("inox", vs, fs))
@@ -1012,131 +1146,217 @@ def seche_chaussures(zone, z, w, rangs=4, n=6, couleurs=("noir", "bleu", "rouge"
     for r in range(rangs):
         h = 0.20 + r * 0.42
         for i in range(n):
-            if (r * n + i) % 11 == 7:
+            if (r * n + i) % 3 == 1:  # des tubes restent libres
                 continue
             bottes(zone, (i + 0.5) * p, -0.21, z + h + 0.36, couleurs[(r * 2 + i) % len(couleurs)], pi, True, 0.15)
     part(None)
-    solid(zone, 0, -0.40, w, 0, 0, 1.9)
+    solid(zone, 0, -0.40, w, 0, z, z + 1.9)
 
 
 @gen
-def casiers(zone, z, w, prof, h, nx=10, nz=2, m="laquev", socle=0.12):
-    """casiers individuels ventilés et verrouillables"""
-    part("casiers", "casiers individuels", "mobilier")
-    box(zone, "joint", (0.01, -prof + 0.04, z), (w - 0.01, 0, z + socle), skip="NBT", lm=0.3)
-    box(zone, m, (0, -prof + 0.021, z + socle), (w, 0, z + h), skip="NBS")
-    fond(zone, 0, w, z + socle, z + h, -prof + 0.0205)
-    lx, lz = w / nx, (h - socle) / nz
-    for i in range(nx):
-        for k in range(nz):
-            a, c = i * lx, z + socle + k * lz
-            facade(zone, m, a, a + lx, c, c + lz, -prof)
-            for q in range(3):
-                box(zone, "joint", (a + 0.07, -prof - 0.001, c + lz - 0.09 - q * 0.022), (a + lx - 0.07, -prof, c + lz - 0.082 - q * 0.022), skip="NTBEW", lm=0.2)
-            box(zone, "chene", (a + lx / 2 - 0.035, -prof - 0.004, c + lz - 0.185), (a + lx / 2 + 0.035, -prof, c + lz - 0.145), skip="N", lm=0.3)
-            cylindre(zone, "noir", (a + lx - 0.045, -prof, c + lz * 0.48), (a + lx - 0.045, -prof - 0.022, c + lz * 0.48), 0.013, 8)
-    box(zone, "chene", (0, -prof, z + h), (w, 0, z + h + 0.025), skip="N")
-    part("casques", "casques et masques", "decoration")
-    for i in range(nx // 2):
-        x = (i * 2 + 0.7 + 0.35 * (i % 3)) * lx
-        casque(zone, x, -prof / 2, z + h + 0.025, ("rouge", "blanc", "bleu", "laquev", "jaune")[i % 5], 0.35 * math.sin(i * 2.3))
-    part(None)
-    solid(zone, 0, -prof, w, 0, 0, h)
-
-
-@gen
-def banc_franchissement(zone, x0, y0, x1, y1, z, h=0.45):
-    """banc central à deux assises dos à dos : on arrive côté mouillé, on repart côté sec"""
-    part("banc", "banc de franchissement", "mobilier")
-    for a, b in ((y0, y0 + 0.31), (y1 - 0.31, y1)):
-        for k in range(3):
-            rbox(zone, "chene", (x0, a + k * 0.105, z + h - 0.03), (x1, a + k * 0.105 + 0.09, z + h), 0.006)
-    n = 4
-    for i in range(n + 1):
-        x = x0 + 0.05 + (x1 - x0 - 0.13) * i / n
-        rbox(zone, "noir", (x, y0 + 0.03, z), (x + 0.03, y1 - 0.03, z + h - 0.03), 0.004)
-    box(zone, "chene", (x0 + 0.056, y0 + 0.36, z + 0.02), (x1 - 0.056, y1 - 0.36, z + 0.62), lm=0.6)
-    box(zone, "inox", (x0 + 0.056, y0 + 0.02, z + 0.05), (x1 - 0.056, y0 + 0.34, z + 0.06), lm=0.3)  # égouttoir, assez bas pour des chaussures de ski
-    box(zone, "chene", (x0 + 0.056, y1 - 0.34, z + 0.14), (x1 - 0.056, y1 - 0.02, z + 0.155), lm=0.3)
+def banc_lattes(zone, x0, y0, x1, y1, z, h=0.45):
+    """banc à lattes, égouttoir à chaussures dessous"""
+    part("banc", "banc à lattes", "mobilier")
+    n = max(3, round((y1 - y0) / 0.105))
+    pas = (y1 - y0 + 0.015) / n
+    for k in range(n):
+        rbox(zone, "chene", (x0, y0 + k * pas, z + h - 0.03), (x1, y0 + (k + 1) * pas - 0.015, z + h), 0.006)
+    for i in range(3):
+        x = x0 + 0.10 + (x1 - x0 - 0.23) * i / 2
+        for y in (y0 + 0.02, y1 - 0.05):
+            rbox(zone, "noir", (x, y, z), (x + 0.03, y + 0.03, z + h - 0.03), 0.004, 1)
+        rbox(zone, "noir", (x, y0 + 0.05, z + h - 0.06), (x + 0.03, y1 - 0.05, z + h - 0.03), 0.004, 1)
+    box(zone, "inox", (x0 + 0.10, y0 + 0.03, z + 0.10), (x1 - 0.10, y1 - 0.03, z + 0.112), lm=0.3)
     part("chaussures", "chaussures du retour de ski", "decoration")
-    for i, m in enumerate(("noir", "bleu", "blanc", "rouge")):
-        bottes(zone, x0 + 0.45 + i * 0.78, y0 + 0.17, z + 0.06, m, 0)
+    for i, m in enumerate(("noir", "bleu")):
+        bottes(zone, x0 + 0.42 + i * 0.72, (y0 + y1) / 2 + 0.01, z + 0.112, m, 0)
     part(None)
-    solid(zone, x0, y0, x1, y1, 0, h)
-
-
-def gant(zone: str, x: float, y: float, z: float, m: str, s: int = 1) -> None:
-    """gant de ski enfilé sur un tube, doigts vers le haut ; s = côté du pouce"""
-    soft(zone, "noir", (x, y, z + 0.035), (0.088, 0.055, 0.085), 0.022, 0, 4)
-    soft(zone, m, (x, y, z + 0.135), (0.098, 0.050, 0.150), 0.024, 0, 4)
-    soft(zone, m, (x + s * 0.056, y, z + 0.115), (0.034, 0.036, 0.085), 0.016, 0, 3, ry=s * 0.55)
-
-
-@gen
-def sechoir_vetements(zone, z, w, n=6, couleurs=("rouge", "bleu", "jaune", "noir", "laquev", "blanc"), gants=8, rail=0.29, sc=1.0):
-    """penderie ouverte à air tiède : tringle à la distance rail du mur, égouttoir, deux rangs de gants sur tubes ; sc = taille des vestes"""
-    part("support", "penderie de séchage", "equipement")
-    box(zone, "inox", (0, -rail - 0.20, z + 0.02), (w, 0, z + 0.05), skip="NB", lm=0.4)
-    for x in (0.0, w - 0.03):
-        box(zone, "inox", (x, -0.03, z), (x + 0.03, 0, z + 2.0), skip="N", lm=0.4)
-        barre(zone, (x + 0.015, -0.02, z + 1.86), (x + 0.015, -rail - 0.01, z + 1.86), "inox", 0.012)
-    barre(zone, (0, -rail, z + 1.86), (w, -rail, z + 1.86), "inox", 0.014, 8)
-    part("vetements", "vestes et gants", "decoration")
-    for i in range(n):
-        manteau(zone, w * (i + 0.5) / n, -rail, z + 1.82, couleurs[i % len(couleurs)], pi / 2, 0.85, sc)
-    part("support")
-    for k in range(2):
-        rbox(zone, "inox", (0.03, -0.09 - k * 0.15, z + 0.30), (w - 0.03, -0.04 - k * 0.15, z + 0.35), 0.006)
-        for i in range(gants):
-            u = 0.10 + (w - 0.20) * i / (gants - 1)
-            barre(zone, (u, -0.065 - k * 0.15, z + 0.35), (u, -0.075 - k * 0.15, z + 0.47), "inox", 0.011, 6)
-            gant(zone, u, -0.075 - k * 0.15, z + 0.42, couleurs[(i // 2 + 2 + k * 3) % len(couleurs)], 1 if i % 2 else -1)
-    part(None)
-    solid(zone, 0, -rail - 0.20, w, 0, 0, 2.0)
+    solid(zone, x0, y0, x1, y1, z, z + h)
 
 
 # ---------------------------------------------------------------- technique
+def tourne(zone: str, m: str, prof: list, c: tuple, axe: tuple = (0, -1, 0), seg: int = 24) -> None:
+    """solide de révolution d'axe quelconque, de centre c ; prof = [(rayon, distance le long de l'axe)], fermé en anneau si le dernier point rejoint le premier"""
+    a, o, seg, n = V(axe).normalized(), V(c), fin(seg), len(prof)
+    u = V((1, 0, 0)) if abs(a.x) < 0.9 else V((0, 1, 0))
+    u = (u - a * u.dot(a)).normalized()
+    v = a.cross(u)
+    vs = [tuple(o + a * d + (u * math.cos(q) + v * math.sin(q)) * r) for r, d in prof for q in np.linspace(0, 2 * pi, seg, endpoint=False)]
+    fs = [(i * seg + k, i * seg + (k + 1) % seg, (i + 1) * seg + (k + 1) % seg, (i + 1) * seg + k) for i in range(n - 1) for k in range(seg)]
+    if prof[0] != prof[-1]:
+        for i, haut in ((0, False), (n - 1, True)):
+            if prof[i][0] > 1e-4:
+                couvercle(vs, fs, range(i * seg, (i + 1) * seg), haut)
+    add(zone, m, vs, plein(vs, fs))
+
+
+def bague(zone: str, m: str, c: tuple, axe: tuple, r: float, l: float, ep: float = 0.0015) -> None:
+    """anneau mince autour d'un tube : repère de couleur, manchon, joint"""
+    tourne(zone, m, [(r - 0.001, -l / 2), (r + ep, -l / 2), (r + ep, l / 2), (r - 0.001, l / 2), (r - 0.001, -l / 2)], c, axe, 14)
+
+
+def collier(zone: str, p: tuple, axe: tuple, r: float, mur: tuple) -> None:
+    """collier de fixation autour d'un tube, et sa tige jusqu'au point `mur`"""
+    bague(zone, "acier", p, axe, r, 0.020, 0.003)
+    d = (V(mur) - V(p)).normalized()
+    barre(zone, tuple(V(p) + d * r), mur, "acier", 0.004, 6)
+
+
+def vanne(zone: str, c: tuple, axe: tuple, m: str, r: float = 0.014, face: tuple = (0, -1, 0)) -> None:
+    """vanne à boisseau en laiton sur un tube de rayon r ; papillon de couleur tourné vers `face`"""
+    tourne(zone, "laiton", [(r * 1.1, -0.036), (r * 1.65, -0.036), (r * 1.65, -0.020), (r * 1.3, -0.016), (r * 1.85, -0.007), (r * 1.85, 0.007), (r * 1.3, 0.016), (r * 1.65, 0.020), (r * 1.65, 0.036), (r * 1.1, 0.036)], c, axe, 12)
+    f, a, o = V(face).normalized(), V(axe).normalized(), V(c)
+    barre(zone, tuple(o + f * r * 1.5), tuple(o + f * (r * 1.5 + 0.022)), "laiton", 0.005, 8)
+    h = o + f * (r * 1.5 + 0.022)
+    sweep(zone, m, [tuple(h - a * 0.026 + f * 0.004), tuple(h - a * 0.012), tuple(h), tuple(h + a * 0.012), tuple(h + a * 0.026 + f * 0.004)], [0.0055, 0.007, 0.0075, 0.007, 0.0055], 8)
+
+
+def cadran(zone: str, c: tuple, r: float = 0.028, q: float = 0.6, tour: str = "noir", face: tuple = (0, -1, 0)) -> None:
+    """thermomètre ou manomètre rond : boîtier, fond blanc, aiguille à l'angle q"""
+    f, o = V(face).normalized(), V(c)
+    tourne(zone, tour, [(r * 0.86, 0), (r, 0.003), (r, 0.016), (r * 0.95, 0.019), (r * 0.88, 0.019), (r * 0.86, 0.015), (0.0001, 0.015)], c, face, 20)
+    tourne(zone, "ceram", [(r * 0.85, 0.0145), (r * 0.85, 0.0160), (0.0001, 0.0160)], c, face, 20)
+    u = f.cross(V((0, 0, 1))).normalized()
+    d, s = u * math.sin(q) + V((0, 0, 1)) * math.cos(q), o + f * 0.0172
+    barre(zone, tuple(s - d * r * 0.18), tuple(s + d * r * 0.66), "noir", 0.0010, 5)
+    for i in range(7):  # graduations
+        t = -2.1 + i * 0.7
+        e = u * math.sin(t) + V((0, 0, 1)) * math.cos(t)
+        barre(zone, tuple(s - f * 0.0008 + e * r * 0.68), tuple(s - f * 0.0008 + e * r * 0.80), "joint", 0.0007, 4)
+
+
+def etiquette(zone: str, m: str, c: tuple, r: float, z0: float, z1: float, q: float, l: float, n: int = 8) -> None:
+    """étiquette de largeur l collée sur un cylindre vertical de rayon r, dans la direction q (radians depuis l'est)"""
+    a = l / r / 2
+    vs = [(c[0] + r * math.cos(t), c[1] + r * math.sin(t), c[2] + z) for z in (z0, z1) for t in np.linspace(q - a, q + a, n + 1)]
+    add(zone, m, vs, [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)])
+
+
+def isole(zone: str, pts: list, r: float = 0.024, repere: str = "", rayon: float = 0.07, d: float = 0.12) -> None:
+    """tube sous manchon isolant ; repère de couleur (aller rouge, retour bleu) à la distance d du premier point"""
+    tuyau(zone, "isolant", pts, r, 10, rayon)
+    a, b = V(pts[0]), V(pts[1])
+    u = (b - a).normalized()
+    if repere:
+        bague(zone, repere, tuple(a + u * d), tuple(u), r, 0.034)
+    bague(zone, "acier", tuple(a + u * 0.008), tuple(u), r, 0.014, 0.0008)
+
+
+def gaine_air(zone: str, pts: list, r: float = 0.064, rayon: float = 0.13) -> None:
+    """gaine de ventilation en mousse rigide, avec ses manchons de raccord"""
+    tuyau(zone, "isolant", pts, r, 14, rayon)
+    for i, (a, b) in enumerate(zip(pts, pts[1:])):
+        a, b = V(a), V(b)
+        l, u = (b - a).length, (b - a).normalized()
+        n = int(l / 0.75)
+        for k in range(n):
+            bague(zone, "coque", tuple(a + u * (l * (k + 0.5) / n)), tuple(u), r, 0.055, 0.005)
+        if i == 0:
+            tourne(zone, "coque", [(r + 0.016, 0), (r + 0.016, 0.010), (r + 0.007, 0.014), (r + 0.007, 0.055), (r - 0.001, 0.055)], tuple(a), tuple(u), 24)
+
+
 @gen
-def ballon(zone, x, y, z, r=0.31, h=1.85, m="blanc", tubes=("cuivre", "cuivre"), ztube=2.45):
-    lathe(zone, "noir", [(r * 0.8, 0), (r * 0.8, 0.08)], (x, y, z), 20)
-    lathe(zone, m, [(r * 0.9, 0.08), (r, 0.11), (r, h - 0.12), (r * 0.82, h - 0.03), (0.06, h), (0.0001, h)], (x, y, z), 28)
-    box(zone, "noir", (x - 0.05, y - r - 0.012, z + 0.55), (x + 0.05, y - r + 0.03, z + 0.72), lm=0.3)
-    box(zone, "ledvert", (x - 0.02, y - r - 0.014, z + 0.64), (x + 0.02, y - r - 0.012, z + 0.66), skip="N", lm=0.2)
+def ballon(zone, x, y, z, r=0.31, h=1.85, m="blanc", tubes=("rouge", "bleu"), ztube=2.45, vannes=True):
+    """ballon à jaquette, façade vers -y : pieds, trappe de visite, thermostat et thermomètre, couvercle rapporté, départs isolés jusqu'au plafond ; tubes = couleur des repères"""
+    for i in range(3):
+        q = pi / 2 + i * 2 * pi / 3
+        cylindre(zone, "noir", (x + 0.7 * r * math.cos(q), y + 0.7 * r * math.sin(q), z), (x + 0.7 * r * math.cos(q), y + 0.7 * r * math.sin(q), z + 0.05), 0.022, 10)
+    lathe(zone, "noir", [(r * 0.94, 0.040), (r - 0.004, 0.044), (r - 0.004, 0.090)], (x, y, z), 36)
+    n = max(3, int((h - 0.20) / 0.16))
+    lathe(zone, m, [(r - 0.012, 0.086), (r - 0.003, 0.090), (r, 0.100), *((r, 0.100 + (h - 0.190) * i / n) for i in range(1, n + 1)), (r - 0.003, h - 0.080), (r - 0.012, h - 0.076)], (x, y, z), 36)
+    lathe(zone, "joint", [(r - 0.012, h - 0.080), (r - 0.012, h - 0.064)], (x, y, z), 36)
+    lathe(zone, m, [(r - 0.012, h - 0.068), (r - 0.002, h - 0.066), (r + 0.001, h - 0.060), (r + 0.001, h - 0.022), (r - 0.004, h - 0.010), (r - 0.016, h - 0.003), (r - 0.034, h)], (x, y, z), 36)
+    # thermostat et thermomètre
+    a, f = z + 0.66 * h, y - r
+    rbox(zone, "coque", (x - 0.060, f - 0.020, a - 0.075), (x + 0.060, f + 0.030, a + 0.085), 0.010)
+    cadran(zone, (x, f - 0.019, a + 0.035), 0.030, -0.7)
+    box(zone, "verrenoir", (x - 0.042, f - 0.0215, a - 0.055), (x + 0.042, f - 0.020, a - 0.020), skip="N", lm=0.2)
+    box(zone, "ledvert", (x - 0.030, f - 0.0220, a - 0.043), (x - 0.006, f - 0.0215, a - 0.033), skip="N", lm=0.2)
+    # trappe de visite et thermoplongeur, câble jusqu'au mur
+    if vannes:
+        c = (x, f + 0.018, z + 0.40)
+        tourne(zone, m, [(0.098, 0), (0.098, 0.028), (0.093, 0.033), (0.0001, 0.034)], c, seg=28)
+        for i in range(6):
+            q = i * pi / 3
+            cylindre(zone, "acier", (c[0] + 0.080 * math.cos(q), c[1] - 0.033, c[2] + 0.080 * math.sin(q)), (c[0] + 0.080 * math.cos(q), c[1] - 0.038, c[2] + 0.080 * math.sin(q)), 0.006, 6)
+        tourne(zone, "noir", [(0.036, 0.030), (0.036, 0.078), (0.031, 0.086), (0.0001, 0.087)], c, seg=20)
+        tuyau(zone, "noir", [(x, c[1] - 0.060, c[2] - 0.034), (x, c[1] - 0.060, z + 0.10), (x + r * 0.75, c[1] - 0.060, z + 0.012), (x + r + 0.05, y, z + 0.012)], 0.0038, 6, 0.10)
+    else:
+        cylindre(zone, "laiton", (x, f + 0.010, z + 0.22), (x, f - 0.035, z + 0.22), 0.011, 10)  # vidange
+        cylindre(zone, "noir", (x, f - 0.035, z + 0.22), (x, f - 0.055, z + 0.22), 0.014, 10)
+    etiquette(zone, "laque", (x, y, z), r + 0.0012, 0.52 * h, 0.52 * h + 0.075, -pi / 2 + 0.55, 0.11)
+    etiquette(zone, "joint", (x, y, z), r + 0.0018, 0.52 * h + 0.060, 0.52 * h + 0.068, -pi / 2 + 0.55, 0.09)
+    for i in range(3):
+        etiquette(zone, "bac", (x, y, z), r + 0.0018, 0.52 * h + 0.012 + i * 0.014, 0.52 * h + 0.016 + i * 0.014, -pi / 2 + 0.55, 0.09)
+    # raccords du dessus
     for i, c in enumerate(tubes):
-        d = (i - (len(tubes) - 1) / 2) * 0.16
-        tuyau(zone, c, [(x + d, y, z + h - 0.02), (x + d, y, z + ztube), (x + d, y + r - 0.02, z + ztube)], 0.014)
+        q = x + (i - (len(tubes) - 1) / 2) * 0.17
+        b = z + h
+        tourne(zone, "laiton", [(0.020, -0.004), (0.020, 0.012), (0.024, 0.013), (0.024, 0.030), (0.016, 0.034)], (q, y, b), (0, 0, 1), 12)
+        k = b + 0.030
+        if vannes:
+            cylindre(zone, "cuivre", (q, y, b + 0.02), (q, y, b + 0.150), 0.011, 10)
+            vanne(zone, (q, y, b + 0.085), (0, 0, 1), c, 0.012)
+            k = b + 0.130
+        isole(zone, [(q, y, k), (q, y, z + ztube), (q, y + r - 0.02, z + ztube)], 0.023, c, d=0.10)
     solid(zone, x - r, y - r, x + r, y + r, 0, h)
 
 
 @gen
 def module_hydraulique(zone, z, w=0.55, p=0.48, h=1.75):
     """module intérieur de la pompe à chaleur"""
-    rbox(zone, "blanc", (0, -p, z + 0.03), (w, 0, z + h), 0.015)
-    box(zone, "joint", (0.004, -p - 0.001, z + 0.92), (w - 0.004, -p, z + 0.925), skip="N", lm=0.2)
-    box(zone, "verrenoir", (w / 2 - 0.11, -p - 0.006, z + 1.32), (w / 2 + 0.11, -p, z + 1.47), skip="N", lm=0.3)
-    box(zone, "ledvert", (w / 2 - 0.07, -p - 0.008, z + 1.40), (w / 2 + 0.01, -p - 0.006, z + 1.43), skip="N", lm=0.2)
-    for i, m in enumerate(("isolant", "isolant", "cuivre")):
-        tuyau(zone, m, [(0.12 + i * 0.13, -p / 2, z + h), (0.12 + i * 0.13, -p / 2, z + 2.42)], 0.024 if m == "isolant" else 0.012)
+    box(zone, "noir", (0.02, -p + 0.03, z), (w - 0.02, -0.01, z + 0.05), skip="B", lm=0.3)
+    rbox(zone, "blanc", (0, -p + 0.022, z + 0.05), (w, 0, z + h), 0.008)
+    rbox(zone, "blanc", (0.002, -p, z + 0.052), (w - 0.002, -p + 0.020, z + 0.918), 0.008)
+    rbox(zone, "blanc", (0.002, -p, z + 0.922), (w - 0.002, -p + 0.020, z + h - 0.002), 0.008)
+    rbox(zone, "verrenoir", (w / 2 - 0.115, -p - 0.006, z + 1.32), (w / 2 + 0.115, -p + 0.004, z + 1.47), 0.005)
+    box(zone, "ledvert", (w / 2 - 0.07, -p - 0.0068, z + 1.40), (w / 2 + 0.01, -p - 0.0060, z + 1.43), skip="N", lm=0.2)
+    for i, c in enumerate(("rouge", "bleu")):
+        isole(zone, [(0.12 + i * 0.13, -p / 2, z + h), (0.12 + i * 0.13, -p / 2, z + 2.42)], 0.024, c)
+    tuyau(zone, "cuivre", [(0.38, -p / 2, z + h), (0.38, -p / 2, z + 2.42)], 0.012)
+    vanne(zone, (0.38, -p / 2, z + h + 0.16), (0, 0, 1), "rouge", 0.013)
     solid(zone, 0, -p, w, 0, 0, h)
 
 
 @gen
 def vase(zone, x, y, z, r=0.17, m="rouge", trace=()):
-    """vase d'expansion mural, dos vers x décroissant ; trace = suite du tube de raccordement"""
-    lathe(zone, m, [(0.0001, -0.20), (r * 0.45, -0.19), (r * 0.82, -0.155), (r, -0.10), (r, 0.10), (r * 0.82, 0.155), (r * 0.45, 0.19), (0.0001, 0.20)], (x, y, z), 24)
-    tuyau(zone, "cuivre", [(x, y, z - 0.19), (x, y, z - 0.34), *trace], 0.009, 7, 0.04)
-    box(zone, "noir", (x - r - 0.02, y - 0.02, z - 0.012), (x - r * 0.9, y + 0.02, z + 0.012), lm=0.3)
+    """vase d'expansion mural, dos vers x décroissant : deux coques serties, collier au mur, étiquette ; trace = suite du tube de raccordement"""
+    dome = [(max(1e-4, r * math.cos(t) ** 0.72), 0.055 + 0.145 * math.sin(t)) for t in np.linspace(0, pi / 2, 9)]
+    lathe(zone, m, [(q, -d) for q, d in dome[::-1]] + dome, (x, y, z), 32)
+    tourne(zone, m, [(r - 0.003, -0.007), (r + 0.007, -0.006), (r + 0.007, 0.006), (r - 0.003, 0.007), (r - 0.003, -0.007)], (x, y, z), (0, 0, 1), 32)
+    lathe(zone, "noir", [(0.016, 0.195), (0.016, 0.212), (0.012, 0.216)], (x, y, z), 12)
+    lathe(zone, "laiton", [(0.013, -0.232), (0.019, -0.230), (0.019, -0.206), (0.013, -0.196)], (x, y, z), 8)
+    bague(zone, "noir", (x, y, z - 0.036), (0, 0, 1), r, 0.022, 0.0025)
+    box(zone, "noir", (x - r - 0.04, y - 0.02, z - 0.10), (x - r + 0.004, y + 0.02, z + 0.03), lm=0.3)
+    etiquette(zone, "laque", (x, y, z), r + 0.0014, 0.014, 0.054, -0.25, 0.15)
+    etiquette(zone, "joint", (x, y, z), r + 0.0020, 0.040, 0.047, -0.25, 0.12)
+    etiquette(zone, "bac", (x, y, z), r + 0.0020, 0.024, 0.028, -0.25, 0.12)
+    tuyau(zone, "cuivre", [(x, y, z - 0.225), (x, y, z - 0.34), *trace], 0.009, 7, 0.04)
+    if len(trace) > 1:
+        a, b = V(trace[0]), V(trace[1])
+        vanne(zone, tuple((a + b) / 2), tuple(b - a), m if m != "blanc" else "bleu", 0.010, (1, 0, 0))
 
 
 @gen
-def centrale_vmc(zone, x, y, z, L=1.0, p=0.58, h=0.36):
-    """centrale de ventilation double flux murale, dos à x, longueur le long de y"""
+def centrale_vmc(zone, x, y, z, L=1.0, p=0.58, h=0.36, portes=False, condensats=()):
+    """centrale de ventilation double flux murale, dos à x, longueur le long de y ; portes = façade détaillée ; condensats = suite du tube d'évacuation"""
     rbox(zone, "blanc", (x, y, z), (x + p, y + L, z + h), 0.012)
+    s = 0.0
+    if portes:
+        s = 0.014
+        for a, b in ((0.006, L / 2 - 0.0015), (L / 2 + 0.0015, L - 0.006)):
+            rbox(zone, "blanc", (x + p - 0.004, y + a, z + 0.006), (x + p + s, y + b, z + h - 0.006), 0.005)
+        for u in (0.16, 0.84):  # trappes des filtres
+            rbox(zone, "coque", (x + p + s - 0.004, y + u * L - 0.075, z + h - 0.075), (x + p + s + 0.007, y + u * L + 0.075, z + h - 0.040), 0.004)
     for u in (0.07, L - 0.07):
-        cylindre(zone, "inox", (x + p, y + u, z + h - 0.05), (x + p + 0.012, y + u, z + h - 0.05), 0.014, 10)
-    box(zone, "joint", (x + p, y + L / 2 - 0.0015, z + 0.02), (x + p + 0.0008, y + L / 2 + 0.0015, z + h - 0.02), skip="WNSTB", lm=0.2)
-    box(zone, "verrenoir", (x + p, y + 0.16, z + 0.06), (x + p + 0.004, y + 0.34, z + 0.13), skip="W", lm=0.2)
-    box(zone, "ledvert", (x + p + 0.004, y + 0.18, z + 0.085), (x + p + 0.005, y + 0.23, z + 0.105), skip="WNSTB", lm=0.2)
+        cylindre(zone, "inox", (x + p + s, y + u, z + (0.05 if portes else h - 0.05)), (x + p + s + 0.012, y + u, z + (0.05 if portes else h - 0.05)), 0.014, 10)
+    if not portes:
+        box(zone, "joint", (x + p, y + L / 2 - 0.0015, z + 0.02), (x + p + 0.0008, y + L / 2 + 0.0015, z + h - 0.02), skip="WNSTB", lm=0.2)
+    box(zone, "verrenoir", (x + p + s, y + 0.16, z + 0.06), (x + p + s + 0.004, y + 0.34, z + 0.13), skip="W", lm=0.2)
+    box(zone, "ledvert", (x + p + s + 0.004, y + 0.18, z + 0.085), (x + p + s + 0.005, y + 0.23, z + 0.105), skip="WNSTB", lm=0.2)
+    if condensats:
+        tuyau(zone, "laque", condensats, 0.016, 10, 0.045)
+        bague(zone, "laque", tuple(V(condensats[0]) - V((0, 0, 0.03))), (0, 0, 1), 0.016, 0.03, 0.004)
 
 
 @gen
@@ -1149,52 +1369,141 @@ def tabouret(zone, x, y, z, m="chene", h=0.45):
     solid(zone, x - 0.17, y - 0.17, x + 0.17, y + 0.17, 0, h)
 
 
+def rail(zone: str, x0: float, x1: float, z: float) -> None:
+    """rail de fixation galvanisé et percé, au mur"""
+    box(zone, "bac", (x0, -0.022, z - 0.020), (x1, 0, z + 0.020), skip="N", lm=0.3)
+    n = int((x1 - x0) / 0.055)
+    for i in range(n):
+        x = x0 + (x1 - x0) * (i + 0.5) / n
+        box(zone, "joint", (x - 0.014, -0.0224, z - 0.0055), (x + 0.014, -0.022, z + 0.0055), skip="NTBEW", lm=0.1)
+
+
+def groupe_depart(zone: str, x: float, z: float) -> None:
+    """groupe de départ de chauffage du commerce : coque isolante, une vanne à thermomètre par tube, circulateur sur l'aller"""
+    f = -0.215
+    rbox(zone, "coque", (x - 0.125, f, z), (x + 0.125, -0.050, z + 0.385), 0.016)
+    box(zone, "joint", (x - 0.0015, f - 0.0006, z + 0.014), (x + 0.0015, f, z + 0.371), skip="N", lm=0.2)
+    for s, m, q in ((-1, "rouge", 0.5), (1, "bleu", -0.6)):
+        c = (x + s * 0.0625, f, z + 0.300)
+        tourne(zone, m, [(0.030, 0), (0.037, 0.001), (0.037, 0.008), (0.030, 0.009)], c)
+        cadran(zone, (c[0], f - 0.008, c[2]), 0.034, q)
+    c = (x - 0.0625, f + 0.004, z + 0.120)
+    tourne(zone, "noirmat", [(0.053, 0), (0.053, 0.034), (0.049, 0.041), (0.046, 0.042)], c, seg=28)
+    tourne(zone, "bac", [(0.046, 0.040), (0.046, 0.0445), (0.043, 0.0465), (0.0001, 0.0465)], c, seg=28)
+    tourne(zone, "noir", [(0.016, 0.045), (0.016, 0.055), (0.013, 0.058), (0.0001, 0.058)], c, seg=16)
+    box(zone, "ledvert", (x - 0.0725, f - 0.0432, z + 0.148), (x - 0.0525, f - 0.0425, z + 0.152), skip="N", lm=0.2)
+    rbox(zone, "bac", (x + 0.030, f - 0.004, z + 0.050), (x + 0.095, f + 0.010, z + 0.190), 0.004)  # plaque du groupe
+    tuyau(zone, "noir", [(x - 0.0625, f - 0.018, z + 0.070), (x - 0.0625, f - 0.018, z - 0.012), (x - 0.150, -0.110, z - 0.012), (x - 0.150, -0.030, z + 0.050), (x - 0.150, -0.030, z + 0.470)], 0.0036, 6, 0.04)
+
+
 @gen
 def pompes(zone, z, w, n=3):
-    """panoplie : circulateurs, vannes et compteurs d'énergie, un départ par logement"""
+    """panoplie : un départ de chauffage par logement et un pour les combles, sur collecteur isolé, avec compteurs d'énergie"""
     part("panoplie", "circulateurs, vannes et compteurs", "equipement")
-    box(zone, "blanc", (0, -0.02, z + 0.75), (w, 0, z + 1.75), skip="N", lm=0.5)
-    p = w / n
+    p, bout = w / n, w - 0.14
+    for q in (z + 1.98, z + 0.62):
+        rail(zone, 0.02, w - 0.02, q)
+    rbox(zone, "coque", (0.05, -0.205, z + 0.800), (bout, -0.055, z + 0.915), 0.016)  # collecteur
+    for q in (0.30, bout - 0.25):
+        rbox(zone, "acier", (q - 0.015, -0.19, z + 0.784), (q + 0.015, -0.02, z + 0.800), 0.002, 1)
+        box(zone, "acier", (q - 0.015, -0.026, z + 0.60), (q + 0.015, -0.020, z + 0.800), lm=0.3)
     for i in range(n):
         x = (i + 0.5) * p
-        for d, m in ((-0.10, "rouge"), (0.10, "bleu")):
-            barre(zone, (x + d, -0.10, z + 0.62), (x + d, -0.10, z + 2.40), "isolant", 0.022, 8)
-            cylindre(zone, m, (x + d, -0.13, z + 0.86), (x + d, -0.165, z + 0.86), 0.028, 10)
-        rbox(zone, "noir", (x - 0.17, -0.19, z + 1.12), (x - 0.03, -0.05, z + 1.30), 0.02)
-        cylindre(zone, "rouge", (x - 0.10, -0.19, z + 1.21), (x - 0.10, -0.225, z + 1.21), 0.045, 14)
-        rbox(zone, "blanc", (x + 0.05, -0.17, z + 1.38), (x + 0.15, -0.05, z + 1.52), 0.01)
-        box(zone, "ledvert", (x + 0.07, -0.172, z + 1.45), (x + 0.13, -0.17, z + 1.48), skip="N", lm=0.2)
+        groupe_depart(zone, x, z + 0.950)
+        for d, m in ((-0.0625, "rouge"), (0.0625, "bleu")):
+            cylindre(zone, "laiton", (x + d, -0.130, z + 0.910), (x + d, -0.130, z + 0.955), 0.018, 10)
+            cylindre(zone, "cuivre", (x + d, -0.130, z + 1.330), (x + d, -0.130, z + 1.66 if d > 0 else z + 1.50), 0.012, 10)
+            vanne(zone, (x + d, -0.130, z + 1.405), (0, 0, 1), m, 0.013)
+            isole(zone, [(x + d, -0.130, z + (1.64 if d > 0 else 1.475)), (x + d, -0.130, z + 2.40)], 0.024, m, d=0.14)
+            collier(zone, (x + d, -0.130, z + 1.98), (0, 0, 1), 0.024, (x + d, -0.022, z + 1.98))
+        # compteur d'énergie, sur le retour
+        c = (x + 0.0625, -0.130, z + 1.545)
+        tourne(zone, "laiton", [(0.013, -0.060), (0.020, -0.060), (0.020, -0.042), (0.015, -0.036), (0.015, 0.036), (0.020, 0.042), (0.020, 0.060), (0.013, 0.060)], c, (0, 0, 1), 12)
+        rbox(zone, "laque", (c[0] - 0.045, -0.205, c[2] - 0.040), (c[0] + 0.045, -0.150, c[2] + 0.040), 0.006)
+        box(zone, "verrenoir", (c[0] - 0.032, -0.2056, c[2] + 0.004), (c[0] + 0.032, -0.205, c[2] + 0.026), skip="N", lm=0.2)
+        cylindre(zone, "bac", (c[0], -0.2065, c[2] - 0.016), (c[0], -0.204, c[2] - 0.016), 0.006, 8)
+        # alimentation : tube et boîte au mur
+        cylindre(zone, "bac", (x - 0.150, -0.014, z + 1.52), (x - 0.150, -0.014, z + 2.62), 0.010, 8)
+        rbox(zone, "laque", (x - 0.190, -0.045, z + 1.42), (x - 0.110, 0, z + 1.52), 0.005)
+    # aller et retour vers le ballon tampon ; le retour passe par le pot à boues
+    a, b = w - 0.015, w - 0.085
+    isole(zone, [(bout - 0.01, -0.165, z + 0.857), (a, -0.165, z + 0.857), (a, -0.165, z + 2.40)], 0.026, "", 0.07)
+    bague(zone, "rouge", (a, -0.165, z + 1.62), (0, 0, 1), 0.026, 0.034)
+    isole(zone, [(b, -0.085, z + 0.72), (b, -0.085, z + 2.40)], 0.026, "bleu", d=0.90)
+    for q, y in ((a, -0.165), (b, -0.085)):
+        collier(zone, (q, y, z + 1.98), (0, 0, 1), 0.026, (q, -0.022, z + 1.98))
+    tuyau(zone, "cuivre", [(b - 0.03, -0.085, z + 0.50), (bout - 0.10, -0.085, z + 0.50), (bout - 0.10, -0.110, z + 0.81)], 0.014, 10, 0.05)
+    vanne(zone, (bout - 0.10, -0.100, z + 0.68), (0, 0, 1), "bleu", 0.015)
     part("pot-a-boues", "pot à boues et filtre", "equipement")
-    lathe(zone, "laiton", [(0.03, 0), (0.055, 0.03), (0.055, 0.20), (0.03, 0.23), (0.0001, 0.23)], (w - 0.08, -0.12, z + 0.42), 14)
+    lathe(zone, "coque", [(0.040, 0.075), (0.050, 0.080), (0.053, 0.092), (0.053, 0.210), (0.050, 0.222), (0.040, 0.228)], (b, -0.085, z + 0.42), 22)
+    lathe(zone, "laiton", [(0.020, 0.222), (0.030, 0.226), (0.030, 0.262), (0.022, 0.270), (0.022, 0.305), (0.016, 0.310)], (b, -0.085, z + 0.42), 16)
+    lathe(zone, "laiton", [(0.010, 0.0), (0.016, 0.004), (0.016, 0.030), (0.030, 0.040), (0.036, 0.078)], (b, -0.085, z + 0.42), 16)
+    cylindre(zone, "rouge", (b, -0.100, z + 0.44), (b, -0.135, z + 0.44), 0.009, 8)
     part(None)
     solid(zone, 0, -0.30, w, 0, 0, 1.8)
 
 
 @gen
 def arrivee_eau(zone, z, w=0.9):
-    """compteur, disjoncteur, filtre, anti-tartre et vannes de coupure"""
-    box(zone, "blanc", (0, -0.02, z + 0.6), (w, 0, z + 1.6), skip="N", lm=0.5)
-    barre(zone, (0.06, -0.12, z + 0.05), (0.06, -0.12, z + 1.05), "bleu", 0.017, 8)
-    tuyau(zone, "bleu", [(0.06, -0.12, z + 1.0), (0.06, -0.12, z + 1.10), (w - 0.06, -0.12, z + 1.10), (w - 0.06, -0.12, z + 2.42)], 0.014)
-    for x, m in ((0.30, "bleu"), (0.52, "blanc")):
-        lathe(zone, m, [(0.045, -0.30), (0.06, -0.27), (0.06, -0.04), (0.045, 0.0)], (x, -0.12, z + 1.07), 16)
-        lathe(zone, "noir", [(0.05, 0), (0.05, 0.05), (0.0001, 0.05)], (x, -0.12, z + 1.07), 12)
-    for x in (0.16, 0.68):
-        barre(zone, (x, -0.12, z + 1.10), (x, -0.19, z + 1.10), "laiton", 0.012)
-        barre(zone, (x - 0.05, -0.19, z + 1.10), (x + 0.05, -0.19, z + 1.10), "rouge", 0.008)
+    """arrivée d'eau : vanne générale, compteur, réducteur de pression, filtre et anti-tartre, colonne isolée vers la nourrice"""
+    for q in (z + 0.80, z + 1.98):
+        rail(zone, 0.0, w, q)
+    y, h = -0.120, z + 1.10
+    tuyau(zone, "noir", [(0.06, y, z + 0.02), (0.06, y, z + 0.86)], 0.017, 10)
+    for q in (0.10, 0.55):
+        bague(zone, "bleu", (0.06, y, z + q), (0, 0, 1), 0.017, 0.10, 0.0006)
+    collier(zone, (0.06, y, z + 0.80), (0, 0, 1), 0.017, (0.06, -0.022, z + 0.80))
+    tourne(zone, "laiton", [(0.019, 0), (0.026, 0.002), (0.026, 0.030), (0.018, 0.036)], (0.06, y, z + 0.85), (0, 0, 1), 8)
+    tuyau(zone, "cuivre", [(0.06, y, z + 0.88), (0.06, y, h), (w - 0.06, y, h), (w - 0.06, y, h + 0.20)], 0.013, 10, 0.04)
+    vanne(zone, (0.06, y, z + 0.97), (0, 0, 1), "rouge", 0.016)
+    # compteur
+    c = (0.185, y + 0.010, h)
+    tourne(zone, "laiton", [(0.014, -0.060), (0.021, -0.060), (0.021, -0.044), (0.016, -0.038), (0.016, 0.038), (0.021, 0.044), (0.021, 0.060), (0.014, 0.060)], (c[0], y, h), (1, 0, 0), 12)
+    tourne(zone, "laiton", [(0.036, 0), (0.038, 0.004), (0.038, 0.030), (0.034, 0.034)], c, seg=22)
+    tourne(zone, "bleu", [(0.036, 0.032), (0.039, 0.036), (0.039, 0.052), (0.036, 0.055), (0.031, 0.055), (0.031, 0.050), (0.0001, 0.050)], c, seg=22)
+    cadran(zone, (c[0], c[1] - 0.036, h), 0.030, 1.1, "bleu")
+    # réducteur de pression et son manomètre
+    lathe(zone, "laiton", [(0.018, -0.030), (0.024, -0.024), (0.024, 0.020), (0.030, 0.026), (0.030, 0.052), (0.020, 0.062), (0.012, 0.066)], (0.335, y, h), 18)
+    cadran(zone, (0.335, y - 0.024, h - 0.004), 0.024, 0.2)
+    # filtre et anti-tartre
+    for x, m in ((0.470, "bleu"), (0.640, "ceram")):
+        lathe(zone, "noir", [(0.050, -0.052), (0.066, -0.048), (0.066, -0.004), (0.058, 0.010), (0.040, 0.026), (0.020, 0.030)], (x, y, h), 26)
+        lathe(zone, m, [(0.030, -0.320), (0.046, -0.316), (0.055, -0.300), (0.058, -0.180), (0.060, -0.066), (0.060, -0.050)], (x, y, h), 26)
+        lathe(zone, "noir", [(0.062, -0.074), (0.068, -0.072), (0.068, -0.052), (0.062, -0.0505)], (x, y, h), 26)
+        cylindre(zone, "rouge", (x, y, h + 0.026), (x, y, h + 0.038), 0.008, 10)
+        etiquette(zone, "laque", (x, y, h), 0.0595, -0.230, -0.140, -pi / 2, 0.06)
+    vanne(zone, (0.405, y, h), (1, 0, 0), "bleu", 0.015)
+    vanne(zone, (0.755, y, h), (1, 0, 0), "bleu", 0.015)
+    isole(zone, [(w - 0.06, y, h + 0.18), (w - 0.06, y, z + 2.42)], 0.024, "bleu", d=0.30)
+    collier(zone, (w - 0.06, y, z + 1.98), (0, 0, 1), 0.024, (w - 0.06, -0.022, z + 1.98))
     solid(zone, 0, -0.22, w, 0, 0, 1.7)
 
 
 @gen
-def tableau_elec(zone, z, w=0.60, h=1.15, rangs=5, prof=0.14):
+def tableau_elec(zone, z, w=0.60, h=1.15, rangs=5, prof=0.14, modules=False):
+    """tableau électrique ; modules = disjoncteurs dessinés un à un, avec leurs étiquettes et la goulotte jusqu'au plafond"""
     rbox(zone, "blanc", (0, -prof, z + 0.80), (w, 0, z + 0.80 + h), 0.012)
     for r in range(rangs):
         a = z + 0.90 + r * (h - 0.14) / rangs
-        box(zone, "noir", (0.05, -prof - 0.003, a), (w - 0.05, -prof, a + 0.09), skip="N", lm=0.3)
-        for i in range(9):
-            q = 0.07 + i * (w - 0.14) / 9
-            box(zone, "laque", (q, -prof - 0.008, a + 0.02), (q + 0.028, -prof - 0.003, a + 0.07), skip="N", lm=0.2)
+        if modules:
+            box(zone, "laque", (0.05, -prof - 0.010, a), (w - 0.05, -prof, a + 0.085), skip="N", lm=0.3)
+            box(zone, "pages", (0.05, -prof - 0.0035, a + 0.098), (w - 0.05, -prof, a + 0.118), skip="N", lm=0.2)
+            n, k = int((w - 0.10) / 0.0178), 0
+            while k < n:
+                e = 4 if k == 0 else 2 if (k + r) % 7 == 3 else 1  # différentiel en tête de rangée, puis disjoncteurs
+                q = 0.05 + k * 0.0178
+                box(zone, "joint", (q - 0.0004, -prof - 0.0103, a + 0.004), (q + 0.0004, -prof - 0.010, a + 0.081), skip="N", lm=0.1)
+                c = q + min(e, n - k) * 0.0089
+                rbox(zone, "noir" if e < 4 else "bleu", (c - 0.0045 * min(e, 2), -prof - 0.020, a + 0.036), (c + 0.0045 * min(e, 2), -prof - 0.008, a + 0.054), 0.002, 1)
+                k += e
+        else:
+            box(zone, "noir", (0.05, -prof - 0.003, a), (w - 0.05, -prof, a + 0.09), skip="N", lm=0.3)
+            for i in range(9):
+                q = 0.07 + i * (w - 0.14) / 9
+                box(zone, "laque", (q, -prof - 0.008, a + 0.02), (q + min(0.028, 0.08 * (w - 0.14)), -prof - 0.003, a + 0.07), skip="N", lm=0.2)
     box(zone, "ledvert", (0.06, -prof - 0.004, z + 0.80 + h - 0.05), (0.075, -prof, z + 0.80 + h - 0.035), skip="N", lm=0.2)
+    if modules:
+        rbox(zone, "blanc", (w / 2 - 0.075, -0.075, z + 0.79 + h), (w / 2 + 0.075, 0, z + 2.645), 0.004)
     solid(zone, 0, -prof, w, 0, 0.5, 2)
 
 
@@ -1244,41 +1553,121 @@ def borne(zone, z):
 # ---------------------------------------------------------------- vélos et véhicules
 @gen
 def velo(zone, x, y, z, incl=68.0, m="bleu", sens=1, adulte=True):
-    """vélo semi-vertical : roue arrière au sol à y (côté allée), roue avant levée vers +y*sens ; axe du cadre dans le plan x"""
+    """VTT semi-vertical : roue arrière au sol à y (côté allée), roue avant levée vers +y*sens ; axe du cadre dans le plan x"""
     k = 1.0 if adulte else 0.78
     a = math.radians(incl)
-    # plan du vélo : u vers l'avant, v vers le haut, w latéral ; la roue arrière reste au sol
-    R_ = 0.34
+    R_, E = 0.345, 1.12  # rayon de roue, empattement
+    n_ = 2 if FIN else 1
 
-    def P(u: float, v: float, w: float = 0.0) -> tuple:
+    def P(u: float, v: float, w: float = 0.0) -> tuple:  # u vers l'avant, v vers le haut, w latéral ; la roue arrière reste au sol
         du, dv = u, v - R_
-        U = du * math.cos(a) - dv * math.sin(a)
-        Q = du * math.sin(a) + dv * math.cos(a) + R_
+        U, Q = du * math.cos(a) - dv * math.sin(a), du * math.sin(a) + dv * math.cos(a) + R_
         return x + w * k, y + sens * U * k, z + Q * k
 
-    def roue(cu: float) -> None:
-        sweep(zone, "caoutchouc", [P(cu + (R_ - 0.02) * math.cos(q), R_ + (R_ - 0.02) * math.sin(q)) for q in np.linspace(0, 2 * pi, 29)], 0.021 * k, 6, close=False)
-        for q in (0, pi / 3, 2 * pi / 3):
-            sweep(zone, "inox", [P(cu + 0.31 * math.cos(q), R_ + 0.31 * math.sin(q)), P(cu - 0.31 * math.cos(q), R_ - 0.31 * math.sin(q))], 0.0025, 3, close=False)
+    def tube(mm: str, L: list, r, seg: int = 10, n: int = 0) -> None:
+        L = [tuple(p) + (0.0,) * (3 - len(p)) for p in L]
+        if n:
+            r = np.interp(np.linspace(0, 1, n), np.linspace(0, 1, len(r)), r) if hasattr(r, "__len__") else r
+            L = souple(L, n)
+        sweep(zone, mm, [P(*p) for p in L], [q * k for q in r] if hasattr(r, "__len__") else r * k, seg)
 
-    roue(0.0)
-    roue(1.08)
-    bb, st, ht, hb = (0.43, 0.29), (0.27, 0.80), (0.86, 0.80), (0.91, 0.64)
-    for p, q, r in ((bb, st, 0.016), (st, ht, 0.016), (bb, hb, 0.021), (hb, ht, 0.022)):
-        barre(zone, P(*p), P(*q), m, r * k, 6)
+    def disque(mm: str, c: tuple, r0: float, r1: float, w0: float, w1: float, seg: int = 24) -> None:
+        """couronne plate, axe latéral"""
+        seg *= n_
+        q = np.arange(seg) / seg * 2 * pi
+        vs = [P(c[0] + r * math.cos(t), c[1] + r * math.sin(t), w) for r, w in ((r0, w0), (r1, w0), (r1, w1), (r0, w1)) for t in q]
+        add(zone, mm, vs, [(i * seg + j, i * seg + (j + 1) % seg, ((i + 1) % 4) * seg + (j + 1) % seg, ((i + 1) % 4) * seg + j) for i in range(4) for j in range(seg)], ang=35)
+
+    def roue(cu: float, moyeu: float) -> None:
+        seg = 30 * n_
+        q = np.arange(seg) / seg * 2 * pi
+        def tore(mm: str, S: list, ang: float = 50) -> None:
+            vs = [P(cu + r * math.cos(t), R_ + r * math.sin(t), w) for r, w in S for t in q]
+            add(zone, mm, vs, [(i * seg + j, i * seg + (j + 1) % seg, ((i + 1) % len(S)) * seg + (j + 1) % seg, ((i + 1) % len(S)) * seg + j) for i in range(len(S)) for j in range(seg)], ang=ang)
+        g = 12 if FIN else 7
+        tore("caoutchouc", [(R_ - 0.029 + 0.0265 * math.cos(t), 0.0265 * math.sin(t)) for t in np.linspace(-2.45, 2.45, g)])
+        tore("noirmat", [(0.309, -0.0145), (0.313, -0.0150), (0.313, 0.0150), (0.309, 0.0145), (0.289, 0.0075), (0.287, 0.0), (0.289, -0.0075)])
+        if FIN:  # crampons
+            vs, fs = [], []
+            for i in range(62):
+                for w, l_, h in ((0.0, 0.0065, 0.0), (0.0125, 0.0050, 0.5), (-0.0125, 0.0050, 0.5), (0.0215, 0.0042, 0.0), (-0.0215, 0.0042, 0.0)):
+                    t = (i + h) / 62 * 2 * pi
+                    r0 = R_ - 0.029 + math.sqrt(max(0.0265**2 - w * w, 0)) - 0.001
+                    e = 0.0085 / R_
+                    n0 = len(vs)
+                    vs += [P(cu + r * math.cos(t + s * e), R_ + r * math.sin(t + s * e), w + d) for r in (r0, r0 + 0.0036) for s in (-1, 1) for d in (-l_, l_)]
+                    fs += [tuple(n0 + j for j in g_) for g_ in ((4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5))]
+            add(zone, "caoutchouc", vs, fs, ang=30)
+        nr = 28 if FIN else 14
+        for i in range(nr):  # rayons croisés
+            t, s = i / nr * 2 * pi, 1 if i % 2 else -1
+            b_ = t + (0.42 if (i // 2) % 2 else -0.42)
+            tube("inox", [(cu + 0.024 * math.cos(b_), R_ + 0.024 * math.sin(b_), s * 0.026), (cu + 0.290 * math.cos(t), R_ + 0.290 * math.sin(t), s * 0.002)], 0.0010 if FIN else 0.0013, 3)
+        tube("noirmat", [(cu, R_, -0.032), (cu, R_, -0.024), (cu, R_, 0.024), (cu, R_, 0.032)], [0.027, 0.018, 0.018, 0.027], 12)
+        tube("inox", [(cu, R_, -moyeu), (cu, R_, moyeu)], 0.0085, 8)
+        disque("inox", (cu, R_), 0.058, 0.080, -0.0375, -0.0357)
+        for i in range(5):
+            t = i / 5 * 2 * pi
+            tube("inox", [(cu + 0.02 * math.cos(t), R_ + 0.02 * math.sin(t), -0.0366), (cu + 0.060 * math.cos(t + 0.35), R_ + 0.060 * math.sin(t + 0.35), -0.0366)], 0.0030, 4)
+
+    roue(0.0, 0.070)
+    roue(E, 0.055)
+    bb, sb, hb, ht = (0.435, 0.318), (0.302, 0.742), (0.890, 0.775), (0.848, 0.874)
+    # cadre : tubes à section variable
+    tube(m, [(*bb,), (0.66, 0.560), (*hb,)], [0.0275, 0.0270, 0.0250], 12, 5)
+    tube(m, [(*sb,), (0.58, 0.815), (0.856, 0.856)], [0.0165, 0.0175, 0.0205], 12, 5)
+    tube(m, [(*bb,), (0.288, 0.786)], 0.0172, 12)
+    tube(m, [(hb[0] + 0.006, hb[1] - 0.014), (ht[0] - 0.006, ht[1] + 0.014)], [0.0275, 0.0245], 14)
+    tube("noirmat", [(hb[0] + 0.010, hb[1] - 0.024), (hb[0] + 0.005, hb[1] - 0.012)], 0.0285, 14)
+    tube("noirmat", [(ht[0] - 0.005, ht[1] + 0.012), (ht[0] - 0.014, ht[1] + 0.034)], [0.0255, 0.0190], 14)
+    tube(m, [(*bb, -0.038), (*bb, 0.038)], 0.0235, 14)
     for s in (-1, 1):
-        barre(zone, P(0, R_, s * 0.05), P(*bb, s * 0.02), m, 0.009 * k, 5)
-        barre(zone, P(0, R_, s * 0.05), P(0.29, 0.72, s * 0.012), m, 0.008 * k, 5)
-        barre(zone, P(1.08, R_, s * 0.045), P(hb[0], hb[1] - 0.02, s * 0.03), "noir", 0.011 * k, 5)
-    sweep(zone, "noir", [P(0.80, 1.00, -0.30), P(0.87, 0.98, -0.08), P(0.87, 0.98, 0.08), P(0.80, 1.00, 0.30)], 0.013 * k, 6)
-    barre(zone, P(*ht), P(0.87, 0.98), "noir", 0.014 * k, 6)
-    barre(zone, P(*st), P(0.24, 0.92), "inox", 0.012 * k, 6)
-    sweep(zone, "noir", [P(0.10, 0.94), P(0.22, 0.945), P(0.38, 0.93)], [0.055 * k, 0.045 * k, 0.014 * k], 8)
-    sweep(zone, "inox", [P(*bb, -0.012), P(*bb, 0.012)], 0.085 * k, 12)
+        tube(m, [(-0.004, R_ + 0.004, s * 0.068), (0.16, 0.334, s * 0.060), (0.33, 0.322, s * 0.034), (*bb, s * 0.022)], [0.0095, 0.0098, 0.0112, 0.0120], 8, 6)
+        tube(m, [(-0.002, R_ + 0.010, s * 0.068), (0.14, 0.530, s * 0.056), (0.262, 0.690, s * 0.022), (0.300, 0.722, s * 0.006)], [0.0080, 0.0078, 0.0082, 0.0085], 8, 6)
+        # fourche télescopique : fourreaux, plongeurs, té
+        tube("noirmat", [(E, R_ - 0.004, s * 0.054), (E - 0.012, R_ + 0.016, s * 0.062), (0.985, 0.548, s * 0.062)], [0.0150, 0.0185, 0.0190], 12)
+        tube("inox", [(0.985, 0.548, s * 0.062), (0.905, 0.735, s * 0.062)], 0.0152, 12)
+        tube("noirmat", [(0.912, 0.716, s * 0.062), (0.896, 0.756, s * 0.062)], 0.0198, 12)
+    tube("noirmat", [(0.904, 0.738, -0.062), (0.900, 0.752, -0.028), (0.898, 0.756, 0.0), (0.900, 0.752, 0.028), (0.904, 0.738, 0.062)], [0.017, 0.019, 0.021, 0.019, 0.017], 10)
+    tube("noirmat", [(0.990, 0.560, -0.060), (1.008, 0.640, -0.036), (1.012, 0.655, 0.0), (1.008, 0.640, 0.036), (0.990, 0.560, 0.060)], 0.0095, 8, 9)
+    # poste de pilotage
+    tube("noirmat", [(ht[0] - 0.012, ht[1] + 0.036), (ht[0] + 0.038, ht[1] + 0.052)], [0.0190, 0.0180], 12)
+    G = [(0.858, 0.952, -0.365), (0.872, 0.950, -0.22), (0.888, 0.936, -0.09), (0.886, 0.926, 0.0), (0.888, 0.936, 0.09), (0.872, 0.950, 0.22), (0.858, 0.952, 0.365)]
+    tube("noirmat", G, [0.0110, 0.0110, 0.0135, 0.0159, 0.0135, 0.0110, 0.0110], 10, 15)
     for s in (-1, 1):
-        q = (bb[0] + s * 0.12, bb[1] - s * 0.12)
-        barre(zone, P(*bb, s * 0.05), P(*q, s * 0.05), "noir", 0.008 * k, 5)
-        barre(zone, P(*q, s * 0.05), P(*q, s * 0.14), "noir", 0.014 * k, 6)
+        tube("caoutchouc", [(0.8575, 0.952, s * 0.370), (0.8700, 0.950, s * 0.238)], 0.0160, 12)
+        tube("noir", [(0.893, 0.940, s * 0.215), (0.918, 0.930, s * 0.250), (0.915, 0.930, s * 0.330)], [0.0070, 0.0050, 0.0040], 6, 6)
+        if FIN:
+            tube("noir", [(0.900, 0.938, s * 0.205), (0.985, 0.925, s * 0.12), (0.950, 0.830, s * 0.045), (0.880, 0.740, s * 0.028)], 0.0024, 6, 14)
+    # selle et tige
+    tube("noir", [(0.292, 0.774), (0.246, 0.915)], 0.0150, 12)
+    tube("noirmat", [(0.291, 0.778), (0.286, 0.794)], 0.0205, 12)
+    S = [(-0.130, 0.012, 0.012, 0.004), (-0.120, 0.056, 0.022, 0.004), (-0.085, 0.072, 0.025, 0.003), (-0.035, 0.056, 0.024, -0.001), (0.020, 0.030, 0.022, -0.002), (0.085, 0.020, 0.021, -0.001), (0.130, 0.017, 0.018, -0.004), (0.146, 0.006, 0.008, -0.009)]
+    S = souple(S, len(S) * 2 if FIN else len(S))
+    ns = 20 if FIN else 12
+    vs = [P(0.238 + u, 0.952 + dz + (h * math.sin(q) if math.sin(q) > 0 else 1.1 * h * math.sin(q)) * abs(math.sin(q)) ** 0.1 * 0.8, max(w, 0.002) * math.copysign(abs(math.cos(q)) ** 0.75, math.cos(q))) for u, w, h, dz in S for q in np.arange(ns) / ns * 2 * pi]
+    add(zone, "noirmat", vs, plein(vs, [(i * ns + j, i * ns + (j + 1) % ns, (i + 1) * ns + (j + 1) % ns, (i + 1) * ns + j) for i in range(len(S) - 1) for j in range(ns)] + [tuple(range(ns))[::-1], tuple((len(S) - 1) * ns + j for j in range(ns))]), ang=60)
+    for s in (-1, 1):
+        tube("inox", [(0.150, 0.938, s * 0.022), (0.215, 0.926, s * 0.022), (0.265, 0.926, s * 0.022), (0.335, 0.940, s * 0.018)], 0.0035, 6)
+    # transmission
+    disque("noirmat", bb, 0.040, 0.068, 0.0445, 0.0475)
+    for i, r in enumerate((0.021, 0.027, 0.034, 0.042, 0.050)):
+        disque("inox", (0.0, R_), 0.014, r, 0.058 - 0.0065 * i, 0.0605 - 0.0065 * i, 18)
+    c0, c1, r0, r1 = np.array(bb), np.array((0.0, R_)), 0.066, 0.034
+    ax_ = math.atan2(c0[1] - c1[1], c0[0] - c1[0])
+    da_ = math.acos((r0 - r1) / float(np.linalg.norm(c0 - c1)))
+    ch = [(*(c1 + r1 * np.array((math.cos(t), math.sin(t)))), 0.046) for t in np.linspace(ax_ + da_, ax_ + 2 * pi - da_ - 0.9, 9)] + [(-0.012, R_ - 0.075, 0.046), (0.006, R_ - 0.128, 0.046)] + [(*(c0 + r0 * np.array((math.cos(t), math.sin(t)))), 0.046) for t in np.linspace(ax_ - da_ + 0.05, ax_ + da_, 11)]
+    tube("noir", [*ch, ch[0]], 0.0038, 5)
+    tube("noirmat", [(0.006, R_ - 0.022, 0.074), (-0.010, R_ - 0.066, 0.070), (0.004, R_ - 0.130, 0.052)], [0.013, 0.015, 0.010], 8)
+    for c, r in (((-0.006, R_ - 0.078), 0.019), ((0.006, R_ - 0.128), 0.019)):
+        disque("noirmat", c, 0.006, r, 0.043, 0.049, 12)
+    for s in (-1, 1):
+        w = s * 0.058
+        q = (bb[0] + s * 0.118, bb[1] - s * 0.122)
+        tube("noirmat", [(*bb, w), ((bb[0] + q[0]) / 2, (bb[1] + q[1]) / 2, w + s * 0.006), (*q, w + s * 0.010)], [0.0165, 0.0115, 0.0125], 10)
+        vs = [P(q[0] + u, q[1] + v, w + s * (0.030 + d)) for d in (0.0, 0.092) for u, v in ((-0.046, -0.008), (0.046, -0.008), (0.050, 0.0), (0.046, 0.008), (-0.046, 0.008), (-0.050, 0.0))]
+        add(zone, "noirmat", vs, plein(vs, [(i, (i + 1) % 6, 6 + (i + 1) % 6, 6 + i) for i in range(6)] + [tuple(range(6))[::-1], tuple(range(6, 12))]), ang=30)
+        tube("inox", [(*q, w + s * 0.008), (*q, w + s * 0.034)], 0.0065, 8)
 
 
 @gen
@@ -1301,36 +1690,240 @@ def rehausse_velo(zone, x, y, z, h=0.25, sens=1):
         box(zone, "inox", (x - 0.015, v, z), (x + 0.015, v + 0.03, z + h - 0.020), skip="TB", lm=0.3)
 
 
+# ---------------------------------------------------------------- matériel de neige
+def tole(zone: str, m: str, G, e: float = 0.003, ang: float = 40) -> None:
+    """feuille mince d'épaisseur e : grille de points G[i][j], doublée des deux côtés et fermée sur les bords"""
+    G = np.asarray(G, float)
+    a, b = G.shape[:2]
+    n = np.cross(np.gradient(G, axis=0), np.gradient(G, axis=1))
+    n /= np.maximum(np.linalg.norm(n, axis=2, keepdims=True), 1e-12)
+    vs, k = np.concatenate([(G + n * e / 2).reshape(-1, 3), (G - n * e / 2).reshape(-1, 3)]), a * b
+    i = lambda p, q: p * b + q
+    fs = [(i(p, q), i(p + 1, q), i(p + 1, q + 1), i(p, q + 1)) for p in range(a - 1) for q in range(b - 1)]
+    fs += [tuple(k + v for v in f[::-1]) for f in fs]
+    bord = [i(0, q) for q in range(b)] + [i(p, b - 1) for p in range(1, a)] + [i(a - 1, q) for q in range(b - 2, -1, -1)] + [i(p, 0) for p in range(a - 2, 0, -1)]
+    fs += [(u, v, k + v, k + u) for u, v in zip(bord, bord[1:] + bord[:1])]
+    add(zone, m, vs, plein(vs, fs), ang=ang)
+
+
+def tourne_x(zone: str, m: str, prof: list, c: tuple, seg: int = 28) -> None:
+    """solide de révolution d'axe x, de centre c ; prof = [(rayon, abscisse)], fermé en anneau si le dernier point rejoint le premier"""
+    seg, n = fin(seg), len(prof)
+    vs = [(c[0] + x, c[1] + r * math.cos(q), c[2] + r * math.sin(q)) for r, x in prof for q in np.linspace(0, 2 * pi, seg, endpoint=False)]
+    fs = [(i * seg + k, i * seg + (k + 1) % seg, (i + 1) * seg + (k + 1) % seg, (i + 1) * seg + k) for i in range(n - 1) for k in range(seg)]
+    if prof[0] != prof[-1]:
+        for i, haut in ((0, False), (n - 1, True)):
+            if prof[i][0] > 1e-4:
+                couvercle(vs, fs, range(i * seg, (i + 1) * seg), haut)
+    add(zone, m, vs, plein(vs, fs))
+
+
+def roue_crampons(zone: str, x0: float, x1: float, y: float, z: float, R: float) -> None:
+    """petite roue agricole d'axe x : pneu à chevrons, jante emboutie ; côté visible vers x0 et x1"""
+    w = x1 - x0
+    p = [(0.745 * R + 0.205 * R * math.copysign(abs(math.cos(q)) ** 0.62, math.cos(q)), w / 2 + w / 2 * math.copysign(abs(math.sin(q)) ** 0.62, math.sin(q))) for q in np.linspace(0, 2 * pi, 21)]
+    tourne_x(zone, "caoutchouc", [*p[:-1], p[0]], (x0, y, z), 32)
+    n = 13
+    for k in range(2 * n):
+        s, q = (-1, 1)[k % 2], k * pi / n
+        L = [(w / 2 - s * 0.006, 0.0, 0.93, 1.0), (w / 2 + s * w * 0.30, 0.15, 0.93, 1.0), (w / 2 + s * w * 0.50, 0.26, 0.80, 0.90)]
+        vs = [(x0 + x, y + r * R * math.cos(q + t + d), z + r * R * math.sin(q + t + d)) for x, t, a, b in L for r, d in ((a, -0.05), (a, 0.05), (b, 0.035), (b, -0.035))]
+        fs = [(4 * i + j, 4 * i + (j + 1) % 4, 4 * i + 4 + (j + 1) % 4, 4 * i + 4 + j) for i in (0, 1) for j in range(4)] + [(3, 2, 1, 0), (8, 9, 10, 11)]
+        add(zone, "caoutchouc", vs, plein(vs, fs), ang=30)
+    for a, s in ((x0, 1), (x1, -1)):
+        tourne_x(zone, "laque", [(0.56 * R, s * 0.008), (0.53 * R, s * 0.010), (0.485 * R, s * 0.046), (0.30 * R, s * 0.040), (0.24 * R, s * 0.020), (0.0001, s * 0.020)], (a, y, z), 24)
+        cylindre(zone, "noir", (a + s * 0.022, y, z), (a + s * 0.002, y, z), 0.10 * R, 14)
+        for k in range(4):
+            q = k * pi / 2 + 0.4
+            cylindre(zone, "inox", (a + s * 0.022, y + 0.175 * R * math.cos(q), z + 0.175 * R * math.sin(q)), (a + s * 0.012, y + 0.175 * R * math.cos(q), z + 0.175 * R * math.sin(q)), 0.032 * R, 6)
+
+
 @gen
 def fraise_a_neige(zone, z):
-    """fraise à neige rangée, 0,70 x 1,00 m, dos à y=0"""
-    box(zone, "rouge", (0.06, -1.00, z + 0.04), (0.64, -0.72, z + 0.46), lm=0.5)
-    cylindre(zone, "noir", (0.10, -0.98, z + 0.24), (0.60, -0.98, z + 0.24), 0.17, 14)
-    rbox(zone, "rouge", (0.18, -0.72, z + 0.22), (0.52, -0.30, z + 0.52), 0.03)
-    sweep(zone, "rouge", [(0.35, -0.80, z + 0.46), (0.35, -0.80, z + 0.80), (0.35, -0.92, z + 0.95)], [0.07, 0.07, 0.08], 10)
-    for x in (0.12, 0.50):
-        cylindre(zone, "caoutchouc", (x, -0.45, z + 0.19), (x + 0.10, -0.45, z + 0.19), 0.19, 18)
-        sweep(zone, "noir", [(x + 0.05, -0.35, z + 0.45), (x + 0.05, -0.10, z + 0.95), (x + 0.05, -0.02, z + 0.98)], 0.014, 6)
-    barre(zone, (0.17, -0.06, z + 0.97), (0.55, -0.06, z + 0.97), "noir", 0.014)
-    solid(zone, 0, -1.0, 0.7, 0, 0, 1.0)
+    """fraise à neige rangée, 0,70 x 1,06 m, dos à y=0 : vis dans son carter, goulotte orientable, moteur, roues à crampons, guidon à leviers"""
+    a, b, yc, zc, R, m = 0.03, 0.67, -0.845, z + 0.235, 0.213, "rouge"
+    # carter : tôle roulée derrière la vis, joues, racloir et patins
+    P = [(-1.045, z + 0.036), (-0.93, z + 0.024)] + [(yc + R * math.cos(q), zc + R * math.sin(q)) for q in np.linspace(-pi / 2, pi / 2, 13)] + [(-0.93, z + 0.452), (-0.985, z + 0.468)]
+    tole(zone, m, [[(x, p, q) for x in np.linspace(a, b, 9)] for p, q in P], 0.004)
+    J_ = [(-1.050, z + 0.030), (-0.93, z + 0.018)] + [(yc + (R + 0.012) * math.cos(q), zc + (R + 0.012) * math.sin(q)) for q in np.linspace(-pi / 2, pi / 2, 13)] + [(-0.985, z + 0.475), (-1.035, z + 0.36), (-1.060, z + 0.20)]
+    for x, s in ((a, -1), (b, 1)):
+        vs = [(x + s * d, p, q) for d in (0, 0.005) for p, q in J_]
+        n = len(J_)
+        add(zone, m, vs, plein(vs, [tuple(range(n))[::-1], tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]), ang=25)
+        rbox(zone, "noir", (min(x + s * 0.005, x + s * 0.013), -0.99, z), (max(x + s * 0.005, x + s * 0.013), -0.80, z + 0.085), 0.003, 1)
+        for p, q in ((-0.96, z + 0.060), (-0.84, z + 0.060), (yc, zc), (-0.99, z + 0.40)):
+            cylindre(zone, "inox", (x, p, q), (x + s * 0.018, p, q), 0.009, 6)
+    rbox(zone, "inox", (a, -1.056, z + 0.018), (b, -1.000, z + 0.026), 0.002, 1)
+    # vis : deux rubans dentés de pas opposés, moyeu et carter d'engrenage au centre
+    cylindre(zone, "noir", (a, yc, zc), (b, yc, zc), 0.014, 12)
+    c = (a + b) / 2
+    for s in (-1, 1):
+        T = np.linspace(0, 1, 49)
+        tole(zone, "noir", [[(c + s * (0.055 + 0.250 * t), yc + r * math.cos(s * t * 3.4 * pi + 0.6), zc + r * math.sin(s * t * 3.4 * pi + 0.6)) for r in (0.105, 0.150, 0.193 - 0.013 * (k % 2))] for k, t in enumerate(T)], 0.004)
+        for t in (0.12, 0.50, 0.88):
+            q = s * t * 3.4 * pi + 0.6
+            x = c + s * (0.055 + 0.250 * t)
+            barre(zone, (x, yc, zc), (x, yc + 0.115 * math.cos(q), zc + 0.115 * math.sin(q)), "noir", 0.009)
+    sweep(zone, "bac", [(c, yc - 0.062, zc), (c, yc - 0.045, zc), (c, yc + 0.03, zc), (c, yc + 0.08, zc), (c, yc + 0.215, zc)], [0.018, 0.048, 0.056, 0.030, 0.026], 16)
+    # turbine et transmission
+    sweep(zone, m, [(c, -0.665, zc), (c, -0.655, zc), (c, -0.505, zc), (c, -0.495, zc)], [0.150, 0.160, 0.160, 0.150], 32)
+    rbox(zone, m, (c - 0.135, -0.52, z + 0.135), (c + 0.135, -0.17, z + 0.345), 0.018)
+    # goulotte orientable et déflecteur
+    lathe(zone, m, [(0.080, 0.355), (0.080, 0.452), (0.094, 0.456), (0.094, 0.466)], (c, -0.585, z), 28)
+    lathe(zone, "noir", [(0.099, 0.466), (0.099, 0.482), (0.078, 0.484)], (c, -0.585, z), 28)
+    C_ = [(-0.585, 0.480), (-0.585, 0.60), (-0.587, 0.70), (-0.600, 0.775), (-0.628, 0.835), (-0.668, 0.880), (-0.715, 0.912), (-0.770, 0.935)]
+    G = []
+    for i, (p, q) in enumerate(C_):
+        u = np.subtract(C_[min(i + 1, len(C_) - 1)], C_[max(i - 1, 0)])
+        u = u / np.hypot(*u)
+        G.append([(c + 0.066 * math.copysign(abs(math.cos(k)) ** 0.55, math.cos(k)), p + u[1] * h, z + q - u[0] * h) for k in np.linspace(-0.55, pi + 0.55, 21) for h in [0.060 * math.copysign(abs(math.sin(k)) ** 0.55, math.sin(k))]])
+    tole(zone, m, G[:4], 0.0035)
+    tole(zone, "noir", G[3:], 0.0045)
+    tuyau(zone, "noir", [(c + 0.095, -0.60, z + 0.475), (c + 0.125, -0.50, z + 0.60), (c + 0.155, -0.16, z + 0.86)], 0.006)
+    # moteur : bloc, capot, réservoir, échappement, lanceur
+    rbox(zone, "noirmat", (c - 0.165, -0.49, z + 0.33), (c + 0.165, -0.15, z + 0.47), 0.014)
+    rbox(zone, "noirmat", (c - 0.180, -0.505, z + 0.455), (c + 0.060, -0.135, z + 0.640), 0.045, 3)
+    rbox(zone, "laque", (c + 0.030, -0.485, z + 0.520), (c + 0.190, -0.150, z + 0.665), 0.040, 3)
+    lathe(zone, "noir", [(0.034, 0), (0.036, 0.006), (0.036, 0.022), (0.030, 0.028), (0.0001, 0.028)], (c + 0.110, -0.32, z + 0.660), 20)
+    rbox(zone, "inox", (c - 0.205, -0.43, z + 0.480), (c - 0.172, -0.23, z + 0.600), 0.012)
+    for i in range(6):
+        rbox(zone, "joint", (c - 0.2065, -0.405 + i * 0.027, z + 0.505), (c - 0.204, -0.393 + i * 0.027, z + 0.575), 0.0008, 1)
+    for i in range(7):
+        rbox(zone, "joint", (c - 0.150 + i * 0.028, -0.5065, z + 0.500), (c - 0.137 + i * 0.028, -0.503, z + 0.590), 0.0008, 1)
+    # roues
+    for x in (0.050, 0.515):
+        roue_crampons(zone, x, x + 0.135, -0.335, z + 0.200, 0.200)
+    cylindre(zone, "noir", (0.12, -0.335, z + 0.20), (0.58, -0.335, z + 0.20), 0.012, 10)
+    # guidon, tableau et leviers
+    for x, s in ((0.165, 1), (0.535, -1)):
+        tuyau(zone, "noir", [(x + s * 0.02, -0.36, z + 0.30), (x, -0.20, z + 0.72), (x, -0.135, z + 0.90), (x, -0.012, z + 0.945)], 0.0135, 10, 0.06)
+        sweep(zone, "caoutchouc", [(x, -0.105, z + 0.911), (x, -0.012, z + 0.945)], 0.0175, 12)
+        tuyau(zone, m if s > 0 else "bac", [(x, -0.150, z + 0.925), (x, -0.125, z + 0.968), (x, -0.030, z + 0.988)], 0.0055, 8, 0.02)
+    with penche((c, -0.175, z + 0.815), rx=0.40):
+        rbox(zone, "noirmat", (-0.185, -0.012, -0.055), (0.185, 0.012, 0.055), 0.010)
+        for x, h in ((-0.10, 0.075), (0.02, 0.060)):
+            rbox(zone, "joint", (x - 0.006, -0.0135, -0.040), (x + 0.006, -0.0110, 0.040), 0.001, 1)
+            barre(zone, (x, -0.010, -0.010), (x, -0.055, 0.020), "inox", 0.004)
+            lathe(zone, "noir", [(0.0001, -0.014), (0.010, -0.010), (0.014, 0), (0.010, 0.010), (0.0001, 0.014)], (x, -0.060, 0.024), 12)
+    for x in (c - 0.10, c + 0.02):
+        tuyau(zone, "caoutchouc", [(x, -0.17, z + 0.78), (x + 0.02, -0.19, z + 0.62), (x + 0.03, -0.20, z + 0.46)], 0.0035, 6)
+    solid(zone, 0, -1.06, 0.7, 0, 0, 1.0)
+
+
+def pelle_neige(zone: str, m: str, x: float, y: float, z: float, l: float = 0.44, h: float = 0.37, H: float = 1.33) -> None:
+    """pelle à neige pendue par sa poignée, creux vers -y : tôle nervurée, bord d'attaque en métal, manche en bois, poignée en D"""
+    U, W_ = np.linspace(-1, 1, 41), np.linspace(0, 1, 15)
+    f = lambda u, v: (x + u * l / 2 * (1 - 0.05 * v**3), y - 0.030 - 0.085 * (2 * v - 1) ** 2 * (0.75 if v > 0.5 else 1) - 0.035 * abs(u) ** 7 + 0.0035 * math.cos(u * 7 * pi) * math.sin(pi * v), z + h * v - 0.012 * abs(u) ** 6 * (v > 0.5))
+    tole(zone, m, [[f(u, v) for u in U] for v in W_], 0.0035, 60)
+    tole(zone, "inox", [[(p[0], p[1] - 0.001, p[2] - 0.004) for u in U[::4] for p in [f(u, v)]] for v in (0, 0.035, 0.07)], 0.006)
+    sweep(zone, m, [(x, y - 0.028, z + h * 0.30), (x, y - 0.026, z + h * 0.45), (x, y - 0.026, z + h * 1.10), (x, y - 0.026, z + h * 1.12)], [0.012, 0.021, 0.021, 0.018], 14)
+    sweep(zone, "chene", [(x, y - 0.026, z + h), (x, y - 0.026, z + H - 0.10)], 0.0155, 14)
+    q = z + H - 0.115
+    sweep(zone, "noir", [(x, y - 0.026, q), (x, y - 0.026, q + 0.045)], 0.020, 14)
+    tuyau(zone, "noir", [(x, y - 0.026, q + 0.035), (x - 0.058, y - 0.026, q + 0.065), (x - 0.058, y - 0.026, q + 0.120), (x + 0.058, y - 0.026, q + 0.120), (x + 0.058, y - 0.026, q + 0.065), (x, y - 0.026, q + 0.035)], 0.0105, 10, 0.022)
 
 
 @gen
 def outils_muraux(zone, z, w):
-    """rail et outils : pelles à neige, balai, râteau"""
-    box(zone, "chene", (0, -0.03, z + 1.55), (w, 0, z + 1.65), skip="N")
-    for i, (m, l, h) in enumerate((("bleu", 0.40, 0.34), ("rouge", 0.34, 0.30), ("noir", 0.30, 0.10))):
-        x = w * (i + 0.5) / 3
-        barre(zone, (x, -0.06, z + 0.40), (x, -0.05, z + 1.75), "chene", 0.014, 6)
-        l = min(l, w / 3 - 0.02)
-        rbox(zone, m, (x - l / 2, -0.09, z + 0.12), (x + l / 2, -0.04, z + 0.12 + h), 0.012)
-    solid(zone, 0, -0.12, w, 0, 0, 1.7)
+    """tasseau et chevilles : deux pelles à neige l'une sur l'autre, un balai tête en haut"""
+    rbox(zone, "chene", (0, -0.022, z + 1.50), (w, 0, z + 1.58), 0.003, 1)
+    pelle_neige(zone, "bleu", 0.225, -0.012, z + 0.215)
+    pelle_neige(zone, "joint", 0.235, -0.085, z + 0.250, 0.42, 0.33, 1.29)
+    sweep(zone, "noir", [(0.225, -0.02, z + 1.522), (0.225, -0.165, z + 1.530), (0.225, -0.172, z + 1.545)], 0.006, 8)
+    x = w - 0.085  # balai : manche en bas, soies en l'air
+    for s in (-0.024, 0.024):
+        cylindre(zone, "noir", (x + s, -0.02, z + 1.545), (x + s, -0.085, z + 1.548), 0.006, 8)
+    sweep(zone, "chene", [(x, -0.055, z + 0.27), (x, -0.055, z + 0.275), (x, -0.055, z + 1.575)], [0.009, 0.012, 0.012], 12)
+    rbox(zone, "chene", (x - 0.135, -0.078, z + 1.556), (x + 0.085, -0.032, z + 1.590), 0.008)
+    rnd = random.Random(8)
+    for i in range(15):
+        for y in (-0.066, -0.055, -0.044):
+            u = x - 0.126 + i * 0.0145
+            d, e = (i - 7) * 0.0022 + rnd.uniform(-0.003, 0.003), (y + 0.055) * 0.9 + rnd.uniform(-0.003, 0.003)
+            sweep(zone, "linocre", [(u, y, z + 1.588), (u + d * 0.4, y + e * 0.4, z + 1.63), (u + d, y + e, z + 1.667 + rnd.uniform(-0.003, 0.003))], [0.0045, 0.0062, 0.0066], 6)
+    solid(zone, 0, -0.20, w, 0, 0, 1.7)
+
+
+def _latte(zone: str, m: str, x: float, P: list, larg: float, ep: float) -> None:
+    """latte de bois cintrée, d'axe x constant, suivant P = [(y, z)] ; larg selon x, ep selon la normale"""
+    P, vs = np.array(P, float), []
+    T = np.gradient(P, axis=0)
+    T /= np.linalg.norm(T, axis=1, keepdims=True)
+    for (p, q), (c, s) in zip(P, T):
+        vs += [(x + a * larg / 2, p - s * b * ep / 2, q + c * b * ep / 2) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    n = len(P)
+    fs = [(4 * i + j, 4 * i + (j + 1) % 4, 4 * i + 4 + (j + 1) % 4, 4 * i + 4 + j) for i in range(n - 1) for j in range(4)] + [(3, 2, 1, 0), tuple(4 * n - 4 + j for j in range(4))]
+    l = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]
+    e = MAT[m]["scale"]
+    uv = [((j + k) * larg / e + x * 3.1, l[i + d] / e + x * 1.7) for i in range(n - 1) for j in range(4) for k, d in ((0, 0), (1, 0), (1, 1), (0, 1))] + [(0, 0), (larg / e, 0), (larg / e, ep / e), (0, ep / e)] * 2
+    vs, g = np.array(vs), plein(vs, fs)
+    if g[0] != fs[0]:
+        uv = [t for i in range(0, len(uv), 4) for t in uv[i : i + 4][::-1]]
+    add(zone, m, vs, g, uv, ang=30)
+
+
+@gen
+def luge_bois(zone, L=0.98):
+    """luge de Davos à plat, patins cintrés vers +y, assise à lattes : 0,34 x 0,98 m, 0,23 m de haut"""
+    H, m = 0.215, "chene"
+    c = [(0.80 + 0.165 * math.sin(q), 0.014 + 0.165 * (1 - math.cos(q))) for q in np.linspace(0, 1.42, 9)]
+    for x in (-0.152, 0.152):
+        _latte(zone, m, x, [(0.0, 0.014), (0.30, 0.014), (0.60, 0.014), *c, (0.985, H + 0.012)], 0.024, 0.026)
+        _latte(zone, "inox", x, [(0.0, -0.001), (0.40, -0.001), *[(p + 0.0145 * math.sin(q), h - 0.0145 * math.cos(q)) for (p, h), q in zip(c, np.linspace(0, 1.42, 9))]], 0.022, 0.003)
+        _latte(zone, m, x, [(-0.02, H), (0.30, H), (0.70, H), (0.985, H + 0.004)], 0.024, 0.022)
+    for y in (0.11, 0.42, 0.72):
+        for x in (-0.152, 0.152):
+            rbox(zone, m, (x - 0.011, y - 0.014, 0.024), (x + 0.011, y + 0.014, H - 0.010), 0.004, 1)
+            sweep(zone, "inox", [(x * 0.92, y, 0.150), (x * 0.62, y, H - 0.032)], 0.004, 6)
+        rbox(zone, m, (-0.150, y - 0.013, H - 0.036), (0.150, y + 0.013, H - 0.010), 0.004, 1)
+    for i in range(6):
+        x = -0.125 + i * 0.050
+        _latte(zone, m, x, [(-0.012, H + 0.017), (0.30, H + 0.017), (0.60, H + 0.017), (0.86, H + 0.017)], 0.036, 0.012)
+        for y in (0.11, 0.42, 0.72):
+            cylindre(zone, "laiton", (x, y, H + 0.022), (x, y, H + 0.0242), 0.0035, 8)
+    barre(zone, (-0.165, 0.985, H + 0.004), (0.165, 0.985, H + 0.004), m, 0.012, 12)
+    sweep(zone, "linblanc", [(-0.13, 0.985, H + 0.018), (-0.11, 0.93, H + 0.032), (-0.03, 0.80, H + 0.030), (0.05, 0.74, H + 0.030), (0.11, 0.84, H + 0.030), (0.13, 0.985, H + 0.018)], 0.0045, 8)
+
+
+@gen
+def luge_plastique(zone, m, a=0.205, b=0.42, h=0.095):
+    """luge moulée à plat, bords relevés, 0,41 x 0,84 m"""
+    T = np.sin(np.linspace(-pi / 2, pi / 2, 29))
+    G = []
+    for v in T:
+        L = []
+        for u in T:
+            k = max(abs(u), abs(v))
+            x, y = u * (0.55 + 0.45 * math.sqrt(1 - v * v / 2)), v * (0.55 + 0.45 * math.sqrt(1 - u * u / 2))
+            s = np.clip((k - 0.62) / 0.36, 0, 1)
+            q = h * s * s * (3 - 2 * s) * (1.25 if v > 0 else 1) - 0.010 * np.clip((k - 0.97) / 0.03, 0, 1)
+            q += 0.012 * math.exp(-((u / 0.10) ** 2)) * (1 - s) + 0.006 * math.exp(-(((abs(u) - 0.42) / 0.06) ** 2)) * (1 - s)
+            L.append((x * a * (0.90 + 0.10 * s), y * b * (0.93 + 0.07 * s), 0.004 + q))
+        G.append(L)
+    tole(zone, m, G, 0.004, 60)
+    for s in (-1, 1):
+        tuyau(zone, "noir", [(s * 0.175, -0.10, h * 0.90), (s * 0.150, -0.07, h * 1.10), (s * 0.150, 0.03, h * 1.10), (s * 0.175, 0.06, h * 0.90)], 0.006, 8, 0.02)
+
+
+@gen
+def raquette(zone, m):
+    """raquette à neige à plat, pointe vers +y, 0,21 x 0,60 m : cadre, tamis, fixation"""
+    bord = [(0.100 * math.sin(q) * (1 + 0.18 * math.cos(q) - 0.22 * (math.cos(q) < -0.55) * (-math.cos(q) - 0.55)), 0.30 * math.cos(q), 0.022 * max(0, math.cos(q) - 0.55) / 0.45) for q in np.linspace(0, 2 * pi, 49)]
+    sweep(zone, m, [*bord[:-1], bord[0]], 0.0075, 10)
+    tole(zone, "joint", [[(x * k, 0.02 + (y - 0.02) * k, 0.004 + z_ * k) for x, y, z_ in bord] for k in (0.02, 0.35, 0.68, 0.97)], 0.004)
+    rbox(zone, "noirmat", (-0.040, -0.150, 0.008), (0.040, 0.115, 0.020), 0.006)
+    for y, r in ((0.075, 0.052), (0.020, 0.056), (-0.130, 0.045)):
+        sweep(zone, m if y > 0.05 else "noirmat", [(r * math.cos(q) * 1.02, y + 0.012 * math.sin(q), 0.014 + 0.075 * math.sin(q)) for q in np.linspace(0, pi, 11)], 0.0075, 8)
+    for x in (-0.050, 0.050):
+        rbox(zone, "noirmat", (x - 0.006, -0.02, 0.010), (x + 0.006, 0.09, 0.042), 0.004, 1)
+        for y in (-0.10, 0.05):
+            rbox(zone, "inox", (x - 0.002, y, -0.022), (x + 0.002, y + 0.035, 0.006), 0.001, 1)
 
 
 # ---------------------------------------------------------------- menuiseries et textiles complémentaires
 @gen
-def porte_entree(zone, id, w, h, z, ch=1, ang=86):
-    """porte d'entrée : dormant centré sur y=0, vantail bois et oculus vitré, ouverture vers -y ; ch = 0 ou 1, charnière à x=0 ou x=w"""
+def porte_entree(zone, id, w, h, z, ch=1, ang=86, depoli=False):
+    """porte d'entrée : dormant centré sur y=0, vantail bois et oculus vitré, ouverture vers -y ; ch = 0 ou 1, charnière à x=0 ou x=w ; depoli : verre qui cache l'intérieur"""
     for p, q in ((0, 0.05), (w - 0.05, w)):
         box(zone, "chene", (p, -0.045, z), (q, 0.045, z + h))
     box(zone, "chene", (0.05, -0.045, z + h - 0.05), (w - 0.05, 0.045, z + h))
@@ -1349,7 +1942,7 @@ def porte_entree(zone, id, w, h, z, ch=1, ang=86):
         for e, d in ((y[0], -0.05), (y[1], 0.05)):
             sweep(zone, "noir", [(hx, e, z + 1.03), (hx, e + d, z + 1.03), (hx + s * 0.12, e + d, z + 1.03)], 0.009, 8)
         ym = (y[0] + y[1]) / 2
-        specials.append(dict(kind="glass", zone=zone, dyn=id, P=[(a + f, ym, z0 + 0.85), (b - f, ym, z0 + 0.85), (b - f, ym, z1 - f), (a + f, ym, z1 - f)]))
+        specials.append(dict(kind="glass", zone=zone, dyn=id, frost=depoli, P=[(a + f, ym, z0 + 0.85), (b - f, ym, z0 + 0.85), (b - f, ym, z1 - f), (a + f, ym, z1 - f)]))
     part(None)
     solids.append(dict(door=id, r=[0, -0.08, w, 0.08, z, z + h]))
 

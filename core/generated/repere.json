@@ -41,15 +41,15 @@
  "boite_interieure": [
   0.45,
   -0.015,
-  -0.0,
+  -0.0009,
   10.0,
   7.062,
   11.37
  ],
  "boite_annexes": [
-  0.3162,
+  0.31,
   -3.84,
-  -0.3205,
+  -0.0,
   15.1,
   5.5,
   2.5
@@ -62,7 +62,7 @@
   11.6,
   12.53
  ],
- "boite_note": "interieure : maçonnerie de la maison ; annexes : garages sous terrasse et abri à vélos ; complete : tout, sauf terrain, voisins et neige",
+ "boite_note": "interieure : maçonnerie de la maison ; annexes : garage sous la terrasse et abri à vélos ; complete : tout, sauf terrain, voisins et neige",
  "georeference": {
   "provenance": "lidar + cadastre + vues de rue",
   "precision_m": 0.4,

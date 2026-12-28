@@ -1,8 +1,10 @@
 """Textures d'objets dessinées ici, sans source extérieure autre que la photo aérienne IGN (assets/ortho, Licence Ouverte 2.0) :
-reliures de livres, tapis berbère, couvertures de beaux livres, photographies encadrées. Usage : python assets/textures/genere_objets.py
+reliures de livres, tapis berbère, vannerie, dessus de skis, photographies encadrées, couvertures de beaux livres.
+Usage : python assets/textures/genere_objets.py [reliures] [berbere] [osier] [skis] [cadres] [couvertures]   (toutes par défaut)
 """
 import os
 import random
+import sys
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
@@ -118,6 +120,50 @@ def osier() -> None:
     enregistre(Image.fromarray(((ton * k).clip(0, 1) * 255).astype("uint8")), "projet_osier", Image.fromarray(((v * 0.5 + 0.5) * 255).astype("uint8")))
 
 
+def skis() -> None:
+    """dessus de skis et de snowboards, huit décors côte à côte (talon en bas, spatule en haut) ; bords sombres = chants"""
+    n, w = 1024, 128
+    g = np.random.default_rng(21)
+    im = Image.new("RGB", (n, n), (24, 24, 26))
+    T = [  # fond, second ton, trait
+        ((26, 27, 30), (200, 98, 46), (226, 224, 218)), ((34, 52, 74), (112, 148, 170), (232, 230, 224)), ((122, 38, 34), (30, 30, 33), (230, 226, 218)), ((222, 220, 213), (60, 62, 66), (178, 74, 48)),
+        ((86, 104, 92), (214, 206, 188), (34, 38, 36)), ((190, 142, 62), (32, 32, 34), (236, 230, 216)), ((152, 112, 72), (28, 28, 30), (228, 222, 208)), ((118, 124, 130), (38, 96, 104), (232, 232, 230)),
+    ]
+    for k, (a, b, c) in enumerate(T):
+        d = Image.new("RGB", (w * 4, n * 2), a)
+        q = ImageDraw.Draw(d)
+        W, H = d.size
+        p = lambda u, v: (u * W, (1 - v) * H)
+        e = 0.10 if k % 2 else -0.10
+        if k == 6:  # placage de bois
+            y, x = np.mgrid[0:H, 0:W]
+            r = np.sin(x * 0.10 + 3.0 * np.sin(y / 420) + 1.5 * np.sin(y / 170 + x * 0.01)) * 0.5 + g.normal(0, 0.25, (H, W))
+            d = Image.fromarray((np.array(a) * (1 + 0.09 * r)[..., None]).clip(0, 255).astype("u1"))
+            q = ImageDraw.Draw(d)
+        q.polygon([p(0, 0.80), p(1, 0.80 + e), p(1, 1), p(0, 1)], fill=b)  # spatule
+        q.polygon([p(0, 0), p(1, 0), p(1, 0.10 - e / 2), p(0, 0.10)], fill=b)  # talon
+        for v, l in ((0.775, 0.006), (0.755, 0.003), (0.118, 0.004)):
+            q.polygon([p(0, v), p(1, v + (e if v > 0.5 else -e / 2)), p(1, v + l + (e if v > 0.5 else -e / 2)), p(0, v + l)], fill=c)
+        if k in (0, 3, 7):  # longue bande en biais
+            q.polygon([p(0.10, 0.16), p(0.24, 0.16), p(0.90, 0.72), p(0.76, 0.72)], fill=b)
+            q.polygon([p(0.28, 0.16), p(0.31, 0.16), p(0.97, 0.72), p(0.94, 0.72)], fill=c)
+        elif k in (1, 5):  # chevrons serrés
+            for i in range(9):
+                v = 0.55 + i * 0.022
+                q.line([p(0, v), p(0.5, v + 0.03), p(1, v)], fill=b, width=9 - i // 2)
+        elif k in (2, 4):  # filet central et bloc
+            q.rectangle([*p(0.46, 0.74), *p(0.54, 0.62)], fill=c)
+            q.rectangle([*p(0.20, 0.61), *p(0.80, 0.585)], fill=b)
+        d = d.resize((w, n), Image.LANCZOS)
+        im.paste(d, (k * w, 0))
+    q = ImageDraw.Draw(im)
+    for k in range(8):
+        for u in (k * w, (k + 1) * w - 5):
+            q.rectangle([u, 0, u + 5, n], fill=(20, 20, 22))
+    a = np.asarray(im, "f4") + g.normal(0, 1.0, (n, n, 1))
+    enregistre(Image.fromarray(a.clip(0, 255).astype("uint8")), "projet_skis")
+
+
 def tirage(nom: str, boite: tuple, taille: tuple, sat: float, contraste: float, lum: float, teinte: tuple = (1, 1, 1)) -> Image.Image:
     """extrait de la photo aérienne développé comme un tirage : contraste, tons chauds, léger piqué"""
     im = Image.open(R + f"ortho/{nom}.jpg").convert("RGB").crop(boite).resize(taille, Image.LANCZOS)
@@ -165,9 +211,6 @@ def couvertures() -> None:
 
 
 if __name__ == "__main__":
-    reliures()
-    berbere()
-    osier()
-    cadres()
-    couvertures()
-    print("textures d'objets :", *(f for f in ("projet_reliures", "projet_berbere", "projet_osier", "projet_couverture", "art1-3")))
+    for f in sys.argv[1:] or ("reliures", "berbere", "osier", "skis", "cadres", "couvertures"):
+        globals()[f]()
+        print("textures d'objets :", f)

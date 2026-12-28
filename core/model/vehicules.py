@@ -262,7 +262,7 @@ def voiture(zone, cx, cy, z, rz, L=4.40, l=1.82, h=1.56, m="auto1", devers=0.0, 
         soft(zone, "laquenoire", f(u, s * y, 0.985), (0.150, 0.070, 0.030) if plies else (0.090, 0.150, 0.030), 0.012, 0, 3, rz, devers)
         barre(zone, f(u + 0.02, s * 0.84, 0.965), f(u, s * (y - 0.03), 0.985), "laquenoire", 0.018, 8)
         if not plies:
-            soft(zone, "miroirauto", f(u - 0.0565, s * y, 1.045), (0.006, 0.160, 0.095), 0.003, 0, 3, rz, devers)
+            soft(zone, "miroirauto", f(u - 0.0585, s * y, 1.045), (0.006, 0.160, 0.095), 0.003, 0, 3, rz, devers)
     for x, zq in ((2.206, 0.548), (-2.176, 0.700)):  # plaques, sans numéro
         d = 1 if x > 0 else -1
         soft(zone, "laque", f(x, 0, zq), (0.010, 0.50, 0.108), 0.004, 0, 3, rz, devers)

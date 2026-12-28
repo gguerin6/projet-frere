@@ -24,7 +24,7 @@ THEMES = [
     ("souspente", "Sous pente", "Hauteur libre sous les rampants.", 0.72, True),
     ("reseaux", "Réseaux", "Tracés de principe, à dimensionner par les entreprises.", 0.8, True),
     ("chauffage", "Chauffage", "Une seule pompe à chaleur, réglage et comptage par logement.", 0.8, False),
-    ("evolution", "Avenir du local", "Le local à skis peut changer d’usage sans travaux lourds.", 0.6, True),
+    ("evolution", "Autres usages", "Si le ski disparaît, ou si une pièce manque.", 0.6, True),
     ("verifier", "À vérifier", "Ce que le projet suppose, à mesurer ou à calculer avant travaux.", 0.75, True),
 ]
 fr = lambda v, n=2: f"{v:.{n}f}".replace(".", ",")
@@ -84,7 +84,7 @@ def generer(G: dict, B: dict, R: dict, objs: list[dict], W) -> None:
             return (", ".join(m[:-1]) + " et " + m[-1] if len(m) > 1 else m[0]) + "."
         texte = (liste(("voitures", "voiture à l’abri", "voitures à l’abri"), ("voitures_cour", "dans la cour", "dans la cour"), ("atelier", "atelier de bricolage", "ateliers de bricolage"), ("velos", "vélo", "vélos"), ("skis", "paire", "paires de skis"), ("chaussures", "paire", "paires de chaussures au séchage"), ("casiers", "casier", "casiers")) if nom == "Commun" else
                       liste(("permanents", "couchage permanent", "couchages permanents"), ("appoint", "d’appoint", "d’appoint"), ("places_table", "place", "places à table"), ("places_salon", "place", "places au salon"),
-                            ("douche", "douche", "douches"), ("wc", "WC", "WC"), ("lave_vaisselle", "lave-vaisselle", "lave-vaisselle"), ("micro_ondes", "micro-ondes", "micro-ondes"), ("lave_linge", "lave-linge", "lave-linge")))
+                            ("douche", "douche", "douches"), ("baignoire", "baignoire", "baignoires"), ("wc", "WC", "WC"), ("lave_vaisselle", "lave-vaisselle", "lave-vaisselle"), ("micro_ondes", "micro-ondes", "micro-ondes"), ("lave_linge", "lave-linge", "lave-linge")))
         for n in niveaux:
             zone("amenagee", NIVEAUX[n])["texte"] = f"{nom} : {texte}"
 
@@ -112,7 +112,7 @@ def generer(G: dict, B: dict, R: dict, objs: list[dict], W) -> None:
             u, i = o.get("usage") or {}, o["id"]
             if o["niveau"] != n or not (u.get("rangement") or u.get("skis") or u.get("chaussures") or u.get("velos")):
                 continue
-            f = ("outils" if n == "rdc" and (o["boite"][0] > B["atelier"]["rect"][0] - 0.05 or "planches" in i) else "sport" if n == "rdc" else "cuisine" if any(k in i for k in ("cuisine", "banquette", "cellier")) else
+            f = ("outils" if n == "rdc" and any(k in i for k in ("outils-tour", "planches", "rdc-etabli", "panneau", "barres", "visserie", "etagere")) else "sport" if n == "rdc" else "cuisine" if any(k in i for k in ("cuisine", "banquette", "cellier")) else
                  "vetements" if any(k in i for k in ("penderie", "coffre", "casiers", "vestiaire", "bagagerie", "chaussures", "banc")) else "maison")
             vus.append(f)
             for b in (volumes(G, i) if "cuisine" in i or "banquette" in i else []) or [o["boite"]]:
@@ -123,10 +123,10 @@ def generer(G: dict, B: dict, R: dict, objs: list[dict], W) -> None:
                 etiquette(q, o["boite"], f"{fr(m3, 1)} m³")
             elif n == "rdc":
                 t = (f"{u['skis']} skis, {u['snowboards']} snowboards" if u.get("skis") else f"{u['chaussures']} paires" if u.get("chaussures") else
-                     f"{u['casiers']} casiers" if u.get("casiers") else f"{u['velos']} vélos" if u.get("velos") else "")
+                     f"{u['velos']} vélos" if u.get("velos") else "")
                 if t:
                     etiquette(q, o["boite"], t)
-        q["texte"] = f"{fr(total, 1)} m³ de rangements fermés ou intégrés." if total else "Skis, chaussures, casiers, vélos et pneus restent au rez-de-chaussée ; l’atelier garde ses outils, sa visserie et ses longueurs."
+        q["texte"] = f"{fr(total, 1)} m³ de rangements fermés ou intégrés." if total else "Vélos, skis et chaussures dans l’appentis, pneus au garage ; l’atelier garde ses outils, sa visserie, ses longueurs, les cartons et le matériel de neige."
         q["legende"] = [familles[f] for f in familles if f in vus]
 
     # ------------------------------------------------ circulations
@@ -151,13 +151,13 @@ def generer(G: dict, B: dict, R: dict, objs: list[dict], W) -> None:
         q["legende"].append([P[k]["couleur"], P[k]["nom"]])
     q["texte"] = P["ski"]["etapes"] + "."
     b = O["rdc-banc"]["boite"]
-    etiquette(q, b, "Banc de franchissement", "mouillé d’un côté, sec de l’autre")
+    etiquette(q, b, "Banc commun", "chaussures au séchoir, à côté")
     q = zone("circulations", "X")
     for k in ("l1", "l2", "ski", "velo"):
         q["el"].append(["l", P[k]["couleur"], 0.06, [r3(p) for p in P[k]["points"]], 1])
         q["legende"].append([P[k]["couleur"], P[k]["nom"]])
     q["texte"] = "Tous les accès suivent l’existant : cour, escalier est, passage, route du Camp."
-    q["el"] += [["t", 9.9, 4.26, 5.3, "Entrée du logement 1", ""], ["t", 7.75, 7.2, 8.4, "Entrée du logement 2", ""], ["t", 7.72, -0.1, 2.6, "Garage et local à skis", ""], ["t", 13.67, -0.1, 2.6, "Atelier", ""]]
+    q["el"] += [["t", 9.9, 4.26, 5.3, "Entrée du logement 1", ""], ["t", 7.75, 7.2, 8.4, "Entrée du logement 2", ""], ["t", 7.72, -0.1, 2.6, "Garage", ""], ["t", 13.67, -0.1, 2.6, "Atelier", ""]]
 
     # ------------------------------------------------ hauteurs sous rampant
     q, z = zone("souspente", "C"), ZH["C"]
@@ -191,7 +191,7 @@ def generer(G: dict, B: dict, R: dict, objs: list[dict], W) -> None:
             y, x, h = y0 + (y1 - y0) * 0.24, x0 + (x1 - x0) * 0.20, z + 0.05
             q["el"].append(["c", *r3([x0, y, h, x1, y, h]), fr(x1 - x0)])
             q["el"].append(["c", *r3([x, y0, h, x, y1, h]), fr(y1 - y0)])
-        haut = {"rdc": f"Hauteur libre {fr(B['niveaux']['rdc']['plafond'])} m, {fr(B['garages']['plafond'])} m dans le garage sous terrasse et {fr(B['atelier']['plafond'])} m dans l’atelier (hypothèses).", "n1": "Hauteur libre 2,65 m, 2,40 m dans les pièces d’eau et le dégagement.",
+        haut = {"rdc": f"Hauteur libre {fr(B['atelier']['plafond'])} m dans l’atelier, sous un faux plafond isolant, {fr(B['garages']['plafond'])} m dans le garage (hypothèses).", "n1": "Hauteur libre 2,65 m, 2,40 m dans les pièces d’eau et le dégagement.",
                 "n2": "Hauteur libre 2,67 m, 2,40 m dans les pièces d’eau.", "combles": f"Hauteur libre de {fr(G['ridge'] - z - (G['xf'] - B['plan']['combles']['pied_droit_ouest_x']) * G['sl'])} m au pied du rampant à {fr(G['ridge'] - z)} m au faîtage, à mesurer sur place."}[n]
         q["texte"] = haut
         q["legende"] = [[OCRE, "Cote libre entre cloisons"]]
@@ -210,13 +210,13 @@ def generer(G: dict, B: dict, R: dict, objs: list[dict], W) -> None:
             q["el"].append(["l", C[t][0], 0.05 if t == "ventilation" else 0.04 if t == "evacuation" else 0.012 if t == "bouclage" else 0.018, [r3([x, y, z + h]) for x, y, h in pts], 0])
             vus.append(t)
         q["legende"] = [C[t] for t in C if t in vus]
-    zone("reseaux", "G")["texte"] = "Compteurs, coupures et tableau dans le local technique ; deux colonnes montent dans la maison, avec des départs séparés pour chaque logement. L’atelier a son tableau, à clé."
-    zone("reseaux", "A")["texte"] = "Salles d’eau regroupées autour de la gaine. Air neuf soufflé dans les chambres et le séjour, air vicié repris dans la cuisine et les pièces d’eau."
-    zone("reseaux", "B")["texte"] = "Mêmes colonnes. Évacuations des salles d’eau dans le faux plafond du 1er, cuisine sur la seconde chute. La gaine de la cuisine passe au-dessus du vestiaire de l’entrée."
-    zone("reseaux", "C")["texte"] = "Salle d’eau au-dessus des pièces d’eau du 2e. Ventilation dans le rangement bas ; ses conduits passent au-dessus du WC et de la douche, puis sous la panne faîtière. Prises d’air et rejets des deux logements par la souche existante."
-    for i, t in (("rdc-tableau-electrique", "Tableaux et réseau"), ("rdc-arrivee-eau", "Compteurs d’eau"), ("rdc-gaine-technique", "Gaine principale"), ("rdc-borne-recharge", "Borne 7,4 kW"), ("rdc-caniveau", "Caniveau"),
+    zone("reseaux", "G")["texte"] = "Compteurs, coupures et tableau dans le local technique ; deux colonnes montent dans la maison, avec des départs séparés pour chaque logement. L’atelier a son tableau, à clé, et sa prise réseau."
+    zone("reseaux", "A")["texte"] = "Salle de bains et WC regroupés autour de la gaine. Air neuf soufflé dans les chambres et le séjour, air vicié repris dans la cuisine et les pièces d’eau."
+    zone("reseaux", "B")["texte"] = "Mêmes colonnes. Le WC et la baignoire s’évacuent le long du mur nord, au-dessus de la dalle ; le reste passe dans le faux plafond du 1er, la cuisine sur la seconde chute. L’air du toit traverse le faux plafond de la salle de bains."
+    zone("reseaux", "C")["texte"] = "Salle d’eau au-dessus de la salle de bains du 2e. Ventilation dans le rangement bas ; plus aucun conduit au plafond de la salle d’eau : ils passent par son coffre bas, puis montent tout droit à la souche existante, dans une gaine derrière la douche."
+    for i, t in (("rdc-tableau-electrique", "Tableaux et réseau"), ("rdc-arrivee-eau", "Compteurs d’eau"), ("rdc-gaine-technique", "Gaine principale"), ("rdc-borne-recharge", "Borne 7,4 kW"), ("rdc-seche-chaussures", "Séchoir, sur minuterie"),
                  ("rdc-vmc", "Ventilation du logement 1"), ("n1-gaine-technique", "Gaine principale"), ("n2-gaine-technique", "Gaine principale"), ("n1-gaine-cuisine", "Chute des cuisines"), ("combles-vmc", "Ventilation du logement 2"),
-                 ("n1-distribution", "Coupures et tableau"), ("n2-distribution", "Coupures et tableau"), ("n1-corniche", "Conduit de la cuisine, dans la corniche"), ("n2-coffre-ventilation", "Conduit de la cuisine"), ("combles-coffrage-ventilation", "Air neuf des chambres"), ("rdc-ventilation-garages", "Aération haute du garage"), ("rdc-tableau-atelier", "Tableau de l’atelier"), ("rdc-extraction-atelier", "Extraction de l’atelier"), ("rdc-bac-laver", "Bac à laver"),
+                 ("n1-distribution", "Coupures d’eau et chauffage"), ("n1-tableau-electrique", "Tableau du logement 1"), ("n2-distribution", "Coupures et tableau"), ("n1-corniche", "Conduit de la cuisine, dans la corniche"), ("n2-coffre-ventilation", "Conduit de la cuisine"), ("combles-coffrage-ventilation", "Conduits d’air, vers la souche"), ("rdc-ventilation-garages", "Aération haute du garage"), ("rdc-tableau-atelier", "Tableau de l’atelier"), ("rdc-extraction-atelier", "Extraction de l’atelier"), ("rdc-bac-laver", "Bac à laver"),
                  ("n1-wifi", "Wi-Fi"), ("n2-wifi", "Wi-Fi"), ("combles-wifi", "Wi-Fi"), ("rdc-wifi", "Wi-Fi")):
         if i in O:
             etiquette(zone("reseaux", NIVEAUX[i.split("-")[0]]), O[i]["boite"], t)
@@ -251,30 +251,34 @@ def generer(G: dict, B: dict, R: dict, objs: list[dict], W) -> None:
     q = zone("chauffage", "X")
     boite(q, OCRE, O["rdc-pompe-a-chaleur"]["boite"])
     etiquette(q, O["rdc-pompe-a-chaleur"]["boite"], "Pompe à chaleur air-eau", "surélevée, soufflage vers le nord", 0.75)
-    q["texte"] = "Pompe à chaleur derrière la maison, sous le toit du bûcher existant : invisible de la route des Launes et de la cour, cachée de la route du Camp par des lames de bois. Écran acoustique du côté de la chambre. Puissance à fixer après bilan thermique."
+    q["texte"] = "Pompe à chaleur derrière la maison, dans un petit abri en bois : invisible de la route des Launes et de la cour, cachée de la route du Camp par des lames de bois. Écran acoustique du côté de la chambre. Puissance à fixer après bilan thermique."
     q["legende"], q["az"] = [C["depart"], C["retour"]], 2.6  # la maquette se tourne vers l'arrière de la maison
     q = zone("chauffage", "G")
     for i, t, det in (("rdc-module-hydraulique", "Module hydraulique", "et appoint électrique"), ("rdc-ballon-tampon", "Ballon tampon", ""),
                       ("rdc-ballon-eau-1", "Eau chaude, logement 1", "300 L"), ("rdc-ballon-eau-2", "Eau chaude, logement 2", "300 L"), ("rdc-panoplie", "Circulateurs et compteurs", "un départ par logement"), ("rdc-vases", "Vases d’expansion", "")):
         boite(q, BLEU if "eau" in i and "ballon" in i else OCRE, O[i]["boite"])
         etiquette(q, O[i]["boite"], t, det)
-    textes = {"rdc": "La pompe à chaleur est dehors, derrière la maison, juste au-dessus du local technique : environ 6 m de tuyaux, par la gaine. Puissance à fixer après bilan thermique. L’atelier est hors du volume chauffé : panneaux rayonnants électriques, à la demande.", "n1": "", "n2": "", "combles": ""}
+    textes = {"rdc": "La pompe à chaleur est dehors, derrière la maison, juste au-dessus du local technique : environ 6 m de tuyaux, par la gaine. Puissance à fixer après bilan thermique. Aucune pièce du rez-de-chaussée n’est chauffée ; l’atelier a des panneaux rayonnants électriques, à la demande.", "n1": "", "n2": "", "combles": ""}
     for n, t in textes.items():
         q = zone("chauffage", NIVEAUX[n])
+        if n not in m_boucles:  # aucune boucle au sol à cet étage
+            q["texte"], q["legende"] = t, [C["depart"], C["retour"], [BLEU, "Eau chaude sanitaire"]]
+            continue
         nb = f"{m_boucles[n]} boucle{'s' if m_boucles[n] > 1 else ''} réglable{'s' if m_boucles[n] > 1 else ''}, {round(m2[n])} m² chauffants sur {round(sum(p['surface_m2'] for p in R.values() if p['niveau'] == n))}, environ {round(m_tube[n] / 5) * 5} m de tube."
         q["texte"] = t or {"n1": "Chape chauffante. ", "n2": "Chape chauffante. ", "combles": "Système sec et mince sous le parquet. "}[n] + nb + " Tracé indicatif."
-        q["legende"] = [[tons[0], "Boucles au sol, une couleur par zone"], C["depart"], C["retour"]] + ([[BLEU, "Eau chaude sanitaire"]] if n == "rdc" else [])
+        q["legende"] = [[tons[0], "Boucles au sol, une couleur par zone"], C["depart"], C["retour"]]
 
-    # ------------------------------------------------ évolution du local à skis
+    # ------------------------------------------------ autres usages du local vélos et skis et du fond de l'atelier
     q, L = zone("evolution", "G"), B["local_evolutif"]
-    q["texte"], q["legende"] = "Choisissez un usage : le mobilier s’échange, les réseaux sont déjà en attente.", [[VIOLET, "Mobilier de l’usage choisi"]]
+    q["texte"], q["legende"] = "Choisissez un usage : le mobilier s’échange, l’eau et l’évacuation sont en attente.", [[VIOLET, "Mobilier de l’usage choisi"]]
     q["usages"] = []
     for i, u in L["usages"].items():
         el = []
         for nom, x0, y0, x1, y1, h in u.get("meubles", []):
             el.append(["b", VIOLET, *r3([x0, y0, 0.0, x1, y1, max(h, 0.03)])])
-            el.append(["t", *r3([(x0 + x1) / 2, (y0 + y1) / 2, h + 0.12]), nom, ""])
-        q["usages"].append(dict(id=i, nom=u["nom"], travaux=u.get("travaux", "Usage actuel du projet : 20 paires de skis, 4 snowboards, 20 casiers ventilés, 24 paires de chaussures et 9 vestes au séchage."), el=el))
+            if nom:
+                el.append(["t", *r3([(x0 + x1) / 2, (y0 + y1) / 2, h + 0.12]), nom, ""])
+        q["usages"].append(dict(id=i, nom=u["nom"], travaux=u["travaux"], el=el, retire=dict(skis="s", atelier="r").get(u.get("retire"), "")))
 
     # ------------------------------------------------ points à valider
     ep, larg, prof = e["epaisseur_murs"], e["largeur"], e["profondeur"]

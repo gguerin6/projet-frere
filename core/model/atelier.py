@@ -1,4 +1,4 @@
-"""Atelier de bricolage du propriétaire : machines, établi, outillage et menuiseries (catalogue, posé par niveau_rdc.py).
+"""Atelier de bricolage du propriétaire : machines à bois et à métaux, établis, outillage et menuiseries (catalogue, posé par niveau_rdc.py).
 
 Même convention qu'equipements.py : repère local « dos à y=0, façade vers -y, x de 0 à la largeur ».
 La fraiseuse existe déjà dans les garages : une Ernault-Somua Z1C (informations de l'utilisateur). Le modèle suit les photos et les fiches de Z1C
@@ -80,7 +80,7 @@ def fraiseuse(zone, z, m="vertmachine", w=2.39):
         for y in (-0.95, -0.32):
             cylindre(zone, "acier", (x, y, z), (x, y, z + 0.035), 0.040, 16)
     rbox(zone, m, (c - 0.35, -1.03, z + 0.035), (c + 0.35, -0.24, z + 0.665), 0.012)
-    rbox(zone, m, (c - 0.225, -1.085, z + 0.555), (c + 0.35, -0.70, z + 0.792), 0.010)
+    rbox(zone, m, (c - 0.225, -1.085, z + 0.555), (c + 0.3485, -0.70, z + 0.792), 0.010)
     rbox(zone, m, (c - 0.20, -1.035, z + 0.165), (c + 0.20, -1.029, z + 0.335), 0.002, 1)
     rbox(zone, "noir", (c - 0.045, -1.060, z + 0.268), (c + 0.045, -1.034, z + 0.284), 0.006, 1)
     rbox(zone, "jaune", (c - 0.10, -1.036, z + 0.382), (c + 0.225, -1.029, z + 0.426), 0.002, 1)
@@ -129,7 +129,7 @@ def fraiseuse(zone, z, m="vertmachine", w=2.39):
         y = -1.085 + 0.0632 * k
         rbox(zone, "acier", (c - 0.60, y, z + 0.879), (c + 0.60, y + 0.0472, z + 0.900), 0.0012, 1)
     for s in (-1, 1):  # rigole de retour du liquide, aux deux bouts
-        rbox(zone, "acier", (c + s * 0.592 - 0.008, -1.085, z + 0.8795), (c + s * 0.592 + 0.008, -0.785, z + 0.8995), 0.001, 1)
+        rbox(zone, "acier", (c + s * 0.5926 - 0.008, -1.0855, z + 0.8795), (c + s * 0.5926 + 0.008, -0.7845, z + 0.8995), 0.001, 1)
     rbox(zone, m, (c - 0.80, -1.085, z + 0.838), (c - 0.603, -0.785, z + 0.850), 0.003, 1)
     revolution(zone, m, "y", (c - 0.80, 0, z + 0.862), [(-1.088, 0.024), (-0.782, 0.024)], 18)
     rbox(zone, m, (c + 0.603, -1.095, z + 0.822), (c + 0.880, -0.795, z + 0.833), 0.003, 1)
@@ -304,6 +304,104 @@ def aspiration_copeaux(zone, x, y, z, vers=()):
     solid(zone, x - 0.18, y - 0.18, x + 0.18, y + 0.18, 0, 1.25)
 
 
+# ---------------------------------------------------------------- travail du bois (tour demandé par l'utilisateur, modèle non précisé : gabarit courant)
+@gen
+def tour_bois(zone, z, m="vertmachine", w=1.60):
+    """tour à bois, 1 m entre pointes, axe à 1,08 m du sol : poupée fixe à gauche de l'opérateur, banc et pieds en fonte, une pièce en cours"""
+    y, h = -0.27, z + 1.08  # axe de broche
+    part("bati", "banc, pieds et poupée fixe", "equipement")
+    for x in (0.12, w - 0.36):  # deux pieds évasés
+        vs = [(x + a, b, z + c) for c, d, e in ((0.03, 0.0, 0.0), (0.80, 0.045, 0.085)) for a, b in ((d, -0.49 + e), (0.24 - d, -0.49 + e), (0.24 - d, -0.05 - e), (d, -0.05 - e))]
+        add(zone, m, vs, plein(vs, [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]), ang=30)
+        for b in (-0.46, -0.08):
+            cylindre(zone, "caoutchouc", (x + 0.12, b, z), (x + 0.12, b, z + 0.032), 0.032, 14)
+    rbox(zone, "noir", (0.30, -0.32, z + 0.24), (w - 0.30, -0.22, z + 0.275), 0.004, 1)  # entretoise
+    for a, b in ((-0.365, -0.295), (-0.245, -0.175)):
+        rbox(zone, "acier", (0.05, a, z + 0.855), (w - 0.02, b, z + 0.895), 0.003, 1)
+        rbox(zone, m, (0.06, a + 0.008, z + 0.795), (w - 0.03, b - 0.008, z + 0.857), 0.005, 1)
+    for x in (0.52, 0.86, 1.20):
+        rbox(zone, m, (x, -0.300, z + 0.80), (x + 0.05, -0.240, z + 0.85), 0.003, 1)
+    rbox(zone, m, (0.03, y - 0.105, z + 0.895), (0.36, y + 0.110, h + 0.135), 0.030)
+    rbox(zone, "laque", (0.06, y - 0.110, h + 0.030), (0.24, y - 0.103, h + 0.105), 0.002, 1)
+    for x, q, r in ((0.095, "rouge", 0.016), (0.150, "ledvert", 0.012), (0.205, "noir", 0.017)):
+        cylindre(zone, q, (x, y - 0.110, h + 0.068), (x, y - 0.124, h + 0.068), r, 14)
+    rbox(zone, "laquenoire", (0.075, y - 0.1085, h - 0.070), (0.175, y - 0.103, h - 0.025), 0.001, 1)  # afficheur de vitesse
+    volant(zone, (-0.005, y, h), 0.075, "x", -1, "acier")
+    cylindre(zone, "noir", (0.06, -0.15, z + 0.63), (0.33, -0.15, z + 0.63), 0.085, 22)  # moteur, sous la poupée
+    rbox(zone, m, (0.335, -0.235, z + 0.52), (0.375, -0.075, h - 0.04), 0.012)
+    part("travail", "mandrin et pièce en cours", "equipement")
+    revolution(zone, "acier", "x", (0, y, h), [(0.36, 0.024), (0.385, 0.026), (0.387, 0.050), (0.440, 0.052), (0.442, 0.040)], 28)
+    for i in range(4):
+        q = i * pi / 2 + 0.5
+        rbox(zone, "acier", (0.440, y + 0.026 * math.cos(q) - 0.012, h + 0.026 * math.sin(q) - 0.012), (0.462, y + 0.026 * math.cos(q) + 0.012, h + 0.026 * math.sin(q) + 0.012), 0.002, 1)
+    P = [(0.455, 0.030), (0.505, 0.031), (0.512, 0.024), (0.520, 0.036), (0.540, 0.041), (0.560, 0.036), (0.566, 0.024), (0.574, 0.025), (0.600, 0.034), (0.650, 0.042), (0.700, 0.041), (0.760, 0.033), (0.830, 0.026), (0.866, 0.023), (0.874, 0.034), (0.890, 0.038), (0.906, 0.034), (0.914, 0.022), (0.930, 0.030), (0.990, 0.031), (1.050, 0.031)]
+    revolution(zone, "chene", "x", (0, y, h), P, 30)  # un balustre
+    part("contrepointe", "poupée mobile, éventail et porte-outil", "equipement")
+    rbox(zone, m, (1.155, y - 0.075, z + 0.895), (1.365, y + 0.080, h - 0.050), 0.022)
+    revolution(zone, m, "x", (0, y, h), [(1.150, 0.044), (1.156, 0.052), (1.352, 0.052), (1.358, 0.044)], 24)
+    revolution(zone, "acier", "x", (0, y, h), [(1.047, 0.0015), (1.078, 0.013), (1.084, 0.022), (1.152, 0.022)], 18)
+    volant(zone, (1.405, y, h), 0.070, "x", 1, "acier")
+    barre(zone, (1.25, y - 0.075, z + 0.935), (1.25, y - 0.170, z + 0.985), "acier", 0.009, 8)
+    lathe(zone, "noir", [(0.0001, -0.018), (0.013, -0.011), (0.018, 0), (0.013, 0.011), (0.0001, 0.018)], (1.25, y - 0.170, z + 0.985), 12)
+    rbox(zone, m, (0.700, y - 0.225, z + 0.895), (0.785, y + 0.060, z + 0.935), 0.010, 1)
+    cylindre(zone, m, (0.742, y - 0.150, z + 0.935), (0.742, y - 0.150, z + 0.985), 0.028, 18)
+    cylindre(zone, "acier", (0.742, y - 0.150, z + 0.985), (0.742, y - 0.150, h - 0.045), 0.012, 12)
+    rbox(zone, "acier", (0.560, y - 0.162, h - 0.050), (0.925, y - 0.120, h - 0.012), 0.008)
+    part(None)
+    solid(zone, 0, -0.50, w, 0, 0, 1.24)
+
+
+@gen
+def outils_tour(zone, z, w=0.86, n=7):
+    """râtelier mural des gouges, planes et bédanes, manches vers le bas ; z = bas du râtelier"""
+    for q in (0.03, 0.30):
+        rbox(zone, "chene", (0, -0.070, z + q), (w, 0, z + q + 0.028), 0.004, 1)
+    for i in range(n):
+        x, l = w * (i + 0.5) / n, 0.20 + 0.025 * ((i * 3) % 4)
+        sweep(zone, "chenefonce" if i % 3 else "chene", [(x, -0.036, z + 0.005 + q) for q in (0.0, 0.02, 0.10, 0.19, 0.27, 0.285)], [0.010, 0.016, 0.014, 0.018, 0.015, 0.012], 12)
+        cylindre(zone, "laiton", (x, -0.036, z + 0.285), (x, -0.036, z + 0.312), 0.0125, 12)
+        rbox(zone, "acier", (x - 0.009, -0.041, z + 0.31), (x + 0.009, -0.031, z + 0.31 + l), 0.002, 1)
+    solid(zone, 0, -0.08, w, 0, 1.2, 1.9)
+
+
+@gen
+def etabli_menuisier(zone, z, w=1.62, p=0.70, h=0.92):
+    """établi de menuisier en hêtre : plateau épais percé de trous de valet, presse de bout, piétement et tablette basse ; long bord en façade"""
+    part("plateau", "plateau, piétement et tablette", "mobilier")
+    rbox(zone, "chene", (0, -p, z + h - 0.075), (w, 0, z + h), 0.006)
+    for i in range(9):  # trous de valet, le long du bord avant
+        lathe(zone, "joint", [(0.0125, 0.0006), (0.0001, 0.0006)], (0.14 + 0.165 * i, -p + 0.10, z + h), 14)
+    for x in (0.12, w - 0.21):
+        for y in (-p + 0.06, -0.15):
+            rbox(zone, "chene", (x, y, z), (x + 0.09, y + 0.09, z + h - 0.075), 0.005, 1)
+        rbox(zone, "chene", (x + 0.02, -p + 0.15, z + 0.13), (x + 0.07, -0.15, z + 0.22), 0.004, 1)
+    for y in (-p + 0.08, -0.13):
+        rbox(zone, "chene", (0.21, y, z + 0.14), (w - 0.21, y + 0.045, z + 0.23), 0.004, 1)
+    rbox(zone, "chene", (0.14, -p + 0.12, z + 0.225), (w - 0.14, -0.12, z + 0.245), 0.003, 1)
+    part("presse", "presse et valet", "equipement")
+    rbox(zone, "chene", (0.10, -p - 0.085, z + h - 0.150), (0.42, -p - 0.035, z + h - 0.004), 0.006)
+    for x in (0.16, 0.36):
+        cylindre(zone, "acier", (x, -p - 0.045, z + h - 0.105), (x, -p + 0.02, z + h - 0.105), 0.011, 10)
+    cylindre(zone, "acier", (0.26, -p - 0.140, z + h - 0.085), (0.26, -p + 0.02, z + h - 0.085), 0.014, 12)
+    cylindre(zone, "chenefonce", (0.13, -p - 0.128, z + h - 0.085), (0.39, -p - 0.128, z + h - 0.085), 0.011, 10)
+    part("ouvrage", "rabot, maillet, serre-joints et pièces en cours", "decoration")
+    q = z + h
+    rbox(zone, "chene", (0.60, -0.30, q), (1.36, -0.13, q + 0.027), 0.002, 1)
+    rbox(zone, "bardage", (0.66, -0.29, q + 0.027), (1.28, -0.16, q + 0.054), 0.002, 1)
+    rbox(zone, "chenefonce", (0.72, -0.52, q), (0.96, -0.455, q + 0.055), 0.008)  # rabot
+    rbox(zone, "acier", (0.82, -0.515, q + 0.050), (0.835, -0.460, q + 0.105), 0.002, 1)
+    sweep(zone, "chene", [(0.90, -0.488, q + 0.055), (0.905, -0.488, q + 0.095), (0.925, -0.488, q + 0.120)], [0.016, 0.013, 0.010], 10)
+    cylindre(zone, "chene", (1.10, -0.47, q + 0.024), (1.33, -0.40, q + 0.012), 0.012, 10)  # maillet
+    rbox(zone, "chenefonce", (1.03, -0.545, q), (1.11, -0.415, q + 0.062), 0.008, 1, 0.3)
+    for i in range(3):  # serre-joints rangés sur la tablette
+        rbox(zone, "acier", (0.28, -0.52 + 0.06 * i, z + 0.246), (1.18, -0.512 + 0.06 * i, z + 0.272), 0.001, 1)
+        for x in (0.30, 0.98 - 0.06 * i):
+            rbox(zone, "rouge", (x, -0.535 + 0.06 * i, z + 0.246), (x + 0.03, -0.497 + 0.06 * i, z + 0.315), 0.004, 1)
+    part(None)
+    solid(zone, 0, -p, w, 0, 0, 1.0)
+    solid(zone, 0.10, -p - 0.10, 0.42, -p, 0.7, 0.94)
+
+
 # ---------------------------------------------------------------- établi, outillage et rangements
 @gen
 def etabli(zone, z, w=2.40, p=0.65, h=0.92, tiroirs=(0.05, 0.65), etau=2.08):
@@ -327,7 +425,7 @@ def etabli(zone, z, w=2.40, p=0.65, h=0.92, tiroirs=(0.05, 0.65), etau=2.08):
     rbox(zone, "bleu", (e - 0.085, -0.545, t_), (e + 0.085, -0.375, t_ + 0.030), 0.008, 1)
     rbox(zone, "bleu", (e - 0.070, -0.500, t_ + 0.030), (e + 0.070, -0.385, t_ + 0.125), 0.014)
     rbox(zone, "bleu", (e - 0.070, -0.690, t_ + 0.035), (e + 0.070, -0.590, t_ + 0.125), 0.014)
-    rbox(zone, "bleu", (e - 0.035, -0.690, t_ + 0.022), (e + 0.035, -0.400, t_ + 0.070), 0.006, 1)
+    rbox(zone, "bleu", (e - 0.035, -0.6885, t_ + 0.022), (e + 0.035, -0.400, t_ + 0.070), 0.006, 1)
     for y in (-0.507, -0.590):
         rbox(zone, "inox", (e - 0.066, y, t_ + 0.085), (e + 0.066, y + 0.008, t_ + 0.126), 0.001, 1)
     cylindre(zone, "inox", (e, -0.69, t_ + 0.058), (e, -0.775, t_ + 0.058), 0.012, 10)
@@ -396,7 +494,7 @@ def visserie(zone, z, w=0.80, p=0.34, h=1.96, colonnes=5):
     for q in N_[1:5]:
         for i in range(colonnes):
             a = 0.035 + d * i
-            rbox(zone, rnd.choice(["bleu", "bleu", "rouge", "jaune", "laquev"]), (a + 0.004, -p + 0.012, z + q + 0.018), (a + d - 0.004, -0.05, z + q + 0.135), 0.006, 1)
+            rbox(zone, ("bleu", "bac", "joint", "bac")[N_.index(q) - 1], (a + 0.004, -p + 0.012, z + q + 0.018), (a + d - 0.004, -0.05, z + q + 0.135), 0.006, 1)
             rbox(zone, "laque", (a + 0.030, -p + 0.0095, z + q + 0.060), (a + d - 0.030, -p + 0.013, z + q + 0.090), 0.001, 1)
     for x0, x1, q, l, m in ((0.05, 0.40, N_[5], 0.115, "laquev"), (0.05, 0.40, N_[5] + 0.118, 0.115, "noir"), (0.44, 0.76, N_[5], 0.20, "bleu"), (0.06, 0.42, N_[6], 0.13, "rouge"), (0.46, 0.75, N_[6], 0.22, "joint"), (0.04, 0.38, N_[0], 0.24, "joint"), (0.42, 0.76, N_[0], 0.20, "laque")):
         rbox(zone, m, (x0, -p + 0.02, z + q + 0.018), (x1, -0.04, z + q + 0.018 + l), 0.012)
@@ -479,7 +577,7 @@ def tenue(zone, z, w=0.42):
     rbox(zone, "chene", (0, -0.022, z + 1.70), (w, 0, z + 1.79), 0.004, 1)
     for x in (0.10, w - 0.09):
         cylindre(zone, "noir", (x, -0.02, z + 1.745), (x, -0.075, z + 1.755), 0.008, 8)
-    manteau(zone, 0.13, -0.105, z + 1.74, "bleu", 0.0, 0.92, 0.80)
+    manteau(zone, 0.10, -0.062, z + 1.760, "toilebleue", 0.82, 4)
     x = w - 0.09
     sweep(zone, "noir", [(x + 0.075 * math.cos(q), -0.070, z + 1.685 + 0.085 * math.sin(q)) for q in np.linspace(-0.15, pi + 0.15, 15)], 0.007, 6)
     for s in (-1, 1):
@@ -504,14 +602,15 @@ def porte_atelier(id, a, b, h, y, zone="G"):
     box(zone, "bac", (a, y - 0.03, h - e), (b, 0.20, h), lm=0.5)
     u0, L = a + e + 0.004, (b - a - 2 * e - 0.008) / 3
     top, mi, bas = h - e - 0.008, 1.64, 0.92
-    # le double vantail s'arrête à 66° : au-delà il toucherait la voiture garée dans la cour
-    for k, (i0, i1, piv, ang) in enumerate(((0, 1, u0 + 0.002, -95), (1, 3, u0 + 3 * L - 0.002, 66))):
+    for k, (i0, i1, piv, ang) in enumerate(((0, 1, u0 + 0.002, -95), (1, 3, u0 + 3 * L - 0.002, 95))):
         with dyn(f"{id}{k}", zone, (piv, y - 0.028, 0), ang, False, f"{id}{1 - k}"):
             part(f"vantail-{k + 1}", f"vantail {k + 1}", "porte")
             for i in range(i0, i1):
                 p, q = u0 + L * i + 0.002, u0 + L * (i + 1) - 0.002
                 for v0, v1, z0, z1 in ((p, p + 0.055, 0.02, top), (q - 0.055, q, 0.02, top), (p + 0.055, q - 0.055, 0.02, 0.10), (p + 0.055, q - 0.055, bas - 0.04, bas + 0.03), (p + 0.055, q - 0.055, mi - 0.022, mi + 0.022), (p + 0.055, q - 0.055, top - 0.07, top)):
                     rbox(zone, "bac", (v0, y - 0.028, z0), (v1, y + 0.028, z1), 0.004, 1)
+                for v0, v1, z0, z1 in ((p, q, 0.002, 0.02), (p, q, top, h - e - 0.001), (a + e + 0.001 if i == 0 else p - 0.004, p, 0.002, h - e - 0.001), *([(q, b - e - 0.001, 0.002, h - e - 0.001)] if i == 2 else [])):
+                    box(zone, "joint", (v0, y - 0.006, z0), (v1, y + 0.006, z1), lm=0.2)  # joints : aucun jour autour des vantaux
                 rbox(zone, "volet", (p + 0.055, y - 0.020, 0.10), (q - 0.055, y + 0.020, bas - 0.04), 0.003, 1)
                 for r in range(1, 5):
                     v = p + 0.055 + (q - p - 0.11) * r / 5
@@ -529,23 +628,3 @@ def porte_atelier(id, a, b, h, y, zone="G"):
                 sweep(zone, "noir", [(hx, y + t_ * 0.034, 1.06), (hx, y + t_ * 0.075, 1.06), (hx + s_ * 0.115, y + t_ * 0.075, 1.06)], 0.009, 8)
     part(None)
     solids.append(dict(door=f"{id}0", r=[a, y - 0.10, b, y + 0.10, 0, h]))
-
-
-@gen
-def cloison_coulissante(id, x, y0, y1, h, zone="G", ouverte=False):
-    """deux vantaux pleins et isolants suspendus, dans le plan x, qui s'écartent devant les parties fixes ; baie de y0 à y1, 5 cm de recouvrement"""
-    m, e, f = (y0 + y1) / 2, 0.05, 0.050
-    L = m - y0 + f
-    box(zone, "noir", (x - 0.030, y0 - f - L - 0.02, h + 0.010), (x + 0.028, y1 + f + L + 0.02, h + 0.078), skip="T", lm=0.4)
-    for k, (a, b, g) in enumerate(((y0 - f, m - 0.002, -L + 0.004), (m + 0.002, y1 + f, L - 0.004))):
-        with dyn(f"{id}{k}", zone, (x, a, 0), 0, ouverte, f"{id}{1 - k}", (0, g)):
-            part(f"vantail-{k + 1}", f"vantail coulissant {k + 1}", "porte")
-            rbox(zone, "chene", (x - e / 2, a, 0.012), (x + e / 2, b, h), 0.005)
-            for z0, z1 in ((0.012, 0.16), (h - 0.10, h)):
-                for s in (-1, 1):
-                    rbox(zone, "bac", (x + min(s * e / 2, s * (e / 2 + 0.0025)), a + 0.004, z0 + 0.004), (x + max(s * e / 2, s * (e / 2 + 0.0025)), b - 0.004, z1 - 0.004), 0.001, 1)
-            c = b - 0.075 if k == 0 else a + 0.075
-            for s in (-1, 1):
-                rbox(zone, "noir", (x + min(s * e / 2, s * (e / 2 + 0.004)), c - 0.022, 0.92), (x + max(s * e / 2, s * (e / 2 + 0.004)), c + 0.022, 1.18), 0.002, 1)
-    part(None)
-    solids.append(dict(door=f"{id}0", r=[x - 0.05, y0, x + 0.05, y1, 0, h]))

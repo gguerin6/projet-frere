@@ -22,8 +22,9 @@ def prep(m):
         else: src=f'{D}textures/{t}/Diffuse.jpg';sz=1024
         if src:
             n=key+('_g' if M['tint'] else '')
+            if n not in TEX and M['kind']=='decoupe': ecrire_png(Image.open(src.replace('Diffuse.jpg','ete.webp')).convert('RGBA'),n)
             if n not in TEX:
-                im=Image.open(src).convert('RGB').resize((sz,sz if not t.startswith('art') else 384),Image.LANCZOS) if not M['tint'] else Image.open(src).convert('RGB').resize((512,512),Image.LANCZOS)
+                im=Image.open(src).convert('RGB').resize((sz,sz if not t.startswith('art') else 384),Image.LANCZOS) if not M['tint'] else Image.open(src).convert('RGB').resize((1024,)*2 if t=='concrete_wall_008' else (512,)*2,Image.LANCZOS)
                 if M['tint']:
                     a=s2l(np.asarray(im)/255.).mean(2);a=a/a.mean()*.6;im=Image.fromarray((l2s(np.repeat(a[...,None],3,2))*255).astype('uint8'))
                 ecrire_png(im,n)
@@ -37,7 +38,8 @@ def prep(m):
             if n not in TEX: ecrire_png(Image.open(src).convert('RGB').resize((512,512) if M.get('files') or t in('rough_linen','poly_wool_herringbone','painted_plaster_wall') else (1024,1024),Image.LANCZOS),n)
             M['nmap']=n
     if M.get('files') and 'arm' in M['files']:
-        a=np.asarray(Image.open(M['files']['arm']).convert('RGB').resize((64,64)))/255.;M['rough']=round(float(np.median(a[...,1])),2);M['metal']=round(float(np.median(a[...,2])),2) if a[...,2].mean()>.05 else 0
+        i=Image.open(M['files']['arm']);a=np.asarray(i.convert('RGB').resize((64,64)))/255.;M['rough']=round(float(np.median(a[...,1])),2)
+        M['metal']=round(float(np.median(a[...,2])),2) if i.mode!='L' and a[...,2].mean()>.05 else 0  # image grise : rugosité seule, pas de métal
 used={p['mat'] for p in patches}|{q[0] for v in dense.values() for q in v}|{'miroir','verre'}
 for m in used: prep(m)
 IMG={}
@@ -52,6 +54,8 @@ def bmat(m):
         x=nt.nodes.new('ShaderNodeVectorMath');x.operation='MULTIPLY';x.inputs[1].default_value=M['col'][:3];nt.links.new(t.outputs[0],x.inputs[0]);nt.links.new(x.outputs[0],p.inputs['Base Color'])
     else: p.inputs['Base Color'].default_value=(*M['col'][:3],1)
     if M['emit']: p.inputs['Emission Color'].default_value=(*M['col'][:3],1);p.inputs['Emission Strength'].default_value=M['emit']*.8
+    if M['kind']=='decoupe': # plan découpé : transparent hors du motif
+        nt.links.new(t.outputs['Alpha'],p.inputs['Alpha'])
     if M['kind']=='voile':
         tr=nt.nodes.new('ShaderNodeBsdfTranslucent');tr.inputs[0].default_value=(.85,.83,.78,1);mx=nt.nodes.new('ShaderNodeMixShader');mx.inputs[0].default_value=.45
         out=next(n for n in nt.nodes if n.type=='OUTPUT_MATERIAL');nt.links.new(p.outputs[0],mx.inputs[1]);nt.links.new(tr.outputs[0],mx.inputs[2]);nt.links.new(mx.outputs[0],out.inputs[0])
@@ -130,12 +134,12 @@ def lighting():
         l=bpy.data.lights.new(n,t);o=bpy.data.objects.new(n,l);o.location=loc;sc.collection.objects.link(o)
         for q,v in k.items(): setattr(l,q,v)
         return o
-    s=L('sun','SUN',(0,0,20),energy=9,angle=.02,color=(1,.93,.82));el,az=math.radians(33),math.radians(22)
+    s=L('sun','SUN',(0,0,20),energy=22,angle=.02,color=(1,.93,.82));el,az=math.radians(33),math.radians(22)
     s.rotation_euler=V((math.sin(az)*math.cos(el),-math.cos(az)*math.cos(el),math.sin(el))).to_track_quat('Z','Y').to_euler()
     for i,q in enumerate(lights):
-        if q['kind']=='area': L(f'l{i}','AREA',q['p'],shape='RECTANGLE',size=q['size'][0],size_y=q['size'][1],energy=q['power']*.55,color=q['col'])
-        elif q['kind']=='spot': L(f'l{i}','SPOT',q['p'],spot_size=2.1,spot_blend=.7,energy=q['power']*1.1,color=q['col'],shadow_soft_size=q['size'])
-        else: L(f'l{i}','POINT',q['p'],energy=q['power']*.55,color=q['col'],shadow_soft_size=q['size'])
+        if q['kind']=='area': L(f'l{i}','AREA',q['p'],shape='RECTANGLE',size=q['size'][0],size_y=q['size'][1],energy=q['power']*.1375,color=q['col'])
+        elif q['kind']=='spot': L(f'l{i}','SPOT',q['p'],spot_size=2.1,spot_blend=.7,energy=q['power']*.275,color=q['col'],shadow_soft_size=q['size'])
+        else: L(f'l{i}','POINT',q['p'],energy=q['power']*.1375,color=q['col'],shadow_soft_size=q['size'])
     # portails : guident l'échantillonnage du ciel, tournés vers l'intérieur
     for Q,p,rot in((S1+S2+PS+[LUC],lambda u,v:(u,-.03,v),(90,0,0)),(N1+N2+PN,lambda u,v:(u,DP+.03,v),(-90,0,0)),(E1+E2,lambda u,v:(W+.03,u,v),(0,90,0))):
         for a,b,c,d in Q:

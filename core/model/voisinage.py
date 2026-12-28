@@ -86,7 +86,7 @@ def balustrade(pose: Pose, M: Mur, a0: float, a1: float, d: float, z: float, h: 
     n = max(2, round((a1 - a0) / 0.21))
     for i in range(n):
         a = a0 + (a1 - a0) * (i + 0.5) / n
-        caisse(pose, "bois_ext", M, a - 0.055, a + 0.055, d - 0.012, d + 0.012, z + 0.05, z + h - 0.07, sans="BT")
+        caisse(pose, "bois_ext", M, a - 0.055, a + 0.055, d - 0.012, d + 0.012, z + 0.09, z + h - 0.03, sans="BT")  # bouts ouverts, cachés dans les lisses
 
 
 def percements(M: Mur, haut: Callable, sol: float, terre: Callable, quoi: str = "gd") -> list:

@@ -1,6 +1,6 @@
 # Intérieur du 1798 en 3D
 
-Visite à la première personne d'un projet d'aménagement : deux logements, garages, atelier de bricolage, abri à vélos et local à skis, au 1798 route des Launes à Beuil. Une maquette ouverte montre aussi les cotes, les couchages, les rangements, les réseaux, le chauffage et les points à vérifier.
+Visite à la première personne d'un projet d'aménagement : deux logements, garage, atelier de bricolage, local vélos et skis, au 1798 route des Launes à Beuil. Une maquette ouverte montre aussi les cotes, les couchages, les rangements, les réseaux, le chauffage et les points à vérifier.
 
 ```
 npm start                 # puis http://127.0.0.1:8000 (Python 3 et numpy, pillow, scipy)

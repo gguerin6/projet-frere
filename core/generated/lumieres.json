@@ -2,25 +2,25 @@
  "_genere": "Fichier GÉNÉRÉ par pipeline/donnees.py. Ne pas éditer.",
  "_doc": "Sources lumineuses utilisées pour le précalcul",
  "schema": "lumieres/1.0.0",
- "unites": "puissance : watts Blender avant facteur (area ×0,55, spot ×1,1, point ×0,55) ; couleur linéaire",
+ "unites": "puissance : watts Blender avant facteur (area ×0,1375, spot ×0,275, point ×0,1375) ; couleur linéaire",
  "interieures": [
   {
    "id": "lum-rdc-luminaire-1-1",
    "objet": "rdc-luminaire-1",
    "type": "area",
    "position": [
-    7.7,
-    1.3,
-    2.58
+    6.55,
+    1.55,
+    2.48
    ],
-   "puissance": 40,
+   "puissance": 44,
    "couleur": [
     1,
     0.9,
     0.78
    ],
    "taille": [
-    1.4,
+    1.8,
     0.12
    ]
   },
@@ -29,29 +29,9 @@
    "objet": "rdc-luminaire-2",
    "type": "area",
    "position": [
-    7.7,
-    4.3,
-    2.58
-   ],
-   "puissance": 40,
-   "couleur": [
-    1,
-    0.9,
-    0.78
-   ],
-   "taille": [
-    1.4,
-    0.12
-   ]
-  },
-  {
-   "id": "lum-rdc-luminaire-3-1",
-   "objet": "rdc-luminaire-3",
-   "type": "area",
-   "position": [
-    3.2,
-    1.25,
-    2.58
+    7.25,
+    4.9,
+    2.48
    ],
    "puissance": 46,
    "couleur": [
@@ -60,7 +40,27 @@
     0.78
    ],
    "taille": [
+    2.0,
+    0.12
+   ]
+  },
+  {
+   "id": "lum-rdc-luminaire-3-1",
+   "objet": "rdc-luminaire-3",
+   "type": "area",
+   "position": [
     2.4,
+    1.25,
+    2.48
+   ],
+   "puissance": 42,
+   "couleur": [
+    1,
+    0.9,
+    0.78
+   ],
+   "taille": [
+    2.0,
     0.12
    ]
   },
@@ -69,18 +69,18 @@
    "objet": "rdc-luminaire-4",
    "type": "area",
    "position": [
-    3.0,
-    2.95,
-    2.58
+    2.45,
+    3.02,
+    2.48
    ],
-   "puissance": 40,
+   "puissance": 48,
    "couleur": [
     1,
     0.9,
     0.78
    ],
    "taille": [
-    2.4,
+    2.6,
     0.12
    ]
   },
@@ -111,7 +111,7 @@
    "position": [
     5.1,
     5.2,
-    2.58
+    2.48
    ],
    "puissance": 18,
    "couleur": [
@@ -129,19 +129,19 @@
    "objet": "rdc-luminaire-7",
    "type": "area",
    "position": [
-    11.2,
-    2.6,
-    2.43
+    8.62,
+    2.45,
+    2.48
    ],
-   "puissance": 40,
+   "puissance": 46,
    "couleur": [
     1,
     0.9,
     0.78
    ],
    "taille": [
-    1.6,
-    0.12
+    0.12,
+    2.2
    ]
   },
   {
@@ -149,11 +149,11 @@
    "objet": "rdc-luminaire-8",
    "type": "area",
    "position": [
-    13.05,
-    2.3,
-    2.33
+    11.1,
+    2.5,
+    2.43
    ],
-   "puissance": 46,
+   "puissance": 34,
    "couleur": [
     1,
     0.9,
@@ -169,19 +169,19 @@
    "objet": "rdc-luminaire-9",
    "type": "area",
    "position": [
-    11.1,
-    5.02,
+    13.67,
+    2.5,
     2.43
    ],
-   "puissance": 14,
+   "puissance": 34,
    "couleur": [
     1,
     0.9,
     0.78
    ],
    "taille": [
-    1.0,
-    0.12
+    0.12,
+    2.0
    ]
   },
   {
@@ -191,7 +191,7 @@
    "position": [
     3.0,
     -1.95,
-    2.25
+    2.225
    ],
    "puissance": 62,
    "couleur": [
@@ -210,8 +210,8 @@
    "type": "area",
    "position": [
     4.95,
-    -1.55,
-    2.31
+    -1.95,
+    2.225
    ],
    "puissance": 24,
    "couleur": [
@@ -229,18 +229,18 @@
    "objet": "rdc-luminaire-12",
    "type": "area",
    "position": [
-    13.95,
-    3.95,
-    2.33
+    11.2,
+    5.05,
+    2.43
    ],
-   "puissance": 34,
+   "puissance": 20,
    "couleur": [
     1,
     0.9,
     0.78
    ],
    "taille": [
-    1.4,
+    1.2,
     0.12
    ]
   },
@@ -249,8 +249,8 @@
    "objet": "rdc-luminaire-13",
    "type": "area",
    "position": [
-    14.86,
-    2.15,
+    9.31,
+    2.45,
     2.025
    ],
    "puissance": 20,
@@ -265,12 +265,32 @@
    ]
   },
   {
+   "id": "lum-rdc-luminaire-14-1",
+   "objet": "rdc-luminaire-14",
+   "type": "area",
+   "position": [
+    5.05,
+    2.35,
+    2.48
+   ],
+   "puissance": 34,
+   "couleur": [
+    1,
+    0.9,
+    0.78
+   ],
+   "taille": [
+    0.12,
+    1.4
+   ]
+  },
+  {
    "id": "lum-n1-appliques-salon-1",
    "objet": "n1-appliques-salon",
    "type": "point",
    "position": [
     4.62,
-    3.28,
+    3.56,
     4.64
    ],
    "puissance": 8,
@@ -286,8 +306,8 @@
    "objet": "n1-appliques-salon",
    "type": "point",
    "position": [
-    6.1,
-    3.28,
+    6.6,
+    3.56,
     4.64
    ],
    "puissance": 8,
@@ -303,28 +323,11 @@
    "objet": "n1-suspension-1",
    "type": "point",
    "position": [
-    8.475,
-    1.45,
+    8.05,
+    1.8,
     4.47
    ],
-   "puissance": 26,
-   "couleur": [
-    1,
-    0.86,
-    0.7
-   ],
-   "taille": 0.05
-  },
-  {
-   "id": "lum-n1-suspension-2-1",
-   "objet": "n1-suspension-2",
-   "type": "point",
-   "position": [
-    8.475,
-    2.31,
-    4.47
-   ],
-   "puissance": 26,
+   "puissance": 44,
    "couleur": [
     1,
     0.86,
@@ -349,7 +352,7 @@
    ],
    "taille": [
     0.05,
-    0.39999999999999986
+    0.4000000000000001
    ]
   },
   {
@@ -361,7 +364,7 @@
     4.98,
     4.33
    ],
-   "puissance": 3.2000000000000006,
+   "puissance": 3.2,
    "couleur": [
     1,
     0.86,
@@ -369,7 +372,7 @@
    ],
    "taille": [
     0.03,
-    0.5600000000000002
+    0.56
    ]
   },
   {
@@ -381,7 +384,7 @@
     6.2,
     4.33
    ],
-   "puissance": 3.0000000000000004,
+   "puissance": 2.999999999999999,
    "couleur": [
     1,
     0.86,
@@ -389,7 +392,7 @@
    ],
    "taille": [
     0.03,
-    0.5200000000000001
+    0.5199999999999999
    ]
   },
   {
@@ -397,29 +400,29 @@
    "objet": "n1-cuisine--bandeau-lumineux",
    "type": "area",
    "position": [
-    8.245,
+    7.965,
     6.39,
     4.33
    ],
-   "puissance": 8.05,
+   "puissance": 5.25,
    "couleur": [
     1,
     0.86,
     0.7
    ],
    "taille": [
-    1.53,
+    0.9700000000000001,
     0.03
    ]
   },
   {
-   "id": "lum-n1-ch1-penderie--tete-1",
-   "objet": "n1-ch1-penderie--tete",
+   "id": "lum-n1-ch1-chevets-1",
+   "objet": "n1-ch1-chevets",
    "type": "point",
    "position": [
     0.75,
-    1.47,
-    4.28
+    0.83,
+    4.0
    ],
    "puissance": 4,
    "couleur": [
@@ -430,13 +433,13 @@
    "taille": 0.03
   },
   {
-   "id": "lum-n1-ch1-penderie--tete-2",
-   "objet": "n1-ch1-penderie--tete",
+   "id": "lum-n1-ch1-chevets-2",
+   "objet": "n1-ch1-chevets",
    "type": "point",
    "position": [
     0.75,
-    2.63,
-    4.28
+    2.93,
+    4.0
    ],
    "puissance": 4,
    "couleur": [
@@ -445,64 +448,24 @@
     0.7
    ],
    "taille": 0.03
-  },
-  {
-   "id": "lum-n1-ch1-penderie--tete-3",
-   "objet": "n1-ch1-penderie--tete",
-   "type": "area",
-   "position": [
-    0.85,
-    2.05,
-    4.89
-   ],
-   "puissance": 6,
-   "couleur": [
-    1,
-    0.86,
-    0.7
-   ],
-   "taille": [
-    0.03,
-    1.44
-   ]
-  },
-  {
-   "id": "lum-n1-suite-vasque--miroir-1",
-   "objet": "n1-suite-vasque--miroir",
-   "type": "area",
-   "position": [
-    1.775,
-    5.13,
-    4.97
-   ],
-   "puissance": 9,
-   "couleur": [
-    1,
-    0.86,
-    0.7
-   ],
-   "taille": [
-    0.45000000000000007,
-    0.04
-   ]
   },
   {
    "id": "lum-n1-salle-eau--miroir-1",
    "objet": "n1-salle-eau--miroir",
    "type": "area",
    "position": [
-    2.63,
-    4.71,
+    2.185,
+    6.38,
     4.97
    ],
-   "puissance": 12,
+   "puissance": 15,
    "couleur": [
     1,
     0.86,
     0.7
    ],
    "taille": [
-    0.88,
+    1.0,
     0.04
    ]
   },
@@ -511,11 +474,11 @@
    "objet": "n1-spot-130-415",
    "type": "spot",
    "position": [
-    1.3,
-    4.15,
+    1.15,
+    4.74,
     5.28
    ],
-   "puissance": 15,
+   "puissance": 14,
    "couleur": [
     1,
     0.86,
@@ -528,11 +491,11 @@
    "objet": "n1-spot-262-405",
    "type": "spot",
    "position": [
-    2.62,
-    4.05,
+    3.9,
+    5.66,
     5.28
    ],
-   "puissance": 16,
+   "puissance": 14,
    "couleur": [
     1,
     0.86,
@@ -545,8 +508,8 @@
    "objet": "n1-spot-115-590",
    "type": "spot",
    "position": [
-    1.15,
-    5.9,
+    1.05,
+    6.05,
     5.28
    ],
    "puissance": 14,
@@ -563,10 +526,10 @@
    "type": "spot",
    "position": [
     2.45,
-    5.55,
+    5.1,
     5.28
    ],
-   "puissance": 17,
+   "puissance": 18,
    "couleur": [
     1,
     0.86,
@@ -575,15 +538,15 @@
    "taille": 0.05
   },
   {
-   "id": "lum-n1-ch2-lits-nord--liseuses-1",
-   "objet": "n1-ch2-lits-nord--liseuses",
+   "id": "lum-n1-ch2-chevets-1",
+   "objet": "n1-ch2-chevets",
    "type": "point",
    "position": [
-    6.7,
-    6.33,
-    3.83
+    6.8,
+    5.46,
+    4.0
    ],
-   "puissance": 3,
+   "puissance": 4,
    "couleur": [
     1,
     0.86,
@@ -592,49 +555,15 @@
    "taille": 0.03
   },
   {
-   "id": "lum-n1-ch2-lits-nord--liseuses-2",
-   "objet": "n1-ch2-lits-nord--liseuses",
+   "id": "lum-n1-ch2-chevets-2",
+   "objet": "n1-ch2-chevets",
    "type": "point",
    "position": [
-    6.7,
-    6.33,
-    4.92
+    6.8,
+    4.82,
+    4.0
    ],
-   "puissance": 3,
-   "couleur": [
-    1,
-    0.86,
-    0.7
-   ],
-   "taille": 0.03
-  },
-  {
-   "id": "lum-n1-ch2-lits-est--liseuses-1",
-   "objet": "n1-ch2-lits-est--liseuses",
-   "type": "point",
-   "position": [
-    6.7,
-    3.67,
-    3.83
-   ],
-   "puissance": 3,
-   "couleur": [
-    1,
-    0.86,
-    0.7
-   ],
-   "taille": 0.03
-  },
-  {
-   "id": "lum-n1-ch2-lits-est--liseuses-2",
-   "objet": "n1-ch2-lits-est--liseuses",
-   "type": "point",
-   "position": [
-    6.7,
-    3.67,
-    4.92
-   ],
-   "puissance": 3,
+   "puissance": 4,
    "couleur": [
     1,
     0.86,
@@ -784,7 +713,7 @@
    "type": "spot",
    "position": [
     3.9,
-    4.62,
+    4.45,
     5.28
    ],
    "puissance": 10,
@@ -903,7 +832,7 @@
    "type": "area",
    "position": [
     5.7,
-    3.3,
+    3.58,
     5.31
    ],
    "puissance": 12,
@@ -922,8 +851,8 @@
    "objet": "n2-lampadaire",
    "type": "point",
    "position": [
-    0.8,
-    3.52,
+    0.78,
+    1.94,
     7.28
    ],
    "puissance": 16,
@@ -939,7 +868,7 @@
    "objet": "n2-applique-salon",
    "type": "point",
    "position": [
-    3.08,
+    3.62,
     0.68,
     7.52
    ],
@@ -956,8 +885,8 @@
    "objet": "n2-suspension-1",
    "type": "point",
    "position": [
-    4.52,
-    1.45,
+    4.93,
+    0.97,
     7.37
    ],
    "puissance": 24,
@@ -973,8 +902,8 @@
    "objet": "n2-suspension-2",
    "type": "point",
    "position": [
-    5.6,
-    1.45,
+    4.93,
+    1.77,
     7.37
    ],
    "puissance": 24,
@@ -1011,10 +940,10 @@
    "type": "area",
    "position": [
     9.34,
-    3.275,
+    2.65,
     7.23
    ],
-   "puissance": 3.25,
+   "puissance": 3.0000000000000004,
    "couleur": [
     1,
     0.86,
@@ -1022,31 +951,11 @@
    ],
    "taille": [
     0.03,
-    0.5700000000000001
+    0.5200000000000001
    ]
   },
   {
    "id": "lum-n2-cuisine--bandeau-lumineux-2",
-   "objet": "n2-cuisine--bandeau-lumineux",
-   "type": "area",
-   "position": [
-    9.34,
-    2.65,
-    7.23
-   ],
-   "puissance": 3.0,
-   "couleur": [
-    1,
-    0.86,
-    0.7
-   ],
-   "taille": [
-    0.03,
-    0.52
-   ]
-  },
-  {
-   "id": "lum-n2-cuisine--bandeau-lumineux-3",
    "objet": "n2-cuisine--bandeau-lumineux",
    "type": "area",
    "position": [
@@ -1066,63 +975,23 @@
    ]
   },
   {
-   "id": "lum-n2-cuisine--bandeau-lumineux-4",
-   "objet": "n2-cuisine--bandeau-lumineux",
-   "type": "area",
-   "position": [
-    8.7,
-    0.66,
-    7.23
-   ],
-   "puissance": 4.0,
-   "couleur": [
-    1,
-    0.86,
-    0.7
-   ],
-   "taille": [
-    0.7200000000000001,
-    0.03
-   ]
-  },
-  {
-   "id": "lum-n2-cuisine--bandeau-lumineux-5",
-   "objet": "n2-cuisine--bandeau-lumineux",
-   "type": "area",
-   "position": [
-    6.785,
-    0.66,
-    7.23
-   ],
-   "puissance": 2.8500000000000005,
-   "couleur": [
-    1,
-    0.86,
-    0.7
-   ],
-   "taille": [
-    0.49000000000000005,
-    0.03
-   ]
-  },
-  {
    "id": "lum-n2-salle-bain--miroir-1",
    "objet": "n2-salle-bain--miroir",
    "type": "area",
    "position": [
-    2.97,
-    4.57,
+    2.92,
+    4.855,
     7.87
    ],
-   "puissance": 12,
+   "puissance": 18,
    "couleur": [
     1,
     0.86,
     0.7
    ],
    "taille": [
-    1.0,
-    0.04
+    0.04,
+    1.0
    ]
   },
   {
@@ -1130,11 +999,11 @@
    "objet": "n2-spot-330-510",
    "type": "spot",
    "position": [
-    3.3,
-    5.1,
+    4.55,
+    4.86,
     8.18
    ],
-   "puissance": 15,
+   "puissance": 20,
    "couleur": [
     1,
     0.86,
@@ -1147,8 +1016,8 @@
    "objet": "n2-spot-232-585",
    "type": "spot",
    "position": [
-    2.32,
-    5.85,
+    4.86,
+    6.06,
     8.18
    ],
    "puissance": 14,
@@ -1164,11 +1033,11 @@
    "objet": "n2-spot-385-595",
    "type": "spot",
    "position": [
-    3.85,
-    5.95,
+    6.26,
+    5.66,
     8.18
    ],
-   "puissance": 16,
+   "puissance": 14,
    "couleur": [
     1,
     0.86,
@@ -1181,11 +1050,11 @@
    "objet": "n2-spot-125-520",
    "type": "spot",
    "position": [
-    1.25,
-    5.2,
+    3.6,
+    6.06,
     8.18
    ],
-   "puissance": 30,
+   "puissance": 12,
    "couleur": [
     1,
     0.86,
@@ -1199,10 +1068,10 @@
    "type": "spot",
    "position": [
     2.1,
-    3.45,
+    3.95,
     8.45
    ],
-   "puissance": 10,
+   "puissance": 9,
    "couleur": [
     1,
     0.86,
@@ -1317,7 +1186,7 @@
    "objet": "n2-spot-770-555",
    "type": "spot",
    "position": [
-    7.7,
+    7.85,
     5.55,
     8.45
    ],
@@ -1334,11 +1203,11 @@
    "objet": "n2-spot-620-550",
    "type": "spot",
    "position": [
-    6.2,
-    5.5,
-    8.45
+    6.45,
+    4.5,
+    8.18
    ],
-   "puissance": 10,
+   "puissance": 11,
    "couleur": [
     1,
     0.86,
@@ -1351,8 +1220,8 @@
    "objet": "n2-spot-500-570",
    "type": "spot",
    "position": [
-    5.0,
-    5.7,
+    1.63,
+    5.75,
     8.45
    ],
    "puissance": 9,
@@ -1368,11 +1237,11 @@
    "objet": "n2-spot-890-530",
    "type": "spot",
    "position": [
-    8.9,
-    5.3,
+    8.55,
+    4.75,
     8.45
    ],
-   "puissance": 8,
+   "puissance": 9,
    "couleur": [
     1,
     0.86,
@@ -1387,7 +1256,7 @@
    "position": [
     7.6,
     3.6,
-    8.18
+    8.45
    ],
    "puissance": 11,
    "couleur": [
@@ -1398,49 +1267,32 @@
    "taille": 0.05
   },
   {
-   "id": "lum-combles-ch1-chevets-1",
-   "objet": "combles-ch1-chevets",
-   "type": "point",
-   "position": [
-    2.723,
-    1.36,
-    9.52
-   ],
-   "puissance": 4,
-   "couleur": [
-    1,
-    0.86,
-    0.7
-   ],
-   "taille": 0.03
-  },
-  {
-   "id": "lum-combles-ch1-chevets-2",
-   "objet": "combles-ch1-chevets",
-   "type": "point",
-   "position": [
-    2.723,
-    2.2,
-    9.52
-   ],
-   "puissance": 4,
-   "couleur": [
-    1,
-    0.86,
-    0.7
-   ],
-   "taille": 0.03
-  },
-  {
-   "id": "lum-combles-ch1-liseuse-1",
-   "objet": "combles-ch1-liseuse",
+   "id": "lum-combles-ch1-lits-superposes--liseuses-1",
+   "objet": "combles-ch1-lits-superposes--liseuses",
    "type": "point",
    "position": [
     5.03,
-    0.82,
-    9.78
+    2.685,
+    9.65
    ],
-   "puissance": 4,
+   "puissance": 3,
+   "couleur": [
+    1,
+    0.86,
+    0.7
+   ],
+   "taille": 0.03
+  },
+  {
+   "id": "lum-combles-ch1-lits-superposes--liseuses-2",
+   "objet": "combles-ch1-lits-superposes--liseuses",
+   "type": "point",
+   "position": [
+    5.03,
+    2.685,
+    10.62
+   ],
+   "puissance": 3,
    "couleur": [
     1,
     0.86,
@@ -1487,26 +1339,9 @@
    "objet": "combles-ch3-liseuse-1",
    "type": "point",
    "position": [
-    5.505,
-    5.72,
-    9.9
-   ],
-   "puissance": 4,
-   "couleur": [
-    1,
-    0.86,
-    0.7
-   ],
-   "taille": 0.03
-  },
-  {
-   "id": "lum-combles-ch3-liseuse-2-1",
-   "objet": "combles-ch3-liseuse-2",
-   "type": "point",
-   "position": [
-    7.6,
+    7.62,
     4.62,
-    9.77
+    9.8
    ],
    "puissance": 4,
    "couleur": [
@@ -1521,19 +1356,19 @@
    "objet": "combles-salle-eau-vasque--miroir",
    "type": "area",
    "position": [
-    4.73,
-    5.25,
-    10.66
+    3.76,
+    6.38,
+    10.54
    ],
-   "puissance": 11,
+   "puissance": 13,
    "couleur": [
     1,
     0.86,
     0.7
    ],
    "taille": [
-    0.04,
-    0.52
+    0.9500000000000001,
+    0.04
    ]
   },
   {
@@ -1541,11 +1376,11 @@
    "objet": "combles-spot-douche",
    "type": "spot",
    "position": [
-    4.32,
-    6.02,
-    10.82
+    4.86,
+    5.45,
+    11.08
    ],
-   "puissance": 9,
+   "puissance": 11,
    "couleur": [
     1,
     0.86,
@@ -1558,9 +1393,9 @@
    "objet": "combles-luminaire-faitage-1",
    "type": "point",
    "position": [
-    4.2,
-    2.2,
-    10.886
+    3.45,
+    1.8,
+    10.5635
    ],
    "puissance": 17,
    "couleur": [
@@ -1643,9 +1478,9 @@
    "objet": "combles-luminaire-faitage-6",
    "type": "point",
    "position": [
-    6.2,
-    5.25,
-    10.714
+    6.3,
+    5.5,
+    10.671
    ],
    "puissance": 17,
    "couleur": [
@@ -1677,11 +1512,11 @@
    "objet": "combles-luminaire-faitage-8",
    "type": "point",
    "position": [
-    3.6,
+    3.72,
     5.42,
-    10.628
+    10.6796
    ],
-   "puissance": 14,
+   "puissance": 15,
    "couleur": [
     1,
     0.86,
@@ -1694,9 +1529,9 @@
    "objet": "combles-luminaire-faitage-9",
    "type": "point",
    "position": [
-    1.95,
+    1.85,
     5.05,
-    9.9185
+    9.8755
    ],
    "puissance": 7,
    "couleur": [

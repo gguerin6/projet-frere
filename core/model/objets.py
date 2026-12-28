@@ -23,7 +23,7 @@ def _j(v):
     if isinstance(v,(list,tuple)): return [_j(x) for x in v]
     if isinstance(v,(int,float,str,bool)) or v is None: return v
     try: return float(v)
-    except Exception: return repr(v)
+    except Exception: return f'fonction {v.__name__}' if callable(v) else repr(v)  # sans adresse mémoire, qui change à chaque calcul
 def gen(fn):
     sig=inspect.signature(fn)
     @functools.wraps(fn)

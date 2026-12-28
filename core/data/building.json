@@ -70,7 +70,7 @@
  },
  "niveaux": {
   "rdc": {
-   "nom": "Rez-de-chaussée : local à skis évolutif, technique, garages, atelier, vélos",
+   "nom": "Rez-de-chaussée : atelier, technique, garage, vélos et skis",
    "code": "G",
    "sol": 0.0,
    "plafond": 2.65,
@@ -107,7 +107,7 @@
  },
  "ouvertures": {
   "rdc-porte-garage": {
-   "nom": "Porte du garage du rez-de-chaussée",
+   "nom": "Porte du rez-de-chaussée, vitrée pour l’atelier",
    "niveau": "rdc",
    "mur": "sud",
    "rect": [
@@ -119,7 +119,7 @@
    "provenance": "photographie",
    "precision_m": 0.1,
    "confiance": "bonne",
-   "note": "Recalée en 2026-12 sur six vues de rue ajustées ensemble (écart moyen < 1 pixel). Trois vantaux s’ouvrant vers l’extérieur. Passe une voiture compacte (1,80 m de large hors rétroviseurs)"
+   "note": "Recalée en 2026-12 sur six vues de rue ajustées ensemble (écart moyen < 1 pixel). Trois vantaux s’ouvrant vers l’extérieur. Fait passer les machines et les planches"
   },
   "n1-porte-fenetre-1": {
    "nom": "Porte-fenêtre ouest",
@@ -307,7 +307,7 @@
    "confiance": "bonne"
   },
   "rdc-passage-garages": {
-   "nom": "Porte coupe-feu entre la maison et les garages",
+   "nom": "Porte coupe-feu entre l’atelier et le garage",
    "niveau": "rdc",
    "mur": "est",
    "rect": [
@@ -322,7 +322,7 @@
    "note": "PERCEMENT D’UN MUR PORTEUR à faire valider par un bureau d’études structure. Le reste du projet fonctionne sans"
   },
   "rdc-garage-porte-1": {
-   "nom": "Porte du garage sous terrasse, ouest",
+   "nom": "Porte existante sous la terrasse, ouest",
    "niveau": "rdc",
    "mur": "sud",
    "rect": [
@@ -337,7 +337,7 @@
    "note": "Recalée en 2026-12 sur six vues de rue ajustées ensemble (écart moyen < 1 pixel)"
   },
   "rdc-garage-porte-2": {
-   "nom": "Porte du garage sous terrasse, est",
+   "nom": "Porte existante sous la terrasse, est",
    "niveau": "rdc",
    "mur": "sud",
    "rect": [
@@ -350,21 +350,6 @@
    "precision_m": 0.1,
    "confiance": "bonne",
    "note": "Recalée en 2026-12 sur six vues de rue ajustées ensemble (écart moyen < 1 pixel)"
-  },
-  "combles-fenetre-pignon-so": {
-   "nom": "Fenêtre du pignon sud, chambre ouest",
-   "niveau": "combles",
-   "mur": "sud",
-   "rect": [
-    3.02,
-    3.92,
-    9.47,
-    10.42
-   ],
-   "provenance": "proposition_claude",
-   "precision_m": null,
-   "confiance": "projet",
-   "note": "Percement du pignon proposé : fenêtre verticale, jamais recouverte par la neige du toit, barre d’appui à 1 m car l’allège n’a que 75 cm. À valider (structure, autorisation d’urbanisme)"
   },
   "combles-fenetre-pignon-se": {
    "nom": "Fenêtre du pignon sud, chambre est",
@@ -402,38 +387,17 @@
   "_doc": "Cloisons, escalier et équipements du projet (propositions, sauf mention). cloisons : rect = [x0, y0, x1, y1] ; passages = [début, fin, hauteur] le long du grand axe.",
   "cloisons": {
    "rdc-cloison-technique": {
-    "nom": "Cloison entre local évolutif et local technique",
+    "nom": "Cloison sud du local technique",
     "rect": [
      0.45,
      3.95,
-     5.85,
+     4.4,
      4.05
     ],
     "passages": []
    },
-   "rdc-cloison-garage": {
-    "nom": "Cloison entre local évolutif et garage",
-    "rect": [
-     5.75,
-     0.45,
-     5.85,
-     3.95
-    ],
-    "passages": [
-     [
-      0.75,
-      1.65,
-      2.04
-     ],
-     [
-      2.95,
-      3.75,
-      2.04
-     ]
-    ]
-   },
    "rdc-cloison-technique-est": {
-    "nom": "Cloison entre local technique et garage",
+    "nom": "Cloison est du local technique, avec sa porte",
     "rect": [
      4.3,
      4.05,
@@ -448,25 +412,8 @@
      ]
     ]
    },
-   "rdc-cloison-atelier": {
-    "nom": "Cloison isolante entre le garage et l’atelier",
-    "rect": [
-     12.42,
-     0.2,
-     12.52,
-     5.5
-    ],
-    "hauteur": 2.5,
-    "passages": [
-     [
-      1.9,
-      4.2,
-      2.17
-     ]
-    ]
-   },
    "n1-cloison-chambre1": {
-    "nom": "Cloison chambre 1, WC et salle d’eau",
+    "nom": "Cloison chambre 1, buanderie et salle de bains",
     "rect": [
      3.4,
      0.55,
@@ -480,19 +427,14 @@
       2.04
      ],
      [
-      3.72,
-      4.42,
-      2.04
-     ],
-     [
-      4.91,
-      5.6,
+      4.4,
+      5.11,
       2.04
      ]
     ]
    },
    "n1-cloison-salle-eau": {
-    "nom": "Cloison chambre 1 / pièces d’eau",
+    "nom": "Cloison chambre 1 / placard et buanderie",
     "rect": [
      0.55,
      3.55,
@@ -501,39 +443,29 @@
     ],
     "passages": [
      [
-      1.38,
-      2.02,
-      2.04
+      0.62,
+      1.98,
+      2.4
      ]
     ]
    },
    "n1-cloison-suite": {
-    "nom": "Cloison est de la salle d’eau de la chambre 1",
+    "nom": "Joue entre le placard de la chambre 1 et la buanderie",
     "rect": [
      2.05,
      3.64,
      2.14,
-     5.34
+     4.33
     ],
     "passages": []
    },
-   "n1-cloison-suite-nord": {
-    "nom": "Cloison nord de la salle d’eau de la chambre 1",
+   "n1-cloison-placard-chambre1": {
+    "nom": "Fond du placard de la chambre 1, côté salle de bains",
     "rect": [
      0.55,
-     5.25,
+     4.24,
      2.05,
-     5.34
-    ],
-    "passages": []
-   },
-   "n1-cloison-wc": {
-    "nom": "Cloison WC / salle d’eau",
-    "rect": [
-     2.14,
-     4.5,
-     3.4,
-     4.59
+     4.33
     ],
     "passages": []
    },
@@ -541,184 +473,134 @@
     "nom": "Cloison sud de la chambre 2",
     "rect": [
      4.31,
-     3.41,
-     7.09,
-     3.5
+     3.69,
+     7.0,
+     3.78
     ],
     "passages": []
    },
    "n1-cloison-degagement": {
-    "nom": "Cloison du dégagement, porte de la chambre 2",
+    "nom": "Cloison du dégagement et du WC, porte de la chambre 2",
     "rect": [
      4.31,
-     3.5,
+     3.78,
      4.4,
-     5.83
+     6.5
     ],
     "passages": [
      [
-      4.55,
-      5.28,
+      4.39,
+      5.1,
       2.04
      ]
     ]
    },
    "n1-cloison-alcove": {
-    "nom": "Cloison au fond du dégagement",
+    "nom": "Cloison dégagement / WC",
     "rect": [
      3.49,
-     5.74,
+     5.17,
      4.31,
-     5.83
+     5.26
     ],
     "passages": [
      [
-      3.52,
-      3.92,
+      3.57,
+      4.23,
       2.04
      ]
     ]
-   },
-   "n1-cloison-placard": {
-    "nom": "Joue du placard ménage",
-    "rect": [
-     3.95,
-     5.83,
-     4.0,
-     6.5
-    ],
-    "passages": []
    },
    "n1-cloison-cuisine": {
     "nom": "Cloison chambre 2 / cuisine",
     "rect": [
      7.0,
-     3.5,
+     3.69,
      7.09,
      6.5
     ],
     "passages": []
    },
    "n2-cloison-cellier-sud": {
-    "nom": "Cloison sud du cellier et de la salle d’eau",
+    "nom": "Cloison salon / salle de bains",
     "rect": [
-     0.55,
-     4.36,
-     3.59,
-     4.45
-    ],
-    "passages": [
-     [
-      0.88,
-      1.58,
-      2.04
-     ]
-    ]
-   },
-   "n2-cloison-cellier-est": {
-    "nom": "Cloison cellier / salle d’eau",
-    "rect": [
-     1.8,
-     4.45,
-     1.89,
+     2.71,
+     3.965,
+     2.8,
      6.5
     ],
     "passages": []
    },
    "n2-cloison-salle-bain-est": {
-    "nom": "Cloison salle d’eau et WC / entrée",
+    "nom": "Cloison salle de bains / WC et dégagement",
     "rect": [
-     4.41,
+     5.77,
      4.05,
-     4.5,
+     5.86,
      6.5
     ],
     "passages": [
      [
-      4.87,
-      5.54,
-      2.04
-     ],
-     [
-      5.75,
-      6.41,
+      4.12,
+      4.83,
       2.04
      ]
     ]
    },
    "n2-cloison-wc": {
-    "nom": "Cloison salle d’eau / WC",
+    "nom": "Cloison sud du WC et du meuble de l’entrée",
     "rect": [
-     2.8,
-     5.57,
-     4.41,
-     5.66
-    ],
-    "passages": []
-   },
-   "n2-cloison-entree": {
-    "nom": "Cloison entrée / cuisine",
-    "rect": [
-     6.95,
-     2.995,
-     8.22,
-     3.085
+     5.86,
+     4.96,
+     7.24,
+     5.05
     ],
     "passages": [
      [
-      7.24,
-      8.08,
-      2.08
+      5.93,
+      6.59,
+      2.04
      ]
     ]
    },
    "n2-cage-escalier-ouest": {
-    "nom": "Bout de la cage d’escalier, côté salon",
+    "nom": "Bout de l’escalier, côté salon",
     "rect": [
      3.59,
      2.995,
      3.68,
-     4.45
-    ],
-    "passages": []
-   },
-   "n2-cage-escalier-est": {
-    "nom": "Cage d’escalier, côté repas",
-    "rect": [
-     3.68,
-     2.995,
-     5.5,
-     3.085
+     3.965
     ],
     "passages": []
    },
    "n2-cage-escalier-nord": {
-    "nom": "Cage d’escalier, côté entrée",
+    "nom": "Mur de l’escalier, côté salle de bains et dégagement",
     "rect": [
-     3.68,
+     2.8,
      3.965,
      7.1,
      4.05
     ],
-    "passages": []
+    "passages": [
+     [
+      3.72,
+      4.36,
+      2.04
+     ],
+     [
+      4.42,
+      5.02,
+      1.46
+     ]
+    ]
    },
-   "n2-cloison-placard-ouest": {
-    "nom": "Cloison du placard d’entrée, côté escalier",
+   "n2-cloison-wc-est": {
+    "nom": "Cloison WC / meuble de l’entrée",
     "rect": [
-     8.13,
-     3.085,
-     8.22,
-     4.31
-    ],
-    "passages": []
-   },
-   "n2-cloison-placard-sud": {
-    "nom": "Cloison placard d’entrée / cuisine",
-    "rect": [
-     8.22,
-     3.6,
-     9.45,
-     3.69
+     6.67,
+     5.05,
+     6.74,
+     6.5
     ],
     "passages": []
    },
@@ -804,20 +686,20 @@
    "combles-cloison-salle-eau": {
     "nom": "Cloison nord du palier",
     "rect": [
-     2.6,
+     2.26,
      4.84,
      7.34,
      4.93
     ],
     "passages": [
      [
-      3.7,
-      4.36,
+      3.62,
+      4.28,
       1.98
      ],
      [
-      5.0,
-      5.71,
+      5.5,
+      6.21,
       1.98
      ]
     ]
@@ -825,9 +707,9 @@
    "combles-cloison-bagagerie": {
     "nom": "Cloison salle d’eau / rangement bas",
     "rect": [
-     2.96,
+     2.26,
      4.93,
-     3.05,
+     2.35,
      6.5
     ],
     "passages": []
@@ -835,9 +717,9 @@
    "combles-cloison-salle-eau-est": {
     "nom": "Cloison salle d’eau / chambre 3",
     "rect": [
-     4.85,
+     5.35,
      4.93,
-     4.94,
+     5.44,
      6.5
     ],
     "passages": []
@@ -872,7 +754,13 @@
     3.2,
     6.5
    ],
-   "note": "Colonne unique superposée du local technique au 2e : eau froide, eau chaude, bouclage, chauffage, évacuations, ventilation"
+   "note": "Colonne unique superposée du local technique au 2e : eau froide, eau chaude, bouclage, chauffage, évacuations, ventilation. Combles : gaine droite sous la souche existante, pour la seule ventilation",
+   "combles": [
+    5.0,
+    6.08,
+    5.35,
+    6.5
+   ]
   },
   "escalier": {
    "hauteurs": 16,
@@ -882,10 +770,6 @@
    "y0": 3.1,
    "y1": 3.95,
    "depart_x": 6.95,
-   "claire_voie_x": [
-    5.5,
-    6.95
-   ],
    "tremie": [
     3.68,
     3.085,
@@ -894,7 +778,15 @@
    ],
    "tremie_provenance": "utilisateur",
    "tremie_precision_m": 0.3,
-   "note": "La trémie EXISTE : au centre du volume, grand côté parallèle à la façade sur cour (position et orientation données par l’utilisateur, 2026-12-27) ; dimensions 2,64 × 0,88 m jugées correctes. Ne plus la déplacer ni la tourner. L’escalier la remplit exactement : 16 hauteurs de 18,25 cm, départ à l’est dans l’entrée, arrivée à l’ouest, 2,12 m d’échappée."
+   "note": "La trémie EXISTE : au centre du volume, grand côté parallèle à la façade sur cour (position et orientation données par l’utilisateur, 2026-12-27) ; dimensions 2,64 × 0,88 m jugées correctes. Ne plus la déplacer ni la tourner. L’escalier la remplit exactement : 16 hauteurs de 18,25 cm, départ à l’est entre la cuisine et l’entrée, arrivée à l’ouest, 2,12 m d’échappée.",
+   "rambarde": {
+    "hauteur": 1.0,
+    "ecart_barreaux": 0.11,
+    "plan_y": 3.075,
+    "depart_x": 6.98,
+    "provenance": "utilisateur : rambarde de hauteur normalisée, environ 1 m, sans mur ni claire-voie jusqu’au plafond (2026-12-27)",
+    "note": "Côté pièce de vie. Main courante à 1,00 m au-dessus du nez des marches, barreaux verticaux espacés de moins de 11 cm (NF P01-012 : 90 cm au moins sur une volée, 1 m sur un palier). En haut, elle s’arrête sous le plafond ; les barreaux continuent jusqu’à la dernière marche ouverte."
+   }
   },
   "combles": {
    "pied_droit_ouest_x": 0.95,
@@ -917,7 +809,7 @@
   "lien_cadastre": "commune 06016 ; mur ouest à environ 0,4–1,6 m de la limite de parcelle (précision ≈ 1 m)"
  },
  "garages": {
-  "_doc": "Garages sous la terrasse est, sur la même parcelle que la maison. Façade mesurée, tout l’intérieur est supposé.",
+  "_doc": "Volume existant sous la terrasse est, sur la même parcelle que la maison : deux portes de garage. Façade mesurée, tout l’intérieur est supposé. Le projet y range deux voitures, une par porte.",
   "x": [
    10.0,
    15.3
@@ -946,29 +838,29 @@
    "profondeur": "cadastre (5,6 m, ±0,3 m)",
    "dessus_terrasse": "photographie + lidar (±0,05 m)",
    "murs_dalle_plafond_poutre": "hypothese",
-   "volume_unique_ou_cloisonne": "hypothese : un seul volume avec poutre au droit du trumeau ; un mur séparatif est possible, il servirait alors de cloison de l’atelier",
-   "atelier": "proposition_claude ; la fraiseuse y est déjà (utilisateur), c'est une Ernault-Somua Z1C (utilisateur), dont l'encombrement exact et la place restent à relever"
+   "volume_unique_ou_cloisonne": "hypothese : un seul volume avec poutre au droit du trumeau ; si un mur sépare déjà les deux garages, chacun garde sa voiture et sa porte",
+   "usage": "utilisateur : garage et atelier échangés (2026-12-28) ; places des voitures : proposition_claude"
   }
  },
  "atelier": {
-  "_doc": "Atelier de bricolage du propriétaire, demandé en décembre 2026, dans le garage est. rect = emprise libre entre murs et cloison.",
+  "_doc": "Atelier de bricolage du propriétaire, demandé en décembre 2026, d’abord sous la terrasse, puis échangé avec le garage le 2026-12-28 : tout le rez-de-chaussée de la maison, hors local technique. rect et retour = emprise libre entre murs, en L. Le bois contre le local technique, le métal à l’est, le milieu libre.",
   "rect": [
-   12.52,
-   0.2,
-   15.1,
-   5.5
+   0.45,
+   0.45,
+   9.55,
+   3.95
   ],
-  "plafond": 2.4,
+  "plafond": 2.55,
   "fraiseuse": {
    "modele": "Ernault-Somua Z1C",
    "origine": [
-    12.545,
-    5.5
+    6.1,
+    6.6
    ],
    "gabarit": [
     2.39,
     1.36,
-    1.99
+    1.85
    ],
    "au_repos_m": [
     2.0,
@@ -992,17 +884,39 @@
    "existence": "utilisateur",
    "modele_provenance": "utilisateur",
    "dimensions": "photographie et fiches de Z1C d'occasion : table, courses, masse et tension annoncées par les vendeurs ; longueur 2,1 à 2,3 m, profondeur 1,5 à 2,0 m, hauteur 1,55 à 1,6 m selon l'annonce ; détails estimés sur une vue de face. À recaler sur la machine",
-   "place": "hypothese : le garage où elle se trouve aujourd'hui n'est pas connu"
+   "place": "proposition : contre le mur nord ; le garage où elle se trouve aujourd’hui n’est pas connu, 1,35 à 1,7 t à déplacer si elle est sous la terrasse"
   },
   "etabli": [
-   14.45,
-   0.95,
-   15.1,
-   3.35
-  ]
+   8.9,
+   1.25,
+   9.55,
+   3.65
+  ],
+  "etabli_bois": [
+   2.4,
+   3.25,
+   4.0,
+   3.95
+  ],
+  "tour_bois": {
+   "rect": [
+    0.55,
+    3.39,
+    2.15,
+    3.89
+   ],
+   "provenance": "demande de l’utilisateur (2026-12-27) ; modèle non précisé, gabarit courant d’un tour de 1 m entre pointes"
+  },
+  "retour": [
+   4.4,
+   3.95,
+   9.55,
+   6.6
+  ],
+  "plafond_note": "faux plafond de 10 cm sous la dalle, isolant contre le bruit et le feu : l’atelier est sous le logement 1 (proposition_claude)"
  },
  "appentis": {
-  "_doc": "Abri en tôle existant contre la façade sud, conservé. Sert d’abri à vélos.",
+  "_doc": "Abri en tôle existant contre la façade sud, conservé. Sert de local commun aux vélos et aux skis.",
   "rect": [
    0.25,
    -3.9,
@@ -1020,175 +934,131 @@
    -1.18
   ],
   "provenance": "photographie (angle sud-est ±0,1 m) + lidar (toit 2,4 à 2,7 m, profondeur 3,9 m)",
-  "note": "Porte existante dans le mur est, position ±0,4 m. Plaques ondulées de nature inconnue : à faire contrôler (amiante possible dans un fibrociment ancien) avant tout perçage ou dépose"
+  "note": "Porte existante dans le mur est, position ±0,4 m. Plaques ondulées de nature inconnue : à faire contrôler (amiante possible dans un fibrociment ancien) avant tout perçage ou dépose. Supports, râtelier et séchoir tiennent sur des cadres posés au sol : rien n’est fixé aux plaques. Profil dessiné (ondes de 177 × 51 mm, format courant) et ossature en bois : supposés"
  },
  "stationnement": {
   "voitures": [
    {
-    "id": "P1",
-    "nom": "Garage sous terrasse",
-    "rect": [
-     10.1,
-     0.35,
-     11.85,
-     4.4
-    ],
-    "gabarit": "citadine, 4,05 × 1,75 m ; jusqu’à 4,40 × 1,82 m cloison de l’atelier ouverte",
-    "orientation": "marche arrière (portière du conducteur côté libre)",
-    "recharge": "borne 7,4 kW"
-   },
-   {
     "id": "P2",
-    "nom": "Cour, le long des garages sous terrasse",
+    "nom": "Garage sous la terrasse, porte ouest",
     "rect": [
-     10.55,
-     -3.2,
-     14.95,
-     -1.38
+     10.185,
+     0.3,
+     12.005,
+     4.7
     ],
     "gabarit": "4,40 × 1,82 m",
-    "orientation": "parallèle à la façade ; à déplacer pour sortir la voiture 1 ou ouvrir l’atelier en grand",
-    "recharge": "seconde borne pré-équipée en façade, sur le trumeau"
+    "orientation": "en marche arrière : portière du conducteur côté milieu ; 80 cm libres au fond",
+    "recharge": "attente à côté de la borne, au mur du fond"
    },
    {
     "id": "P3",
-    "nom": "Garage du rez-de-chaussée",
+    "nom": "Garage sous la terrasse, porte est",
     "rect": [
-     6.82,
-     2.05,
-     8.62,
-     6.3
+     12.77,
+     0.3,
+     14.57,
+     4.55
     ],
     "gabarit": "voiture compacte, 4,25 × 1,80 m",
-    "orientation": "marche avant, au fond ; 1,60 m libres devant pour l’accès au local",
-    "recharge": "pré-équipement (fourreau et protection réservés)"
+    "orientation": "en marche avant : portière du conducteur côté milieu, 76 cm entre les deux voitures",
+    "recharge": "borne 7,4 kW, au mur du fond"
    }
   ],
   "borne": [
-   12.22,
-   0.2,
-   12.42,
-   0.32
+   12.29,
+   5.38,
+   12.49,
+   5.5
   ],
   "velos": {
-   "appentis": 17,
-   "local_evolutif_variante_velo": 6
+   "appentis": 13
   },
-  "note": "Deux voitures à l’abri de la neige, une dans la cour, sur la parcelle (limite sud à 3,2 m de la façade à cet endroit, à 1 m près). L’atelier occupe la quatrième place. Aucun stationnement compté sur la voie publique."
+  "note": "Deux voitures à l’abri de la neige sous la terrasse, une par porte (utilisateur, 2026-12-28). La cour reste libre : on y manœuvre, et l’atelier s’ouvre en grand. Aucun stationnement compté sur la voie publique."
  },
  "local_evolutif": {
-  "_doc": "Le local à skis (18,6 m²) est une pièce reconvertible : un seul volume, aucun équipement scellé, réseaux en attente. usages : rect = [nom, x0, y0, x1, y1, hauteur].",
+  "_doc": "Usages possibles du local vélos et skis et du fond de l’atelier (13,5 m², côté bois, ouvert et non chauffé). meubles : [nom, x0, y0, x1, y1, hauteur], nom vide = sans étiquette. retire : mobilier du projet à enlever, skis (appentis) ou atelier (objets de la liste fond).",
   "rect": [
    0.45,
    0.45,
-   5.75,
+   4.3,
    3.95
   ],
   "principes": [
-   "Aucune cloison fixe dans la pièce : le banc de franchissement sépare seul le mouillé du sec. Aucun mur porteur supposé à l’intérieur, à confirmer sur place",
-   "Meubles posés ou accrochés à des rails muraux continus ; rien n’est scellé au sol",
-   "Sol antidérapant en pente vers un caniveau siphonné, lavable au jet",
-   "Eau froide, eau chaude et évacuation en attente contre le local technique",
-   "Goulotte électrique périphérique, deux circuits 20 A et une réserve 32 A, câble réseau",
-   "Ventilation réglable selon l’humidité et boucle de chauffage au sol indépendante"
+   "Vélos et skis partagent l’appentis existant ; râtelier, séchoir, banc et supports sont posés, rien n’est scellé",
+   "Si l’activité de ski disparaît, râtelier et séchoir s’enlèvent et leur mur passe aux vélos et à la randonnée",
+   "Le fond de l’atelier n’est ni cloisonné ni chauffé ; si le travail du bois s’arrête, une cloison légère suffit à en refaire une pièce, aucun mur porteur supposé à l’intérieur, à confirmer sur place",
+   "Eau froide, eau chaude et évacuation en attente contre le local technique, vannes fermées et tuyaux vidés pour l’hiver"
   ],
   "attentes": {
    "eau_evacuation": [
-    5.45,
+    4.2,
     3.95
-   ],
-   "caniveau": [
-    0.9,
-    1.28,
-    5.1,
-    1.42
-   ],
-   "goulotte_z": 1.1,
-   "extraction": [
-    1.0,
-    3.8
-   ],
-   "arrivee_air": [
-    5.3,
-    0.6
    ]
   },
   "usages": {
    "skis": {
-    "nom": "Skis (aujourd’hui)",
-    "actuel": true
+    "nom": "Vélos et skis (aujourd’hui)",
+    "actuel": true,
+    "travaux": "Dans l’appentis : 13 vélos, 13 paires de skis, 2 snowboards et 16 paires de chaussures au séchage. Le fond de l’atelier sert au travail du bois."
    },
    "velo": {
-    "nom": "Vélos et randonnée",
-    "travaux": "Dépose du râtelier et du banc, crochets sur les rails existants. Lavage sur le caniveau.",
+    "nom": "Sans le ski",
+    "retire": "skis",
+    "travaux": "Le râtelier et le séchoir s’enlèvent. À leur place : six vélos de plus et des casiers de randonnée.",
     "meubles": [
      [
-      "Établi",
-      0.95,
-      0.45,
-      2.95,
-      1.1,
-      0.9
-     ],
-     [
-      "Outils et pièces",
-      2.95,
-      0.45,
-      5.05,
-      0.8,
-      2.0
-     ],
-     [
-      "Pied d’atelier",
-      3.35,
-      1.9,
-      5.05,
-      2.5,
-      1.2
-     ],
-     [
-      "6 vélos suspendus",
-      0.62,
-      2.75,
-      3.14,
-      3.95,
+      "6 vélos de plus",
+      1.55,
+      -3.84,
+      4.15,
+      -2.6,
       1.9
      ],
      [
       "Casiers de randonnée",
-      3.25,
-      3.45,
-      5.1,
-      3.95,
-      2.0
-     ],
-     [
-      "Zone de lavage",
-      0.55,
-      1.2,
-      2.35,
-      2.15,
-      0.02
+      0.35,
+      -3.84,
+      1.45,
+      -3.36,
+      1.9
      ]
     ]
    },
    "linge": {
     "nom": "Buanderie et réserve",
-    "travaux": "Raccordement des machines sur l’eau, l’évacuation et les deux circuits en attente. Aucun percement.",
+    "retire": "atelier",
+    "travaux": "Si le travail du bois s’arrête : une cloison et une porte ferment le fond de l’atelier. Eau et évacuation sont en attente, le tableau électrique est derrière le mur.",
     "meubles": [
      [
+      "",
+      4.3,
+      0.45,
+      4.4,
+      0.75,
+      2.6
+     ],
+     [
+      "Cloison à poser",
+      4.3,
+      1.65,
+      4.4,
+      3.95,
+      2.6
+     ],
+     [
       "2 lave-linge, 2 sèche-linge",
-      3.1,
+      2.2,
       3.33,
-      4.35,
+      3.45,
       3.95,
       1.75
      ],
      [
       "Bac à laver",
-      4.38,
+      1.6,
       3.4,
-      5.05,
+      2.18,
       3.95,
       0.9
      ],
@@ -1196,7 +1066,7 @@
       "Linge propre",
       0.95,
       0.45,
-      5.05,
+      3.6,
       0.95,
       2.2
      ],
@@ -1210,26 +1080,35 @@
      ],
      [
       "Pliage et repassage",
-      1.9,
-      1.95,
-      3.8,
-      2.55,
-      0.9
-     ],
-     [
-      "Chariot",
-      1.35,
-      3.4,
-      2.6,
-      3.95,
+      1.65,
+      1.75,
+      3.05,
+      2.35,
       0.9
      ]
     ]
    },
    "jeux": {
     "nom": "Jeux et projection",
-    "travaux": "Doublage acoustique du plafond et revêtement de sol posé. Pièce sans fenêtre : jamais une chambre.",
+    "retire": "atelier",
+    "travaux": "Si le travail du bois s’arrête : une cloison et une porte, un isolant au sol, aux murs et au plafond, une boucle de chauffage au sol depuis le local technique. Pièce sans fenêtre : jamais une chambre.",
     "meubles": [
+     [
+      "",
+      4.3,
+      0.45,
+      4.4,
+      0.75,
+      2.6
+     ],
+     [
+      "Cloison à poser",
+      4.3,
+      1.65,
+      4.4,
+      3.95,
+      2.6
+     ],
      [
       "Canapé",
       0.55,
@@ -1240,39 +1119,51 @@
      ],
      [
       "Écran et rangements",
-      3.2,
-      3.55,
-      5.2,
       3.95,
+      1.75,
+      4.3,
+      2.85,
       2.0
      ],
      [
-      "Baby-foot",
-      3.0,
-      1.6,
-      4.5,
-      2.35,
-      0.9
+      "Table de jeu",
+      2.0,
+      2.2,
+      2.95,
+      3.15,
+      0.75
      ],
      [
       "Jeux et coffres",
       0.95,
       0.45,
-      5.05,
+      3.6,
       0.8,
       1.2
      ],
      [
       "Meuble bas",
-      1.1,
+      1.6,
       3.55,
-      3.1,
+      3.6,
       3.95,
       0.8
      ]
     ]
    }
-  }
+  },
+  "fond": [
+   "rdc-tour-bois",
+   "rdc-outils-tour",
+   "rdc-etabli-bois",
+   "rdc-ratelier-planches",
+   "rdc-aspiration-atelier",
+   "rdc-visserie",
+   "rdc-caisse-bois",
+   "rdc-etagere-metal-1",
+   "rdc-cartons",
+   "rdc-luges"
+  ]
  },
  "abords": {
   "_doc": "Extérieur existant, relevé en 2026-12 : vues de rue 2008, 2011, 2014 et 2024 (route des Launes et route du Camp), LiDAR HD IGN, cadastre. Altitudes relatives au sol du garage.",
@@ -1435,23 +1326,30 @@
    ],
    "provenance": "photographie + lidar",
    "precision_m": 0.1,
-   "pompe_a_chaleur": {
-    "_doc": "Extrémité ouest du bûcher existant : unité extérieure sur châssis, soufflage vers le nord, lames inclinées au nord et à l’ouest, écran acoustique plein à l’est. Rien ne dépasse de l’emprise ni du toit du bûcher",
-    "rect": [
-     0.1,
-     7.05,
-     2.08,
-     9.35
-    ],
-    "unite": [
-     0.55,
-     7.4,
-     1.65,
-     7.85
-    ],
-    "chassis_m": 0.85,
-    "provenance": "proposition_claude"
-   }
+   "projet": "retire",
+   "note": "Existe aujourd’hui, retiré dans le projet : il ne sert presque à rien (aucun poêle dans la maison) et son toit cache le ciel à la seule fenêtre de la chambre 2 du 1er. Il n’est plus dessiné"
+  },
+  "pompe_a_chaleur": {
+   "_doc": "Derrière la maison, à l’angle nord-ouest : unité extérieure sur châssis, soufflage vers le nord, dans un petit abri neuf de 2 m de large. Lames inclinées au nord et à l’ouest, écran acoustique plein à l’est, petit toit contre la neige",
+   "rect": [
+    0.1,
+    7.05,
+    2.08,
+    9.35
+   ],
+   "z_sol": 4.25,
+   "z_toit": [
+    6.72,
+    6.3
+   ],
+   "unite": [
+    0.55,
+    7.4,
+    1.65,
+    7.85
+   ],
+   "chassis_m": 0.85,
+   "provenance": "proposition_claude"
   },
   "conduit_est": {
    "rect": [

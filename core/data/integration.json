@@ -21,7 +21,7 @@
       ]
     },
     "abords": {
-      "description": "Balcon, terrasse, abri à vélos, bûcher, escaliers et cour, avec leur mobilier",
+      "description": "Balcon, terrasse, local vélos et skis, abri de la pompe à chaleur, escaliers et cour, avec leur mobilier",
       "categories": [
         "exterieur",
         "garde-corps",
@@ -58,7 +58,7 @@
       ]
     },
     "plafonds": {
-      "description": "Plafonds, rampants, charpente apparente et poutre des garages",
+      "description": "Plafonds, rampants, charpente apparente et poutre du garage",
       "categories": [
         "plafond",
         "structure"
@@ -244,7 +244,7 @@
     },
     {
       "id": "ent-rdc-garage",
-      "nom": "Garage, côté rue",
+      "nom": "Atelier, côté rue",
       "porte": "rdc-porte-garage--vantail-1",
       "logement": null,
       "niveau": "rdc",
@@ -279,11 +279,11 @@
         -0.3,
         2.3
       ],
-      "note": "Porte bois existante : trois vantaux vers l’extérieur, simplifiés ici en deux vantaux. Dessert le garage, le local évolutif et le local technique."
+      "note": "Même baie et même rythme que la porte existante, vitrée en partie haute : un vantail de service et un grand vantail, vers l’extérieur. Dessert l’atelier, le local technique et le garage."
     },
     {
       "id": "ent-rdc-garages-ouest",
-      "nom": "Garage sous terrasse, porte ouest",
+      "nom": "Garage, porte ouest",
       "porte": "rdc-garage-porte-1--vantail-1",
       "logement": null,
       "niveau": "rdc",
@@ -318,11 +318,11 @@
         -0.3,
         2.4
       ],
-      "note": "Vantaux battants vers l’extérieur. La voiture de la cour laisse 1,38 m devant la porte ; elle se déplace pour laisser sortir l’autre"
+      "note": "Vantaux battants vers l’extérieur, une voiture derrière"
     },
     {
       "id": "ent-rdc-garages-est",
-      "nom": "Atelier de bricolage, porte vitrée",
+      "nom": "Garage, porte est",
       "porte": "rdc-garage-porte-2--vantail-1",
       "logement": null,
       "niveau": "rdc",
@@ -357,11 +357,11 @@
         -0.3,
         2.4
       ],
-      "note": "Vantail de service à l’ouest, grand vantail à l’est, vers l’extérieur ; le grand demande de déplacer la voiture de la cour"
+      "note": "Vantaux battants vers l’extérieur, une voiture derrière"
     },
     {
       "id": "ent-rdc-abri-velos",
-      "nom": "Abri à vélos, porte est",
+      "nom": "Local vélos et skis, porte est",
       "porte": "ext-abri-porte--vantail",
       "logement": null,
       "niveau": "rdc",
@@ -396,7 +396,7 @@
         -0.3,
         2.1
       ],
-      "note": "Porte existante de l’appentis"
+      "note": "Porte existante de l’appentis : vélos, skis et chaussures. Seul accès au local"
     },
     {
       "id": "ent-n1-balcon-1",
@@ -527,14 +527,9 @@
       },
       {
         "de": "rdc-garage",
-        "vers": "rdc-garages-terrasse",
+        "vers": "rdc-atelier-bricolage",
         "par": "rdc-porte-passage-garages",
         "note": "Percement proposé, à valider par un bureau d’études"
-      },
-      {
-        "de": "rdc-garages-terrasse",
-        "vers": "rdc-atelier-bricolage",
-        "par": "rdc-porte-atelier"
       }
     ]
   },

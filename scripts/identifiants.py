@@ -1,7 +1,8 @@
 """Registre des identifiants permanents (core/data/identifiers.json).
   python3 scripts/identifiants.py            contrôle : échoue si un identifiant apparaît ou disparaît sans être déclaré
   python3 scripts/identifiants.py --sync     enregistre les nouveaux, marque « supprime » les absents
-  python3 scripts/identifiants.py --remplace ancien nouveau[,nouveau2]   déclare un remplacement ou une division"""
+  python3 scripts/identifiants.py --remplace ancien nouveau[,nouveau2]   déclare un remplacement ou une division
+  python3 scripts/identifiants.py --retablit id[,id2]   le même objet revient dans le modèle : il retrouve son identifiant"""
 from commun import *
 P='core/data/identifiers.json'
 def courants():
@@ -21,6 +22,11 @@ if __name__=='__main__':
     a=sys.argv[1:];v=lire('version.json')['modele']
     if '--remplace' in a:
         i,n=a[1],a[2].split(',');d=lire(P);d['identifiants'][i].update(statut='remplace' if len(n)==1 else 'divise',remplace_par=n,retire_en=v);ecrire(P,d);print(i,'->',n)
+    elif '--retablit' in a:
+        d=lire(P);C=courants()
+        for i in a[1].split(','):
+            q=d['identifiants'][i];assert q['statut']=='supprime' and i in C,(i,q['statut']);q.pop('retire_en',0);q.pop('remplace_par',0);q.update(statut='actif',revenu_en=v,nom=C[i][1]);print('rétabli :',i)
+        ecrire(P,d)
     elif '--sync' in a:
         d=lire(P) if os.path.exists(R+P) else dict(_doc='FICHIER DE RÉFÉRENCE. Registre cumulatif : un identifiant n’est jamais effacé ni réattribué. Il est opaque : le préfixe rappelle son lieu d’origine, pas forcément l’actuel.',schema='identifiers/1.0.0',identifiants={})
         C=courants();r=d['identifiants'];n=m=0

@@ -6,7 +6,7 @@
  "ouvertures": [
   {
    "id": "rdc-porte-garage",
-   "nom": "Porte du garage du rez-de-chaussée",
+   "nom": "Porte du rez-de-chaussée, vitrée pour l’atelier",
    "niveau": "rdc",
    "mur": "sud",
    "rect": [
@@ -18,7 +18,7 @@
    "provenance": "photographie",
    "precision_m": 0.1,
    "confiance": "bonne",
-   "note": "Recalée en 2026-12 sur six vues de rue ajustées ensemble (écart moyen < 1 pixel). Trois vantaux s’ouvrant vers l’extérieur. Passe une voiture compacte (1,80 m de large hors rétroviseurs)"
+   "note": "Recalée en 2026-12 sur six vues de rue ajustées ensemble (écart moyen < 1 pixel). Trois vantaux s’ouvrant vers l’extérieur. Fait passer les machines et les planches"
   },
   {
    "id": "n1-porte-fenetre-1",
@@ -220,7 +220,7 @@
   },
   {
    "id": "rdc-passage-garages",
-   "nom": "Porte coupe-feu entre la maison et les garages",
+   "nom": "Porte coupe-feu entre l’atelier et le garage",
    "niveau": "rdc",
    "mur": "est",
    "rect": [
@@ -236,7 +236,7 @@
   },
   {
    "id": "rdc-garage-porte-1",
-   "nom": "Porte du garage sous terrasse, ouest",
+   "nom": "Porte existante sous la terrasse, ouest",
    "niveau": "rdc",
    "mur": "sud",
    "rect": [
@@ -252,7 +252,7 @@
   },
   {
    "id": "rdc-garage-porte-2",
-   "nom": "Porte du garage sous terrasse, est",
+   "nom": "Porte existante sous la terrasse, est",
    "niveau": "rdc",
    "mur": "sud",
    "rect": [
@@ -265,22 +265,6 @@
    "precision_m": 0.1,
    "confiance": "bonne",
    "note": "Recalée en 2026-12 sur six vues de rue ajustées ensemble (écart moyen < 1 pixel)"
-  },
-  {
-   "id": "combles-fenetre-pignon-so",
-   "nom": "Fenêtre du pignon sud, chambre ouest",
-   "niveau": "combles",
-   "mur": "sud",
-   "rect": [
-    3.02,
-    3.92,
-    9.47,
-    10.42
-   ],
-   "provenance": "proposition_claude",
-   "precision_m": null,
-   "confiance": "projet",
-   "note": "Percement du pignon proposé : fenêtre verticale, jamais recouverte par la neige du toit, barre d’appui à 1 m car l’allège n’a que 75 cm. À valider (structure, autorisation d’urbanisme)"
   },
   {
    "id": "combles-fenetre-pignon-se",
@@ -361,7 +345,7 @@
     "hauteur": 1.98
    },
    "charniere": [
-    5.017,
+    5.517,
     4.885,
     8.72
    ],
@@ -379,7 +363,7 @@
     "hauteur": 1.98
    },
    "charniere": [
-    3.717,
+    3.637,
     4.885,
     8.72
    ],
@@ -406,7 +390,7 @@
   },
   {
    "id": "ext-abri-porte",
-   "nom": "Porte de l’abri à vélos : vantail",
+   "nom": "Porte du local vélos et skis : vantail",
    "niveau": "ext",
    "type": "vantail",
    "vantail": "ext-abri-porte--vantail",
@@ -420,6 +404,24 @@
     0.1
    ],
    "angle_ouvert_deg": 96,
+   "provenance": "proposition_claude"
+  },
+  {
+   "id": "n1-lave-linge",
+   "nom": "Placard buanderie : lave-linge et sèche-linge superposés derrière la porte : porte",
+   "niveau": "n1",
+   "type": "vantail",
+   "vantail": "n1-lave-linge--vantail",
+   "passage": {
+    "largeur": 0.625,
+    "hauteur": 2.396
+   },
+   "charniere": [
+    2.1472,
+    4.3,
+    2.9
+   ],
+   "angle_ouvert_deg": 95,
    "provenance": "proposition_claude"
   },
   {
@@ -447,15 +449,15 @@
    "type": "vantail",
    "vantail": "n1-porte-chambre2--vantail",
    "passage": {
-    "largeur": 0.73,
+    "largeur": 0.71,
     "hauteur": 2.04
    },
    "charniere": [
-    4.355,
-    4.567,
+    4.42,
+    5.083,
     2.9
    ],
-   "angle_ouvert_deg": -86,
+   "angle_ouvert_deg": 175,
    "provenance": "proposition_claude"
   },
   {
@@ -567,57 +569,21 @@
    "provenance": "proposition_claude"
   },
   {
-   "id": "n1-porte-placard-menage",
-   "nom": "Porte du placard ménage : vantail",
-   "niveau": "n1",
-   "type": "vantail",
-   "vantail": "n1-porte-placard-menage--vantail",
-   "passage": {
-    "largeur": 0.4,
-    "hauteur": 2.04
-   },
-   "charniere": [
-    3.537,
-    5.785,
-    2.9
-   ],
-   "angle_ouvert_deg": -86,
-   "provenance": "proposition_claude"
-  },
-  {
    "id": "n1-porte-salle-eau",
-   "nom": "Porte de la salle d’eau : vantail",
+   "nom": "Porte de la salle de bains : vantail",
    "niveau": "n1",
    "type": "vantail",
    "vantail": "n1-porte-salle-eau--vantail",
    "passage": {
-    "largeur": 0.69,
+    "largeur": 0.71,
     "hauteur": 2.04
    },
    "charniere": [
     3.445,
-    5.583,
+    5.093,
     2.9
    ],
-   "angle_ouvert_deg": 86,
-   "provenance": "proposition_claude"
-  },
-  {
-   "id": "n1-porte-suite",
-   "nom": "Porte de la salle d’eau de la chambre 1 : vantail",
-   "niveau": "n1",
-   "type": "vantail",
-   "vantail": "n1-porte-suite--vantail",
-   "passage": {
-    "largeur": 0.64,
-    "hauteur": 2.04
-   },
-   "charniere": [
-    1.397,
-    3.595,
-    2.9
-   ],
-   "angle_ouvert_deg": 86,
+   "angle_ouvert_deg": -86,
    "provenance": "proposition_claude"
   },
   {
@@ -645,33 +611,33 @@
    "type": "vantail",
    "vantail": "n1-porte-wc--vantail",
    "passage": {
-    "largeur": 0.7,
+    "largeur": 0.66,
     "hauteur": 2.04
    },
    "charniere": [
-    3.445,
-    3.737,
+    3.587,
+    5.215,
     2.9
    ],
    "angle_ouvert_deg": -86,
    "provenance": "proposition_claude"
   },
   {
-   "id": "n2-porte-cellier",
-   "nom": "Porte du cellier : vantail",
+   "id": "n2-lave-linge",
+   "nom": "Lave-linge et sèche-linge superposés, dans un placard sous l’escalier : porte",
    "niveau": "n2",
    "type": "vantail",
-   "vantail": "n2-porte-cellier--vantail",
+   "vantail": "n2-lave-linge--vantail",
    "passage": {
-    "largeur": 0.7,
-    "hauteur": 2.04
+    "largeur": 0.636,
+    "hauteur": 2.036
    },
    "charniere": [
-    0.897,
-    4.405,
+    3.7242,
+    4.04,
     5.8
    ],
-   "angle_ouvert_deg": -86,
+   "angle_ouvert_deg": 95,
    "provenance": "proposition_claude"
   },
   {
@@ -694,56 +660,20 @@
   },
   {
    "id": "n2-porte-salle-bain",
-   "nom": "Porte de la salle d’eau : vantail",
+   "nom": "Porte de la salle de bains : vantail",
    "niveau": "n2",
    "type": "vantail",
    "vantail": "n2-porte-salle-bain--vantail",
    "passage": {
-    "largeur": 0.67,
+    "largeur": 0.71,
     "hauteur": 2.04
    },
    "charniere": [
-    4.455,
-    5.523,
+    5.815,
+    4.137,
     5.8
    ],
-   "angle_ouvert_deg": -80,
-   "provenance": "proposition_claude"
-  },
-  {
-   "id": "n2-porte-salon",
-   "nom": "Porte coulissante du salon : vantail coulissant",
-   "niveau": "n2",
-   "type": "vantail",
-   "vantail": "n2-porte-salon--vantail",
-   "passage": {
-    "largeur": 1.12,
-    "hauteur": 2.08
-   },
-   "charniere": [
-    3.55,
-    2.975,
-    5.8
-   ],
-   "angle_ouvert_deg": 0,
-   "provenance": "proposition_claude"
-  },
-  {
-   "id": "n2-porte-sejour",
-   "nom": "Porte coulissante entre l’entrée et la cuisine : vantail coulissant",
-   "niveau": "n2",
-   "type": "vantail",
-   "vantail": "n2-porte-sejour--vantail",
-   "passage": {
-    "largeur": 0.9,
-    "hauteur": 2.08
-   },
-   "charniere": [
-    7.21,
-    2.955,
-    5.8
-   ],
-   "angle_ouvert_deg": 0,
+   "angle_ouvert_deg": 86,
    "provenance": "proposition_claude"
   },
   {
@@ -757,16 +687,16 @@
     "hauteur": 2.04
    },
    "charniere": [
-    4.455,
-    6.393,
+    5.947,
+    5.005,
     5.8
    ],
-   "angle_ouvert_deg": 86,
+   "angle_ouvert_deg": -86,
    "provenance": "proposition_claude"
   },
   {
    "id": "rdc-garage-porte-1--vantail-1",
-   "nom": "Porte du garage sous terrasse, ouest : vantail 1",
+   "nom": "Porte existante du garage, à l’ouest : vantail 1",
    "niveau": "rdc",
    "type": "vantail",
    "vantail": "rdc-garage-porte-1--vantail-1",
@@ -784,7 +714,7 @@
   },
   {
    "id": "rdc-garage-porte-1--vantail-2",
-   "nom": "Porte du garage sous terrasse, ouest : vantail 2",
+   "nom": "Porte existante du garage, à l’ouest : vantail 2",
    "niveau": "rdc",
    "type": "vantail",
    "vantail": "rdc-garage-porte-1--vantail-2",
@@ -802,7 +732,7 @@
   },
   {
    "id": "rdc-garage-porte-2--vantail-1",
-   "nom": "Porte vitrée de l’atelier, au rythme de la porte existante : vantail 1",
+   "nom": "Porte existante du garage, à l’est : vantail 1",
    "niveau": "rdc",
    "type": "vantail",
    "vantail": "rdc-garage-porte-2--vantail-1",
@@ -811,8 +741,8 @@
     "hauteur": 2.41
    },
    "charniere": [
-    12.526,
-    0.027,
+    12.49,
+    0.05,
     0.0
    ],
    "angle_ouvert_deg": -95,
@@ -820,7 +750,7 @@
   },
   {
    "id": "rdc-garage-porte-2--vantail-2",
-   "nom": "Porte vitrée de l’atelier, au rythme de la porte existante : vantail 2",
+   "nom": "Porte existante du garage, à l’est : vantail 2",
    "niveau": "rdc",
    "type": "vantail",
    "vantail": "rdc-garage-porte-2--vantail-2",
@@ -829,47 +759,11 @@
     "hauteur": 2.41
    },
    "charniere": [
-    14.814,
-    0.027,
+    14.85,
+    0.05,
     0.0
    ],
-   "angle_ouvert_deg": 66,
-   "provenance": "proposition_claude"
-  },
-  {
-   "id": "rdc-porte-atelier--vantail-1",
-   "nom": "Cloison coulissante entre l’atelier et le garage : vantail coulissant 1",
-   "niveau": "rdc",
-   "type": "vantail",
-   "vantail": "rdc-porte-atelier--vantail-1",
-   "passage": {
-    "largeur": 2.3,
-    "hauteur": 2.18
-   },
-   "charniere": [
-    12.385,
-    1.85,
-    0.0
-   ],
-   "angle_ouvert_deg": 0,
-   "provenance": "proposition_claude"
-  },
-  {
-   "id": "rdc-porte-atelier--vantail-2",
-   "nom": "Cloison coulissante entre l’atelier et le garage : vantail coulissant 2",
-   "niveau": "rdc",
-   "type": "vantail",
-   "vantail": "rdc-porte-atelier--vantail-2",
-   "passage": {
-    "largeur": 2.3,
-    "hauteur": 2.18
-   },
-   "charniere": [
-    12.385,
-    3.052,
-    0.0
-   ],
-   "angle_ouvert_deg": 0,
+   "angle_ouvert_deg": 95,
    "provenance": "proposition_claude"
   },
   {
@@ -892,7 +786,7 @@
   },
   {
    "id": "rdc-porte-garage--vantail-1",
-   "nom": "Porte du garage du rez-de-chaussée : vantail 1",
+   "nom": "Porte vitrée de l’atelier, au rythme de la porte existante : vantail 1",
    "niveau": "rdc",
    "type": "vantail",
    "vantail": "rdc-porte-garage--vantail-1",
@@ -901,8 +795,8 @@
     "hauteur": 2.28
    },
    "charniere": [
-    6.67,
-    0.07,
+    6.706,
+    0.042,
     0.0
    ],
    "angle_ouvert_deg": -95,
@@ -910,7 +804,7 @@
   },
   {
    "id": "rdc-porte-garage--vantail-2",
-   "nom": "Porte du garage du rez-de-chaussée : vantail 2",
+   "nom": "Porte vitrée de l’atelier, au rythme de la porte existante : vantail 2",
    "niveau": "rdc",
    "type": "vantail",
    "vantail": "rdc-porte-garage--vantail-2",
@@ -919,52 +813,16 @@
     "hauteur": 2.28
    },
    "charniere": [
-    8.78,
-    0.07,
+    8.744,
+    0.042,
     0.0
    ],
    "angle_ouvert_deg": 95,
    "provenance": "proposition_claude"
   },
   {
-   "id": "rdc-porte-local-entree",
-   "nom": "Porte du local à skis, côté mouillé : vantail",
-   "niveau": "rdc",
-   "type": "vantail",
-   "vantail": "rdc-porte-local-entree--vantail",
-   "passage": {
-    "largeur": 0.9,
-    "hauteur": 2.04
-   },
-   "charniere": [
-    5.8,
-    0.767,
-    0.0
-   ],
-   "angle_ouvert_deg": -86,
-   "provenance": "proposition_claude"
-  },
-  {
-   "id": "rdc-porte-local-sortie",
-   "nom": "Porte du local à skis, côté sec : vantail",
-   "niveau": "rdc",
-   "type": "vantail",
-   "vantail": "rdc-porte-local-sortie--vantail",
-   "passage": {
-    "largeur": 0.8,
-    "hauteur": 2.04
-   },
-   "charniere": [
-    5.8,
-    3.733,
-    0.0
-   ],
-   "angle_ouvert_deg": 86,
-   "provenance": "proposition_claude"
-  },
-  {
    "id": "rdc-porte-passage-garages",
-   "nom": "Porte coupe-feu vers les garages : vantail",
+   "nom": "Porte coupe-feu entre l’atelier et le garage : vantail",
    "niveau": "rdc",
    "type": "vantail",
    "vantail": "rdc-porte-passage-garages--vantail",

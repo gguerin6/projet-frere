@@ -30,7 +30,7 @@ def surfaces(pieces: dict[str, list], tremie: float = 0.0) -> dict[str, float]:
     debout = s(lambda i: i.startswith("combles-"), **haut) - tremie
     couloir = lambda n: s(lambda i: i.startswith(n) and any(k in i for k in COULOIRS))
     return dict(sol1=n1, sol2=n2 + c - tremie, habitable2=n2 + debout, pente=c - tremie - debout, couloir1=couloir("n1"), couloir2=couloir("combles") - tremie, technique=s(lambda i: i == "rdc-technique"),
-                garages=s(lambda i: "garage" in i), atelier=s(lambda i: "atelier" in i), ski=s(lambda i: i == "rdc-local-evolutif"), froid=s(lambda i: i.startswith("rdc-") and "velos" not in i), chaud=n1 + n2 + c - tremie)
+                garages=s(lambda i: "garage" in i), atelier=s(lambda i: "atelier" in i), ski=s(lambda i: "velos" in i), froid=s(lambda i: i.startswith("rdc-") and "velos" not in i), chaud=n1 + n2 + c - tremie)
 
 
 def usages(objs: list[dict]) -> dict[str, dict[str, float]]:
@@ -61,6 +61,7 @@ def comparer(R: dict, objs: list[dict]) -> list[dict]:
              ["Lave-linge et sèche-linge", fr(a["lave_linge"]) + " + " + fr(a["seche_linge"]), fr(b["lave_linge"]) + " + " + fr(b["seche_linge"])], ["Plan de travail libre", *v("plan_travail_m", 1, " m")], ["Rangements", *v("rangement_m3", 1, " m³")],
              ["Surface au sol", fr(s0["sol" + n], 1) + " m²", fr(s1["sol" + n], 1) + " m²"]]
         if n == "2":
+            L.insert(5, ["Baignoire", *v("baignoire")])
             L += [["dont 1,80 m de hauteur et plus", fr(s0["habitable2"], 1) + " m²", fr(s1["habitable2"], 1) + " m²"], ["Mezzanine, puis simple palier", fr(s0["couloir2"], 1) + " m²", fr(s1["couloir2"], 1) + " m²"]]
         T.append(dict(titre=titre, lignes=L))
     a, b = A["commun"], U["commun"]
@@ -69,11 +70,11 @@ def comparer(R: dict, objs: list[dict]) -> list[dict]:
     seul = lambda c: [fr(a.get(c, 0)), fr(b.get(c, 0))]
     aires = lambda c: [fr(s0[c], 1) + " m²", fr(s1[c], 1) + " m²"]
     T.append(dict(titre="Maison", lignes=[
-        ["Couchages permanents", *deux("permanents")], ["Couchages au plus", *(fr(tot(D, "permanents") + tot(D, "appoint")) for D in (A, U))], ["Douches", *deux("douche")], ["WC", *deux("wc")],
-        ["Lave-linge au garage", *seul("lave_linge")], ["Paires de skis", *seul("skis")], ["Chaussures de ski au séchage", *seul("chaussures")], ["Casiers", *seul("casiers")], ["Vélos à l’abri", *seul("velos")],
+        ["Couchages permanents", *deux("permanents")], ["Couchages au plus", *(fr(tot(D, "permanents") + tot(D, "appoint")) for D in (A, U))], ["Douches", *deux("douche")], ["Baignoire", *deux("baignoire")], ["WC", *deux("wc")],
+        ["Lave-linge au garage", *seul("lave_linge")], ["Paires de skis", *seul("skis")], ["Chaussures de ski au séchage", *seul("chaussures")], ["Vélos à l’abri", *seul("velos")],
         ["Places de voiture, cour comprise", *(fr(D.get("voitures", 0) + D.get("voitures_cour", 0)) for D in (a, b))], ["dont à l’abri", *seul("voitures")], ["Bornes de recharge", *seul("recharge")],
-        ["Garages modélisés", *aires("garages")], ["Atelier de bricolage", *aires("atelier")], ["Local technique", *aires("technique")],
-        ["Surface chauffée des logements", *aires("chaud")], ["Garages, atelier, local à skis et local technique", *aires("froid")]]))
+        ["Garage", *aires("garages")], ["Atelier de bricolage", *aires("atelier")], ["Local technique", *aires("technique")], ["Local vélos et skis, dans l’abri existant", *aires("ski")],
+        ["Surface chauffée des logements", *aires("chaud")], ["Garages, atelier et local technique", *aires("froid")]]))
     return T
 
 

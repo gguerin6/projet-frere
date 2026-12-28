@@ -1,6 +1,6 @@
 # Maison du 1798, Beuil : paquet d'intégration
 
-Modèle 3D complet de la maison (deux logements, garages, atelier, local à skis), à placer dans un village 3D existant. Indépendant de Claude, de toute interface et de tout moteur : glTF 2.0 et JSON.
+Modèle 3D complet de la maison (deux logements, garage, atelier, local vélos et skis), à placer dans un village 3D existant. Indépendant de Claude, de toute interface et de tout moteur : glTF 2.0 et JSON.
 
 | Pour | Lire |
 |---|---|

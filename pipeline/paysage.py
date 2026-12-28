@@ -17,6 +17,7 @@ from scipy.ndimage import map_coordinates, spline_filter
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, R + "/pipeline")
+from sortie import PAYSAGE
 from paysage_donnees import AZ, CX, CY, PAS, PRES, RAYONS
 
 APERCU = "--apercu" in sys.argv
@@ -218,8 +219,8 @@ def eclaire(alb: np.ndarray, n: np.ndarray, ombre: np.ndarray, voute: np.ndarray
     return alb * (s[..., None] * C(2.55, 2.32, 1.95) + a[..., None] * (C(0.62, 0.74, 0.95) if not hiver else C(0.85, 0.98, 1.22)))
 
 
-def colore(q: dict, hiver: bool) -> np.ndarray:
-    """couleur linéaire de chaque point visible ; q : tableaux à une dimension"""
+def sol_nu(q: dict, hiver: bool) -> tuple[np.ndarray, np.ndarray]:
+    """couleur propre (sans lumière) et normale du sol en chaque point : prés, pelouse d'altitude, roche, routes, neige"""
     x, y, z, r = q["x"], q["y"], q["z"], q["r"]
     pente = np.hypot(q["gx"], q["gy"])
     grand, moyen, petit = br(x, y, 1500), br(x + 91, y, 260), br(x, y + 57, 34)
@@ -248,6 +249,13 @@ def colore(q: dict, hiver: bool) -> np.ndarray:
     sol = np.where((vo > 0)[..., None], route, sol)
     lande = (q["veg"] & 7) == 7
     sol = np.where(lande[..., None], melange(sol, FEUILLAGE[hiver][7] * 0.7, pente_douce(0.42, 0.6, br(x, y, 9.0)) * 0.8), sol)
+    return sol, n
+
+
+def colore(q: dict, hiver: bool) -> np.ndarray:
+    """couleur linéaire de chaque point visible ; q : tableaux à une dimension"""
+    x, y, z, r = q["x"], q["y"], q["z"], q["r"]
+    sol, n = sol_nu(q, hiver)
     # ombre des arbres voisins sur le sol
     hs = SOLEIL[:2] / np.linalg.norm(SOLEIL[:2])
     omb = np.ones_like(x)
@@ -381,7 +389,7 @@ def main() -> None:
         print(nom, "crête à", round(float(crete[int(u * nl) % nl]), 1), "°")
     dossier = R + ("/.cache/" if APERCU else "/assets/paysage/")
     for hiver, I in img.items():
-        I = np.clip(I, 0, 1)
+        I = np.clip(I * PAYSAGE["hiver" if hiver else "ete"], 0, 1)
         s = np.where(I <= 0.0031308, I * 12.92, 1.055 * np.maximum(I, 1e-9) ** (1 / 2.4) - 0.055)
         s = np.clip(s * 255 + rng.random(s.shape[:2])[..., None] - 0.5, 0, 255).round().astype("u1")  # tramage : pas de bandes dans le ciel
         f = dossier + ("paysage_" if APERCU else "") + ("hiver" if hiver else "ete") + ".jpg"

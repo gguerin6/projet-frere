@@ -2,13 +2,15 @@
 
 L'application n'affiche que la face avant des surfaces : une face oubliée ou retournée laisse voir au travers.
 Deux passes : portes fermées, puis portes retirées (vues d'une pièce à l'autre).
-Usage : python tests/test_parois.py [pièce…]   (toutes par défaut, moins d'une minute)
+Aucune face non plus ne doit en recouvrir une autre dans le même plan : les images calculées y font une tache noire, l'application scintille.
+Usage : python tests/test_parois.py [pièce…]   (toutes par défaut, une minute environ)
 """
 import collections
 import os
 import sys
 
 import numpy as np
+import shapely
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [R + "/pipeline", R + "/core/model"]
@@ -21,6 +23,8 @@ from sortie import lire_geometrie
 DEUX_FACES = {"voile"}  # matières affichées des deux côtés dans l'application
 VISIBLES = dict(G="GX", A="AX", B="BCX", C="BCX", X="GABCX")  # étages affichés pendant la visite (standalone/src/app.js, montre)
 RAYONS, SEUIL = 1500, 10  # rayons par point de vue ; nombre de rayons fautifs à partir duquel un défaut est signalé
+RECOUVRE = 2e-3  # m² ; plus petit, un recouvrement ne se voit pas
+SOUPLES, PLIS = {"linblanc", "linvert", "linocre", "lin", "sofa", "sofa2", "teddy", "tartan", "bleu", "rouge"}, 0.01  # tissus simulés : au creux d'un pli serré, l'envers peut toucher ; toléré jusqu'à 1 % des rayons reçus
 
 
 def direction(n: int) -> np.ndarray:
@@ -58,7 +62,47 @@ def scene(G: dict, zones: str, portes: bool) -> tuple[BVHTree, np.ndarray, list]
         src += [(-1, "vitre")] * 2
     V, T = np.concatenate(V), np.concatenate(T)
     N = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]])
-    return BVHTree.FromPolygons(V.tolist(), T.tolist(), all_triangles=True), N, src
+    return BVHTree.FromPolygons(V.tolist(), T.tolist(), all_triangles=True), N, src, V[T]
+
+
+def superposees(G: dict, zones: str) -> dict:
+    """faces qui se recouvrent dans le même plan et du même côté, là où on peut les voir : {paire d'objets et de matières : [m², endroit]}.
+    Les maisons voisines, vues de loin, ne comptent pas"""
+    A, N, src, Q = scene(G, zones, True)
+    s = np.linalg.norm(N, axis=1)
+    i = np.flatnonzero(s > 1.6e-4)  # les triangles de moins d'un centimètre carré ne comptent pas
+    n = N[i] / s[i][:, None]
+    plan = np.c_[np.round(n * 400), np.round((n * Q[i, 0]).sum(1) * 4000)].astype("i8") @ np.array([73856093, 19349663, 83492791, 2654435761])  # même plan au quart de millimètre
+    ordre = np.argsort(plan)
+    bornes = np.flatnonzero(np.r_[True, np.diff(plan[ordre]) != 0, True])
+    vues = collections.defaultdict(lambda: [0.0, None])
+    for a, b in zip(bornes, bornes[1:]):
+        if b - a < 2:
+            continue
+        k, m = i[ordre[a:b]], n[ordre[a]]
+        U = np.cross(m, (0, 0, 1.0) if abs(m[2]) < 0.9 else (1.0, 0, 0))
+        U /= np.linalg.norm(U)
+        X = np.stack([Q[k] @ U, Q[k] @ np.cross(m, U)], -1)
+        F = shapely.polygons(np.concatenate([X, X[:, :1]], 1))
+        u, v = shapely.STRtree(F).query(F, predicate="intersects")
+        u, v = u[u < v], v[u < v]
+        C = shapely.intersection(F[u], F[v])
+        for x, y, c in zip(k[u], k[v], C):
+            if c.area < 1e-5 or "vitre" in (src[x][1], src[y][1]) or any(G["noms"][src[q][0]].startswith(("ext-environs", "ext-neige", "ext-voisin")) for q in (x, y)):
+                continue
+            g = c.representative_point()
+            p = Vector(U * g.x + np.cross(m, U) * g.y + m * (m @ Q[x, 0] + 3e-4))
+            if any(N[t] @ m < 0 for _p, _n, t, _d in A.find_nearest_range(p, 2e-3)):  # au contact d'une autre surface
+                continue
+            libre = False  # ou dans l'épaisseur d'un mur ou d'un meuble : personne ne la voit
+            for d in (m, m + U, m - U, m + np.cross(m, U), m - np.cross(m, U)):
+                _q, _n, t, loin = A.ray_cast(p, Vector(d))
+                libre |= t is None or N[t] @ d < 0 and loin > 0.03
+            if libre:
+                w = vues[tuple(sorted(f"{G['noms'][src[q][0]]} / {src[q][1]}" for q in (x, y)))]
+                w[0] += c.area
+                w[1] = w[1] or tuple(np.round(p, 2))
+    return {q: w for q, w in vues.items() if w[0] > RECOUVRE}
 
 
 def points(G: dict, z: str, id: str, rects: list) -> list[tuple]:
@@ -105,10 +149,10 @@ def main(choix: list[str]) -> int:
     for zones in dict.fromkeys(VISIBLES.values()):
         L = [(z, i, points(G, z, i, q)) for (z, i), q in pieces.items() if VISIBLES[z] == zones and (not choix or i in choix)]
         for portes in (True, False) if L else ():
-            A, N, src = scene(G, zones, portes)
+            A, N, src, _q = scene(G, zones, portes)
             for z, i, P in L:
                 P = [p for p in P if not enferme(A, p)]
-                vus = collections.defaultdict(list)
+                vus, recus = collections.defaultdict(list), collections.Counter()
                 n += len(P)
                 for p in P:
                     o = Vector(p)
@@ -117,13 +161,19 @@ def main(choix: list[str]) -> int:
                         if t is None:
                             if z != "X" and portes:
                                 vus["(rien)", "vide"].append((p, tuple(d)))
-                        elif N[t] @ d > 0 and src[t][1] not in DEUX_FACES and src[t][0] >= 0 and not src[t][1].startswith("ph:"):
+                            continue
+                        recus[src[t]] += 1
+                        if N[t] @ d > 0 and src[t][1] not in DEUX_FACES and src[t][0] >= 0 and not src[t][1].startswith("ph:"):
                             vus[src[t]].append((p, tuple(np.round(q, 2))))
                 for (ob, m), V in sorted(vus.items(), key=lambda q: -len(q[1])):
-                    if len(V) >= SEUIL:
+                    if len(V) >= SEUIL and (m not in SOUPLES or len(V) > PLIS * recus[ob, m]):
                         fautes += 1
                         Q = np.array([x[1] for x in V], float).round(2)
-                        print(f"{i:22s} {'portes fermées' if portes else 'sans les portes'} | {G['noms'][ob] if isinstance(ob, int) else ob} / {m} : {len(V)} rayons, de {Q.min(0).tolist()} à {Q.max(0).tolist()}, vu de {V[0][0]}")
+                        print(f"{i:22s} {'portes fermées' if portes else 'sans les portes'} | {G['noms'][ob] if isinstance(ob, int) else ob} / {m} : {len(V)} rayons sur {recus[ob, m]}, de {Q.min(0).tolist()} à {Q.max(0).tolist()}, vu de {V[0][0]}")
+    for zones in ("GX", "AX", "BCX") if not choix else ():
+        for (a, b), (aire, ou) in sorted(superposees(G, zones).items(), key=lambda q: -q[1][0]):
+            fautes += 1
+            print(f"faces superposées | {a} et {b} : {aire * 1e4:.0f} cm², vers {tuple(float(q) for q in ou)}")
     print(f"{n} points de vue, " + ("parois complètes" if not fautes else f"{fautes} défauts possibles"))
     return 1 if fautes else 0
 

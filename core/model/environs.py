@@ -10,6 +10,7 @@ import random as hasard
 from scipy.ndimage import map_coordinates
 from scipy.spatial import Delaunay, cKDTree
 
+from arbres_proches import ARBRES, CENTRE, HAUTEUR, LARGEUR
 from equipements import *
 from exterieur import AB, XA, XB, YA, YB, _t, _z, voisin
 from voisinage import ETAGE, Mur, balustrade, caisse, maison, neige_toit, percements, tranche
@@ -21,7 +22,7 @@ CX, CY = W / 2, DP / 2
 AIRE = np.array([(-4.6, 15.3), (19.6, 11.8), (19.45, 14.45), (10.2, 16.25), (8.95, 19.65), (-2.8, 20.0), (-2.9, 17.6)])  # sol stabilisé devant les garages au nord
 DEMI = {"Sentier": 0.5, "Escalier": 0.6, "Chemin": 1.2, "Route empierrée": 1.5}
 doux = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1))
-mat("epicea", col="#38482c", rough=1.0)
+mat("arbres", "projet_arbres", 1.0, rough=1.0, kind="decoupe", nor="none")  # images calculées par pipeline/arbres.py --planche
 
 
 def grille_z(a: np.ndarray, x0: float, y0: float, pas: float, x: np.ndarray, y: np.ndarray) -> np.ndarray:
@@ -293,13 +294,11 @@ for i in range(len(AB["voisins"])):
     PANS_VOISINS += voisin(i, suite, False)
 verse("X")
 ob("ext-environs-arbres", "Arbres isolés", "terrain")
-for x, y, h in ((-6.0, -44.0, 15.0), (-11.0, -49.0, 9.0), (3.5, -47.0, 6.5), (-37.0, 40.0, 13.0), (-42.0, 44.0, 16.0), (-46.0, 38.0, 11.0), (-30.0, 55.0, 14.0), (40.0, 36.0, 12.0), (44.0, 31.0, 9.0)):
-    z, k, r = terre(x, y), round(6 + h / 3), hasard.Random(x)
-    prof = [(0.16, -0.5), (0.16, h * 0.07)]
-    for i in range(k):
-        a, b = 0.07 + 0.93 * (i / k) ** 0.92, 0.07 + 0.93 * ((i + 1) / k) ** 0.92
-        prof += [(h * 0.17 * (1 - a) ** 0.9 * r.uniform(0.82, 1.15) + 0.08, h * (a - 0.018)), (h * 0.115 * (1 - b) ** 0.9 + 0.02, h * b)]
-    lathe("X", "epicea", prof, (x, y, z), 9)
+for i, (x, y, h) in enumerate(ARBRES):
+    z, d = terre(x, y), np.array((CENTRE[0] - x, CENTRE[1] - y))
+    ux, uy = np.array((-d[1], d[0])) / np.hypot(*d) * LARGEUR * h / 2  # vers la droite, vu de la maison
+    a, b = i / len(ARBRES), (i + 1) / len(ARBRES)
+    add("X", "arbres", [(x - ux, y - uy, z - 0.02 * h), (x + ux, y + uy, z - 0.02 * h), (x + ux, y + uy, z + (HAUTEUR - 0.02) * h), (x - ux, y - uy, z + (HAUTEUR - 0.02) * h)], [(0, 1, 2, 3)], [(a, 0), (b, 0), (b, 1), (a, 1)], False)
 
 # ---------------------------------------------------------------- neige
 ob("ext-neige-environs", "Neige alentour", "neige-terrain")

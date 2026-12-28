@@ -1,5 +1,5 @@
 """Lecture et écriture de la géométrie intermédiaire (numpy seulement, sans Blender)."""
-import json,os,zipfile,io
+import hashlib,json,os,zipfile,io
 import numpy as np
 RACINE=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GEO=RACINE+'/core/geometry/geometrie.npz'
@@ -9,12 +9,13 @@ def _j(v):
     if isinstance(v,(bool,int,str)) or v is None: return v
     return float(v)
 def npz(chemin,tab):
-    """npz compressé reproductible (dates figées)"""
+    """npz compressé reproductible (dates figées) ; remplacé d'un coup, jamais lisible à moitié écrit"""
     os.makedirs(os.path.dirname(chemin),exist_ok=True)
-    with zipfile.ZipFile(chemin,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+    with zipfile.ZipFile(chemin+'.tmp','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
         for k in sorted(tab):
             b=io.BytesIO();np.lib.format.write_array(b,np.ascontiguousarray(tab[k]),allow_pickle=False)
             i=zipfile.ZipInfo(k+'.npy',(2026,1,1,0,0,0));i.compress_type=zipfile.ZIP_DEFLATED;i.external_attr=0o644<<16;z.writestr(i,b.getvalue())
+    os.replace(chemin+'.tmp',chemin)
 def ecrire_geometrie(G):
     tab={};meta={k:v for k,v in G.items() if k!='obj'};meta['obj']={}
     for k,o in G['obj'].items():
@@ -25,11 +26,6 @@ def ecrire_geometrie(G):
         if gi: tab[f'{k}|grp']=np.array([gi.index(g) for g in o['grp']],'u1')
     tab['meta']=np.frombuffer(json.dumps(_j(meta),ensure_ascii=False).encode(),'u1')
     npz(GEO,tab);print('géométrie :',GEO,os.path.getsize(GEO)>>20,'Mo')
-def meme_geometrie(G):
-    """vrai si le fichier enregistré contient exactement les mêmes sommets et triangles que G"""
-    if not os.path.exists(GEO): return False
-    z=np.load(GEO);n={k.split('|')[0] for k in z.files if '|' in k}
-    return n==set(G['obj']) and all(z[f'{k}|{a}'].shape==np.shape(o[a]) and np.array_equal(z[f'{k}|{a}'],o[a]) for k,o in G['obj'].items() for a in('P','T'))
 def lire_geometrie(chemin=GEO):
     z=np.load(chemin);G=json.loads(z['meta'].tobytes().decode())
     for k,o in G['obj'].items():
@@ -38,22 +34,58 @@ def lire_geometrie(chemin=GEO):
             if f'{k}|{a}' in z: o[a]=z[f'{k}|{a}']
         if gi: o['grp']=np.array(gi,object)[z[f'{k}|grp']]
     return G
-
-def adaptation(G):
-    """{pièce: exposition à ajouter, de 0 à 1} : l'œil s'habitue à une pièce sombre, l'appareil aussi ; d'après la lumière médiane que reçoivent ses parois"""
+BOIS=dict(parquet=.92,lambris=.88,chenefonce=.85,chene=.93,bois_ext=.93,bardage=.93,volet=.93)  # saturation gardée : les photos d'origine des bois sont un peu trop vives
+# accord de la visite avec les images calculées, mesuré matière par matière : couleur (la laine d'un tapis se fait de l'ombre, les ondes d'une tôle s'éclairent l'une l'autre), rugosité
+ACCORD=dict(berbere=.56,granit=1.25,tole=1.2,skis=1.15,auto2=1.35,coco=.36);ACCORD_RUGOSITE=dict(laquev=.5,noirmat=.62)
+PAYSAGE=dict(ete=1.,hiver=.25)  # valeur écrite dans l'image du lointain pour une clarté de 1 : la neige au soleil dépasse 2, elle serait toute blanche dans une image à 8 bits
+def dehors_vu(saison):
+    """exposition du dehors vu de l'intérieur, tous les 30 degrés depuis le nord, en tournant vers l'ouest : clair sans être brûlé. Un paysage à contre-jour
+    est plus sombre : on l'expose davantage, comme le ferait un photographe. Mesurée sur le panorama, entre 14 degrés sous l'horizon et 14 au-dessus"""
     from PIL import Image
-    g=np.random.default_rng(1);ev={}
+    a=np.asarray(Image.open(RACINE+f'/assets/paysage/{saison}.jpg').convert('RGB').resize((720,448),Image.BOX),'f4')/255;a=np.where(a<=.04045,a/12.92,((a+.055)/1.055)**2.4)/PAYSAGE[saison]
+    el=np.interp((np.arange(448)+.5)/448,(0,.10,.92,1),(90,50,-35,-90));q=np.log(np.maximum(a[abs(el)<14]@np.array((.2126,.7152,.0722),'f4'),1e-3)).mean(0);T=[]
+    for k in range(12):
+        d=((np.arange(720)+.5)/720-(.25-k/12)+.5)%1-.5;w=np.where(abs(d)<1/6,np.cos(d*3*np.pi)**2,0)
+        T.append(round(float(np.clip(1.45*(.34/np.exp((q*w).sum()/w.sum()))**.7,.7*PAYSAGE[saison]**.5,2.8)),2))
+    return T
+def cle_vitre(s):
+    """repère d'une vitre dépolie dans core/lighting/vitres.json : étage et milieu"""
+    return s['zone']+' '+' '.join(f'{v:.2f}' for v in np.mean(s['P'],0))
+def vitre_depolie(s,L,k=np.array((1.14,1.17,1.22))):
+    """clarté d'une vitre dépolie vue de devant et de derrière, d'après la lumière reçue de chaque côté : même verre que givree() dans photos.py ;
+    k : accord mesuré sur les images (porte d'entrée et salle de bains du 2e), où ces vitres sont un peu plus claires et plus froides"""
+    d,q=(np.array(v) for v in L[cle_vitre(s)]);return [(k*(.55*np.array((.92,.95,.95))*b+.45*np.array((.85,.89,.89))*a)).round(4).tolist() for a,b in((d,q),(q,d))]
+def empreinte_lumiere(z,G):
+    """résume la carte de lumière et les portes d'un étage : portes.npz ne vaut que pour elles"""
+    h=hashlib.sha256(open(RACINE+f'/core/lighting/L{z}.webp','rb').read())
+    for k in sorted(G['dyns']):
+        if G['dyns'][k]['zone']==z: h.update(json.dumps(_j(G['dyns'][k]),sort_keys=True).encode());h.update(G['obj']['D'+k]['P'].tobytes())
+    return h.hexdigest()[:16]
+def sans_taches(r,p):
+    """bandes étroites (montant de porte, chant, plinthe) : quelques points de large, donc rien pour y débruiter la lumière, et des taches tout du long.
+    Chaque point y prend la moyenne de ses voisins de même clarté, dans la longueur ; r : rectangles (x, y, largeur, hauteur), p : leurs couleurs à la suite"""
+    p=p.copy();i=0
+    for _,_,w,h in r:
+        n=w*h
+        if min(w,h)<=14 and max(w,h)>=24:
+            q=p[i:i+n].reshape(h,w,3).astype('f4');q=q if h>w else q.transpose(1,0,2);e=np.arange(len(q))
+            for _ in range(2): g=q.mean((1,2));k=np.exp(-.5*((e[:,None]-e)/6)**2-.5*((g[:,None]-g)/(.25*g[:,None]+3))**2);q=np.einsum('ij,jkc->ikc',k/k.sum(1)[:,None],q)
+            p[i:i+n]=(q if h>w else q.transpose(1,0,2)).round().reshape(-1,3)
+        i+=n
+    return p
+def lire_portes(G):
+    """lumière autour des portes dans leur autre position (bake_local.py) : {porte : tableaux}, limitée aux étages dont la lumière n'a pas changé depuis"""
+    f=RACINE+'/core/lighting/portes.npz'
+    if not os.path.exists(f): return {}
+    q=dict(np.load(f));P={}
     for z in 'GABC':
-        o=G['obj']['A'+z];P,U=o['P'][o['T']],o['u1'][o['T']];N=o['N'][o['T']].mean(1)
-        l=np.asarray(Image.open(RACINE+f'/core/lighting/L{z}.webp').convert('RGB'),'f4')/255;l=np.where(l<=.04045,l/12.92,((l+.055)/1.055)**2.4)*4;H,W=l.shape[:2]
-        A=np.linalg.norm(np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]),axis=1);t=g.choice(len(A),60000,p=A/A.sum());r=g.random((60000,2));r=np.where(r.sum(1,keepdims=True)>1,1-r,r);w=np.c_[1-r.sum(1),r][...,None]
-        X,u=(P[t]*w).sum(1)+N[t]*.12,(U[t]*w).sum(1);v=l[((1-u[:,1])*H).astype(int).clip(0,H-1),(u[:,0]*W).astype(int).clip(0,W-1)].mean(1);p={}
-        for q,i in zip(G['ROOMS'],G['ROOM_IDS']):
-            if q[0]==z and not (len(q)>6 and q[6]): p.setdefault(i,[]).append(v[(X[:,0]>q[2])&(X[:,0]<q[4])&(X[:,1]>q[3])&(X[:,1]<q[5])&(X[:,2]<G['ZH'][z]+2.6)&(v>.002)])
-        for i,a in p.items():
-            a=np.concatenate(a)
-            if len(a)>30: ev[i]=round(float(np.clip(.35*np.log2(.14/np.median(a)),0,1)),2)
-    return ev
+        if f'empreinte|{z}' in q and q[f'empreinte|{z}'].tobytes().decode()!=empreinte_lumiere(z,G): print('lumière des portes non à jour, étage',z,': ignorée (bake_local.py portes',z+')');continue
+        for k,v in q.items():
+            d,a=k.split('|')
+            if d in G['dyns'] and G['dyns'][d]['zone']==z: P.setdefault(d,{})[a]=v
+    for v in P.values():
+        if 'p' in v: v['p']=sans_taches(v['r'],v['p'])
+    return P
 
 def lire_lumiere(G,exige=True):
     """lumière par sommet des formes denses ; exige=False : None si elle date d'une géométrie précédente, au lieu d'arrêter"""

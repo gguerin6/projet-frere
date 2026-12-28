@@ -1,5 +1,6 @@
 """Lumière d'une seule pièce, après une modification qui ne touche qu'elle.
-Usage : python3 pipeline/bake_piece.py G 0.45,4.05,4.35,6.6 72 256 32 ; puis python3 pipeline/lumiere.py G
+Usage : python3 pipeline/bake_piece.py G 0.45,4.05,4.35,6.6 72 256 32 ; python3 pipeline/bake.py G 72 256 32 --metaux --affine (ses métaux) ;
+puis python3 pipeline/lumiere.py G
 (zone, emprise x0,y0,x1,y1 en mètres, mêmes échantillons que bake.py)
 Les faces de la pièce sont recalculées avec toutes les lumières de la maison ; le reste est repris du dernier calcul complet de la zone
 (.cache/bk). La modification ne doit changer ni le nombre de sommets, ni la taille des faces planes : déplacer un objet convient."""

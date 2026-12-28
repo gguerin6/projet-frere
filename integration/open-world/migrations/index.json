@@ -56,6 +56,47 @@
     "Mobilier, pièces et portes intérieures ont été redistribués : recharger colliders, interactions et pièces, ne pas conserver de positions copiées depuis la version 1.0.0.",
     "Identifiants retirés sans remplaçant : statut « supprime » dans le registre identifiers.json."
    ]
+  },
+  {
+   "de": "2.0.0", "vers": "2.1.0",
+   "identifiants": {
+    "combles-ch1-lit-2": ["combles-ch1-rangement"],
+    "combles-ch1-lit-3": ["combles-ch1-rangement"],
+    "combles-ch1-lit-90": ["combles-ch1-lits-superposes"],
+    "n2-escalier-claire-voie": ["n2-escalier-rambarde"],
+    "n2-salon": ["n2-sejour-cuisine"],
+    "n2-cellier": ["n2-salle-bain"],
+    "n1-suite": ["n1-salle-eau"],
+    "rdc-garages-terrasse": ["rdc-atelier-bricolage"],
+    "rdc-local-evolutif": ["rdc-garage"]
+   },
+   "ancres": [
+    "anc-ouv-combles-fenetre-pignon-so : supprimée, la fenêtre de pignon proposée au sud-ouest est abandonnée ; la petite fenêtre existante des combles reste seule de ce côté"
+   ],
+   "repere": null,
+   "etapes": [
+    "Origine, axes, échelle, géoréférence et niveaux inchangés : ne pas replacer la maison.",
+    "Façade sud : boucher la baie de la fenêtre de pignon sud-ouest si le village l’a percée dans sa propre façade.",
+    "Pièces supprimées : salle d’eau de la chambre 1 (n1-suite), salon et cellier du 2e, réunis aux pièces voisines, garage sous la terrasse, réuni à l’atelier, local à skis, réuni au garage. Recharger pièces, liaisons internes et surfaces de navigation.",
+    "Derrière la maison : le bûcher (ext-bucher) est retiré, il ne reste qu’un petit abri pour la pompe à chaleur (ext-abri-pac, ext-claustra-pac). Retirer aussi le bûcher du village, avec sa collision.",
+    "Appentis (rdc-abri-velos, ent-rdc-abri-velos) : même porte, même seuil ; il réunit maintenant vélos, skis et chaussures. Les deux portes de l’ancien local à skis (rdc-porte-local-entree, rdc-porte-local-sortie) et leurs interactions disparaissent.",
+    "Entrée ent-rdc-garages-ouest : même porte, même seuil, elle donne maintenant dans l’atelier. Une voiture en moins (rdc-voiture-1).",
+    "Escalier du 2e aux combles : position et marches inchangées ; la claire-voie devient une rambarde de 1 m, collision à recharger.",
+    "Mobilier, cloisons et portes intérieures redistribués : recharger colliders, interactions et pièces, ne conserver aucune position copiée depuis la 2.0.0."
+   ]
+  },
+  {
+   "de": "2.1.0",
+   "vers": "2.2.0",
+   "identifiants": {},
+   "ancres": [],
+   "repere": null,
+   "etapes": [
+    "Origine, axes, échelle, géoréférence, niveaux et entrées inchangés : ne pas replacer la maison.",
+    "Rez-de-chaussée : garage et atelier échangés. rdc-garage est maintenant sous la terrasse, rdc-atelier-bricolage sous la maison ; identifiants et passage entre les deux (rdc-porte-passage-garages) inchangés. Recharger pièces, colliders, interactions et surfaces de navigation, ne conserver aucune position copiée depuis la 2.1.0.",
+    "Façade sud : la porte rdc-porte-garage est vitrée en partie haute, la porte rdc-garage-porte-2 reprend l’aspect de l’existante. Plus de voiture dans la cour : rdc-voiture-2 est au garage.",
+    "Deux portes de plus à ouvrir : placards à linge n1-lave-linge--vantail et n2-lave-linge--vantail."
+   ]
   }
  ]
 }

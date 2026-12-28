@@ -9,7 +9,7 @@ Demandé par l'utilisateur : entrer dans la maison depuis le village, y circuler
 | Choisir la stratégie d'enveloppe | à faire là-bas | validée par l'utilisateur |
 | Placement et alignement | à faire là-bas | angles à moins de 30 cm, baies alignées |
 | Navigation, collisions, escalier | à faire là-bas | toutes les pièces atteintes, sortie possible |
-| Portes, dont l'entrée nord | données prêtes, porte nord proposée | 17 interactions branchées |
+| Portes, entrées des deux logements comprises | données prêtes | 28 interactions branchées |
 | Éclairage | données prêtes | jour et nuit corrects |
 | Performances | non mesurées | vitesse du village conservée |
 | Mise à jour | outils prêts et testés à vide | une 2e version installée puis retirée sans perte |

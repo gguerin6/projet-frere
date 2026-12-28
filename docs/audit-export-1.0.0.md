@@ -10,7 +10,7 @@
 - Données de mesure : LiDAR, cadastre, calculs de recalage.
 
 ## Exporté partiellement
-- **Conversation** : messages de Guillaume relevés, avec de courts passages manquants ; réponses de Claude résumées.
+- **Conversation** : messages de l'utilisateur relevés, avec de courts passages manquants ; réponses de Claude résumées.
 - **Rotation des meubles** : connue pour les objets paramétriques ; pour ceux construits en boîtes, la position et la boîte englobante font foi.
 - **Interactions** : seules les portes sont articulées. Les autres ouvrants ne sont pas modélisés, donc rien à animer.
 - **Miroirs et reflets** : propres à l'application ; dans le GLB, matière métallique parfaite.
@@ -24,7 +24,7 @@
 - Image du ciel d'origine en 8192 px (50 Mo) : remplacée par la version 4096 px réellement utilisée ; adresse dans `asset-manifest.json`.
 
 ## Demande une intervention
-- Réponses de Guillaume listées dans `TODO.md`.
+- Réponses de l'utilisateur listées dans `TODO.md`.
 - Dans le village : tout `validation/rapport.json`, partie « à exécuter ».
 
 ## Vérifications réellement faites

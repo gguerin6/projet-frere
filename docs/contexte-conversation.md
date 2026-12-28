@@ -1,11 +1,11 @@
 # Contexte de la conversation d'origine
 
-**Limite** : le texte complet des premiers échanges n'était plus accessible au moment de l'export. Les messages de Guillaume ci-dessous viennent d'un relevé fait pendant la conversation ; « […] » marque ce qui y manquait déjà. Les réponses de Claude ne sont pas reproduites mot à mot, seul leur contenu utile est repris. Le brief et la demande d'export sont complets dans `original/source-data/`.
+**Limite** : le texte complet des premiers échanges n'était plus accessible au moment de l'export. Les messages de l'utilisateur ci-dessous viennent d'un relevé fait pendant la conversation ; « […] » marque ce qui y manquait déjà. Les réponses de Claude ne sont pas reproduites mot à mot, seul leur contenu utile est repris. Le brief et la demande d'export sont complets dans `original/source-data/`.
 
 ## Objectif et contexte
-Maison de famille ou d'un proche. Guillaume veut voir ce que donnerait la maison rendue habitable : bien conçue, fonctionnelle, adaptée à la montagne. Il attend un rendu réaliste et un vrai travail de vérification (« Mega cook it »), avec des réponses courtes.
+Maison de famille ou d'un proche. L'utilisateur veut voir ce que donnerait la maison rendue habitable : bien conçue, fonctionnelle, adaptée à la montagne. Il attend un rendu réaliste et un vrai travail de vérification (« Mega cook it »), avec des réponses courtes.
 
-## Messages de Guillaume, dans l'ordre
+## Messages de l'utilisateur, dans l'ordre
 1. Brief joint (`brief-initial.txt`).
 2. « Famille ou proche » ; « Tout est à faire à l'intérieur, actuellement il n'y a aucun mur ni rien, juste les dalles béton. Tu dois me faire une simulation de ce que ça pourrait donner après travaux majeurs pour être habitable, bien designé, fonctionnel et adapté à l'environnement. Il faut 2 logements distincts (le 1er, et le 2e + combles, car il y a déjà un "trou" carré au milieu de la dalle des combles […] il faut mettre des escaliers) » ; « Logements séparés » ; « Fais au mieux selon mes réponses précédentes » ; « Un projet d'aménagement ».
 3. « Pour les mesures et autres données, consulte aussi le cadastre, Google Street View et d'autres cartes […] (les 2 étages principaux font 56 m2 de surface chacun) »

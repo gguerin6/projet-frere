@@ -7,8 +7,13 @@ import sys,os,glob,ctypes,cv2
 import numpy as np
 from PIL import Image
 from sortie import *
+def _tbb():
+    """sous Linux, oidn livre libtbb dans son propre dossier, où le système ne la cherche pas : on la charge avant lui"""
+    from importlib.util import find_spec
+    for f in glob.glob(os.path.dirname(find_spec('oidn').origin)+'/lib.linux*/libtbb.so.12*'): ctypes.CDLL(f,mode=ctypes.RTLD_GLOBAL)
+_tbb()
 import oidn
-RNG=4.      # lumière maximale enregistrée (PLAGE dans l'application)
+PLAGES=dict(G=2.,A=2.,B=2.,C=2.,X=4.,N=4.)  # lumière maximale enregistrée : plus fine dedans, où elle est faible (PLAGE dans l'application)
 CRETE=12.   # valeurs isolées écrêtées avant lissage
 l2s=lambda x:np.where(x<=.0031308,12.92*x,1.055*np.maximum(x,1e-9)**(1/2.4)-.055)
 
@@ -99,6 +104,33 @@ def lisse(o,L,it=5):
         W=np.bincount(a,w,n)+.6;v=np.stack([(np.bincount(a,w*v[b,k],n)+.6*v[:,k])/W for k in range(3)],1)
     return v[j]
 
+def plan(px,P):
+    """position dans la pièce d'un point de la carte, pour une face plane"""
+    return np.linalg.lstsq(np.c_[px,np.ones(len(px))],P,rcond=None)[0]
+def pixels(px,A):
+    """points de la carte qui entourent une face, et leur position dans la pièce"""
+    x,y=np.meshgrid(*(np.arange(int(np.floor(q.min())),int(np.ceil(q.max()))) for q in px.T));return x,y,np.stack([x+.5,y+.5,np.ones(x.shape)],2)@A
+def caches(o,out):
+    """bandes de mur cachées au-dessus d'un faux plafond ou derrière une poutre : l'entre-deux les éclaire autrement et un filet clair ou sombre en déborderait.
+    Elles reprennent la lumière du mur, juste sous le plafond"""
+    R_=out.shape[0];px,P,N=o['u1']*R_,o['P'],o['N'];F=[(p,o['T'][o['tp']==p].ravel()) for p in np.unique(o['tp'])]
+    H=[(P[v].min(0)-.02,P[v].max(0)+.02,P[v[0],2]) for p,v in F if o['grp'][p]=='plaf' and N[v[0],2]<-.9]
+    for _,v in F:
+        a,b=P[v].min(0),P[v].max(0)
+        if abs(N[v[0],2])>.1 or b[2]-a[2]<.3: continue
+        A=plan(px[v],P[v])
+        for c,d,z in H:
+            if not(a[2]+.3<z<b[2]-.015 and (c[:2]<b[:2]).all() and (d[:2]>a[:2]).all()): continue
+            x,y,Q=pixels(px[v],A)
+            k=(Q[...,2]>z-.012)&((Q>c)&(Q<d))[...,:2].all(2);g=A[:2,2];s=(Q[k][:,2]-z+.03)[:,None]*g/(g@g)
+            out[y[k],x[k]]=out[np.clip(np.round(y[k]-s[:,1]).astype(int),0,R_-1),np.clip(np.round(x[k]-s[:,0]).astype(int),0,R_-1)]
+def talus(o,out,noms):
+    """petits talus de terre, de quelques centimètres : trop bas pour être mesurés, ils prennent la lumière de l'herbe voisine"""
+    R_=out.shape[0];mt,ob=(np.array([n[i] for i in o[c]])[o['tp']] for n,c in ((o['mats'],'mi'),(noms,'ob')))
+    pre=np.unique(o['T'][mt=='herbe']);pre=pre[o['N'][pre,2]>.6];p=np.clip((o['u1'][pre]*R_).astype(int),0,R_-1)
+    for f in np.unique(o['tp'][(mt=='terre')&(ob=='ext-murets')]):
+        v=o['T'][o['tp']==f].ravel();d=np.linalg.norm(o['P'][pre]-o['P'][v].mean(0),axis=1);k=np.argsort(d)[:4];px=o['u1'][v]*R_
+        (x0,y0),(x1,y1)=np.floor(px.min(0)).astype(int),np.ceil(px.max(0)).astype(int);out[y0:y1+1,x0:x1+1]=out[p[k,1],p[k,0]].mean(0)
 def zone(k,dyns): return k[1] if k[0]=='A' or len(k)==2 or k.endswith('T') else dyns[k[1:]]['zone']
 def finaliser(zones,G,BK=RACINE+'/.cache/bk/'):
     O=RACINE+'/core/lighting/';os.makedirs(O,exist_ok=True)
@@ -108,7 +140,7 @@ def finaliser(zones,G,BK=RACINE+'/.cache/bk/'):
         for b in a: b[...,:3]=np.maximum(np.nan_to_num(b[...,:3])-s,0) # le soleil direct est dessiné par l'application
         m=(a[0][...,3]<.5).astype('uint8');rgb=np.concatenate([np.minimum(np.nan_to_num(b[...,:3]),CRETE) for b in a],2)
         _,lab=cv2.distanceTransformWithLabels(m,cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL)
-        ys,xs=np.nonzero(m==0);lut=np.zeros((lab.max()+1,2),int);lut[lab[ys,xs]]=np.c_[ys,xs];p=lut[lab];rgb=rgb[p[...,0],p[...,1]];moitie=rgb;rgb=(rgb[...,:3]+rgb[...,3:])/2
+        ys,xs=np.nonzero(m==0);lut=np.zeros((lab.max()+1,2),int);lut[lab[ys,xs]]=np.c_[ys,xs];p=lut[lab];rgb=rgb[p[...,0],p[...,1]];soleil=s[p[...,0],p[...,1]];moitie=rgb;rgb=(rgb[...,:3]+rgb[...,3:])/2
         # débruitage îlot par îlot (bords prolongés en miroir) : pas de contamination entre surfaces voisines
         R_=rgb.shape[0];o=G['obj']['A'+z];uv=np.round(o['u1']*R_*8).astype(int);_,j=np.unique(uv[:,0]*100000+uv[:,1],return_inverse=True)
         from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components
@@ -135,9 +167,12 @@ def finaliser(zones,G,BK=RACINE+'/.cache/bk/'):
             if min(w,h)<14: out[y0:y1,x0:x1]=bande(plein(q[y0:y1,x0:x1]),k);continue
             P_=min(24,w-1,h-1);net=lambda s:denoise(cv2.copyMakeBorder(plein(s),P_,P_,P_,P_,cv2.BORDER_REFLECT_101))[P_:P_+h,P_:P_+w]
             out[y0:y1,x0:x1]=uni(net(q[y0:y1,x0:x1]),[net(moitie[y0:y1,x0:x1,i:i+3]) for i in (0,3)],k)
+        caches(o,out)
+        if z=='X': talus(o,out,G['noms'])
         allm=np.zeros((R_,R_),'uint8');[cv2.rectangle(allm,tuple(int(v) for v in np.floor(lo[i])),tuple(int(v)-1 for v in np.ceil(hi[i])),1,-1) for i in range(nc)]
         _,lab=cv2.distanceTransformWithLabels(1-allm,cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL);ys,xs=np.nonzero(allm);lut=np.zeros((lab.max()+1,2),int);lut[lab[ys,xs]]=np.c_[ys,xs];p=lut[lab];out=out[p[...,0],p[...,1]]
-        enc=l2s(np.clip(out/RNG,0,1))
+        np.save(BK+f'T{z}.neuf.npy',(out+soleil[p[...,0],p[...,1]]).astype('f2'));os.replace(BK+f'T{z}.neuf.npy',BK+f'T{z}.npy')  # lumière totale, soleil compris : raccourci des images calculées (photos.py)
+        enc=l2s(np.clip(out/PLAGES[z],0,1))
         if z in 'GABC': # intérieurs : lumière faible sur des murs unis. Une compression avec pertes y dessine des taches roses et vertes
             # (2 % d'écart de teinte sur 10 à 30 cm) ; enregistrement exact, et trame de 2 x 2 points contre les paliers des 8 bits
             t=np.tile(np.array([[-.375,.125],[.375,-.125]]),(R_//2,R_//2))[...,None];dans=cv2.dilate(allm,np.ones((9,9),'uint8'))[...,None]>0
@@ -148,11 +183,21 @@ def finaliser(zones,G,BK=RACINE+'/.cache/bk/'):
         pl=(M*cov)>0;print(z,'couverture',round(float(1-m.mean()),2),'lumière moyenne brute',round(float(rgb[pl].mean()),4),'lissée',round(float(out[pl].mean()),4),os.path.getsize(O+f'L{z}.webp')//1024,'Ko')
 
         sommets(z,G,BK)
+def bouts(o):
+    """derniers points des tôles intérieures de l'appentis : cachés derrière les lisses, en plein jour, ils éclaireraient la tôle jusqu'au rang suivant"""
+    v=np.unique(o['T'][np.isin(o['mi'][o['tp']],[i for i,n in enumerate(o['mats']) if n=='tole'])]);P,h=o['P'][v],o['N'][v,2]<-.5
+    if not h.any(): return v[:0]
+    a,b=np.polyfit(P[h,1],P[h,2],1);return v[np.where(h,P[:,1]<P[~h,1].min()+.05,P[:,2]>a*P[:,1]+b-.03)]
 def sommets(z,G,BK=RACINE+'/.cache/bk/'):
     """lumière des objets denses : une valeur RVB par coin de face, lissée"""
-    tab={}
+    tab={};tot={}
     for k,o in G['obj'].items():
         if k[0]!='D' or zone(k,G['dyns'])!=z: continue
-        L=np.maximum(np.nan_to_num(np.load(BK+k+'.npy'))-np.nan_to_num(np.load(BK+k+'.s.npy')),0);assert len(L)==len(o['P']),(k,'précalcul périmé : relancer bake.py');tab[k]=lisse(o,np.minimum(L,12)).astype('f4')
+        L,s=(np.nan_to_num(np.load(BK+k+e)) for e in('.npy','.s.npy'));assert len(L)==len(o['P']),(k,'précalcul périmé : relancer bake.py');c=bouts(o);L[c]=s[c]=0  # lisse() leur donne la lumière du rang voisin
+        tab[k]=lisse(o,np.minimum(np.maximum(L-s,0),12)).astype('f4');tot[k]=(tab[k]+np.maximum(s,0)).astype('f2')
+    if tot: np.savez(BK+f'T{z}.neuf.npz',**tot);os.replace(BK+f'T{z}.neuf.npz',BK+f'T{z}.npz')
     if tab: npz(RACINE+f'/core/lighting/D{z}.npz',tab);print('D',z,len(tab),'objets')
-if __name__=='__main__': finaliser(sys.argv[1:],lire_geometrie())
+if __name__=='__main__':
+    import subprocess
+    finaliser(sys.argv[1:],lire_geometrie());Z=[z for z in sys.argv[1:] if z!='N']
+    if Z: subprocess.run([sys.executable,RACINE+'/pipeline/bouts.py',*Z],check=True)  # à part : Blender et Open Image Denoise ne partagent pas leurs bibliothèques

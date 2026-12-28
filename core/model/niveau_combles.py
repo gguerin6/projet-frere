@@ -1,7 +1,8 @@
-"""Combles, logement 2 : trois chambres (3 + 2 + 2 couchages permanents), salle d'eau, palier et rangement bas.
+"""Combles, logement 2 : trois chambres (2 + 2 + 1 couchages permanents), salle d'eau, palier et rangement bas.
 
 L'escalier arrive au milieu, dans la trémie existante, parallèle aux façades. Tout ce qui se fait debout est au centre, sous plus de 1,80 m
-(x de 3,02 à 6,98) ; les lits, les penderies basses, la ventilation et les valises occupent les pentes.
+(x de 3,02 à 6,98) ; les lits, les penderies basses, la ventilation et les valises occupent les pentes. Même logique dans la salle d'eau :
+on s'assoit sous la pente, on se lave au milieu, on se douche sous le faîtage. Les conduits montent à la souche par une gaine droite, derrière la douche.
 """
 from equipements import *
 from gros_oeuvre import *
@@ -130,8 +131,8 @@ ob("combles-pignon-nord", "Pignon nord, face intérieure", "mur-exterieur")
 for a, b, m in bandes("C", "x", iy1, kx0, kx1, "S"):
     pan(m, iy1, a, b, -1, (), [q for q in PN if a <= q[0] and q[1] <= b])
 solids.append([0, iy1 - 0.02, W, DP, Z, ridge])
-for q, id, nom, sud in ((LUC, "combles-lucarne", "Petite fenêtre existante du pignon", True), (PS[0], "combles-fenetre-pignon-so", "Fenêtre proposée, chambre 1", True),
-                        (PS[1], "combles-fenetre-pignon-se", "Fenêtre proposée, chambre 2", True), (PN[0], "combles-fenetre-pignon-ne", "Fenêtre proposée, chambre 3", False)):
+for q, id, nom, sud in ((LUC, "combles-lucarne", "Petite fenêtre existante du pignon", True), (PS[0], "combles-fenetre-pignon-se", "Fenêtre proposée, chambre 2", True),
+                        (PN[0], "combles-fenetre-pignon-ne", "Fenêtre proposée, chambre 3", False)):
     ob(id, nom, "fenetre")
     baie(q, sud)
     windowfix("C", "S" if sud else "N", *q, 0.25 if sud else DP - 0.25)
@@ -164,18 +165,16 @@ for s in (-1, 1):
 ob("combles-panne-faitiere", "Panne faîtière", "structure")
 box("C", "chenefonce", (XR - 0.08, iy0, ridge - 0.16), (XR + 0.08, iy1, ridge), skip="TNS", grp="toitint")
 
-# coffrages des deux conduits de ventilation : au-dessus du WC et de la douche, puis en fausse poutre sous la panne faîtière, au-dessus du palier
-VX, VB, ZD = 0.27, 0.27, Z + 2.12
-(BX0, BY0, BX1, BY1), DX0, DY0 = PAR_ID["combles-salle-eau"]["rects"][0], 3.95, 5.60  # salle d'eau, puis angle de la douche
-ob("combles-coffrage-ventilation", "Coffrages des conduits de ventilation : douche, WC et fausse poutre du palier", "equipement")
+# conduits de ventilation : une gaine droite sous la souche existante, dans l'angle de la douche, puis une fausse poutre sous la panne faîtière, au-dessus de la douche et du palier
+VX, VB = 0.27, 0.27
+BX0, BY0, BX1, BY1 = PAR_ID["combles-salle-eau"]["rects"][0]
+GX, GY = 5.00, 6.08  # angle de la gaine droite
+ob("combles-coffrage-ventilation", "Coffrages des conduits de ventilation : gaine droite sous la souche, fausse poutre au-dessus de la douche et du palier", "equipement")
 box("C", "chenefonce", (XR - VX, TY0, ridge - VB), (XR + VX, 4.84, ridge - 0.05), skip="TNS", grp="toitint")
-rect("C", "mur", (DX0, BY1, ZD), (1, 0, 0), (0, -1, 0), BX1 - DX0, BY1 - DY0, grp="toitint")
-poly("C", "mur", (0, DY0, 0), (1, 0, 0), (0, 0, 1), [(DX0, ZD), (BX1, ZD), (BX1, rz_(BX1)), (DX0, rz_(DX0))], grp="toitint")
-rect("C", "mur", (DX0, BY1, ZD), (0, -1, 0), (0, 0, 1), BY1 - DY0, rz_(DX0) - ZD, grp="toitint")
-yc, ec = BY1 - 0.25, 0.26
-poly("C", "mur", (0, yc, 0), (1, 0, 0), (0, 0, 1), [(BX0, rz_(BX0) - ec), (DX0, rz_(DX0) - ec), (DX0, rz_(DX0)), (BX0, rz_(BX0))], grp="toitint")
-rect("C", "mur", (BX0, BY1, rz_(BX0) - ec), (DX0 - BX0, 0, (DX0 - BX0) * sl), (0, -1, 0), (DX0 - BX0) * math.hypot(1, sl), 0.25, grp="toitint")
-rect("C", "mur", (DX0, yc, rz_(DX0) - ec), (0, 1, 0), (0, 0, 1), 0.25, ZD - rz_(DX0) + ec, grp="toitint")
+box("C", "mur", (XR - VX, BY0, ridge - VB), (BX1, GY, ridge - 0.05), skip="TNS", grp="toitint")
+poly("C", "calcaire", (0, GY, 0), (1, 0, 0), (0, 0, 1), [(GX, Z), (BX1, Z), (BX1, rz_(BX1)), (GX, rz_(GX))])
+rect("C", "calcaire", (GX, BY1, Z), (0, -1, 0), (0, 0, 1), BY1 - GY, h_(GX))
+solids.append([GX, GY, BX1, BY1, Z, ridge])
 
 # ---------------------------------------------------------------- portes
 ob("combles-porte-chambre1", "Porte de la chambre 1, à dessus incliné", "porte")
@@ -183,9 +182,9 @@ porte_rampant("c1", *CLO["combles-cage-sud"]["passages"][0][:2], 3.04, CLO["comb
 ob("combles-porte-chambre2", "Porte de la chambre 2", "porte")
 door("C", "c2", "y", 4.07, 4.79, 6.365, Z, HP, 1, 88)
 ob("combles-porte-chambre3", "Porte de la chambre 3", "porte")
-door("C", "c3", "x", 5.00, 5.71, 4.885, Z, HP, 0, 86)
+door("C", "c3", "x", *CLO["combles-cloison-salle-eau"]["passages"][1][:2], 4.885, Z, HP, 0, 86)
 ob("combles-porte-salle-eau", "Porte de la salle d’eau", "porte")
-door("C", "c4", "x", 3.70, 4.36, 4.885, Z, HP, 0, 86, open0=False)
+door("C", "c4", "x", *CLO["combles-cloison-salle-eau"]["passages"][0][:2], 4.885, Z, HP, 0, 86, open0=False)
 ob("combles-trappe-bagagerie", "Portillon du rangement bas et de la ventilation", "porte")
 a, b, h = CLO["combles-cage-ouest"]["passages"][0]
 with dyn("c5", "C", (2.645, b - 0.02, Z), 85, False):
@@ -236,61 +235,34 @@ pic("C", "art2", (4.70, 4.84, Z + 1.50), 0.34, 0.44, "S")
 ob("combles-vmc", "Ventilation double flux du logement 2, dans le rangement bas", "equipement", usage=dict(technique=True))
 box("C", "isolant", (1.36, 5.44, Z), (1.92, 6.42, Z + 0.05), skip="B", lm=0.4)
 centrale_vmc("C", 1.35, 5.43, Z + 0.05)
-for x, y, e in ((1.45, 6.295, 0.09), (1.45, 6.425, 0.09), (1.64, 6.295, 0.23), (1.64, 6.425, 0.23)):  # quatre conduits montent sous le rampant, vers le coffre au-dessus du WC
-    sweep("C", "isolant", [(x, y, Z + 0.40), (x, y, rz_(x) - e - 0.05), (x + 0.05, y, rz_(x + 0.05) - e), (2.97, y, rz_(2.97) - e)], 0.060, 12)
+for x, y, e in ((1.45, 6.295, 0.68), (1.45, 6.425, 0.68), (1.64, 6.295, 0.53), (1.64, 6.425, 0.53)):  # quatre conduits rejoignent le coffre bas de la salle d'eau, puis redescendent dans le faux plafond du 2e
+    sweep("C", "isolant", [(x, y, Z + 0.40), (x, y, Z + e - 0.05), (x + 0.05, y, Z + e), (2.27, y, Z + e)], 0.060, 12)
 ob("combles-bagagerie", "Valises et couettes de réserve", "mobilier", usage=vol(1.10, 1.75, 1.05))
 for x, y, m, l, h in ((1.32, 3.30, "bleu", 0.44, 0.64), (1.32, 3.63, "laquev", 0.46, 0.70), (1.34, 3.96, "rouge", 0.40, 0.55), (1.80, 3.36, "joint", 0.34, 0.60), (1.80, 3.68, "jaune", 0.34, 0.52), (1.36, 4.32, "noir", 0.48, 0.68)):
     valise("C", x, y, Z, m, l, 0.25, h)
 for x, y in ((1.42, 4.92), (1.42, 5.05)):
     soft("C", "linblanc", (x, 4.95, Z + (0.12 if y < 5 else 0.33)), (0.80, 0.50, 0.20), 0.07, 0.02, 8)
 
-# ---------------------------------------------------------------- chambre 1 : trois lits de 90, armoire toute hauteur
-for i, (id, nom, x, y, m, low) in enumerate((("combles-ch1-lit-90", "Lit 90 sous la fenêtre", 4.205, 1.055, "linocre", 0.04), ("combles-ch1-lit-2", "Lit 90 sud, pieds sous la pente", 1.935, 1.055, "linvert", 0.06), ("combles-ch1-lit-3", "Lit 90 nord, pieds sous la pente", 1.935, 2.505, "linvert", 0.06))):
-    ob(id, nom, "mobilier", usage=dict(couchages=1, permanent=True, literie="90 × 190"))
-    bed("C", x, y, Z, -pi / 2, 0.9, 1.90, m, head=False, low=low)
-    part("tete", "tête de lit", "mobilier")
-    if i:
-        rbox("C", "chene", (2.912, y - 0.48, Z), (2.952, y + 0.48, Z + 0.90), 0.004)
-        soft("C", "linblanc", (2.893, y, Z + 0.68), (0.035, 0.88, 0.36), 0.015, 0.004, 8)
-        solid("C", kx0, y - 0.48, 2.955, y + 0.48, 0, 0.9)
-    else:
-        soft("C", "linvert", (5.172, y, Z + 0.66), (0.05, 0.92, 0.50), 0.022, 0.006, 8)
-        solid("C", 3.23, y - 0.50, 5.20, y + 0.48, 0, 0.6)
-ob("combles-ch1-coffre", "Coffre entre les deux lits, sous la pente", "mobilier", usage=vol(0.44, 0.48, 0.44))
-with place(1, kx0, 1.55):
-    coffre_bas("C", Z, 0.455, 0.50, 0.48)
-    part("objets", "livre et verre d’eau", "decoration")
-    livre("C", (0.15, -0.30, Z + 0.482), 0.024, 0.135, 0.20, 27, 0.3)
-    verre_eau("C", 0.35, -0.36, Z + 0.482)
-    part(None)
-ob("combles-ch1-penderie", "Armoire toute hauteur de la chambre 1", "mobilier", usage=vol(1.38, 0.53, 2.25))
-with place(3, 5.20, 2.985):
-    placard("C", Z, 1.385, 0.55, 2.30, 3)
-    rect("C", "chene", (0, -0.53, Z + 2.30), (1, 0, 0), (0, 0, 1), 1.385, h_(4.67) - 2.30, lm=0.5)  # bandeau : le conduit de ventilation passe derrière
-    poly("C", "chene", (1.385, 0, 0), (0, 1, 0), (0, 0, 1), [(-0.53, Z + 2.30), (0, Z + 2.30), (0, rz_(5.20)), (-0.53, rz_(4.67))], lm=0.5)
-ob("combles-ch1-chevets", "Liseuses des deux lits sous la pente", "eclairage")
-for y in (1.36, 2.20):
-    with place(3, 2.893, y):
-        liseuse("C", 0, -0.02, Z + 0.80)
-        light("point", (0, -0.17, Z + 0.80), 0.03, 4)
-ob("combles-ch1-liseuse", "Liseuse du lit sous la fenêtre", "eclairage")
-with place(3, 5.20, 0.82):
-    liseuse("C", 0, -0.02, Z + 1.06)
-    light("point", (0, -0.17, Z + 1.06), 0.03, 4)
+# ---------------------------------------------------------------- chambre 1 : lits superposés à l'est, rangement sous la pente à l'ouest, le milieu libre
+ob("combles-ch1-lits-superposes", "Lits superposés 90 × 190, contre la cloison", "mobilier", usage=dict(couchages=2, permanent=True, literie="superposés, 2 × 90 × 190"))
+with place(3, 5.20, 2.985):  # 45 cm restent libres devant la petite fenêtre
+    superposes("C", Z, tete="O", echelle="E", zhaut=1.30)
+XR1 = 2.34  # façade du rangement : 1,50 m sous la pente
+ob("combles-ch1-rangement", "Grand rangement sous la pente : penderie basse, étagères et valises", "mobilier", usage=vol(2.44, 1.30, 1.10))
+with place(1, XR1, iy0):
+    penderie_basse(2.445, XR1, 0.0, 4, False, 1.40)
+solids.append([kx0, iy0, XR1, TY0 - 0.09, Z, Z + 1.45])
 ob("combles-ch1-tapis", "Tapis", "decoration")
-rug("C", "teddy", 3.22, 1.66, 4.55, 2.86, Z)
+rug("C", "teddy", 2.62, 0.95, 3.98, 2.55, Z)
 ob("combles-ch1-tableau-est", "Tableau", "decoration")
-pic("C", "art3", (4.18, 2.995, Z + 1.52), 0.52, 0.38, "S")
+pic("C", "art3", (3.30, iy0, Z + 1.36), 0.62, 0.44, "N")
 ob("combles-ch1-store-lucarne", "Store occultant de la petite fenêtre", "decoration")
 with place(2, LUC[1] + 0.04, iy0):
-    store("C", LUC[1] - LUC[0] + 0.08, LUC[3] + 0.05, 0.18, "lin")
-ob("combles-ch1-store", "Store occultant", "decoration")
-with place(2, PS[0][1] + 0.05, iy0):
-    store("C", PS[0][1] - PS[0][0] + 0.10, PS[0][3] + 0.04, 0.24, "lin")
+    store("C", LUC[1] - LUC[0] + 0.08, LUC[3] + 0.23, 0.18, "lin")  # replié au-dessus de la vitre
 
 # ---------------------------------------------------------------- chambre 2 : lit 140, accessible des deux côtés
 ob("combles-ch2-lit", "Lit 140 de la chambre 2", "mobilier", usage=dict(couchages=2, permanent=True, literie="140 × 190"))
-bed("C", 6.55, 1.555, Z, pi, 1.40, 1.90, "linvert", "tartan", head=False)
+bed("C", 6.55, 1.555, Z, pi, 1.40, 1.90, "linvert", "sofa", head=False)
 part("tete", "tête de lit", "mobilier")
 soft("C", "linocre", (6.55, 0.575, Z + 0.55), (1.46, 0.05, 0.38), 0.022, 0.006, 10)
 solid("C", 5.82, 0.55, 7.28, 2.53, 0, 0.6)
@@ -323,69 +295,69 @@ with place(1, 6.41, 3.13):
         x = 0.08 + i * 0.15
         sweep("C", "noir", [(x, -0.02, Z + 1.52), (x, -0.065, Z + 1.51), (x, -0.075, Z + 1.56)], 0.006, 8)
 ob("combles-ch2-store", "Store occultant", "decoration")
-with place(2, PS[1][1] + 0.05, iy0):
-    store("C", PS[1][1] - PS[1][0] + 0.10, PS[1][3] + 0.04, 0.24, "lin")
+with place(2, PS[0][1] + 0.05, iy0):
+    store("C", PS[0][1] - PS[0][0] + 0.10, PS[0][3] + 0.07, 0.10, "lin")  # le toit est juste au-dessus : store fin, qui ne couvre que le châssis
 
-# ---------------------------------------------------------------- chambre 3 : deux lits de 90
-ob("combles-ch3-lit-1", "Lit 90 sous la fenêtre de la chambre 3", "mobilier", usage=dict(couchages=1, permanent=True, literie="90 × 190"))
-bed("C", 6.31, 6.015, Z, pi / 2, 0.9, 1.90, "linocre", head=False, low=0.04)
+# ---------------------------------------------------------------- chambre 3 : le lit dans l'alcôve basse, sous la pente ; toute la partie haute reste libre, devant la fenêtre
+ob("combles-ch3-lit-1", "Lit 90 dans l’alcôve de la chambre 3, sous la pente", "mobilier", usage=dict(couchages=1, permanent=True, literie="90 × 190"))
+bed("C", 7.87, 5.49, Z, pi, 0.9, 1.90, "linocre", head=False, low=0.04)
 part("tete", "tête de lit", "mobilier")
-soft("C", "linocre", (5.362, 6.015, Z + 0.72), (0.05, 0.90, 0.58), 0.022, 0.006, 8)
-solid("C", 5.33, 5.53, 7.29, 6.50, 0, 0.6)
-ob("combles-ch3-lit-2", "Lit 90 en alcôve, sous la pente", "mobilier", usage=dict(couchages=1, permanent=True, literie="90 × 190"))
-bed("C", 7.83, 5.435, Z, pi, 0.9, 1.90, "linvert", head=False, low=0.06)
-part("tete", "tête de lit", "mobilier")
-soft("C", "linocre", (7.83, 4.477, Z + 0.64), (0.90, 0.05, 0.46), 0.022, 0.006, 8)
-solid("C", 7.34, 4.45, 8.32, 6.42, 0, 0.6)
-ob("combles-ch3-liseuse-1", "Liseuse du lit sous la fenêtre", "eclairage")
-with place(1, 5.335, 5.72):
-    liseuse("C", 0, -0.02, Z + 1.18)
-    light("point", (0, -0.17, Z + 1.18), 0.03, 4)
-ob("combles-ch3-liseuse-2", "Liseuse du lit en alcôve", "eclairage")
-with place(2, 7.60, 4.45):
-    liseuse("C", 0, -0.02, Z + 1.05)
-    light("point", (0, -0.17, Z + 1.05), 0.03, 4)
-ob("combles-ch3-coffre", "Coffre à couvercle sous la pente, le long du lit", "mobilier", usage=vol(1.98, 0.66, 0.42))
+soft("C", "linocre", (7.87, 4.478, Z + 0.66), (0.90, 0.05, 0.50), 0.022, 0.006, 8)
+solid("C", 7.39, 4.45, 8.36, 6.48, 0, 0.6)
+ob("combles-ch3-liseuse-1", "Liseuse du lit de la chambre 3", "eclairage")
+with place(2, 7.62, 4.45):
+    liseuse("C", 0, -0.02, Z + 1.08)
+    light("point", (0, -0.17, Z + 1.08), 0.03, 4)
+ob("combles-ch3-coffre", "Coffre à couvercle sous la pente, à côté du lit : il sert de tablette", "mobilier", usage=vol(1.98, 0.66, 0.42))
 with place(3, kx1, 6.48):
     coffre_bas("C", Z, 2.00, 0.68, 0.46)
-ob("combles-ch3-penderie", "Penderie profonde de la chambre 3, à tirette", "mobilier", usage=vol(0.38, 0.88, 2.30))
-with place(0, 4.945, iy1):
-    placard("C", Z, 0.385, 0.90, 2.35, 1)
-poly("C", "mur", (0, 5.62, 0), (1, 0, 0), (0, 0, 1), [(4.94, Z + 2.35), (5.33, Z + 2.35), (5.33, rz_(5.33)), (XR, ridge), (4.94, rz_(4.94))], grp="toitint")  # au-dessus : départ des conduits vers la souche
-rect("C", "mur", (5.33, 5.62, Z + 2.35), (0, 1, 0), (0, 0, 1), 0.88, h_(5.33) - 2.35, grp="toitint")
+ob("combles-ch3-penderie", "Penderie profonde de la chambre 3, à tirette", "mobilier", usage=vol(0.38, 0.88, 2.20))
+with place(0, BX1 + 0.095, iy1):
+    placard("C", Z, 0.385, 0.90, 2.25, 1)
+_a, _b = BX1 + 0.09, BX1 + 0.48
+poly("C", "mur", (0, 5.62, 0), (1, 0, 0), (0, 0, 1), [(_a, Z + 2.25), (_b, Z + 2.25), (_b, rz_(_b)), (_a, rz_(_a))], grp="toitint")  # bandeau jusqu'au rampant
+rect("C", "mur", (_b, 5.62, Z + 2.25), (0, 1, 0), (0, 0, 1), 0.88, h_(_b) - 2.25, grp="toitint")
 ob("combles-ch3-objets", "Livres, plante et vase", "decoration")
 with place(3, kx1, 6.48):
     livres("C", 0.86, 1.42, -0.30, Z + 0.462, 17)
 ph("C", "potted_plant_04", (8.72, 6.20, Z + 0.462), 0, 0.7)
 ph("C", "ceramic_vase_02", (8.70, 4.72, Z + 0.462), 0, 0.5)
 ob("combles-ch3-tapis", "Tapis", "decoration")
-rug("C", "tartan", 5.80, 4.98, 7.20, 5.50, Z)
+rug("C", "tartan", 6.02, 5.20, 7.28, 6.06, Z)
 ob("combles-ch3-store", "Store occultant", "decoration")
 with place(0, PN[0][0] - 0.05, iy1):
-    store("C", PN[0][1] - PN[0][0] + 0.10, PN[0][3] + 0.04, 0.22, "lin")
+    store("C", PN[0][1] - PN[0][0] + 0.10, PN[0][3] + 0.14, 0.17, "lin")  # replié au-dessus de la vitre
 
-# ---------------------------------------------------------------- salle d'eau
-ob("combles-salle-eau", "Douche 90 × 90 des combles", "sanitaire", usage=dict(douche=1))
-with place(0, DX0, BY1):  # entrée par l'ouest ; vitre pleine côté lavabo
-    douche("C", Z, BX1 - DX0, BY1 - DY0, [(0, DY0 - BY1, BX1 - DX0, DY0 - BY1), (0, -0.34, 0, 0)], 0.45, hv=1.90, hh=2.04)
-ob("combles-salle-eau-wc", "WC des combles", "sanitaire", usage=dict(wc=1))
-with place(0, 3.50, BY1):
-    wc_mural("C", Z, 0.88)
-ob("combles-salle-eau-vasque", "Meuble vasque 62", "sanitaire", usage=dict(vasque=1, **vol(0.62, 0.40, 0.46)))
-with place(3, BX1, 5.56):
-    vasque("C", Z, 0.62, 1, 0.42, miroir=(1.18, 1.92), puissance=11)
+# ---------------------------------------------------------------- salle d'eau : WC sous la pente, vasque au milieu, douche sous le faîtage
+XD, YV = 4.35, 6.04  # vitre de la douche ; devant du meuble vasque et du coffre bas
+ob("combles-salle-eau", "Douche à l’italienne 115 × 100 et son banc de pierre, sous le faîtage", "sanitaire", usage=dict(douche=1))
+with place(3, BX1, GY):  # entrée par l'ouest, 60 cm ; une seule vitre
+    douche("C", Z, GY - BY0, BX1 - XD, [(GY - BY1, XD - BX1, 0.55, XD - BX1)], 0.42, hv=1.96, hh=2.08)
+    part("douche")
+    box("C", "calcaire", (GY - BY1, XD - BX1 + 0.013, Z), (0, GX - BX1, Z + 0.43), skip="WSB")  # banc au fond, à côté de la gaine
+    box("C", "quartzite", (GY - BY1, XD - BX1 + 0.013, Z + 0.43), (0.012, GX - BX1, Z + 0.45), skip="WS")
+    part(None)
+ob("combles-salle-eau-wc", "WC des combles, sous la pente", "sanitaire", usage=dict(wc=1))
+with place(1, BX0, (BY0 + YV) / 2):
+    wc_mural("C", Z, YV - BY0, "mur")
+ob("combles-salle-eau-vasque", "Meuble vasque 105", "sanitaire", usage=dict(vasque=1, **vol(1.05, 0.44, 0.46)))
+with place(0, 3.235, BY1):
+    vasque("C", Z, 1.05, 1, BY1 - YV, miroir=(1.10, 1.80), puissance=13)
+ob("combles-salle-eau-etageres", "Coffre bas des arrivées d’eau et des conduits, prolongé par la tablette du meuble vasque", "mobilier", usage=vol(0.80, 0.40, 0.30))
+box("C", "mur", (BX0, YV + 0.01, Z), (3.235, BY1, Z + 0.82), skip="NWTB")
+box("C", "quartzite", (BX0, YV - 0.01, Z + 0.82), (3.235, BY1, Z + 0.85), skip="NWET")
+rect("C", "quartzite", (BX0, YV - 0.01, Z + 0.85), (1, 0, 0), (0, 1, 0), 3.235 - BX0, BY1 - YV + 0.01, off=(0.10 - (3.235 - BX0) / MAT["quartzite"]["scale"], 0.55))  # même plaque que le plan de la vasque
+solids.append([BX0, YV, 3.235, BY1, Z, Z + 1.0])
+with place(0, 2.75, BY1):
+    linge_plie("C", 0, -0.20, Z + 0.851, 2, 3, 0.30)
 ob("combles-salle-eau-seche-serviettes", "Échelle porte-serviettes", "equipement")
-with place(1, BX0, 5.02):
-    porte_serviettes("C", Z, 0.44, 0.30, 9)
-ob("combles-salle-eau-etageres", "Tablette au-dessus du WC", "mobilier", usage=vol(0.86, 0.17, 0.25))
-with place(0, 3.07, BY1):
-    etageres("C", Z, 0.86, 0.17, (1.36,), montants=False)
-    linge_plie("C", 0.22, -0.09, Z + 1.382, 2, 2, 0.26)
+with place(2, 3.50, BY0):
+    porte_serviettes("C", Z, 0.44, 0.40, 9)
 ob("combles-spot-douche", "Spot étanche de la douche", "eclairage")
-spot("C", 4.32, 6.02, ZD, 9)
+spot("C", 4.86, 5.45, ridge - VB, 11)
 
 # ---------------------------------------------------------------- éclairage et régulation
-for i, (x, y, p) in enumerate(((4.20, 2.20, 17), (5.00, 3.52, 13), (5.00, 4.42, 13), (3.30, 4.10, 11), (5.62, 2.70, 14), (6.20, 5.25, 17), (6.83, 3.70, 10), (3.60, 5.42, 14), (1.95, 5.05, 7))):
+for i, (x, y, p) in enumerate(((3.45, 1.80, 17), (5.00, 3.52, 13), (5.00, 4.42, 13), (3.30, 4.10, 11), (5.62, 2.70, 14), (6.30, 5.50, 17), (6.83, 3.70, 10), (3.72, 5.42, 15), (1.85, 5.05, 7))):
     ob(f"combles-luminaire-faitage-{i + 1}", f"Luminaire {i + 1} des combles", "eclairage")
     z = rz_(x) - (0.0 if abs(x - XR) > 0.08 else VB if TY0 < y < 4.84 else 0.16)
     light("point", (x, y, z - 0.14), 0.06, p)
@@ -394,23 +366,23 @@ ob("combles-balisage", "Balisage de nuit du palier", "eclairage")
 with place(0, 3.40, 4.84):
     balise("C", Z)
 ob("combles-thermostats", "Thermostats d’ambiance, un par chambre", "equipement")
-for k, x, y in ((0, 3.82, 2.995), (1, 6.41, 3.86), (2, 5.97, 4.93)):
+for k, x, y in ((0, 3.82, 2.995), (1, 6.41, 3.86), (2, 6.52, 4.93)):
     with mural("C", k, x, y, 1.45):
         thermostat("C", Z)
 appareillage("C", [
-    ("i", 0, 2.87, 2.995, 1.12, 1), ("i", 0, 3.56, 4.84, 1.10, 1), ("i", 0, 4.46, 4.84, 1.10, 1), ("i", 0, 5.86, 4.84, 1.10, 1), ("i", 1, 6.41, 3.95, 1.10, 1), ("i", 2, 5.84, 4.93, 1.10, 1),
-    ("u", 3, 5.20, 1.36, 1.05, 1), ("u", 2, 2.78, iy0, 0.72, 1), ("u", 0, 2.66, 2.995, 0.72, 1), ("u", 2, 5.52, iy0, 0.98, 1), ("u", 2, 7.40, iy0, 0.98, 1),
-    ("u", 1, 5.33, 6.24, 1.14, 1, 0, True), ("u", 2, 8.08, 4.45, 0.98, 1), ("p", 0, 4.02, 2.995, 0.30, 1), ("p", 1, 5.29, 2.80, 0.30, 1), ("p", 2, 6.95, 4.93, 0.30, 1), ("p", 0, 3.20, 4.84, 0.30, 1), ("p", 2, 4.62, 4.93, 1.10, 1), ("p", 3, 2.96, 5.66, 0.40, 1),
+    ("i", 0, 2.87, 2.995, 1.12, 1), ("i", 0, 3.46, 4.84, 1.10, 1), ("i", 0, 4.42, 4.84, 1.10, 1), ("i", 0, 5.36, 4.84, 1.10, 1), ("i", 1, 6.41, 3.95, 1.10, 1), ("i", 2, 6.38, 4.93, 1.10, 1),
+    ("p", 2, 2.62, iy0, 0.30, 2), ("u", 2, 5.52, iy0, 0.98, 1), ("u", 2, 7.40, iy0, 0.98, 1),
+    ("u", 2, 7.46, 4.45, 0.98, 1), ("p", 2, 8.08, 4.45, 0.30, 2), ("p", 0, 4.02, 2.995, 0.30, 1), ("p", 1, 5.29, 2.80, 0.30, 1), ("p", 2, 6.95, 4.93, 0.30, 1), ("p", 0, 3.20, 4.84, 0.30, 1), ("p", 0, 3.33, 6.50, 0.98, 1, 0.008), ("p", 3, 2.26, 5.66, 0.40, 1),
 ])
 ob("combles-wifi", "Point d’accès Wi-Fi des combles", "equipement")
 with place(0, 4.58, 4.84):
     point_wifi("C", (0, 0, Z + 2.18), True)
 ob("combles-ventilation", "Bouches de ventilation", "equipement")
-bouche_vmc("C", 4.66, 5.84, ZD)  # extraction de la salle d'eau
-for k, x, y, z, l in ((3, 4.67, 2.29, 2.40, 0.24), (1, 5.29, 2.72, 2.38, 0.24), (1, 4.94, 5.27, 2.38, 0.24)):  # soufflage des trois chambres
+bouche_vmc("C", 5.10, 5.88, ridge - VB)  # extraction de la salle d'eau, au point haut
+for k, x, y, z, l in ((0, 4.72, 2.995, 2.36, 0.24), (1, 5.29, 2.72, 2.38, 0.24), (1, 5.44, 5.10, 2.28, 0.24)):  # soufflage des trois chambres
     with place(k, x, y):
         grille_air("C", 0, Z + z, l, 0.10)
-for i, (x, y) in enumerate(((4.05, 4.45), (4.30, 1.85), (6.45, 2.72), (6.55, 5.22))):
+for i, (x, y) in enumerate(((4.05, 4.45), (3.80, 1.85), (6.45, 2.72), (6.55, 5.40))):
     ob(f"combles-detecteur-{i + 1}", f"Détecteur de fumée interconnecté {i + 1}", "equipement")
     detecteur("C", x, y, rz_(x) - 0.01)
 plinthes("C")

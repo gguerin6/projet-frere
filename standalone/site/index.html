@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Intérieur du 1798 en 3D</title>
-<meta name="claude:search" content="Visite 3D à la première personne d'un projet d'aménagement de maison de montagne : deux logements, garages, atelier de bricolage, abri à vélos, local à skis et combles. On marche de pièce en pièce et dehors, on ouvre les portes, on change d'étage et on regarde la maison en maquette ouverte avec des vues à thème : cotes, couchages, rangements, réseaux, chauffage. Ambiance chêne clair, pierre et vert sauge.">
+<meta name="claude:search" content="Visite 3D à la première personne d'un projet d'aménagement de maison de montagne : deux logements, garage, atelier de bricolage, local vélos et skis et combles. On marche de pièce en pièce et dehors, on ouvre les portes, on change d'étage et on regarde la maison en maquette ouverte avec des vues à thème : cotes, couchages, rangements, réseaux, chauffage. Ambiance chêne clair, pierre et vert sauge.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <style>
 :root{color-scheme:light;--ink:#20302b;--paper:#f7f4ee;--vert:#33473e;--ocre:#a8552a;--doux:#4c5d56}
@@ -44,6 +44,14 @@ body:not(.marche) #photo,body:not(.marche) #objectif{display:none}
 #bas button{white-space:nowrap;padding:0 16px}
 #pieces,#infos{z-index:5;right:calc(14px + env(safe-area-inset-right));top:calc(72px + env(safe-area-inset-top));width:min(360px,calc(100vw - 28px));max-height:calc(100vh - 160px);max-height:calc(100dvh - 160px);overflow:auto;padding:10px}
 #pieces h2,#infos h2{font-size:15px;margin:10px 8px 2px;color:var(--ocre)}#pieces h2:first-child{margin-top:4px}#pieces button{display:block;width:100%;text-align:left;padding:0 10px}
+#pieces .grille{display:grid;grid-template-columns:1fr 1fr;gap:2px}#pieces .im{padding:4px 4px 8px;font-size:14px;line-height:1.25}#pieces .im span{display:block;padding:0 4px}
+#pieces .im img,#carte img{display:block;width:100%;aspect-ratio:16/9;border-radius:9px;margin-bottom:5px;background:#dcd8cc}
+#carte{right:calc(14px + env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));width:132px;padding:4px 4px 7px;font-size:14px;line-height:1.2}
+#plein{position:fixed;inset:0;z-index:8;background:#14110e;color:#fff}#plein>div{position:absolute;inset:0;overflow:auto hidden;overscroll-behavior:contain;scrollbar-width:none}
+#plein img{display:block;height:100%;width:auto;max-width:none;aspect-ratio:16/9}#plein.tout>div{display:grid;align-items:center}#plein.tout img{width:100%;height:auto}
+#plein p{position:absolute;left:0;right:0;bottom:0;margin:0;padding:64px 18px calc(20px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#0e0a06d9);font-size:15px;pointer-events:none}
+#plein strong{display:block;font-size:18px;line-height:1.25}#plein span+span,#plein.tout span{display:none}#plein.tout span+span{display:inline}
+#plein .pan{position:absolute;right:calc(14px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top))}
 #infos p{margin:4px 8px 10px;font-size:15px}
 #infos table{margin:4px 8px 10px;width:calc(100% - 16px);border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
 #infos th{font-weight:400;text-align:left;padding:5px 8px 5px 0;border-top:1px solid #dcd8cc}#infos td{text-align:right;padding:5px 0 5px 8px;border-top:1px solid #dcd8cc;white-space:nowrap}#infos thead th,#infos thead td{border:0;color:var(--doux);font-size:14px}#infos td:last-child{font-weight:700}
@@ -62,13 +70,16 @@ body:not(.marche) #aide{display:none}#aide{left:50%;transform:translateX(-50%);b
 #ets{position:fixed;inset:0;overflow:hidden;z-index:2;pointer-events:none}
 .et{position:absolute;left:0;top:0;background:var(--paper);border-radius:8px;padding:3px 9px;font-size:14px;font-weight:600;white-space:nowrap;text-align:center;line-height:1.25;box-shadow:0 1px 5px #0003;transition:opacity .15s}.et small{display:block;font-weight:400;font-size:13px}
 .et.cote{padding:0 5px;border-radius:5px;font-size:13px;color:#8f3c12;box-shadow:none;font-variant-numeric:tabular-nums}
-@media (max-width:899px){
+@media (max-width:640px),(max-width:899px) and (min-height:481px){
  #themes{top:auto;left:10px;right:10px;width:auto;bottom:calc(76px + env(safe-area-inset-bottom));flex-direction:row;overflow-x:auto;scrollbar-width:none;padding:4px}#themes button{white-space:nowrap;min-height:42px}
  #legende{left:calc(14px + env(safe-area-inset-left));right:calc(14px + env(safe-area-inset-right));width:auto;max-height:27dvh;padding:10px 14px;font-size:14px}#legende ul{display:flex;flex-wrap:wrap;gap:4px 14px}.choix{display:flex;flex-wrap:wrap}
 }
+@media (min-width:641px) and (max-width:899px) and (max-height:480px){#legende{width:230px;padding:10px 13px;font-size:14px}} /* téléphone couché : colonnes, comme sur un grand écran */
 @media (max-width:640px){#ou{top:calc(68px + env(safe-area-inset-top));max-width:calc(100vw - 28px)}#haut{left:calc(14px + env(safe-area-inset-left));justify-content:space-between}#legende{top:calc(134px + env(safe-area-inset-top))}#aide{bottom:calc(214px + env(safe-area-inset-bottom));width:300px}}
+@media (min-width:641px) and (max-aspect-ratio:1/1){#aide{bottom:calc(206px + env(safe-area-inset-bottom))}} /* au-dessus de la vignette */
 @media (max-width:520px){#bas button{padding:0 11px;font-size:15px}#haut button{padding:0 11px}#ou{padding:8px 12px}#ou strong{font-size:16px}.et{font-size:13px;padding:2px 7px}}
-@media (max-width:430px){#bas button{padding:0 8px;font-size:14px}}
+@media (max-width:430px){#bas button{padding:0 8px;font-size:14px}.choix.ligne{gap:2px;justify-content:space-between}.choix.ligne button{padding:0 6px;font-size:14px}}
+@media (max-width:374px){.choix.ligne{display:grid;grid-template-columns:1fr 1fr}}
 @media (max-width:345px){#bas button{padding:0 6px;font-size:13px}#haut button{padding:0 8px;font-size:15px}}
 </style>
 <div class="pan" id="ou"><strong id="piece">Séjour</strong><span id="etage">1er étage, logement 1</span></div>
@@ -79,14 +90,16 @@ body:not(.marche) #aide{display:none}#aide{left:50%;transform:translateX(-50%);b
 <div class="pan" id="infos" hidden>
 <h2>Mesuré de l’extérieur</h2><p>Emprise de 10 × 7,05 m, hauteurs des étages, ouvertures, balcon, toit, garages, terrasse, escalier et passage à l’est : relevé laser IGN, cadastre et vues de rue des deux côtés, avec 10 à 30 cm d’incertitude.</p>
 <h2>Indiqué par la famille</h2><p>Dalles brutes, trémie déjà ouverte au milieu de la dalle des combles, un logement au 1er, un autre au 2e avec les combles. Chauffage au sol par pompe à chaleur air-eau.</p>
-<h2>Proposé, donc inventé</h2><p>Cloisons, escalier intérieur, cuisines, salles d’eau, matières et mobilier, trois fenêtres dans les pignons, porte entre la maison et les garages, atelier et sa porte vitrée, implantation technique. La fraiseuse existe, mais son modèle et sa place sont supposés. Autour, le relief, les routes, les forêts et l’emplacement des maisons sont réels, d’après l’IGN ; leurs couleurs et leurs façades sont supposées, sauf chez les voisins immédiats.</p>
+<h2>Proposé, donc inventé</h2><p>Cloisons, escalier intérieur, cuisines, salles d’eau, matières et mobilier, deux fenêtres dans les pignons, porte entre le garage et l’atelier, atelier et sa porte vitrée, implantation technique. La fraiseuse existe, une Ernault-Somua Z1C ; ses cotes exactes et sa place restent à relever. Autour, le relief, les routes, les forêts et l’emplacement des maisons sont réels, d’après l’IGN ; leurs couleurs et leurs façades sont supposées, sauf chez les voisins immédiats.</p>
 <h2>À vérifier avant travaux</h2><p>La vue « À vérifier » de la maquette situe chaque point à mesurer, à calculer ou à faire autoriser. Rien ici ne vaut étude de structure, étude thermique ou accord d’urbanisme.</p>
 <h2>Avant et après la refonte</h2><div id="bilan"></div>
 <p>Matières et une partie des meubles : Poly Haven (CC0). Environs, lointain et tableaux : IGN, LiDAR HD, RGE ALTI, BD Forêt, BD TOPO et BD ORTHO (Licence Ouverte 2.0).</p></div>
 <div class="pan" id="aide"></div>
+<button class="pan" id="carte" hidden><img alt="">Image réaliste</button>
 <div id="stick" aria-hidden="true"><i></i></div>
 <div class="pan" id="bas" role="group" aria-label="Étages"></div>
 <div id="ets"></div>
+<div id="plein" role="dialog" aria-modal="true" aria-label="Image réaliste" hidden><div><img alt=""></div><p><strong></strong><span>Glissez pour parcourir, touchez pour voir l’image entière</span><span>Touchez pour agrandir, ou tournez le téléphone</span></p><button class="pan">Fermer</button></div>
 <script type="module" src="app.js"></script>
 </body>
 </html>

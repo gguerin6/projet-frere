@@ -4,11 +4,11 @@ Document destiné à la session qui gère le village. Elle doit d'abord analyser
 
 ## 1. Contenu
 
-`models/house.glb` : un nœud par objet (670 environ), hiérarchie `house-1798-beuil > niveau > niveau_categorie > objet > partie`. Le nom de chaque nœud est son identifiant permanent, répété dans `extras.id`. Toutes les portes y sont **fermées** ; l'état par défaut est dans `data/interactions.json`.
+`models/house.glb` : un nœud par objet (600 environ), hiérarchie `house-1798-beuil > niveau > niveau_categorie > objet > partie`. Le nom de chaque nœud est son identifiant permanent, répété dans `extras.id`. Toutes les portes y sont **fermées** ; l'état par défaut est dans `data/interactions.json`.
 
-- `rdc` : garage de la maison, garages sous terrasse, local à skis réaffectable, local technique, abri à vélos.
-- `n1` : logement 1 (séjour-cuisine, 2 chambres dont une avec douche et WC, salle d'eau, WC).
-- `n2` + `combles` : logement 2 (séjour, cuisine, salle d'eau, WC en bas ; 3 chambres et salle d'eau en haut), reliés par `n2-escalier`.
+- `rdc` : atelier et local technique sous la maison, garage sous la terrasse, local vélos et skis dans l'appentis.
+- `n1` : logement 1 (séjour-cuisine, 2 chambres, salle de bains avec buanderie, WC).
+- `n2` + `combles` : logement 2 (grande pièce de vie, entrée, salle de bains avec baignoire et buanderie, WC en bas ; 3 chambres et salle d'eau en haut), reliés par `n2-escalier`.
 - `ext` : façades, toit, balcon, terrasse, cour, escalier et passage est ; neige facultative ; terrain, routes, voisins et environs de démonstration.
 
 Il n'y a **aucun passage intérieur** entre le rez-de-chaussée, le logement 1 et le logement 2. C'est voulu.
@@ -45,7 +45,7 @@ Ancres dans `data/ancres.json` : angles, faîtage, sols, centre et taille de cha
 | C. Remplacer toute la maison | Les cotes ne concordent pas | profil `maison_complete` |
 | D. Intérieur dans une scène séparée, avec transition | Moteur ou budget incompatible | `interieur_seul` |
 
-Préférer A ou C pour une entrée sans coupure. `terrain_demo` et `neige_demo` sont toujours à masquer : relief, routes, voisins et maisons alentour jusqu'à 115 m ne servent qu'à l'application autonome. `neige` ne couvre que la maison, la terrasse et la cour ; elle est masquée par défaut, le profil `maison_hiver` la garde. `vehicules` contient voitures, vélos et luges de démonstration. `abords` contient l'appentis et le bûcher, que le village possède peut-être déjà.
+Préférer A ou C pour une entrée sans coupure. `terrain_demo` et `neige_demo` sont toujours à masquer : relief, routes, voisins et maisons alentour jusqu'à 115 m ne servent qu'à l'application autonome. `neige` ne couvre que la maison, la terrasse et la cour ; elle est masquée par défaut, le profil `maison_hiver` la garde. `vehicules` contient voitures, vélos et luges de démonstration. `abords` contient l'appentis, que le village possède peut-être déjà, et le petit abri de la pompe à chaleur. Le bûcher adossé au nord n'y est plus : le retirer du village aussi.
 
 Risques à contrôler :
 
@@ -64,7 +64,7 @@ Toutes les entrées sont opérationnelles : le vantail existe, sa charnière et 
 
 - `ent-n1-terrasse` : logement 1. On y monte depuis la cour par l'escalier et le passage est, puis la terrasse. Vérifier que ce trajet existe dans le village.
 - `ent-n2-nord` : logement 2, de plain-pied depuis la route du Camp, au nord.
-- `ent-rdc-garage`, `ent-rdc-garages-ouest`, `ent-rdc-garages-est` : garages, côté cour. `ent-rdc-abri-velos` : appentis.
+- `ent-rdc-garage` : atelier (l'identifiant garde l'ancien usage) ; `ent-rdc-garages-ouest`, `ent-rdc-garages-est` : garage, une voiture derrière chaque porte ; toutes côté cour. `ent-rdc-abri-velos` : appentis, vélos et skis, seul accès à ce local.
 - Trois portes-fenêtres donnent sur le balcon, sans accès depuis la rue.
 
 ## 6. Collisions et navigation
@@ -73,7 +73,7 @@ Toutes les entrées sont opérationnelles : le vantail existe, sa charnière et 
 - `house-navmesh.glb` : surfaces libres sans marge d'agent, limitées à 1,75 m de hauteur libre dans les combles. Éroder du rayon du personnage, ou régénérer un navmesh avec l'outil du moteur à partir des collisions.
 - `data/navigation.json` : les mêmes données en nombres. L'escalier intérieur est une rampe équivalente, bien plus stable que 16 marches ; l'escalier est, la remontée nord-est et les pentes de la cour aussi.
 - `points_apparition` : places libres où faire apparaître le personnage, une par point de vue ; `prise_de_vue` y ajoute le cadrage de la photo d'intérieur.
-- `agent_origine` (rayon 20 cm, yeux à 1,62 m) décrit l'application autonome, pas le village. Passages les plus étroits : 46 cm au pied du grand lit des combles, 54 cm dans la salle d'eau et vers le rangement bas des combles et à la douche du 1er. Avec un rayon de plus de 23 cm, le personnage ne fait plus le tour de ce lit ; au-delà de 26 cm, il n'entre plus partout.
+- `agent_origine` (rayon 20 cm, yeux à 1,62 m) décrit l'application autonome, pas le village. Passages les plus étroits : 46 cm au pied du grand lit des combles, 54 cm entre le canapé et la table basse du 1er, 64 cm devant la vasque des combles. Avec un rayon de plus de 23 cm, le personnage ne fait plus le tour de ce lit ; au-delà de 26 cm, il n'entre plus partout.
 - Combles : hauteur libre = `11,37 − |x − 5| × 0,43 − 8,72`. Prévoir l'accroupissement ou un mur invisible.
 
 ## 7. Interactions
@@ -86,7 +86,7 @@ Matières PBR standard (couleur, rugosité, métal, relief), textures incluses d
 
 Aucune lumière n'est dans le GLB. Le village garde la sienne. Trois possibilités :
 
-1. **Lumière du village** seule, plus des lumières intérieures placées d'après `data/lumieres.json` (95 sources ; en regrouper une ou deux par pièce).
+1. **Lumière du village** seule, plus des lumières intérieures placées d'après `data/lumieres.json` (86 sources ; en regrouper une ou deux par pièce).
 2. **Lumière précalculée** : très réaliste, mais figée en journée ensoleillée. Cartes dans `assets/lightmaps/`, formules dans `contract.json > lumiere`.
 3. **Mélange** : précalculée, multipliée par un facteur jour/nuit.
 
@@ -94,7 +94,7 @@ Avec la solution 1 et sans ombres intérieures, la lumière du soleil traverse l
 
 ## 9. Chargement et performances
 
-Mesuré : <!-- mesures --> 1 245 000 triangles, 1 699 lots de dessin, 103 matières, 65 Mo, dont plus d'un tiers pour les canapés, les lits et les banquettes (1.0.0 : 578 000 triangles, 631 lots, 75 matières, 37 Mo). **Non mesuré** : coût dans le village.
+Mesuré sur la 2.0.0 : <!-- mesures --> 1 245 000 triangles, 1 699 lots de dessin, 103 matières, 65 Mo, dont plus d'un tiers pour les canapés, les lits et les banquettes (1.0.0 : 578 000 triangles, 631 lots, 75 matières, 37 Mo). **Non mesuré** : coût dans le village.
 
 - Ne charger qu'à l'approche (par exemple 40 m) et décharger plus loin (60 m), avec une marge pour éviter les allers-retours.
 - N'afficher que l'étage occupé, et `n2` + `combles` ensemble à cause de la trémie. Dehors, seules les couches extérieures suffisent.

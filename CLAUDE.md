@@ -1,6 +1,6 @@
 # Intérieur du 1798 (Beuil)
 
-Projet d'aménagement 3D d'une maison de montagne : deux logements, garage, combles. **Seules les dalles béton existent aujourd'hui** ; tout l'intérieur est une proposition, refaite en décembre 2026 (`docs/refonte-2026-12.md`). L'utilisateur, Guillaume, est francophone, veut des réponses courtes et simples, et que tu fasses le travail toi-même.
+Projet d'aménagement 3D d'une maison de montagne : deux logements, garage, combles. **Seules les dalles béton existent aujourd'hui** ; tout l'intérieur est une proposition, refaite en décembre 2026 (`docs/refonte-2026-12.md`). L'utilisateur est francophone, veut des réponses courtes et simples, et que tu fasses le travail toi-même.
 
 Deux usages : (A) développer ici l'application autonome ; (B) fournir à un projet de **village 3D indépendant** (autre session, autre compte) une archive d'intégration. Les deux projets ne partagent que des ZIP.
 
@@ -17,7 +17,7 @@ Procédure : `docs/exporter.md`. Une archive publiée est immuable : nouveau con
 
 ## Fichiers qui font autorité
 - `core/data/building.json` : cotes, niveaux, ouvertures, cloisons principales, escalier, abords et voisins, provenance de chaque mesure.
-- `core/model/niveau_*.py` : cloisons et mobilier de chaque niveau. `exterieur.py`, `voisinage.py`, `environs.py` : dehors. `house.py`, `equipements.py`, `atelier.py`, `vehicules.py` : modèles de meubles, d'équipements, de machines et de voitures. `plan.py` : points de vue.
+- `core/model/niveau_*.py` : cloisons et mobilier de chaque niveau. `exterieur.py`, `voisinage.py`, `environs.py` : dehors. `house.py`, `equipements.py`, `atelier.py`, `vehicules.py` : modèles de meubles, d'équipements, de machines et de voitures. `plan.py` : points de vue. `textile.py` : tissus simulés.
 - `core/data/reseaux.json`, `validations.json` : tracés techniques, points à faire valider.
 - `core/data/integration.json` : entrées, couches, interactions proposées, collisions complémentaires.
 - `core/data/identifiers.json` : registre permanent. `standalone/src/` : application.
@@ -25,15 +25,19 @@ Procédure : `docs/exporter.md`. Une archive publiée est immuable : nouveau con
 Générés, **ne jamais éditer** : `core/generated/`, `core/geometry/`, `core/lighting/`, `standalone/site/`, `exports/`, `docs/plans/`, `docs/asset-manifest.json`, `dist/`. `original/` est une archive intouchable.
 
 ## Après une modification
-1. Géométrie changée : `python3 pipeline/geometrie.py` puis recalcul de la lumière des étages touchés et des images calculées où le changement se voit (`docs/architecture.md`, « Modifier »). Sans la lumière, l'application refuse de s'assembler si le nombre de sommets a changé.
+1. Géométrie changée : `python3 pipeline/geometrie.py` (`--garde` pour les étages non touchés, surtout si l'on change de machine) puis recalcul de la lumière des étages touchés, des abords de leurs portes et des images calculées où le changement se voit (`docs/architecture.md`, « Modifier »). Sans la lumière, l'application refuse de s'assembler si le nombre de sommets a changé.
 2. `tests/test_parois.py` et `tests/test_navigation.py`, puis `npm run build:data`, `npm run ids`, `npm run validate`, `npm run build:web`, puis regarder dans `npm start`.
 3. Ajouter une ligne à `CHANGELOG.md` (section « Non publié ») et, si l'utilisateur a tranché quelque chose, à `docs/decisions.md`.
 
 ## À respecter
-- Identifiants : `ob('id','nom','categorie')` avant chaque objet. Même objet déplacé, redimensionné ou remodelé = même identifiant. Jamais réattribué. Nouveau ou retiré : `npm run ids:sync`, remplacement : `scripts/identifiants.py --remplace`.
+- Identifiants : `ob('id','nom','categorie')` avant chaque objet. Même objet déplacé, redimensionné ou remodelé = même identifiant. Jamais réattribué ; le même objet qui revient retrouve le sien (`scripts/identifiants.py --retablit`). Nouveau ou retiré : `npm run ids:sync`, remplacement : `scripts/identifiants.py --remplace`.
 - Repère : mètres, x est, y nord, z haut, origine à l'angle sud-ouest au sol du garage. **L'origine ne bouge pas.** Un changement de façade, de niveau ou d'ancre se note dans `integration/open-world/migrations/index.json`.
 - Une hypothèse reste une hypothèse : ne pas changer `provenance` sans nouvelle information.
-- Ne pas revenir sur `docs/decisions.md`. En particulier : bâtiment **ouest**, pas de fenêtre à l'ouest pour l'instant, **aucun poêle ni radiateur** (PAC air-eau et chauffage au sol, sans puissance tant qu'il n'y a pas de bilan thermique ; seule exception, des panneaux rayonnants dans l'atelier, hors du volume chauffé), logements séparés, **trémie existante au centre, grand côté parallèle à la façade : ne jamais la tourner ni la déplacer**, aucune machine à laver au garage, **pompe à chaleur derrière la maison, sous le bûcher : rien de technique visible de la route ni de la cour**, trois places de voiture (deux à l'abri, une dans la cour) et les vélos à l'abri, atelier du propriétaire dans le garage est avec sa fraiseuse Ernault-Somua Z1C, local à skis réaffectable, appentis conservé si possible.
+- Ne pas revenir sur `docs/decisions.md`. En particulier : bâtiment **ouest**, pas de fenêtre à l'ouest pour l'instant, **aucun poêle ni radiateur** (PAC air-eau et chauffage au sol, sans puissance tant qu'il n'y a pas de bilan thermique ; seule exception, des panneaux rayonnants dans l'atelier, hors du volume chauffé), logements séparés, **trémie existante au centre, grand côté parallèle à la façade : ne jamais la tourner ni la déplacer**, aucune machine à laver au garage, **pompe à chaleur derrière la maison, dans un petit abri : rien de technique visible de la route ni de la cour** ; **bûcher existant retiré, pour la lumière**, **deux voitures à l'abri sous la terrasse, une par porte, et la cour libre ; atelier du propriétaire sous la maison**, tout le rez-de-chaussée hors local technique, avec sa fraiseuse Ernault-Somua Z1C, un tour à bois et un faux plafond isolant (il est sous le logement 1), **vélos et skis réunis dans l'appentis, conservé si possible ; aucune pièce chauffée au rez-de-chaussée ; l'ancien local à skis fait partie de l'atelier**.
+- Occupation : 4 couchages et 2 d'appoint au 1er, avec une seule salle de bains et un seul WC ; 5 couchages dans les combles. 2e : une seule grande pièce de vie, petite entrée à la porte vitrée **dépolie** (on ne doit pas voir dedans depuis la rue), escalier bordé d'une rambarde de 1 m, rien jusqu'au plafond.
+- **Salles de bains et d'eau spacieuses à tous les étages**, quitte à réduire les autres pièces ; au 2e une baignoire et **aucune douche**, pas de baignoire au 1er.
+- **Aucun petit carreau** : grandes dalles de pierre claire dans les pièces d'eau, une seule plaque veinée en crédence.
+- **De l'air** (demande générale) : la première version était trop étriquée et trop chargée. La place gagnée reste libre ; ne rien ajouter sans retirer.
 - L'extérieur suit l'existant (vues de rue, LiDAR, cadastre). Ne rien inventer dehors : ni escalier, ni passage. Tenir compte de la neige.
 - Aucun nom d'occupant, aucune image Google Street View, nulle part.
 - L'artefact « Valberg – Beuil en 3D » de l'utilisateur n'est pas à modifier depuis ce projet.

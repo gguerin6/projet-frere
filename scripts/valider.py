@@ -32,24 +32,54 @@ def objets():
 def assets():
     m=[x['source'] for x in lire('core/generated/matieres.json')['matieres'].values() if x['source']]+[s for o in lire('core/generated/objets.json')['objets'] for s in o.get('modele_source',[])];k=[s for s in set(m) if not os.path.exists(R+s)];assert not k,k;return f'{len(set(m))} sources présentes'
 def lumiere():
-    from sortie import lire_geometrie,lire_lumiere
-    G=lire_geometrie();L=lire_lumiere(G);assert all(os.path.exists(R+f'core/lighting/L{z}.webp') for z in 'GABCXN');return f'{len(L)} maillages éclairés'
+    from sortie import lire_geometrie,lire_lumiere,lire_portes
+    G=lire_geometrie();L=lire_lumiere(G);assert all(os.path.exists(R+f'core/lighting/L{z}.webp') for z in 'GABCXN')
+    P=lire_portes(G);m=[k for k in G['dyns'] if 'l' not in P.get(k,{})];assert not m,f'abords des portes à recalculer (pipeline/bake_local.py portes) : {m[:6]}'
+    V=[z+str(i) for z,q in G['VIEWS'].items() for i in range(len(q))];I=[v for v in V if os.path.exists(R+f'core/lighting/photos/{v}.webp')]  # une image absente n'est pas une faute : la vue 3D reste seule
+    return f'{len(L)} maillages éclairés, {len(P)} vantaux dans leurs deux positions, {len(I)} images calculées pour {len(V)} points de vue'
 def programme():
-    """les exigences du projet restent vraies : couchages, tables, équipements, ski, vélos, voitures"""
-    U={}
+    """les exigences du projet restent vraies : couchages, tables, équipements, ski, vélos, voitures (docs/decisions.md, 37 à 52)"""
+    U={};lieu={}
     for o in lire('core/generated/objets.json')['objets']:
         for k,v in (o.get('usage') or {}).items():
+            if k in('skis','chaussures','velos'): lieu.setdefault(k,set()).add(o['piece'])
             if isinstance(v,(int,float)) and not isinstance(v,bool): k=('permanents' if o['usage']['permanent'] else 'appoint') if k=='couchages' else k;z={'n1':1,'n2':2,'combles':2}.get(o['niveau'],0);U[z,k]=U.get((z,k),0)+v
     u=lambda z,k:U.get((z,k),0);e=[];maxi=0
     for z in(1,2):
         c=u(z,'permanents')+u(z,'appoint');maxi+=c
-        for k,n,m in(('lave_vaisselle','lave-vaisselle',1),('micro_ondes','micro-ondes',1),('lave_linge','lave-linge',1),('wc','WC',2),('douche','douches',2),('places_table','places à table',c),('places_salon','places au salon',u(z,'permanents'))):
+        for k,n,m in(('lave_vaisselle','lave-vaisselle',1),('micro_ondes','micro-ondes',1),('lave_linge','lave-linge',1),('wc','WC',z),('douche','douche',1),('places_table','places à table',c),('places_salon','places au salon',u(z,'permanents'))):
             if u(z,k)<m: e.append(f'logement {z} : {u(z,k)} {n} au lieu de {m}')
     P=u(1,'permanents')+u(2,'permanents')
-    for k,n,m in(('skis','paires de skis',maxi),('chaussures','paires de chaussures',maxi),('casiers','casiers',maxi),('velos','vélos',P),('voitures','voitures, cour comprise',3),('atelier','atelier',1),('recharge','borne de recharge',1)):
-        if u(0,k)+(u(0,'voitures_cour') if k=='voitures' else 0)<m: e.append(f'rez-de-chaussée : {u(0,k)} {n} au lieu de {m}')
+    if (u(1,'permanents'),u(1,'appoint'),u(2,'permanents'))!=(4,2,5): e.append(f"couchages : {u(1,'permanents')} et {u(1,'appoint')} d’appoint au 1er, {u(2,'permanents')} dans les combles, au lieu de 4, 2 et 5")
+    for k,n,m in(('skis','paires de skis',maxi),('chaussures','paires de chaussures',maxi),('velos','vélos',maxi),('voitures','voitures à l’abri',2),('atelier','atelier',1),('recharge','borne de recharge',1)):
+        if u(0,k)<m: e.append(f'rez-de-chaussée : {u(0,k)} {n} au lieu de {m}')
     if u(0,'lave_linge'): e.append('lave-linge dans le garage')
-    assert not e,' ; '.join(e);return f"{P} couchages permanents, {maxi} au plus ; {u(0,'skis')} paires de skis, {u(0,'velos')} vélos, {u(0,'voitures')} voitures à l’abri et {u(0,'voitures_cour')} dans la cour, atelier"
+    if u(2,'baignoire')<1: e.append('plus de baignoire au 2e')
+    if any(o['niveau']=='n2' and (o.get('usage') or {}).get('douche') for o in lire('core/generated/objets.json')['objets']): e.append('une douche est revenue au 2e')
+    entree=[k for k in lire('core/lighting/vitres.json') if k[0]=='B' and 7.2<float(k.split()[1])<9.1 and float(k.split()[2])>6.6]
+    if len(entree)<2: e.append('entrée du 2e : la porte et la vitre fixe ne sont plus toutes les deux en verre dépoli')
+    if carreaux:=[k for k,m in lire('core/generated/matieres.json')['matieres'].items() if 'tile' in (m['source'] or '') and m['source'].split('/')[-1]!='granite_tile_03']: e.append(f'petits carreaux de retour : {carreaux}')
+    aire={p['id']:p['surface_m2'] for p in lire('core/generated/pieces.json')['pieces']};petites=[f'{i} {aire[i]} m²' for i,m in(('n1-salle-eau',6.4),('n2-salle-bain',6.4),('combles-salle-eau',4.6)) if aire[i]<m]
+    if petites: e.append(f'pièces d’eau de nouveau étriquées : {petites}')
+    if set().union(*lieu.values())!={'rdc-abri-velos'}: e.append(f'skis, chaussures et vélos ne sont plus dans le même local : {lieu}')
+    if any(b['niveau']=='rdc' for b in lire('core/data/reseaux.json')['chauffage']['boucles']): e.append('boucle de chauffage au rez-de-chaussée')
+    assert not e,' ; '.join(e);return f"{P} couchages permanents, {maxi} au plus ; {u(0,'velos')} vélos et {u(0,'skis')} paires de skis dans le même local, {u(0,'voitures')} voiture{'s'*(u(0,'voitures')>1)} à l’abri et {u(0,'voitures_cour')} dans la cour, atelier"
+def reseaux():
+    """chaque appareil a ses arrivées (tracé à 25 cm au plus, liste dans reseaux.json), chaque pièce son air, aucun tube de chauffage sous un meuble de cuisine ou un placard"""
+    N=lire('core/data/reseaux.json');O={o['id']:o for o in lire('core/generated/objets.json')['objets']};H=dict(rdc=0,n1=2.9,n2=5.8,combles=8.72);P={};e=[]
+    for n,L in N['lignes'].items():
+        for t,q in L:
+            for a,b in zip(q,q[1:]):
+                k=max(1,int(math.dist(a,b)/.1));P.setdefault(t,[]).extend([a[i]+(b[i]-a[i])*j/k+(H[n] if i==2 else 0) for i in range(3)] for j in range(k+1))
+    loin=lambda p,b:math.hypot(*(max(0,b[i]-p[i],p[i]-b[i+3]) for i in range(3)))
+    for i,T in N['raccordements'].items():
+        if i not in O: e.append(f'{i} : objet absent');continue
+        e+=[f'{i} : pas de tracé « {t} »' for t in T if min(loin(p,O[i]['boite']) for p in P[t])>.25]
+    for b in N['chauffage']['boucles']:
+        for o in O.values():
+            m,z=o['boite'],H[b['niveau']]
+            if o['niveau']==b['niveau'] and o['id'].endswith(('-vestiaire','-penderie','--colonne-froid','-lave-linge','-dressing','-etageres')) and m[2]<z+.12 and any(min(q[2],m[3])-max(q[0],m[0])>.06<min(q[3],m[4])-max(q[1],m[1]) for q in b['rects']): e.append(f"{b['id']} passe sous {o['id']}")
+    assert not e,' ; '.join(e);return f"{len(N['raccordements'])} appareils raccordés, {len(N['chauffage']['boucles'])} boucles de chauffage"
 def glb():
     import struct
     v=lire('version.json')['modele'];r=[]
@@ -65,7 +95,7 @@ def nav():
     p=subprocess.run([sys.executable,'tests/test_navigation.py'],cwd=R,capture_output=True,text=True,encoding='utf-8',env={**os.environ,'PYTHONUTF8':'1'});assert p.returncode==0,p.stdout[-500:]+p.stderr[-300:];return p.stdout.strip().split('\n')[-1]
 def lancer(complet=False):
     RES.clear()
-    for n,f in(('Schémas JSON',schemas),('Identifiants permanents',ids),('Référentiel spatial et ancres',repere),('Dimensions',dimensions),('Objets et pièces',objets),('Programme du projet',programme),('Références aux assets',assets),('Lumière précalculée accordée à la géométrie',lumiere)): test(n,f)
+    for n,f in(('Schémas JSON',schemas),('Identifiants permanents',ids),('Référentiel spatial et ancres',repere),('Dimensions',dimensions),('Objets et pièces',objets),('Programme du projet',programme),('Réseaux',reseaux),('Références aux assets',assets),('Lumière précalculée accordée à la géométrie',lumiere)): test(n,f)
     if complet:
         for n,f in(('Fichiers GLB',glb),('Validateur glTF Khronos',gltf),('Parcours de navigation (rayon 20 cm)',nav)): test(n,f)
     return RES

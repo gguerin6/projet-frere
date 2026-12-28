@@ -114,9 +114,10 @@ def plinthes(zone: str, h: float = 0.07, e: float = 0.010, pas: float = 0.16) ->
         if axe == "x":
             a, b = (u if dans(u + d, -0.02) or dans(u + d, 0.02) else u + d / 0.004 * e for u, d in ((a, -0.004), (b, 0.004)))
         k, o = max(1, math.ceil((b - a) / pas)), len(vs)
+        zh = z + h - (0 if axe == "x" else 0.0004)  # dans les angles, la bande d'axe x passe au-dessus de l'autre
         for i in range(k + 1):
             u = a + (b - a) * i / k
-            vs += [(*P(u, e), z), (*P(u, e), z + h), (*P(u, 0), z + h)]
+            vs += [(*P(u, e), z), (*P(u, e), zh), (*P(u, 0), zh)]
         vs += [(*P(a, 0), z), (*P(b, 0), z)]
         # sens des faces : vers la pièce, vers le haut, et vers l'extérieur aux deux bouts
         direct = (axe == "x") == (s < 0)
