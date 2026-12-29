@@ -1,6 +1,6 @@
 # Fonctions de l'application autonome
 
-Toutes opérationnelles dans la version 2.4.1.
+Toutes opérationnelles dans la version 2.4.2.
 
 - **Ouverture** : la photo à 360° du séjour du 1er. La vue tourne d'elle-même un moment, pour montrer que l'on peut regarder autour. À la première visite, une carte d'accueil propose la visite guidée ou la visite seul. La maison en 3D se monte derrière, étage par étage.
 - **Trois façons de voir** : 360°, Marche, Maquette, trois boutons toujours là. Neige : en marche, dans la maquette, et dans les trois vues à 360° du dehors ; ailleurs, elle fait passer de la photo à la marche. Soir : dans les vues à 360° où il existe. Tant que l'on n'a pas choisi de marcher, les étages, la liste des pièces et un clic dans la maquette mènent à une photo ; si la visite la quitte d'elle-même (placard, neige), un bouton y ramène.

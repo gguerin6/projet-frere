@@ -1,6 +1,6 @@
 # Passation
 
-État à la fin de décembre 2026 : refonte complète, version 2.4.1. Ce dossier suffit : ni la conversation ni l'artefact d'origine ne sont nécessaires.
+État à la fin de décembre 2026 : refonte complète, version 2.4.2. Ce dossier suffit : ni la conversation ni l'artefact d'origine ne sont nécessaires.
 
 ## Version de travail du 29 décembre 2026
 - **Voir la maison** : `npm start`, ou `python3 scripts/servir.py` si Node n'est pas installé, puis ouvrir l'adresse affichée. L'application est jointe déjà assemblée (`standalone/site`), rien d'autre à installer.

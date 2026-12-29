@@ -114,7 +114,7 @@ function patch(m,vtx,ext,nom,pli){const enduit=ENDUITS[nom],sol={value:SOLS.test
       .replace('#include <lights_fragment_begin>',`${ECLAIRE}\n${vtx?'irradiance+=vL*vL*plage*PI*(gl_FrontFacing?1.:dos);':''}`)
       .replace('#include <lights_fragment_end>',`float nuit=dot(irradiance,vec3(.333));{vec3 dl=normalize((viewMatrix*vec4(.25,.75,.6,0.)).xyz);irradiance=mix(irradiance,vec3(.62,.60,.57)*(.72+.45*dot(nonPerturbedNormal,dl)),plat)*clamp(1.+dot(normal-${pli?'nette':'nonPerturbedNormal'},dl)*.7,.45,1.6)*(1.+duvet*(pow(1.-min(abs(dot(normal,geometryViewDir)),1.),3.)-.1));radiance*=1.-.7*plat;reflectedLight.directDiffuse*=1.-plat;reflectedLight.directSpecular*=1.-plat;
         vec3 a=vec3(0.),b=vec3(0.);computeMultiscattering(geometryNormal,geometryViewDir,material.specularColor,material.specularF90,material.roughness,a,b);reflectedLight.directDiffuse*=1.-max(max(a.r+b.r,a.g+b.g),a.b+b.b);iblIrradiance=irradiance;irradiance=vec3(0.);} // la part renvoyée en reflet ne l'est plus en lumière mate, comme dans les images\n#include <lights_fragment_end>`)
-      .replace('#include <dithering_fragment>','#include <dithering_fragment>\n{float g=dot(gl_FragColor.rgb,vec3(.3,.59,.11));gl_FragColor.rgb=mix(gl_FragColor.rgb,(.56+.40*g)*vec3(.995,.995,.975),fade);gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.227,.212,.196),coupe*(1.-smoothstep(.006,.03,nuit))*mix(1.,step(1.9,vH),plat));}');
+      .replace('#include <dithering_fragment>','#include <dithering_fragment>\nif(!(dot(gl_FragColor.rgb,vec3(1.))<3000.))gl_FragColor.rgb=vec3(.05,.035,.022);{float g=dot(gl_FragColor.rgb,vec3(.3,.59,.11));gl_FragColor.rgb=mix(gl_FragColor.rgb,(.56+.40*g)*vec3(.995,.995,.975),fade);gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.227,.212,.196),coupe*(1.-smoothstep(.006,.03,nuit))*mix(1.,step(1.9,vH),plat));}');
   };
   m.customProgramCacheKey=()=>'p'+vtx+(enduit?'e'+enduit[1]:'')+(pli?'r':'');m.shadowSide=T.DoubleSide;
 }
@@ -309,34 +309,40 @@ const verre=(faces,dehors,roughness)=>{const franc=dehors===DEDANS,flou=franc&&r
   q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 coin;varying vec2 ou;').replace('#include <begin_vertex>','#include <begin_vertex>\nou=coin;');
   q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D devant,derriere;varying vec2 ou;').replace('#include <opaque_fragment>','gl_FragColor=vec4(gl_FrontFacing?texture2D(devant,ou).rgb:texture2D(derriere,ou).rgb,1.);')};return m};
 // part renvoyée par une vitre ; à l'écran, les couleurs que l'on mêle sont déjà développées : la même retenue y pèse moins, et un reflet se voit moins sur un fond clair.
-// MELE, pour les vitres de l'intérieur : un reflet clair assombrit moins ce qu'il recouvre, sans quoi une paroi de douche vue de biais, presque un miroir, devient grise
+// MELE, pour les vitres de l'intérieur : un reflet clair assombrit moins ce qu'il recouvre, sans quoi une paroi de douche vue de biais, presque un miroir, devient grise ;
+// et un reflet faible ajoute moins qu'il ne semble : additionnées avant d'être développées, les deux lumières donnent une pierre à peine plus claire derrière la vitre que sans elle
 const PART=`float part(vec3 n,vec3 v,float faces){return 1.-pow(1.-(.04+.96*pow(1.-abs(dot(n,v)),5.)),faces);}
 #ifdef TONE_MAPPING
 #define VOILE(f) (1.-pow(1.-f,.45))
-#define MELE gl_FragColor.a*=1.-dot(gl_FragColor.rgb,vec3(.3,.59,.11));
+#define MELE {gl_FragColor.rgb*=min(1.,.5+1.6*fr);gl_FragColor.a*=1.-dot(gl_FragColor.rgb,vec3(.3,.59,.11));}
 #else
 #define VOILE(f) f
 #define MELE
 #endif
 `;
-function compose(s,u,franc,flou){Object.assign(s.uniforms,RV,u);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>','#include <project_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
+function compose(s,u,franc,flou,tain){Object.assign(s.uniforms,RV,u);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>','#include <project_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;uniform float faces;\n'+PART).replace('#include <envmap_physical_pars_fragment>',PRISE)
     .replace('#include <lights_fragment_maps>',SC.lights_fragment_maps.replace(EPROUVE,'radiance+=reflet(inverseTransformDirection(reflect(-geometryViewDir,geometryNormal),viewMatrix),material.roughness,true);'))
-    .replace('#include <opaque_fragment>',`float fr=${flou?'clamp(part(normal,normalize(vViewPosition),faces)-.08,0.,.35)':'part(normal,normalize(vViewPosition),faces)'};gl_FragColor=vec4(radiance*fr,VOILE(fr));`);if(franc)s.fragmentShader=s.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>\n${flou?'gl_FragColor.rgb=min(gl_FragColor.rgb,.55);':''}MELE`)}
+    .replace('#include <opaque_fragment>',`float fr=${flou?'clamp(part(normal,normalize(vViewPosition),faces)-.08,0.,.35)':'part(normal,normalize(vViewPosition),faces)'};gl_FragColor=vec4(radiance*fr,VOILE(fr));`);if(tain)s.fragmentShader=s.fragmentShader.replace('gl_FragColor=vec4(radiance*fr,VOILE(fr));','gl_FragColor=vec4(radiance*.9,1.);');if(franc)s.fragmentShader=s.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>\n${flou?'gl_FragColor.rgb=min(gl_FragColor.rgb,.55);':''}MELE`)}
 const vitre=verre(4,DEHORS_,.02),paroi=verre(2,DEDANS,tactile?.25:.02),verreFlou=tactile?paroi:verre(2,DEDANS,.25);tous.vitres=[vitre,paroi,verreFlou];
+// miroir vu dans le reflet d'une vitre ou d'un autre miroir : la prise de la pièce, un peu floue, y tient lieu de ce qu'il montrerait
+const tain=new T.MeshStandardMaterial({color:0,roughness:.15,metalness:0}),tains=[];tain.onBeforeCompile=s=>compose(s,{dehors:DEDANS,faces:{value:1}},false,false,true);tain.customProgramCacheKey=()=>'tain';tous.vitres.push(tain);
 // un miroir renvoie 9/10 de la lumière, comme dans les images ; celui de three.js, prévu pour des couleurs d'écran, éclaircissait tout et écrasait les fenêtres
 const TAIN={...Reflector.ReflectorShader,fragmentShader:Reflector.ReflectorShader.fragmentShader.replace('blendOverlay( base.rgb, color )','base.rgb*color')};if(!TAIN.fragmentShader.includes('base.rgb*color'))console.error('miroir de three.js modifié : retouche sans effet');
 // paroi de douche : son vrai reflet, comme un miroir ; la prise du milieu de la pièce y mettrait des vasques fantômes. Une face de chaque côté, dessinée seulement en vue ; au téléphone, la prise, floutée
 const GLACE={...Reflector.ReflectorShader,vertexShader:Reflector.ReflectorShader.vertexShader.replace('varying vec4 vUv;','varying vec4 vUv;varying vec3 vN,vV;').replace('vUv =','vN=normalMatrix*normal;vV=-(modelViewMatrix*vec4(position,1.)).xyz;vUv ='),
  fragmentShader:Reflector.ReflectorShader.fragmentShader.replace('varying vec4 vUv;','varying vec4 vUv;varying vec3 vN,vV;\n'+PART).replace('gl_FragColor = vec4( blendOverlay( base.rgb, color ), 1.0 );','float fr=part(normalize(vN),normalize(vV),2.);gl_FragColor=vec4(base.rgb*fr,VOILE(fr));').replace('#include <colorspace_fragment>','#include <colorspace_fragment>\nMELE')};
 if(!GLACE.fragmentShader.includes('VOILE(fr)')||!GLACE.fragmentShader.includes('\nMELE')||!GLACE.vertexShader.includes('vN=normalMatrix'))console.error('miroir de three.js modifié : parois sans reflet');
+// pièces sans fenêtre : dans leurs miroirs, le dehors n'est pas dessiné. Bien plus lumineux que la pièce, il percerait en points blancs par des fentes d'un pixel entre deux cloisons
+const CLOSES=new Set(['n1-salle-eau','n1-wc','n2-wc','combles-salle-eau']),MUR=new T.Color().setRGB(.05,.035,.022);
 function plan(P,z,shader,cote){const w=P[0].distanceTo(P[1]),h=P[1].distanceTo(P[2]),r=new Reflector(new T.PlaneGeometry(w,h),{textureWidth:cote,textureHeight:cote,color:0xf3f6f4,shader,clipBias:shader==GLACE?0:.002,multisample:4});
   Object.assign(r.getRenderTarget().texture,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}); // vu de loin ou de biais, sans pointillés
   r.position.copy(P[0]).add(P[2]).multiplyScalar(.5);const n=V3().crossVectors(P[1].clone().sub(P[0]),P[3].clone().sub(P[0])).normalize();r.up.copy(P[3]).sub(P[0]).normalize();r.lookAt(r.position.clone().add(n));Z[z].add(r);miroirs.push(r);r.userData.n=n;
-  const pts=[];for(const u of[.5,.06,.35,.65,.94])for(const v of[.5,.06,.94])pts.push(P[0].clone().lerp(P[1],u).addScaledVector(P[3].clone().sub(P[0]),v).addScaledVector(n,.04));r.userData.pts=pts;return r}
+  const pts=[];for(const u of[.5,.06,.35,.65,.94])for(const v of[.5,.06,.94])pts.push(P[0].clone().lerp(P[1],u).addScaledVector(P[3].clone().sub(P[0]),v).addScaledVector(n,.04));r.userData.pts=pts;
+  const q=r.position.clone().addScaledVector(n,.25);r.userData.clos=J.rooms.some((a,i)=>CLOSES.has(J.ids[i])&&a[0]==z&&q.x>=a[2]&&q.x<=a[4]&&-q.z>=a[3]&&-q.z<=a[5]);return r}
 const couvert=(z,p)=>J.rooms.some(r=>r[0]==z&&!r[6]&&p.x>=r[2]&&p.x<=r[4]&&-p.z>=r[3]&&-p.z<=r[5]); // l'endroit est-il dans une pièce de cet étage ?
 for(const s of J.special){const P=s.P.map(p=>V3(...p));
-  if(s.k=='mirror'){plan(P,s.z,TAIN,tactile?512:768);continue}
+  if(s.k=='mirror'){const r=plan(P,s.z,TAIN,tactile?512:768),t=r.userData.tain=new T.Mesh(r.geometry,tain);t.position.copy(r.position);t.quaternion.copy(r.quaternion);t.visible=false;Z[s.z].add(t);tains.push(t);continue}
   const c=P[0].clone().add(P[2]).multiplyScalar(.5),n=V3().crossVectors(P[1].clone().sub(P[0]),P[3].clone().sub(P[0])).normalize().multiplyScalar(.25),interieur=!s.f&&couvert(s.z,c.clone().add(n))&&couvert(s.z,c.clone().sub(n));
   // porte de douche : son reflet la suit quand elle tourne ; hors de vue, dans une photo et au téléphone, la prise floutée le remplace. De face elle ne montre
   // rien, les arêtes de la pièce y feraient des rectangles pâles ; de biais elle est retenue, elle ferait un voile blanc.
@@ -353,9 +359,10 @@ const claires=Object.keys(DY).filter(k=>DY[k].claire);
 const ronde=new T.SphereGeometry(1,16,12),plane=new T.PlaneGeometry(1,1).rotateX(Math.PI/2);
 for(const[z,x,y,w,a,b,...c]of J.lampes){const m=new T.Mesh(b?plane:ronde,new T.MeshBasicMaterial({color:new T.Color(...c)}));m.position.set(x,y,w);m.scale.set(a,b?1:a,b||a);m.layers.set(1);Z[z].add(m)}
 // une fenêtre vue dans un miroir garde toute sa clarté, comme sur les images : l'exposition ne se règle qu'à l'écran, où le miroir prend celle de la direction où l'on regarde
-let dansReflet=false; // un miroir ou une vitre ne se dessine pas dans le reflet d'un autre : il y montrerait son image d'avant, faite pour un autre regard ; et deux reflets ne coûtent pas quatre rendus
+let dansReflet=false; // un miroir ou une vitre ne se dessine pas dans le reflet d'un autre : il y montrerait son image d'avant, faite pour un autre regard ; sa doublure (tain) prend sa place, et deux reflets ne coûtent pas quatre rendus
 for(const r of miroirs){Object.assign(r.material.uniforms,EXPO,{dehors:DEDANS});const rend=r.onBeforeRender;r.onBeforeRender=function(...a){if(r.userData.vitre)r.material.blendSrc=R.getRenderTarget()?T.OneFactor:T.OneMinusDstColorFactor;if(dansReflet)return;
-  const v=miroirs.map(m=>m.visible);for(const m of miroirs)m.visible=false;dansReflet=true;rend.apply(this,a);dansReflet=false;miroirs.forEach((m,i)=>m.visible=v[i])}}
+  const v=miroirs.map(m=>m.visible);for(const m of miroirs)m.visible=false;for(const t of tains)t.visible=t!==r.userData.tain;const D=r.userData.clos?[Z.X,Z.N,dome].filter(o=>o?.visible):[],f=S.background;for(const o of D)o.visible=false;if(r.userData.clos)S.background=MUR;
+  dansReflet=true;rend.apply(this,a);dansReflet=false;S.background=f;for(const o of D)o.visible=true;for(const t of tains)t.visible=false;miroirs.forEach((m,i)=>m.visible=v[i])}}
 // ciel et lointain : panorama calculé d'après le relief réel (pipeline/panorama.py), zénith et sol comprimés
 const lointain=t=>{t.wrapT=T.ClampToEdgeWrapping;t.minFilter=T.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;return t},cieux=[],brume=new T.DataTexture(new Uint8Array([150,170,195,255]),1,1);brume.needsUpdate=true; // brume : en attendant le ciel
 const LIT_CIEL='uniform sampler2D t;uniform vec3 g;varying vec3 d;void main(){vec3 n=normalize(d);float e=degrees(asin(clamp(n.y,-1.,1.))),f=e>50.?(90.-e)/400.:e>-35.?.1+(50.-e)*.82/85.:.92-(e+35.)*.08/55.;vec2 u=vec2(atan(n.z,n.x)/6.2831853+.5,1.-f);gl_FragColor=vec4(textureGrad(t,u,vec2(0.),vec2(0.)).rgb*g,1.);';

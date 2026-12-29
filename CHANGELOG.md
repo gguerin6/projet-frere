@@ -2,6 +2,10 @@
 
 Cumulatif. Une version = un état du modèle. Rubriques possibles : visuel, géométrie, architecture, navigation, interactions, ancres, enveloppe, contrat, identifiants, migration.
 
+## Non publié (2.4.2)
+- **Visuel, vue 3D** : dans la vitre d'une douche, le miroir des vasques se reflète clair, au lieu d'un rectangle sombre ; la pierre vue à travers le verre garde sa teinte. Écart avec les photos : de 8,3 à 6,3 dans la salle de bains du 1er, de 6,8 à 5 dans celle des combles.
+- **Visuel, miroirs** : plus de points blancs dans ceux des pièces d'eau. Au bord d'un pan de mur étroit, un pixel pouvait partir à l'infini : une surface de la maison ne renvoie plus une lumière impossible, et le dehors n'est plus dessiné dans les miroirs des pièces sans fenêtre.
+
 ## Non publié (2.4.1)
 - **Architecture, 1er étage** : porte d'entrée en verre dépoli, comme au 2e : du passage partagé avec le voisin, on ne voit plus le séjour (décision 64). Porte, cotes et ouverture inchangées.
 - **Architecture, 1er étage et combles** : les deux douches sont fermées par une porte vitrée à profilé de laiton, qui s'ouvre vers l'intérieur ; au 1er, une paroi de verre de plus sur le côté (décision 66). Dans les combles, le passage gagne 7 cm.

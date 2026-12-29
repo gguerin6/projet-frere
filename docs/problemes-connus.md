@@ -1,4 +1,4 @@
-# Limites et problèmes connus (2.4.1)
+# Limites et problèmes connus (2.4.2)
 
 ## Ce qui n'est pas vérifié sur place
 - Aucune cote n'a été prise dans la maison. Façades : 10 à 25 cm d'incertitude selon la baie, 30 cm sur l'emprise. Extérieur : 10 à 40 cm selon l'ouvrage. La précision est notée objet par objet dans `building.json`.
