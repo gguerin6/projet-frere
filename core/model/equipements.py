@@ -687,6 +687,39 @@ def douche(zone, z, w, d, vitres=(), cx=None, metal="laiton", niche=None, hv=2.0
 
 
 @gen
+def porte_douche(zone, id, a, b, v, z, hv=2.0, ang=84, metal="laiton", mur=False):
+    """porte vitrée d'une douche, dans le plan de la paroi fixe (y=v) et du même profilé : a = abscisse des charnières, b = bord où elle se ferme. Elle s'ouvre vers le fond de la douche et se
+    range contre le côté : l'eau du verre reste dedans, et elle ne croise ni la porte de la pièce, ni la personne au lavabo. mur : les charnières tiennent à un mur, par un profilé de plus"""
+    e, j, s = 0.0065, 0.003, 1 if b > a else -1
+    h = z + hv
+    with tirages(0):
+        box(zone, metal, (min(a, b), v - e, h), (max(a, b), v + e, h + 0.013), skip="WE")
+        if mur:
+            box(zone, metal, (min(a, a - s * 0.013), v - e, z + 0.014), (max(a, a - s * 0.013), v + e, h + 0.013), skip="B")
+        pivot = (a + s * 0.0015, v + e + 0.003)
+        for q in (z + 0.22, h - 0.22):
+            paumelle(zone, (*pivot, q), 0.07, 0.0055, metal)
+        part("vantail", "vantail", "porte")
+        with dyn(id, zone, (*pivot, z), s * ang, False):
+            p, q, z0, z1 = a + s * j, b - s * j, z + 0.021, h - 0.003  # bords du vantail : 3 mm de jeu, 7 mm au-dessus du receveur
+            specials.append(dict(kind="glass", zone=zone, dyn=id, P=[(p + s * e, v, z0 + e), (q - s * e, v, z0 + e), (q - s * e, v, z1 - e), (p + s * e, v, z1 - e)]))
+            for c in (p, q - s * 0.013):
+                box(zone, metal, (min(c, c + s * 0.013), v - e, z0), (max(c, c + s * 0.013), v + e, z1))
+            for k in (z0, z1 - 0.013):
+                box(zone, metal, (min(p, q) + 0.013, v - e, k), (max(p, q) - 0.013, v + e, k + 0.013), skip="WE")
+            box(zone, "blanc", (min(p, q) + 0.002, v - 0.0015, z + 0.0155), (max(p, q) - 0.002, v + 0.0015, z0), skip="T", lm=0.5)  # joint à lèvre
+            box(zone, "blanc", (min(q, q + s * 0.0025), v - 0.004, z0), (max(q, q + s * 0.0025), v + 0.004, z1), lm=0.5)  # joint aimanté
+            u = q - s * 0.062  # barre de tirage de 30 cm fixée dans le verre, la même des deux côtés
+            for c in (-1, 1):
+                for k in (z + 0.93, z + 1.17):
+                    sweep(zone, metal, [(u, v + c * 0.004, k), (u, v + c * 0.008, k)], 0.009, 16)
+                    sweep(zone, metal, [(u, v + c * 0.004, k), (u, v + c * 0.036, k)], 0.0045, 10)
+                sweep(zone, metal, [(u, v + c * 0.036, z + 0.90), (u, v + c * 0.036, z + 1.20)], 0.006, 12)
+        part(None)
+    solids.append(dict(door=id, r=[min(a, b), v - 0.03, max(a, b), v + 0.03, z, h]))
+
+
+@gen
 def baignoire(zone, z, L=1.70, l=0.75, h=0.57, metal="laiton", pierre="quartzite", bloc=(0.0, 1.70, 0.75), x0=0.0, y0=0.0, robinet=None, motif=(0.0, 0.0)):
     """baignoire encastrée dans un bloc de pierre, dos à y=0 ; bloc : abscisses de ses bouts, profondeur ; x0, y0 : écart de la cuve au bout gauche et au mur ;
     dossier en pente côté x=0, robinet mural à l'abscisse robinet ; pied en creux, pour approcher ; motif : endroit de la plaque où le bloc est taillé"""

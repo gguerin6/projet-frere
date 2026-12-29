@@ -89,4 +89,7 @@ if __name__=='__main__':
         if n not in G['noms'] or not any(m in o['mats'] and ((o['ob']==G['noms'].index(n))&(o['mi']==list(o['mats']).index(m))).any() for k,o in G['obj'].items() if k[0]=='D'): print('ATTENTION, veste introuvable, corriger VESTES :',n,m,flush=True)
     for z in sys.argv[1:]:
         with np.load(D+f'D{z}.npz') as q: L={k:q[k] for k in q}
-        n=bouts(z,G,L)+sum(f(G,G['obj'][k],L[k]) for f in(vestes,plis,pieds) for k in L if k in G['obj']);npz(D+f'D{z}.npz',L);print('BOUTS',z,n,'sommets repris',flush=True)
+        n=bouts(z,G,L)+sum(f(G,G['obj'][k],L[k]) for f in(vestes,plis,pieds) for k in L if k in G['obj'])
+        for k in L:
+            if k[1:] in G['dyns']: L[k]=bouts_de_metal(G['obj'][k],L[k],G['MAT']).astype('f4')
+        npz(D+f'D{z}.npz',L);print('BOUTS',z,n,'sommets repris',flush=True)

@@ -2,6 +2,15 @@
 
 Cumulatif. Une version = un état du modèle. Rubriques possibles : visuel, géométrie, architecture, navigation, interactions, ancres, enveloppe, contrat, identifiants, migration.
 
+## Non publié (2.4.1)
+- **Architecture, 1er étage** : porte d'entrée en verre dépoli, comme au 2e : du passage partagé avec le voisin, on ne voit plus le séjour (décision 64). Porte, cotes et ouverture inchangées.
+- **Architecture, 1er étage et combles** : les deux douches sont fermées par une porte vitrée à profilé de laiton, qui s'ouvre vers l'intérieur ; au 1er, une paroi de verre de plus sur le côté (décision 66). Dans les combles, le passage gagne 7 cm.
+- **Visuel** : lumière du 1er et des combles refaite, et tout ce qui montre ces portes : cinq vues à 360° de jour, une le soir, une sous la neige, sept images fixes, un plan du film.
+- **Interactions** : deux portes de plus à ouvrir, celles des douches ; 34 vantaux.
+- **Visuel, vue 3D** : une paroi de verre vue de biais ne devient plus grise ; un miroir vu dans une vitre n'y montre plus une image d'avant. Le cadre de laiton d'une porte garde son éclat quand elle bouge (`bake.py --metaux` mesure aussi les vantaux).
+- **Outils** : `tours.py --faces` ne recalcule qu'un côté d'une vue à 360°, quand le changement ne se voit que là ; `photos.py --expositions --pieces`, une seule pièce. `releve.py` ne périme plus une image parce qu'un objet a changé ailleurs à l'étage : il vérifie, par lancer de rayons, que l'objet se voit de là. `npm run validate` vérifie que la porte d'entrée reste dépolie et que les deux douches gardent leur porte.
+- **Identifiants** : 6 ajoutés, `n1-porte-douche` et `combles-porte-douche`, avec leur vantail et son interaction ; 790 actifs. **Migration** : étape 2.4.0 → 2.4.1.
+
 ## Non publié (2.4.0)
 Passe de finition sur toute la maison : chaque pièce, chaque matière et chaque écran repris en détail. Le plan, les cotes, les ouvertures et les ancres ne changent pas. Choix de Claude ; les plus visibles sont dans `docs/decisions.md` (58 à 63).
 - **Application, ouverture** : à la première visite, une carte propose la visite guidée ou la visite seul. La visite guidée tient en onze plans et moins de deux minutes, de la cour à la terrasse ; un geste la met en pause, les flèches changent de plan. Elle reste ensuite dans les infos.

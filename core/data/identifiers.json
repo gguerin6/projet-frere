@@ -1282,6 +1282,18 @@
    "depuis": "2.0.0",
    "statut": "actif"
   },
+  "combles-porte-douche": {
+   "type": "objet",
+   "nom": "Porte vitrée de la douche",
+   "depuis": "2.4.1",
+   "statut": "actif"
+  },
+  "combles-porte-douche--vantail": {
+   "type": "objet",
+   "nom": "Porte vitrée de la douche : vantail",
+   "depuis": "2.4.1",
+   "statut": "actif"
+  },
   "combles-porte-salle-eau": {
    "type": "objet",
    "nom": "Porte de la salle d’eau",
@@ -1308,13 +1320,13 @@
   },
   "combles-salle-eau": {
    "type": "objet",
-   "nom": "Douche à l’italienne 115 × 100 et son banc de pierre, sous le faîtage",
+   "nom": "Douche sans marche 115 × 100, fermée par une porte vitrée, et son banc de pierre, sous le faîtage",
    "depuis": "2.0.0",
    "statut": "actif"
   },
   "combles-salle-eau--douche": {
    "type": "objet",
-   "nom": "Douche à l’italienne 115 × 100 et son banc de pierre, sous le faîtage : douche",
+   "nom": "Douche sans marche 115 × 100, fermée par une porte vitrée, et son banc de pierre, sous le faîtage : douche",
    "depuis": "2.0.0",
    "statut": "actif"
   },
@@ -2164,6 +2176,12 @@
    "depuis": "2.0.0",
    "statut": "actif"
   },
+  "int-combles-porte-douche--vantail": {
+   "type": "interaction",
+   "nom": "combles-porte-douche--vantail",
+   "depuis": "2.4.1",
+   "statut": "actif"
+  },
   "int-combles-porte-salle-eau--vantail": {
    "type": "interaction",
    "nom": "combles-porte-salle-eau--vantail",
@@ -2198,6 +2216,12 @@
    "type": "interaction",
    "nom": "n1-porte-chambre2--vantail",
    "depuis": "1.0.0",
+   "statut": "actif"
+  },
+  "int-n1-porte-douche--vantail": {
+   "type": "interaction",
+   "nom": "n1-porte-douche--vantail",
+   "depuis": "2.4.1",
    "statut": "actif"
   },
   "int-n1-porte-fenetre-1--vantail-1": {
@@ -3348,6 +3372,18 @@
    "depuis": "1.0.0",
    "statut": "actif"
   },
+  "n1-porte-douche": {
+   "type": "objet",
+   "nom": "Porte vitrée de la douche",
+   "depuis": "2.4.1",
+   "statut": "actif"
+  },
+  "n1-porte-douche--vantail": {
+   "type": "objet",
+   "nom": "Porte vitrée de la douche : vantail",
+   "depuis": "2.4.1",
+   "statut": "actif"
+  },
   "n1-porte-fenetre-1": {
    "type": "objet",
    "nom": "Porte-fenêtre sud 1",
@@ -3504,31 +3540,31 @@
   },
   "n1-salle-eau": {
    "type": "objet",
-   "nom": "Douche à l’italienne 140 × 100, une seule vitre, et double vasque 120",
+   "nom": "Douche sans marche 140 × 100, fermée par des parois de verre, et double vasque 120",
    "depuis": "1.0.0",
    "statut": "actif"
   },
   "n1-salle-eau--douche": {
    "type": "objet",
-   "nom": "Douche à l’italienne 140 × 100, une seule vitre, et double vasque 120 : douche",
+   "nom": "Douche sans marche 140 × 100, fermée par des parois de verre, et double vasque 120 : douche",
    "depuis": "1.0.0",
    "statut": "actif"
   },
   "n1-salle-eau--meuble-vasque": {
    "type": "objet",
-   "nom": "Douche à l’italienne 140 × 100, une seule vitre, et double vasque 120 : meuble vasque",
+   "nom": "Douche sans marche 140 × 100, fermée par des parois de verre, et double vasque 120 : meuble vasque",
    "depuis": "1.0.0",
    "statut": "actif"
   },
   "n1-salle-eau--miroir": {
    "type": "objet",
-   "nom": "Douche à l’italienne 140 × 100, une seule vitre, et double vasque 120 : miroir éclairé",
+   "nom": "Douche sans marche 140 × 100, fermée par des parois de verre, et double vasque 120 : miroir éclairé",
    "depuis": "1.0.0",
    "statut": "actif"
   },
   "n1-salle-eau--objets": {
    "type": "objet",
-   "nom": "Douche à l’italienne 140 × 100, une seule vitre, et double vasque 120 : objets de toilette",
+   "nom": "Douche sans marche 140 × 100, fermée par des parois de verre, et double vasque 120 : objets de toilette",
    "depuis": "1.0.0",
    "statut": "actif"
   },

@@ -935,6 +935,55 @@
    "statut": "implemente"
   },
   {
+   "id": "int-n1-porte-douche--vantail",
+   "objet": "n1-porte-douche--vantail",
+   "noeud": "n1-porte-douche--vantail",
+   "type": "porte-battante",
+   "code_origine": "da",
+   "niveau": "n1",
+   "axe_position": [
+    1.5405,
+    5.108,
+    2.9
+   ],
+   "axe_direction": [
+    0,
+    0,
+    1
+   ],
+   "angle_ferme_deg": 0,
+   "angle_ouvert_deg": 84,
+   "etat_par_defaut": "ferme",
+   "duree_s": 0.45,
+   "courbe": "smoothstep",
+   "liee_a": null,
+   "boite_fermee": [
+    1.52,
+    5.1065,
+    1.58,
+    5.7935,
+    2.9,
+    4.9
+   ],
+   "collision_active_si": "ferme",
+   "franchissable_a_partir_de": 0.35,
+   "declencheur": {
+    "type": "cylindre",
+    "centre": [
+     1.55,
+     5.45,
+     2.9
+    ],
+    "rayon": 1.6
+   },
+   "actions_origine": [
+    "clic ou toucher à moins de 4,5 m",
+    "touche E à moins de 1,6 m",
+    "ouverture automatique au contact"
+   ],
+   "statut": "implemente"
+  },
+  {
    "id": "int-n1-lave-linge--vantail",
    "objet": "n1-lave-linge--vantail",
    "noeud": "n1-lave-linge--vantail",
@@ -1516,6 +1565,55 @@
     "centre": [
      2.645,
      4.53,
+     8.72
+    ],
+    "rayon": 1.6
+   },
+   "actions_origine": [
+    "clic ou toucher à moins de 4,5 m",
+    "touche E à moins de 1,6 m",
+    "ouverture automatique au contact"
+   ],
+   "statut": "implemente"
+  },
+  {
+   "id": "int-combles-porte-douche--vantail",
+   "objet": "combles-porte-douche--vantail",
+   "noeud": "combles-porte-douche--vantail",
+   "type": "porte-battante",
+   "code_origine": "dc",
+   "niveau": "combles",
+   "axe_position": [
+    4.3595,
+    4.9445,
+    8.72
+   ],
+   "axe_direction": [
+    0,
+    0,
+    1
+   ],
+   "angle_ferme_deg": 0,
+   "angle_ouvert_deg": -84,
+   "etat_par_defaut": "ferme",
+   "duree_s": 0.45,
+   "courbe": "smoothstep",
+   "liee_a": null,
+   "boite_fermee": [
+    4.32,
+    4.943,
+    4.38,
+    5.5935,
+    8.72,
+    10.68
+   ],
+   "collision_active_si": "ferme",
+   "franchissable_a_partir_de": 0.35,
+   "declencheur": {
+    "type": "cylindre",
+    "centre": [
+     4.35,
+     5.2683,
      8.72
     ],
     "rayon": 1.6

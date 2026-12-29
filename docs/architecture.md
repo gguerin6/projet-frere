@@ -103,16 +103,16 @@ python3 pipeline/bake_local.py portes A 64 --affine       # abords des portes et
 python3 pipeline/bake_local.py portes A 64 ea la ma       # ensuite, sans --affine, les portes qui laissent entrer le soleil et les placards : A ea la ma, B lb mb, et tout G ; deux fois plus long
 python3 pipeline/bake_local.py piece G 0.15,-3.95,5.75,0 256   # sans .cache/bk : faces planes d'une seule pièce (x0,y0,x1,y1, puis z0,z1 si besoin), si le nombre et la taille des faces n'ont pas changé
 python3 pipeline/photos.py --enregistre .cache/maison.blend        # scène complète, une fois après chaque modification, 2 min
-python3 pipeline/photos.py --expositions --scene .cache/maison.blend   # exposition de chaque pièce, à refaire si la lumière change (supprimer d'abord les pièces à refaire dans expositions.json)
+python3 pipeline/photos.py --expositions --scene .cache/maison.blend   # exposition de chaque pièce, à refaire si la lumière change ; --pieces n1-sejour-cuisine,n1-salle-eau pour ne refaire qu'elles
 python3 pipeline/photos.py A0 A2 --scene .cache/maison.blend       # images calculées des points de vue touchés (étage et rang dans VIEWS), 4 à 7 min chacune ; reprend la lumière de .cache/bk si elle y est, sinon --complet, quatre fois plus long ; --essai pour un aperçu
 python3 pipeline/photos.py A0 --redeveloppe --ev 0.05              # reprend l'exposition sans recalculer
-python3 pipeline/tours.py n1-sejour --scene .cache/maison.blend    # vues à 360 degrés des points touchés (core/data/tours.json), 10 à 13 min chacune ; --cote 2048, la taille livrée : 11 min ; --essai pour un aperçu d'une minute
+python3 pipeline/tours.py n1-sejour --scene .cache/maison.blend    # vues à 360 degrés des points touchés (core/data/tours.json), 10 à 13 min chacune ; --cote 2048, la taille livrée : 11 min ; --faces est,nord pour ne refaire que ces côtés ; --essai pour un aperçu d'une minute
 for z in G A B C X; do MAISON_SOIR=1 python3 pipeline/bake.py $z 16 48 8 && MAISON_SOIR=1 python3 pipeline/lumiere.py $z; done   # lumière du soir, gardée à part (.cache/bk-soir) : la passe grossière suffit, elle ne sert qu'aux rebonds
 python3 pipeline/tours.py n2-salon --soir --scene .cache/maison.blend   # la même vue à l'heure bleue, dans core/lighting/tours/soir
 npm run build:data && npm run ids && npm run build:docs && npm run validate && npm run build:web && npm start   # build:docs : plans, coupe, fiche de relevé, tableau avant et après
 python3 pipeline/accord.py --regle    # après build:web, quand les photos, la lumière ou les matières ont changé : 8 à 12 min sans carte graphique ; met aussi le résultat dans le site
 ```
-Mémoire : `photos.py` et `tours.py` 6 à 8,5 Go (9 à 10 estimés pour une vue en 2 048 points), `panorama.py` 9 Go, `bake.py` et `bake_local.py` 3,5 Go. Sur une machine de 16 Go, pas plus de deux de ces calculs à la fois, et jamais deux images ni une image avec un paysage : le système arrête sans prévenir celui qui dépasse. Le paysage reprend où il en était (bandes gardées dans `.cache`).
+Mémoire : `photos.py` et `tours.py` 6 à 8,5 Go, 10,6 pour une vue en 2 048 points ; dans une pièce sans fenêtre, 4,4 : ce qui ne se voit pas de là est laissé de côté (`allege()`, `photos.py`), `panorama.py` 9 Go, `bake.py` et `bake_local.py` 3,5 Go. Sur une machine de 16 Go, pas plus de deux de ces calculs à la fois, et jamais deux images ni une image avec un paysage : le système arrête sans prévenir celui qui dépasse. Le paysage reprend où il en était (bandes gardées dans `.cache`).
 
 B et C se voient par la trémie : recalculer les deux si l'un change près de l'escalier. Une modification sur un étage déplace les cartes de cet étage seulement.
 

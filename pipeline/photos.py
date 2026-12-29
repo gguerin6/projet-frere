@@ -2,7 +2,7 @@
 
 Usage : python pipeline/photos.py --enregistre .cache/maison.blend            scène complète, une fois après chaque changement du modèle (3 minutes)
         python pipeline/photos.py A0 B0 … --scene .cache/maison.blend         images, sans rien reconstruire (--spp 64, --taille 1920x1080, --fils 4)
-        python pipeline/photos.py --expositions --scene .cache/maison.blend   exposition de chaque pièce, tous les 30 degrés, pour l'application
+        python pipeline/photos.py --expositions --scene .cache/maison.blend   exposition de chaque pièce, tous les 30 degrés, pour l'application (--pieces n1-sejour-cuisine : elle seule)
 
 Un point de vue se nomme par sa zone et son rang dans plan.VIEWS. L'appareil est toujours de niveau (verticales droites) ; hauteur de l'œil, champ
 vertical et décentrement viennent du point de vue. L'application prend le même cadrage, pose l'image sur la vue 3D quand on arrive et l'efface dès que
@@ -34,6 +34,7 @@ _p.add_argument("--enregistre", default="")
 _p.add_argument("--redeveloppe", action="store_true")
 _p.add_argument("--remesure", action="store_true", help="avec --redeveloppe : exposition et balance refaites d'après l'image, quand les règles de exposition() ont changé")
 _p.add_argument("--expositions", action="store_true")
+_p.add_argument("--pieces", default="", help="identifiants séparés par des virgules : avec --expositions, ces pièces seulement")
 _p.add_argument("--complet", action="store_true")
 _p.add_argument("--fils", type=int, default=int(os.environ.get("MAISON_THREADS", 0)) or 4)
 _p.add_argument("--essai", action="store_true", help="sans arêtes adoucies ni poils : aperçu rapide")
@@ -733,6 +734,38 @@ def neutralise(z: str, x: float, y: float) -> None:
         NEUTRE = 0.8 if any(i in SANS_JOUR and r[0] == z and r[2] <= x <= r[4] and r[3] <= y <= r[5] for r, i in zip(ROOMS, ROOM_IDS)) else 0.65
 
 
+SANS_FENETRE = ("n1-salle-eau", "n1-wc", "n2-wc", "combles-salle-eau")  # et porte fermée
+COMMUNIQUE = dict(G="G", A="A", B="BC", C="BC")  # les combles se voient depuis le 2e, par l'escalier
+
+
+def allege(z: str, x: float, y: float) -> None:
+    """laisse de côté ce qui ne peut ni se voir ni éclairer le lieu : l'intérieur des autres étages et, dans une pièce sans fenêtre dont la porte est fermée, les arbres, la pente et les
+    voisins. Même image à 1 % près ; la vue d'une salle de bains prend 4,4 Go au lieu de 10,6 et va plus vite. La scène ne sert plus ensuite qu'à cet endroit"""
+    if z not in COMMUNIQUE:
+        return
+    close = any(i in SANS_FENETRE and r[0] == z and r[2] <= x <= r[4] and r[3] <= y <= r[5] for r, i in zip(ROOMS, ROOM_IDS))
+    etages = {a + b + c: b for a in ("A_", "D_") for b in "GABCXN" for c in ("", "T")}
+    bas, haut = min(ZH[e] for e in COMMUNIQUE[z]), max(ZH[e] for e in COMMUNIQUE[z]) + 3.4
+    e_ = json.load(open(RACINE + "/core/data/building.json", encoding="utf-8"))["enveloppe"]
+    n = 0
+    for o in list(bpy.data.objects):
+        if o.name in etages:
+            garde = etages[o.name] in COMMUNIQUE[z] + "XN" * (not close)
+        elif o.type == "CAMERA" or o.name == "sun":
+            garde = True
+        elif not close:  # les lampes des autres étages, mais pas celles du dehors
+            p = o.matrix_world.translation
+            garde = o.type != "LIGHT" or bas < p.z < haut or not (0 < p.x < e_["largeur"] and 0 < p.y < e_["profondeur"])
+        else:
+            h = sum((o.matrix_world @ V(c)).z for c in o.bound_box) / 8 if o.type == "MESH" else o.matrix_world.translation.z
+            garde = (o.type == "LIGHT" or o.name.startswith(("D_", "special-"))) and ZH[z] < h < ZH[z] + 3.4
+        if not garde:
+            bpy.data.objects.remove(o)
+            n += 1
+    bpy.ops.outliner.orphans_purge(do_local_ids=True, do_linked_ids=True, do_recursive=True)
+    print(f"{n} objets qui ne se voient pas d'ici laissés de côté", flush=True)
+
+
 def retenue(z: str, x: float, y: float) -> float:
     """réglage propre à la pièce où l'on se tient"""
     return next((RETENUE[i] for r, i in zip(ROOMS, ROOM_IDS) if i in RETENUE and r[0] == z and r[2] <= x <= r[4] and r[3] <= y <= r[5]), 0.0)
@@ -875,6 +908,8 @@ def pieces() -> None:
         rects.setdefault(i, []).append(r)
     t0 = time.time()
     for i, L in rects.items():
+        if ARGS.pieces and i not in ARGS.pieces.split(","):
+            continue
         r = max(L, key=lambda r: (r[4] - r[2]) * (r[5] - r[3]))
         z, dehors = r[0], bool(len(r) > 6 and r[6])
         x, y = debout(L, z, r[8] if dehors else 0)
@@ -1033,6 +1068,8 @@ if __name__ == "__main__":
     for v_ in ARGS.vues:
         t0 = time.time()
         if not ARGS.redeveloppe:
+            if v_ == ARGS.vues[-1]:
+                allege(v_[0], *reglages(v_)[1][:2])
             a_, k_, wb_ = prend(v_, L_, H_, ARGS.spp)
             np.savez(lineaire + v_ + ".npz", a=a_.astype("f2"), k=k_, wb=wb_)
         q_ = np.load(lineaire + v_ + ".npz")

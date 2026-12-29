@@ -2,12 +2,15 @@
 
 core/lighting/releves.json garde, pour chaque image, une empreinte du fichier et l'état du modèle quand elle a été faite : pour chaque objet de l'étage, ses dimensions, sa
 place, ses matières et ses lampes. Un objet compte comme changé s'il a bougé de plus de 2 cm : une géométrie refaite sur une autre machine, à peine différente, ne périme rien.
+Un objet changé qui ne se voit pas de l'endroit où l'image est prise, ni droit devant, ni par une porte ouverte, ni dans un miroir, n'y change rien non plus (Regard) : une
+porte de douche ne périme pas la photo du salon. Sauf si ses lampes ont changé : leur lumière va plus loin que le regard.
 Une image dont l'empreinte n'est pas connue est neuve : on la croit faite avec le modèle du moment si elle est plus récente que core/geometry, et on la note. web.py le fait
 à chaque assemblage, et la géométrie juste avant d'être remplacée (ecrire_geometrie) : les images de la nuit ne se périment pas quand une autre partie du modèle change.
 Usage : python3 pipeline/releve.py     note les images neuves, et dit lesquelles ne montrent plus le modèle"""
 import glob
 import hashlib
 import json
+import math
 import os
 
 import numpy as np
@@ -47,8 +50,97 @@ def changements(a: dict, b: dict) -> list:
     return L + [k for k in a if k in b and (max(abs(u - v) for u, v in zip(a[k][:6], b[k][:6])) > ECART or a[k][6:] != b[k][6:])]
 
 
+class Regard:
+    """ce que l'on voit d'un point de la maison, portes dans leur position habituelle ; les vitres laissent passer le regard, dépolies comprises : dans le doute, l'image est à refaire"""
+
+    def __init__(self, G: dict) -> None:
+        import bpy  # noqa: F401  (donne mathutils)
+        from mathutils.bvhtree import BVHTree
+
+        self.noms = [n.split("--")[0] for n in G["noms"]]
+        P, T, O, n = [], [], [], 0
+        for nom, o in G["obj"].items():
+            if nom[1:2] == "N" or nom == "AN":
+                continue
+            p, d = o["P"].astype("f8"), G["dyns"].get(nom[1:])
+            if d:
+                if d["open"]:
+                    a = np.radians(d["ang"])
+                    p = np.c_[p[:, 0] * np.cos(a) - p[:, 1] * np.sin(a), p[:, 0] * np.sin(a) + p[:, 1] * np.cos(a), p[:, 2]]
+                    p[:, :2] += (d.get("glisse") or (0, 0))[:2]
+                p = p + np.array(d["pivot"])
+            P.append(p)
+            T.append(o["T"].reshape(-1, 3) + n)
+            O.append(o["ob"][o["tp"]])
+            n += len(p)
+        self.P, self.T, self.O = np.concatenate(P), np.concatenate(T), np.concatenate(O)
+        self.arbre = BVHTree.FromPolygons(self.P.tolist(), self.T.tolist(), all_triangles=True)
+        self.miroirs = [np.array(q["P"], float) for q in G["specials"] if q["kind"] == "mirror"]
+
+    def points(self, objet: str, boite: list | None) -> np.ndarray:
+        """points répartis sur un objet, ou sur la boîte qu'il occupait s'il n'est plus là"""
+        r, i = np.random.default_rng(1798), np.flatnonzero(np.isin(self.O, [k for k, n in enumerate(self.noms) if n == objet]))
+        if len(i):
+            t = self.P[self.T[i]]
+            aire = np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1) + 1e-9
+            t = t[r.choice(len(t), 700, p=aire / aire.sum())]
+            w = r.dirichlet((1, 1, 1), 700)
+            return np.einsum("ij,ijk->ik", w, t)
+        a, b = np.array(boite[:3]) / 100, np.array(boite[3:6]) / 100
+        return a + (b - a) * r.random((700, 3))
+
+    def libre(self, a: np.ndarray, b: np.ndarray) -> bool:
+        """rien entre a et b, à deux centimètres près du but"""
+        d = b - a
+        n = float(np.linalg.norm(d))
+        return n < 0.03 or self.arbre.ray_cast(a.tolist(), (d / n).tolist(), n - 0.02)[0] is None
+
+    def voit(self, oeil: np.ndarray, vers: tuple | None, objet: str, boite: list | None) -> bool:
+        """vers : direction et demi-largeur du champ, en radians ; rien pour une vue à 360 degrés"""
+        Q = self.points(objet, boite)
+
+        def cadre(q: np.ndarray) -> bool:
+            return vers is None or abs((np.arctan2(q[1] - oeil[1], q[0] - oeil[0]) - vers[0] + np.pi) % (2 * np.pi) - np.pi) < vers[1]
+
+        if any(cadre(q) and self.libre(oeil, q) for q in Q):
+            return True
+        for m in self.miroirs:
+            u, v = m[1] - m[0], m[3] - m[0]
+            n = np.cross(u, v)
+            n /= np.linalg.norm(n)
+            h = float((oeil - m[0]) @ n)
+            if abs(h) > 7:
+                continue
+            e = oeil - 2 * h * n  # l'œil de l'autre côté du miroir
+            for q in Q:
+                k = float((q - m[0]) @ n)
+                if k * h <= 0:
+                    continue
+                c = e + (q - e) * (h / (h + k))
+                s, t = (c - m[0]) @ u / (u @ u), (c - m[0]) @ v / (v @ v)
+                if 0 <= s <= 1 and 0 <= t <= 1 and cadre(c) and self.libre(oeil, c + n * np.sign(h) * 0.03) and self.libre(c + n * np.sign(h) * 0.03, q):
+                    return True
+        return False
+
+
+def yeux(G: dict) -> dict:
+    """d'où chaque image est prise, et vers où"""
+    Y = {}
+    for z, L in G["VIEWS"].items():
+        for i, v in enumerate(L):
+            p, q, k = v[1], v[2], v[3] if len(v) > 3 and v[3] else {}
+            large = math.atan(math.tan(math.radians(k.get("champ", 75) / 2)) * 16 / 9) + 0.06  # champ vertical, images en 16/9 ; un peu de marge
+            Y[f"photos/{z}{i}"] = np.array([p[0], p[1], G["ZH"][z] + p[2] + k.get("oeil", 1.62)]), (math.atan2(q[1] - p[1], q[0] - p[0]), large)
+    for d in ("", "soir/", "hiver/", "soir-hiver/"):
+        f = RACINE + f"/core/lighting/tours/{d}tours.json"
+        if os.path.exists(f):
+            Y.update({f"tours/{d}{k}": (np.array(v[:3], float), None) for k, v in json.load(open(f, encoding="utf-8")).items()})
+    return Y
+
+
 class Releves:
     def __init__(self, G: dict) -> None:
+        self.G, self.regard, self.yeux = G, None, yeux(G)
         self.E, self.date = etat(G), os.path.getmtime(RACINE + "/core/geometry/geometrie.npz")
         self.J = json.load(open(FICHIER, encoding="utf-8")) if os.path.exists(FICHIER) else dict(images={}, etats={})
         self.cles = {z: hashlib.sha1(json.dumps(q).encode()).hexdigest()[:10] for z, q in self.E.items()}
@@ -59,11 +151,28 @@ class Releves:
             e = hashlib.sha1(h.read()).hexdigest()[:10]
         n, vus = self.J["images"].get(cle), VOIT.get(z, z)
         if n and n[0] == e:
-            return [c for v in vus for c in changements(self.J["etats"][n[1][v]], self.E[v])] or None
+            L = []
+            for v in vus:
+                avant = self.J["etats"][n[1][v]]
+                L += [c for c in changements(avant, self.E[v]) if self.se_voit(cle, c.lstrip("+- "), avant, self.E[v])]
+            if L:
+                return L
+            self.J["images"][cle] = [e, {v: self.cles[v] for v in vus}]
+            return None
         if os.path.getmtime(f) < self.date:
             return ["faite avant la dernière géométrie"]
         self.J["images"][cle] = [e, {v: self.cles[v] for v in vus}]
         return None
+
+    def se_voit(self, cle: str, objet: str, avant: dict, apres: dict) -> bool:
+        a, b = avant.get(objet), apres.get(objet)
+        if cle not in self.yeux or (a or [0])[-1] != (b or [0])[-1]:  # lampes changées, ou apparues, ou retirées
+            return True
+        try:
+            self.regard = self.regard or Regard(self.G)
+        except ImportError:
+            return True
+        return self.regard.voit(*self.yeux[cle], objet, a)
 
     def enregistre(self) -> None:
         utiles = {c for n in self.J["images"].values() for c in n[1].values()}

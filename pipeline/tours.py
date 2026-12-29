@@ -4,6 +4,7 @@ Usage : python pipeline/tours.py n2-salon n1-sejour … --scene .cache/maison.bl
         python pipeline/tours.py n2-salon --redeveloppe                               retouche des couleurs seules, sans recalculer ; avec --remesure, l'exposition aussi ;
                                                                                       --ev 0.5 l'augmente d'un demi-diaphragme, paysage des fenêtres compris
         python pipeline/tours.py n2-salon --scene … --essai                           aperçu grossier, dans .cache/tours
+        python pipeline/tours.py ext-terrasse --scene … --faces ouest                 un seul côté refait, quand un changement ne se voit que là (.cache/tours doit avoir gardé le calcul)
         python pipeline/tours.py --hiver --scene .cache/maison.blend                  les trois points du dehors sous la neige, dans core/lighting/tours/hiver
         python pipeline/tours.py n2-salon --soir --scene …                            à l'heure bleue, lampes allumées, dans core/lighting/tours/soir (lumière : MAISON_SOIR=1 bake.py) ;
                                                                                       avec --hiver en plus, sous la neige, dans core/lighting/tours/soir-hiver
@@ -37,6 +38,7 @@ _p.add_argument("--remesure", action="store_true")
 _p.add_argument("--ev", type=float, default=0.0)
 _p.add_argument("--soir", action="store_true")
 _p.add_argument("--hiver", action="store_true")
+_p.add_argument("--faces", default="", help="nord, ouest, sud, est, haut, bas, séparées par des virgules : ces côtés seulement, le reste repris du dernier calcul avec ses réglages")
 TOUR = _p.parse_args()
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\", "/")
 SCENE = TOUR.scene or RACINE + "/.cache/maison.blend"
@@ -116,14 +118,16 @@ def grille(n: int, k: float = 1.0) -> tuple:
     return np.meshgrid(t, -t)
 
 
-def prend_tour(nom: str, cote: int, spp: int) -> dict:
-    """six images linéaires, exposition du tour et hauteur de l'œil"""
+def prend_tour(nom: str, cote: int, spp: int, ancien: dict | None = None) -> dict:
+    """six images linéaires, exposition du tour et hauteur de l'œil ; ancien : tour déjà calculé, dont on ne refait que les côtés de --faces, aux mêmes réglages"""
     q = POINTS[nom]
     (x, y), z, dehors = q["lieu"], q["zone"], q["zone"] == "X"
     h0 = max((r[8] for r in ROOMS if r[0] == "X" and r[2] <= x <= r[4] and r[3] <= y <= r[5]), default=0) if dehors else 0
     rampe(None)
     neutralise(z, x, y)
     R = adoucit(directions(*tour_d_horizon(x, y, z, h0, dehors), dehors)) + [retenue(z, x, y), 0, 0, 0]
+    if ancien:
+        R = ancien["reglages"]
     if dehors:
         filtre(1.0)
     else:
@@ -132,8 +136,8 @@ def prend_tour(nom: str, cote: int, spp: int) -> dict:
         rampe(f[np.round(np.linspace(180, 540, 32)).astype(int) % 360])  # Incoming va du mur vers l'œil : ARCTAN2(x, -y) donne l'angle du regard, de -180 à 180 degrés
     o = appareil((x, y, h0), (x, y + 3, h0), dict(oeil=1.62, champ=70, bas=0), z, dehors)
     o.data.dof.use_dof = False
-    L = {}
-    for f in FACES:
+    L = {f: ancien[f] for f in FACES} if ancien else {}
+    for f in TOUR.faces.split(",") if ancien else FACES:
         n = cote if f not in ("haut", "bas") else cote * 2 // 3
         s = n + 2 * round(n * BORD)
         o.data.lens = 12 * n / s
@@ -297,7 +301,10 @@ if __name__ == "__main__":
     for nom in noms:
         t0, q = time.time(), POINTS[nom]
         if not TOUR.redeveloppe:
-            B = prend_tour(nom, 384 if TOUR.essai else TOUR.cote, 12 if TOUR.essai else TOUR.spp)
+            ancien = dict(np.load(brut + nom + ".npz")) if TOUR.faces else None
+            if nom == noms[-1]:
+                allege(q["zone"], *q["lieu"])
+            B = prend_tour(nom, int(ancien["cote"]) if ancien else 384 if TOUR.essai else TOUR.cote, 12 if TOUR.essai else TOUR.spp, ancien)
             np.savez(brut + nom + ".npz", **B)
         B = dict(np.load(brut + nom + ".npz"))
         if TOUR.remesure:

@@ -129,6 +129,18 @@
     "Meubles, sanitaires et lampes redessinés sur place : recharger objets, colliders et navigation.",
     "lumieres.json, si le village s’en sert : suspensions, appliques et lampadaire ont maintenant la puissance de vraies ampoules, quatre à douze fois plus faible ; un champ direction dit où vise chaque lampe orientée ; la force du soleil est corrigée, 22 au lieu de 9."
    ]
+  },
+  {
+   "de": "2.4.0",
+   "vers": "2.4.1",
+   "identifiants": {},
+   "ancres": [],
+   "repere": null,
+   "etapes": [
+    "Origine, axes, échelle, géoréférence, niveaux, entrées, ancres et ouvertures de façade inchangés : ne pas replacer la maison.",
+    "Façade est : la vitre de la porte d’entrée du logement 1 (n1-porte-terrasse) est dépolie, comme celle du 2e. Même porte, même place, même ouverture : recharger la matière de la vitre et la lumière du 1er.",
+    "Douches du 1er et des combles fermées : deux objets ajoutés, n1-porte-douche et combles-porte-douche, et leur partie --vantail, à ouvrir (porte-battante, fermée au départ, vers l’intérieur de la douche). Au 1er, une paroi de verre de plus sur le côté ; dans les combles, la paroi fixe raccourcit de 7 cm. Recharger objets, collisions, interactions et navigation de ces deux pièces."
+   ]
   }
  ]
 }

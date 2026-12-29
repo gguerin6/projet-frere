@@ -11,7 +11,7 @@
  {"id": "n1-repas", "nom": "Repas et cuisine", "zone": "A", "lieu": [8.3, 3.35], "vers": [6.38, 1.74, 1.31], "caps": [4], "debout": 118},
  {"id": "n1-chambre1", "nom": "Chambre 1", "zone": "A", "lieu": [3.02, 2.3], "vers": [0.74, 1.28, 1.09], "debout": 92},
  {"id": "n1-chambre2", "nom": "Chambre 2", "zone": "A", "lieu": [5.0, 5.15], "vers": [7.5, 5.15, 0.9], "debout": 270},
- {"id": "n1-salle-eau", "nom": "Salle de bains", "zone": "A", "lieu": [2.1, 5.1], "vers": [1.24, 7.45, 1.22], "debout": 22},
+ {"id": "n1-salle-eau", "nom": "Salle de bains", "zone": "A", "lieu": [2.3, 4.9], "vers": [1.24, 7.45, 1.22], "debout": 22},
  {"id": "combles-chambre1", "nom": "Chambre 1", "zone": "C", "lieu": [3.35, 1.6], "vers": [5.79, 2.16, 1.22], "caps": [245], "debout": 285},
  {"id": "combles-chambre2", "nom": "Chambre 2", "zone": "C", "lieu": [6.72, 2.78], "vers": [6.37, 0.3, 1.13], "depart": true, "debout": 178},
  {"id": "combles-chambre3", "nom": "Chambre 3", "zone": "C", "lieu": [6.35, 5.6], "vers": [8.74, 6.33, 1.09], "debout": 282},

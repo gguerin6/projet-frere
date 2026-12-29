@@ -343,7 +343,7 @@
    "echelle_m_par_tuile": 1,
    "fil_du_bois": null,
    "source": null,
-   "utilisee_par": 113
+   "utilisee_par": 115
   },
   "bleu": {
    "couleur_lineaire": [
@@ -955,7 +955,7 @@
    "echelle_m_par_tuile": 1,
    "fil_du_bois": null,
    "source": null,
-   "utilisee_par": 43
+   "utilisee_par": 47
   },
   "lambris": {
    "couleur_lineaire": [

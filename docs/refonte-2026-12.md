@@ -56,7 +56,7 @@ La chambre 1 a deux lits superposés contre la cloison, du côté haut, et un gr
 | Garage | 26,5 m² sous la maison | 27 m² sous la terrasse, une voiture par porte |
 | Atelier | 13,7 m² sous la terrasse | 45,5 m² sous la maison, avec un tour à bois |
 
-**1er étage.** Même façade. La chambre 1 a un placard creusé dans la cloison, à portes coulissantes, et rien d'autre qu'un lit de 160 et deux chevets suspendus. La chambre 2 a deux lits de 90 côte à côte, avec 88 cm entre eux : plus de lits en hauteur ni de bureau. Le WC passe au bout du dégagement, contre la façade nord, ce qui donne à la salle de bains 6,5 m² : douche de 1,40 × 1,00 m sans marche, double vasque de 1,20 m avec 1,70 m libre devant, buanderie dans une alcôve fermée. Le séjour gagne 28 cm de profondeur.
+**1er étage.** Même façade, porte d'entrée en verre dépoli : du passage partagé avec le voisin, on ne voit pas le séjour. La chambre 1 a un placard creusé dans la cloison, à portes coulissantes, et rien d'autre qu'un lit de 160 et deux chevets suspendus. La chambre 2 a deux lits de 90 côte à côte, avec 88 cm entre eux : plus de lits en hauteur ni de bureau. Le WC passe au bout du dégagement, contre la façade nord, ce qui donne à la salle de bains 6,5 m² : douche de 1,40 × 1,00 m sans marche, fermée par une porte vitrée, double vasque de 1,20 m avec 1,70 m libre devant, buanderie dans une alcôve fermée. Le séjour gagne 28 cm de profondeur.
 
 **2e étage.** Salon, repas et cuisine ne font plus qu'une pièce de 34 m², longue de 9 m, avec une fenêtre dans l'axe de chaque partie. Le salon s'enfonce jusqu'à la façade nord : le canapé regarde l'écran, un fauteuil de lecture reste sous la fenêtre sud. La table est perpendiculaire à la façade : on s'assoit de chaque côté et l'on passe au bout. L'entrée ne fait plus que 7 m², avec un banc sous la fenêtre, un vestiaire et le tableau électrique, caché derrière un miroir en pied ; elle s'ouvre sur la pièce.
 
@@ -68,7 +68,7 @@ Les petits carreaux de la première proposition n'ont pas plu. Partout, de grand
 |---|---|---|---|
 | Salle de bains du 1er | 5,3 m² | 6,5 m² | chambre 2 : 7,3 → 7,1 m² |
 | Salle de bains du 2e | 6,7 m², tout en longueur, sans fenêtre | 6,9 m², avec fenêtre ; baignoire 1,70 × 0,75 m et son banc, double vasque de 1,60 m, pas de douche | entrée : 14,2 → 6,7 m² |
-| Salle d'eau des combles | 2,8 m² | 4,7 m² ; douche 1,15 × 1,00 m debout, vasque de 1,05 m, WC sous la pente | chambre 3 : 7,3 → 6,5 m² |
+| Salle d'eau des combles | 2,8 m² | 4,7 m² ; douche 1,15 × 1,00 m debout, fermée par une porte vitrée, vasque de 1,05 m, WC sous la pente | chambre 3 : 7,3 → 6,5 m² |
 
 | Question | Réponse |
 |---|---|

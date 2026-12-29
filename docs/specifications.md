@@ -1,6 +1,6 @@
 # Fonctions de l'application autonome
 
-Toutes opérationnelles dans la version 2.4.0.
+Toutes opérationnelles dans la version 2.4.1.
 
 - **Ouverture** : la photo à 360° du séjour du 1er. La vue tourne d'elle-même un moment, pour montrer que l'on peut regarder autour. À la première visite, une carte d'accueil propose la visite guidée ou la visite seul. La maison en 3D se monte derrière, étage par étage.
 - **Trois façons de voir** : 360°, Marche, Maquette, trois boutons toujours là. Neige : en marche, dans la maquette, et dans les trois vues à 360° du dehors ; ailleurs, elle fait passer de la photo à la marche. Soir : dans les vues à 360° où il existe. Tant que l'on n'a pas choisi de marcher, les étages, la liste des pièces et un clic dans la maquette mènent à une photo ; si la visite la quitte d'elle-même (placard, neige), un bouton y ramène.
@@ -12,7 +12,7 @@ Toutes opérationnelles dans la version 2.4.0.
 - **Adresse** : chaque lieu a la sienne (`#n2-salon`), que l'on peut envoyer ; le bouton Retour ramène au lieu d'avant.
 - **Marche** à la première personne : yeux à 1,62 m, abaissés sous les pentes. À l'arrivée sur un point de vue, l'appareil est cadré comme pour une photo d'intérieur (de niveau, entre 1,36 et 1,62 m du sol, champ de 55 à 72°, plus large dans les WC) ; il revient doucement au regard du marcheur dès que l'on bouge, et repart d'une place libre s'il était posé au-dessus d'un meuble. Ordinateur : glisser pour regarder, flèches ou ZQSD, Maj pour accélérer, clic au sol pour s'y rendre, molette pour avancer. Téléphone : rond à gauche pour marcher, glisser pour regarder, toucher pour aller ou ouvrir.
 - **Collisions** : rayon 20 cm, marches jusqu'à 45 cm, pas de chute de plus de 90 cm. On passe d'un niveau à l'autre à pied, dehors compris : cour, escalier est, passage, terrasse, remontée, route du Camp.
-- **Portes** : clic, touche E, ou ouverture automatique au contact. Les 32 vantaux s'ouvrent, portes d'entrée, de garage, de placard à linge et de placard à ménage comprises ; celui de la chambre 2 des combles coulisse. Les ombres du soleil et la lumière autour du vantail suivent.
+- **Portes** : clic, touche E, ou ouverture automatique au contact. Les 34 vantaux s'ouvrent, portes d'entrée, de garage, de douche, de placard à linge et de placard à ménage comprises ; celui de la chambre 2 des combles coulisse. Les ombres du soleil et la lumière autour du vantail suivent.
 - **Boutons d'étage** : RDC, 1er, 2e, Combles, Dehors ; dans la maquette, Niveaux en plus, pour la vue éclatée.
 - **Maquette** : un niveau ouvert, ou la vue éclatée (maison entière, logement 1, logement 2, commun), ou les façades. Rotation, zoom, déplacement. Toucher une pièce ou son nom y mène ; un point ocre rappelle où l'on était.
 - **Vues à thème** en maquette, derrière un bouton. La maison : meublée, vide, existant et projet, dimensions, couchages, rangements. Les travaux : passages, hauteur sous toit, eau, électricité et air, chauffage, autres usages du local vélos et skis et du fond de l'atelier, points à vérifier. Une légende explique chacune, et dit quand le thème change d'étage.

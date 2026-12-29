@@ -1,6 +1,6 @@
 {
  "name": "house-interior",
- "version": "2.4.0",
+ "version": "2.4.1",
  "private": true,
  "description": "Intérieur du 1798 route des Launes (Beuil) : modèle paramétrique, application autonome et paquet d'intégration",
  "scripts": {

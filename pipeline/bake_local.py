@@ -23,7 +23,7 @@ from bake import *  # noqa: E402,F403
 import cv2  # noqa: E402
 from mathutils import Matrix  # noqa: E402
 from lumiere import PLAGES, denoise, l2s, lisse  # noqa: E402
-from sortie import empreinte_lumiere, lire_geometrie, npz  # noqa: E402
+from sortie import bouts_de_metal, empreinte_lumiere, lire_geometrie, npz  # noqa: E402
 
 G_ = lire_geometrie()
 CARTES = RACINE + "/core/lighting/"
@@ -323,9 +323,13 @@ def lumiere_vantail(q: str, n: int) -> np.ndarray:
         bpy.ops.object.bake(type="DIFFUSE", target="VERTEX_COLORS")
         a = np.empty(len(o.data.loops) * 4, "f4")
         o.data.color_attributes["L"].data.foreach_get("color", a)
-        r.append(pans(q, np.nan_to_num(a.reshape(-1, 4)[:, :3]), m))
+        a = pans(q, np.nan_to_num(a.reshape(-1, 4)[:, :3]), m)
+        i, p = points_metal(q)  # cadre de laiton : un métal n'a pas de couleur diffuse, sa lumière se mesure à part
+        if len(i):
+            a[i] = mates(p[:, :3], p[:, 3:], m, 0)
+        r.append(a)
     soleil_seul(False)
-    return lisse(G_["obj"]["D" + q], np.minimum(np.maximum(r[0] - r[1], 0), 12)).astype("f4")
+    return bouts_de_metal(G_["obj"]["D" + q], lisse(G_["obj"]["D" + q], np.minimum(np.maximum(r[0] - r[1], 0), 12)), MAT).astype("f4")
 
 
 def contenu(k: str, n: int) -> None:

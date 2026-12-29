@@ -353,6 +353,24 @@
    "provenance": "proposition_claude"
   },
   {
+   "id": "combles-porte-douche",
+   "nom": "Porte vitrée de la douche : vantail",
+   "niveau": "combles",
+   "type": "vantail",
+   "vantail": "combles-porte-douche--vantail",
+   "passage": {
+    "largeur": 0.651,
+    "hauteur": 1.96
+   },
+   "charniere": [
+    4.3595,
+    4.9445,
+    8.72
+   ],
+   "angle_ouvert_deg": -84,
+   "provenance": "proposition_claude"
+  },
+  {
    "id": "combles-porte-salle-eau",
    "nom": "Porte de la salle d’eau : vantail",
    "niveau": "combles",
@@ -458,6 +476,24 @@
     2.9
    ],
    "angle_ouvert_deg": 175,
+   "provenance": "proposition_claude"
+  },
+  {
+   "id": "n1-porte-douche",
+   "nom": "Porte vitrée de la douche : vantail",
+   "niveau": "n1",
+   "type": "vantail",
+   "vantail": "n1-porte-douche--vantail",
+   "passage": {
+    "largeur": 0.687,
+    "hauteur": 2.0
+   },
+   "charniere": [
+    1.5405,
+    5.108,
+    2.9
+   ],
+   "angle_ouvert_deg": 84,
    "provenance": "proposition_claude"
   },
   {

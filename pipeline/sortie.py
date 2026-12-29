@@ -72,6 +72,17 @@ def empreinte_lumiere(z,G):
     for k in sorted(G['dyns']):
         if G['dyns'][k]['zone']==z: h.update(json.dumps(_j(G['dyns'][k]),sort_keys=True).encode());h.update(G['obj']['D'+k]['P'].tobytes())
     return h.hexdigest()[:16]
+def bouts_de_metal(o,L,MAT):
+    """vantail à cadre de métal : l'attache d'une poignée n'a de points de mesure qu'à ses deux bouts, enfouis dans le verre et dans la barre, et serait noire. Un point bien plus sombre
+    que le reste du même métal prend la lumière des points clairs les plus proches ; o : objet, L : lumière de ses sommets"""
+    from scipy.spatial import cKDTree
+    L=np.array(L);Y=L@np.array((.2126,.7152,.0722));T=o['T'].reshape(-1,3);m=np.asarray(o['mi'])[o['tp']]
+    for i,n in enumerate(o['mats']):
+        v=np.unique(T[m==i]) if MAT.get(n,{}).get('metal',0)>.5 else []
+        if len(v)<8: continue
+        noir=Y[v]<.25*np.median(Y[v]);c=v[~noir]
+        if noir.any() and len(c): d,j=cKDTree(o['P'][c]).query(o['P'][v[noir]],k=min(8,len(c)));w=1/(d.reshape(len(d),-1)+.005);L[v[noir]]=(L[c][j.reshape(len(d),-1)]*w[...,None]).sum(1)/w.sum(1)[:,None]
+    return L
 def sans_taches(r,p):
     """bandes étroites (montant de porte, chant, plinthe) : quelques points de large, donc rien pour y débruiter la lumière, et des taches tout du long.
     Chaque point y prend la moyenne de ses voisins de même clarté, dans la longueur ; r : rectangles (x, y, largeur, hauteur), p : leurs couleurs à la suite"""

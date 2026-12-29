@@ -75,12 +75,19 @@ def metaux_carte(z,suites):
     if not L: return
     y,x,P,N=map(np.concatenate,zip(*L));i=np.unique(y*RES[z]+x,return_index=True)[1];y,x,P,N=y[i],x[i],P[i],N[i]  # deux triangles par face
     for suf,n,g in suites: f=BK+f'L{z}.{suf}.npy';a=np.load(f);a[y,x,:3]=mates(P,N,n,g);np.save(f,a)
-def metaux_objets(z,suf,n):
-    if z not in DENSE: return
-    me=DENSE[z].data;i=np.concatenate([np.empty(0,int),*(np.array(me.polygons[int(p)].loop_indices) for p in metal(me))]).astype(int)
-    if not len(i): return
+def points_metal(k):
+    """coins de faces métalliques d'un objet ou d'un vantail : leurs rangs, puis leur place et leur orientation dans la maison"""
+    me=DENSE[k].data;i=np.concatenate([np.empty(0,int),*(np.array(me.polygons[int(p)].loop_indices) for p in metal(me))]).astype(int)
+    if not len(i): return i,np.empty((0,6))
     v=np.empty(len(me.loops),'i4');me.loops.foreach_get('vertex_index',v);P=np.empty(len(me.vertices)*3,'f');me.vertices.foreach_get('co',P);N=np.empty(len(me.loops)*3,'f');me.corner_normals.foreach_get('vector',N)
-    q,j=np.unique(np.round(np.c_[P.reshape(-1,3)[v[i]],N.reshape(-1,3)[i]],4),axis=0,return_inverse=True);f=BK+f'D{z}{suf}.npy';a=np.load(f);a[i]=mates(q[:,:3],q[:,3:],n,0)[j.ravel()];np.save(f,a)
+    bpy.context.view_layer.update();W=np.array(DENSE[k].matrix_world);return i,np.c_[P.reshape(-1,3)[v[i]]@W[:3,:3].T+W[:3,3],N.reshape(-1,3)[i]@W[:3,:3].T]
+def metaux_objets(z,suf,n):
+    """objets de l'étage et vantaux de ses portes : le cadre d'une porte de douche est en laiton"""
+    if z not in DENSE: return
+    L=[(k,*points_metal(k)) for k in DENSE if k==z or k in dyns and dyns[k]['zone']==z];L=[q for q in L if len(q[1])]
+    if not L: return
+    q,j=np.unique(np.round(np.concatenate([m for _,_,m in L]),4),axis=0,return_inverse=True);E=mates(q[:,:3],q[:,3:],n,0)[j.ravel()];d=0  # tous à la fois : chaque appel relit la scène entière
+    for k,i,_ in L: f=BK+f'D{k}{suf}.npy';a=np.load(f);a[i]=E[d:d+len(i)];d+=len(i);np.save(f,a)
 PANS={'X':('ext-environs-maisons',2.,0.,1.2)};VANTAIL=(None,.4,.012,150.)  # objet, surface d'un pan et de chacun de ses triangles (m² au moins ; un vantail est fait de lames coupées en tronçons), points par m²
 def pans(k,a,n):
     """grandes faces qui n'ont de sommets qu'à leurs coins, cachés ou dans une encoignure (mur lointain derrière un volet, vantail d'une seule pièce contre son

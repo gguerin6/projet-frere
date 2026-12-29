@@ -460,13 +460,16 @@ with place(0, BX1 + 0.495, iy1):  # s'arrête à 1,5 cm de la penderie
 
 # ---------------------------------------------------------------- salle d'eau : WC sous la pente, vasque au milieu, douche sous le faîtage
 XD, YV = 4.35, 6.04  # vitre de la douche ; devant du meuble vasque et du coffre bas
-ob("combles-salle-eau", "Douche à l’italienne 115 × 100 et son banc de pierre, sous le faîtage", "sanitaire", usage=dict(douche=1))
-with place(3, BX1, GY):  # entrée par l'ouest, 60 cm ; une seule vitre
-    douche("C", Z, GY - BY0, BX1 - XD, [(GY - BY1, XD - BX1, 0.55, XD - BX1)], 0.42, hv=1.96, hh=2.08)
+ob("combles-salle-eau", "Douche sans marche 115 × 100, fermée par une porte vitrée, et son banc de pierre, sous le faîtage", "sanitaire", usage=dict(douche=1))
+with place(3, BX1, GY):  # entrée par l'ouest, porte de 65 cm
+    douche("C", Z, GY - BY0, BX1 - XD, [(GY - BY1, XD - BX1, 0.48, XD - BX1)], 0.42, hv=1.96, hh=2.08)
     part("douche")
     box("C", "calcaire", (GY - BY1, XD - BX1 + 0.013, Z), (0, GX - BX1, Z + 0.43), skip="WNB")  # banc au fond, à côté de la gaine ; fermé côté vitre, on voyait dedans
     box("C", "quartzite", (GY - BY1, XD - BX1 + 0.013, Z + 0.43), (0.012, GX - BX1, Z + 0.45), skip="WN")
     part(None)
+ob("combles-porte-douche", "Porte vitrée de la douche", "porte")
+with place(3, BX1, GY):  # vers l'intérieur : vers la pièce, elle croiserait la porte de la salle d'eau
+    porte_douche("C", "dc", GY - BY0 - 0.013, 0.4865, XD - BX1, Z, hv=1.96, mur=True)
 ob("combles-salle-eau-wc", "WC des combles, sous la pente", "sanitaire", usage=dict(wc=1))
 with place(1, BX0, (BY0 + YV) / 2):
     wc_mural("C", Z, YV - BY0, "mur", rouleau=(0.565, -0.80, 0.62))  # rouleau sur la face du coffre bas, devant la cuvette

@@ -32,7 +32,7 @@ a, b, c, d = E1[0]
 ob("n1-porte-terrasse", "Porte d’entrée du logement 1, sur la terrasse", "porte")
 box("A", "calcaire", (ix1, a, Z), (W, b, Z + 0.012), skip="BNS")
 with place(3, W - 0.26, b):
-    porte_entree("A", "ea", b - a, d - c, Z, 1, 78)
+    porte_entree("A", "ea", b - a, d - c, Z, 1, 78, depoli=True)  # verre dépoli, comme au 2e : du passage partagé avec le voisin, on ne voit pas le séjour
 a, b, c, d = E1[1]
 ob("n1-fenetre-est", "Fenêtre est", "fenetre")
 windowfix("A", "W", a, b, 3.86, d, W - 0.18)
@@ -188,11 +188,14 @@ with place(1, 3.49, 5.33):
     lave_mains("A", Z, 0.36, 0.20)
 
 # ---------------------------------------------------------------- salle de bains de tout le logement : douche à l'ouest, vasques au nord, buanderie dans l'alcôve au sud, le milieu libre
-ob("n1-salle-eau", "Douche à l’italienne 140 × 100, une seule vitre, et double vasque 120", "sanitaire", usage=dict(douche=1, vasque=2))
+ob("n1-salle-eau", "Douche sans marche 140 × 100, fermée par des parois de verre, et double vasque 120", "sanitaire", usage=dict(douche=1, vasque=2))
 with place(1, 0.55, 5.10):
-    douche("A", Z, 1.40, 1.00, [(0.35, -1.00, 1.40, -1.00)], 0.98, niche=0.28)
+    douche("A", Z, 1.40, 1.00, [(0, 0, 0, -1.00), (0.70, -1.00, 1.40, -1.00)], 0.98, niche=0.28)  # une paroi de côté, une devant ; la porte entre les deux
 with place(0, 1.585, 6.50):
     vasque("A", Z, 1.20, 2, 0.46, puissance=15, motif=(0.02, 0.30))  # la veine montait entre les robinets
+ob("n1-porte-douche", "Porte vitrée de la douche", "porte")
+with place(1, 0.55, 5.10):
+    porte_douche("A", "da", 0.0065, 0.6935, -1.00, Z)
 ob("n1-lave-linge", "Placard buanderie : lave-linge et sèche-linge superposés derrière la porte", "electromenager", usage=dict(lave_linge=1, seche_linge=1))
 with place(2, 2.770, 3.64):
     placard_linge("A", "la", "n1-lave-linge", Z, 0.625, 0.67, HE - 0.004)

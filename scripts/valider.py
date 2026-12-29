@@ -62,6 +62,8 @@ def programme():
     if any(o['niveau']=='n2' and (o.get('usage') or {}).get('douche') for o in lire('core/generated/objets.json')['objets']): e.append('une douche est revenue au 2e')
     entree=[k for k in lire('core/lighting/vitres.json') if k[0]=='B' and 7.2<float(k.split()[1])<9.1 and float(k.split()[2])>6.6]
     if len(entree)<2: e.append('entrée du 2e : la porte et la vitre fixe ne sont plus toutes les deux en verre dépoli')
+    if not any(k[0]=='A' and float(k.split()[1])>9 for k in lire('core/lighting/vitres.json')): e.append('entrée du 1er : la porte n’est plus en verre dépoli')
+    if len({'n1-porte-douche--vantail','combles-porte-douche--vantail'}&{o['id'] for o in lire('core/generated/objets.json')['objets']})<2: e.append('une douche n’a plus sa porte')
     if carreaux:=[k for k,m in lire('core/generated/matieres.json')['matieres'].items() if 'tile' in (m['source'] or '') and m['source'].split('/')[-1]!='granite_tile_03']: e.append(f'petits carreaux de retour : {carreaux}')
     aire={p['id']:p['surface_m2'] for p in lire('core/generated/pieces.json')['pieces']};petites=[f'{i} {aire[i]} m²' for i,m in(('n1-salle-eau',6.4),('n2-salle-bain',6.4),('combles-salle-eau',4.6)) if aire[i]<m]
     if petites: e.append(f'pièces d’eau de nouveau étriquées : {petites}')

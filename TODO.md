@@ -1,6 +1,6 @@
 # Suite du projet intérieur
 
-Dernier travail : passe de finition de toute la maison et de la visite (2.4.0, décisions 57 à 62). Avant elle : maison plus aérée et rendu photoréaliste (2.1.0, décisions 37 à 50), garage et atelier échangés (2.2.0), vues à 360° en qualité photo (2.3.0), ouverture directe sur l'une d'elles (2.3.1). Toute nouvelle archive attend une demande explicite.
+Dernier travail : passe de finition de toute la maison et de la visite (2.4.0, décisions 57 à 63), puis verre dépoli à la porte d'entrée du 1er (2.4.1, décision 64). Avant elle : maison plus aérée et rendu photoréaliste (2.1.0, décisions 37 à 50), garage et atelier échangés (2.2.0), vues à 360° en qualité photo (2.3.0), ouverture directe sur l'une d'elles (2.3.1). Toute nouvelle archive attend une demande explicite.
 
 ## À relever ou à trancher par l'utilisateur
 Le détail et la raison de chaque point sont dans `core/data/validations.json` (thème « À vérifier » de l'application). Pour mesurer sur place : `docs/fiche-de-releve.html`, une page à imprimer, seize mesures ; les mêmes numéros sont sur la coupe `docs/plans/coupe.svg`.
@@ -20,8 +20,6 @@ Le détail et la raison de chaque point sont dans `core/data/validations.json` (
 | Nature des plaques de l'appentis (amiante possible) | local vélos et skis | hors modèle |
 | Arrivées d'eau, égout, puissance électrique | colonnes, local technique | reseaux.json |
 | Petite fenêtre nord du 1er : photo et dimensions. Laissée telle quelle pour l'instant (28/12/2026) | lumière de la chambre 2 | building.json, `n1-fenetre-nord` |
-| Porte vitrée du 1er : en verre dépoli, comme au 2e ? Du passage, que le voisin emprunte aussi, on voit le séjour et jusqu'au chevet de la chambre 1 | intimité du logement 1 | `niveau_n1.py`, `depoli=True` dans l'appel de `porte_entree` |
-| Au 2e, un long canapé sous le mur de pierre, à la place de la console, du pouf et de la table basse ? L'écran passerait sur la cloison d'en face | salon du 2e | `niveau_n2.py` |
 | La vue « Autres usages » propose une buanderie au fond de l'atelier, alors que la décision 19 refuse toute machine à laver au garage : la retirer ? | une des trois propositions | building.json, `local_evolutif` |
 | Vus sur la photo aérienne, tout près de la maison : deux arbustes, et une bande rouge-brun de 1,50 m entre l'appentis et la véranda voisine. Non dessinés. Que sont-ils ? | abords | `core/data/releve-ortho.json` |
 

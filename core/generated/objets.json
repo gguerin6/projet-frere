@@ -2,7 +2,7 @@
  "_genere": "Fichier GÉNÉRÉ par pipeline/donnees.py. Ne pas éditer.",
  "_doc": "Inventaire complet. position = pivot du nœud 3D ; boite = [xmin,ymin,zmin,xmax,ymax,zmax] ; repère maison, mètres.",
  "schema": "objets/1.0.0",
- "nombre": 606,
+ "nombre": 610,
  "objets": [
   {
    "id": "combles-appareillage",
@@ -4039,6 +4039,112 @@
    }
   },
   {
+   "id": "combles-porte-douche",
+   "nom": "Porte vitrée de la douche",
+   "categorie": "porte",
+   "niveau": "combles",
+   "piece": "combles-salle-eau",
+   "parent": null,
+   "position": [
+    4.35,
+    5.2617,
+    8.734
+   ],
+   "dimensions": [
+    0.084,
+    0.6635,
+    1.959
+   ],
+   "boite": [
+    4.308,
+    4.93,
+    8.734,
+    4.392,
+    5.5935,
+    10.693
+   ],
+   "triangles": 242,
+   "matieres": [
+    "laiton"
+   ],
+   "collision": [
+    [
+     4.32,
+     4.943,
+     4.38,
+     5.5935,
+     8.72,
+     10.68
+    ]
+   ],
+   "comportement": "statique",
+   "generation": {
+    "fichier": "core/model/niveau_combles.py",
+    "appels": [
+     {
+      "fonction": "porte_douche",
+      "parametres": {
+       "zone": "C",
+       "id": "dc",
+       "a": 1.1370000000000005,
+       "b": 0.4865,
+       "v": -1.0,
+       "z": 8.72,
+       "hv": 1.96,
+       "ang": 84,
+       "metal": "laiton",
+       "mur": true
+      },
+      "repere": {
+       "quarts_de_tour": 3,
+       "origine": [
+        5.35,
+        6.08
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "combles-porte-douche--vantail",
+   "nom": "Porte vitrée de la douche : vantail",
+   "categorie": "porte",
+   "niveau": "combles",
+   "piece": "combles-salle-eau",
+   "parent": "combles-porte-douche",
+   "position": [
+    4.3595,
+    4.9445,
+    8.72
+   ],
+   "dimensions": [
+    0.084,
+    0.647,
+    1.9415
+   ],
+   "boite": [
+    4.308,
+    4.946,
+    8.7355,
+    4.392,
+    5.593,
+    10.677
+   ],
+   "triangles": 630,
+   "matieres": [
+    "blanc",
+    "laiton"
+   ],
+   "collision": [],
+   "comportement": "interactif",
+   "generation": {
+    "fichier": "core/model/niveau_combles.py",
+    "appels": [],
+    "note": "Primitives (boîtes, tours, balayages) écrites directement dans le plan du niveau"
+   }
+  },
+  {
    "id": "combles-porte-salle-eau",
    "nom": "Porte de la salle d’eau",
    "categorie": "porte",
@@ -4220,7 +4326,7 @@
   },
   {
    "id": "combles-salle-eau",
-   "nom": "Douche à l’italienne 115 × 100 et son banc de pierre, sous le faîtage",
+   "nom": "Douche sans marche 115 × 100, fermée par une porte vitrée, et son banc de pierre, sous le faîtage",
    "categorie": "sanitaire",
    "niveau": "combles",
    "piece": "combles-salle-eau",
@@ -4264,7 +4370,7 @@
         [
          -0.41999999999999993,
          -1.0,
-         0.55,
+         0.48,
          -1.0
         ]
        ],
@@ -4287,7 +4393,7 @@
   },
   {
    "id": "combles-salle-eau--douche",
-   "nom": "Douche à l’italienne 115 × 100 et son banc de pierre, sous le faîtage : douche",
+   "nom": "Douche sans marche 115 × 100, fermée par une porte vitrée, et son banc de pierre, sous le faîtage : douche",
    "categorie": "sanitaire",
    "niveau": "combles",
    "piece": "combles-salle-eau",
@@ -4320,7 +4426,7 @@
    "collision": [
     [
      4.32,
-     5.5,
+     5.57,
      4.38,
      6.53,
      8.72,
@@ -13421,6 +13527,112 @@
    }
   },
   {
+   "id": "n1-porte-douche",
+   "nom": "Porte vitrée de la douche",
+   "categorie": "porte",
+   "niveau": "n1",
+   "piece": "n1-salle-eau",
+   "parent": null,
+   "position": [
+    1.55,
+    5.448,
+    2.9155
+   ],
+   "dimensions": [
+    0.084,
+    0.691,
+    1.9975
+   ],
+   "boite": [
+    1.508,
+    5.1025,
+    2.9155,
+    1.592,
+    5.7935,
+    4.913
+   ],
+   "triangles": 232,
+   "matieres": [
+    "laiton"
+   ],
+   "collision": [
+    [
+     1.52,
+     5.1065,
+     1.58,
+     5.7935,
+     2.9,
+     4.9
+    ]
+   ],
+   "comportement": "statique",
+   "generation": {
+    "fichier": "core/model/niveau_n1.py",
+    "appels": [
+     {
+      "fonction": "porte_douche",
+      "parametres": {
+       "zone": "A",
+       "id": "da",
+       "a": 0.0065,
+       "b": 0.6935,
+       "v": -1.0,
+       "z": 2.9,
+       "hv": 2.0,
+       "ang": 84,
+       "metal": "laiton",
+       "mur": false
+      },
+      "repere": {
+       "quarts_de_tour": 1,
+       "origine": [
+        0.55,
+        5.1
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "n1-porte-douche--vantail",
+   "nom": "Porte vitrée de la douche : vantail",
+   "categorie": "porte",
+   "niveau": "n1",
+   "piece": "n1-salle-eau",
+   "parent": "n1-porte-douche",
+   "position": [
+    1.5405,
+    5.108,
+    2.9
+   ],
+   "dimensions": [
+    0.084,
+    0.6835,
+    1.9815
+   ],
+   "boite": [
+    1.508,
+    5.1095,
+    2.9155,
+    1.592,
+    5.793,
+    4.897
+   ],
+   "triangles": 630,
+   "matieres": [
+    "blanc",
+    "laiton"
+   ],
+   "collision": [],
+   "comportement": "interactif",
+   "generation": {
+    "fichier": "core/model/niveau_n1.py",
+    "appels": [],
+    "note": "Primitives (boîtes, tours, balayages) écrites directement dans le plan du niveau"
+   }
+  },
+  {
    "id": "n1-porte-fenetre-1",
    "nom": "Porte-fenêtre sud 1",
    "categorie": "porte",
@@ -13997,7 +14209,7 @@
        "z": 2.9,
        "ch": 1,
        "ang": 78,
-       "depoli": false
+       "depoli": true
       },
       "repere": {
        "quarts_de_tour": 3,
@@ -14389,24 +14601,24 @@
   },
   {
    "id": "n1-salle-eau",
-   "nom": "Douche à l’italienne 140 × 100, une seule vitre, et double vasque 120",
+   "nom": "Douche sans marche 140 × 100, fermée par des parois de verre, et double vasque 120",
    "categorie": "sanitaire",
    "niveau": "n1",
    "piece": "n1-salle-eau",
    "parent": null,
    "position": [
-    1.6675,
-    5.8032,
+    1.6643,
+    5.8,
     2.9
    ],
    "dimensions": [
-    2.235,
-    1.4065,
+    2.2415,
+    1.413,
     2.111
    ],
    "boite": [
-    0.55,
-    5.1,
+    0.5435,
+    5.0935,
     2.9,
     2.785,
     6.5065,
@@ -14441,7 +14653,13 @@
        "d": 1.0,
        "vitres": [
         [
-         0.35,
+         0,
+         0,
+         0,
+         -1.0
+        ],
+        [
+         0.7,
          -1.0,
          1.4,
          -1.0
@@ -14499,30 +14717,30 @@
   },
   {
    "id": "n1-salle-eau--douche",
-   "nom": "Douche à l’italienne 140 × 100, une seule vitre, et double vasque 120 : douche",
+   "nom": "Douche sans marche 140 × 100, fermée par des parois de verre, et double vasque 120 : douche",
    "categorie": "sanitaire",
    "niveau": "n1",
    "piece": "n1-salle-eau",
    "parent": "n1-salle-eau",
    "position": [
-    1.0532,
-    5.8032,
+    1.05,
+    5.8,
     2.9
    ],
    "dimensions": [
-    1.0065,
-    1.4065,
+    1.013,
+    1.413,
     2.111
    ],
    "boite": [
-    0.55,
-    5.1,
+    0.5435,
+    5.0935,
     2.9,
     1.5565,
     6.5065,
     5.011
    ],
-   "triangles": 1930,
+   "triangles": 1970,
    "matieres": [
     "blanc",
     "calcaire",
@@ -14533,8 +14751,16 @@
    ],
    "collision": [
     [
+     0.52,
+     5.07,
+     1.58,
+     5.13,
+     2.9,
+     4.9
+    ],
+    [
      1.52,
-     5.42,
+     5.77,
      1.58,
      6.53,
      2.9,
@@ -14550,7 +14776,7 @@
   },
   {
    "id": "n1-salle-eau--meuble-vasque",
-   "nom": "Douche à l’italienne 140 × 100, une seule vitre, et double vasque 120 : meuble vasque",
+   "nom": "Douche sans marche 140 × 100, fermée par des parois de verre, et double vasque 120 : meuble vasque",
    "categorie": "sanitaire",
    "niveau": "n1",
    "piece": "n1-salle-eau",
@@ -14591,7 +14817,7 @@
   },
   {
    "id": "n1-salle-eau--miroir",
-   "nom": "Douche à l’italienne 140 × 100, une seule vitre, et double vasque 120 : miroir éclairé",
+   "nom": "Douche sans marche 140 × 100, fermée par des parois de verre, et double vasque 120 : miroir éclairé",
    "categorie": "sanitaire",
    "niveau": "n1",
    "piece": "n1-salle-eau",
@@ -14629,7 +14855,7 @@
   },
   {
    "id": "n1-salle-eau--objets",
-   "nom": "Douche à l’italienne 140 × 100, une seule vitre, et double vasque 120 : objets de toilette",
+   "nom": "Douche sans marche 140 × 100, fermée par des parois de verre, et double vasque 120 : objets de toilette",
    "categorie": "decoration",
    "niveau": "n1",
    "piece": "n1-salle-eau",

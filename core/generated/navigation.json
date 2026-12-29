@@ -1683,8 +1683,21 @@
    "objet": "n1-salle-eau--douche",
    "niveau": "n1",
    "boite": [
+    0.52,
+    5.07,
+    1.58,
+    5.13,
+    2.9,
+    4.9
+   ],
+   "classe": "sanitaire"
+  },
+  {
+   "objet": "n1-salle-eau--douche",
+   "niveau": "n1",
+   "boite": [
     1.52,
-    5.42,
+    5.77,
     1.58,
     6.53,
     2.9,
@@ -2750,7 +2763,7 @@
    "niveau": "combles",
    "boite": [
     4.32,
-    5.5,
+    5.57,
     4.38,
     6.53,
     8.72,
@@ -3281,6 +3294,19 @@
    "etat_par_defaut": "ouvert"
   },
   {
+   "objet": "n1-porte-douche--vantail",
+   "interaction": "int-n1-porte-douche--vantail",
+   "boite": [
+    1.52,
+    5.1065,
+    1.58,
+    5.7935,
+    2.9,
+    4.9
+   ],
+   "etat_par_defaut": "ferme"
+  },
+  {
    "objet": "n1-lave-linge--vantail",
    "interaction": "int-n1-lave-linge--vantail",
    "boite": [
@@ -3433,6 +3459,19 @@
     4.8,
     8.72,
     10.27
+   ],
+   "etat_par_defaut": "ferme"
+  },
+  {
+   "objet": "combles-porte-douche--vantail",
+   "interaction": "int-combles-porte-douche--vantail",
+   "boite": [
+    4.32,
+    4.943,
+    4.38,
+    5.5935,
+    8.72,
+    10.68
    ],
    "etat_par_defaut": "ferme"
   },

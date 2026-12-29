@@ -300,7 +300,7 @@ const voisins={};let ecartes='';
 // vitrage : il laisse passer ce qu'il y a derrière et n'ajoute que son reflet (double vitrage, quatre faces), plus fort de biais
 const RV={...prises(),...EXPO,dehors:DEHORS_}; // le reflet d'une fenêtre s'expose avec le dehors que l'on voit au travers, comme dans les images (filtre)
 // fenêtre : double vitrage, quatre faces ; paroi de douche, écran de machine : deux faces, et leur reflet s'expose avec la pièce
-const verre=(faces,dehors,roughness)=>{const m=new T.MeshStandardMaterial({color:0,roughness,metalness:0,transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.CustomBlending,blendDst:T.OneMinusSrcAlphaFactor});m.onBeforeCompile=s=>compose(s,{dehors,faces:{value:faces}});return m},
+const verre=(faces,dehors,roughness)=>{const franc=dehors===DEDANS,flou=franc&&roughness>.2,m=new T.MeshStandardMaterial({color:0,roughness,metalness:0,transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.CustomBlending,blendDst:T.OneMinusSrcAlphaFactor});m.onBeforeCompile=s=>compose(s,{dehors,faces:{value:faces}},franc,flou);m.customProgramCacheKey=()=>'verre'+franc+flou;return m},
  miroirs=[],
  // verre dépoli : clarté mesurée de chaque côté (sortie.py, vitre_depolie), en 5 x 3 points, pour que la lueur du ciel y descende comme dans la photo ; une seule valeur dans les anciens fichiers.
  // Celui des grandes portes, au soleil, s'expose de dedans avec le dehors, comme dans les images (filtre)
@@ -308,26 +308,29 @@ const verre=(faces,dehors,roughness)=>{const m=new T.MeshStandardMaterial({color
  depoli=([a,b,s])=>{const m=new T.MeshBasicMaterial({side:T.DoubleSide}),u={...EXPO,devant:lueur(a),derriere:lueur(b),dehors:s?{value:.45}:DEDANS};m.customProgramCacheKey=()=>'depoli';m.onBeforeCompile=q=>{Object.assign(q.uniforms,u);
   q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 coin;varying vec2 ou;').replace('#include <begin_vertex>','#include <begin_vertex>\nou=coin;');
   q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D devant,derriere;varying vec2 ou;').replace('#include <opaque_fragment>','gl_FragColor=vec4(gl_FrontFacing?texture2D(devant,ou).rgb:texture2D(derriere,ou).rgb,1.);')};return m};
-// part renvoyée par une vitre ; à l'écran, les couleurs que l'on mêle sont déjà développées : la même retenue y pèse moins
+// part renvoyée par une vitre ; à l'écran, les couleurs que l'on mêle sont déjà développées : la même retenue y pèse moins, et un reflet se voit moins sur un fond clair.
+// MELE, pour les vitres de l'intérieur : un reflet clair assombrit moins ce qu'il recouvre, sans quoi une paroi de douche vue de biais, presque un miroir, devient grise
 const PART=`float part(vec3 n,vec3 v,float faces){return 1.-pow(1.-(.04+.96*pow(1.-abs(dot(n,v)),5.)),faces);}
 #ifdef TONE_MAPPING
 #define VOILE(f) (1.-pow(1.-f,.45))
+#define MELE gl_FragColor.a*=1.-dot(gl_FragColor.rgb,vec3(.3,.59,.11));
 #else
 #define VOILE(f) f
+#define MELE
 #endif
 `;
-function compose(s,u){Object.assign(s.uniforms,RV,u);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>','#include <project_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
+function compose(s,u,franc,flou){Object.assign(s.uniforms,RV,u);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>','#include <project_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;uniform float faces;\n'+PART).replace('#include <envmap_physical_pars_fragment>',PRISE)
     .replace('#include <lights_fragment_maps>',SC.lights_fragment_maps.replace(EPROUVE,'radiance+=reflet(inverseTransformDirection(reflect(-geometryViewDir,geometryNormal),viewMatrix),material.roughness,true);'))
-    .replace('#include <opaque_fragment>','float fr=part(normal,normalize(vViewPosition),faces);gl_FragColor=vec4(radiance*fr,VOILE(fr));')}
-const vitre=verre(4,DEHORS_,.02),paroi=verre(2,DEDANS,tactile?.25:.02);tous.vitres=[vitre,paroi];
+    .replace('#include <opaque_fragment>',`float fr=${flou?'clamp(part(normal,normalize(vViewPosition),faces)-.08,0.,.35)':'part(normal,normalize(vViewPosition),faces)'};gl_FragColor=vec4(radiance*fr,VOILE(fr));`);if(franc)s.fragmentShader=s.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>\n${flou?'gl_FragColor.rgb=min(gl_FragColor.rgb,.55);':''}MELE`)}
+const vitre=verre(4,DEHORS_,.02),paroi=verre(2,DEDANS,tactile?.25:.02),verreFlou=tactile?paroi:verre(2,DEDANS,.25);tous.vitres=[vitre,paroi,verreFlou];
 // un miroir renvoie 9/10 de la lumière, comme dans les images ; celui de three.js, prévu pour des couleurs d'écran, éclaircissait tout et écrasait les fenêtres
 const TAIN={...Reflector.ReflectorShader,fragmentShader:Reflector.ReflectorShader.fragmentShader.replace('blendOverlay( base.rgb, color )','base.rgb*color')};if(!TAIN.fragmentShader.includes('base.rgb*color'))console.error('miroir de three.js modifié : retouche sans effet');
 // paroi de douche : son vrai reflet, comme un miroir ; la prise du milieu de la pièce y mettrait des vasques fantômes. Une face de chaque côté, dessinée seulement en vue ; au téléphone, la prise, floutée
 const GLACE={...Reflector.ReflectorShader,vertexShader:Reflector.ReflectorShader.vertexShader.replace('varying vec4 vUv;','varying vec4 vUv;varying vec3 vN,vV;').replace('vUv =','vN=normalMatrix*normal;vV=-(modelViewMatrix*vec4(position,1.)).xyz;vUv ='),
- fragmentShader:Reflector.ReflectorShader.fragmentShader.replace('varying vec4 vUv;','varying vec4 vUv;varying vec3 vN,vV;\n'+PART).replace('gl_FragColor = vec4( blendOverlay( base.rgb, color ), 1.0 );','float fr=part(normalize(vN),normalize(vV),2.);gl_FragColor=vec4(base.rgb*fr,VOILE(fr));')};
-if(!GLACE.fragmentShader.includes('VOILE(fr)')||!GLACE.vertexShader.includes('vN=normalMatrix'))console.error('miroir de three.js modifié : parois sans reflet');
-function plan(P,z,shader,cote){const w=P[0].distanceTo(P[1]),h=P[1].distanceTo(P[2]),r=new Reflector(new T.PlaneGeometry(w,h),{textureWidth:cote,textureHeight:cote,color:0xf3f6f4,shader,clipBias:.002,multisample:4});
+ fragmentShader:Reflector.ReflectorShader.fragmentShader.replace('varying vec4 vUv;','varying vec4 vUv;varying vec3 vN,vV;\n'+PART).replace('gl_FragColor = vec4( blendOverlay( base.rgb, color ), 1.0 );','float fr=part(normalize(vN),normalize(vV),2.);gl_FragColor=vec4(base.rgb*fr,VOILE(fr));').replace('#include <colorspace_fragment>','#include <colorspace_fragment>\nMELE')};
+if(!GLACE.fragmentShader.includes('VOILE(fr)')||!GLACE.fragmentShader.includes('\nMELE')||!GLACE.vertexShader.includes('vN=normalMatrix'))console.error('miroir de three.js modifié : parois sans reflet');
+function plan(P,z,shader,cote){const w=P[0].distanceTo(P[1]),h=P[1].distanceTo(P[2]),r=new Reflector(new T.PlaneGeometry(w,h),{textureWidth:cote,textureHeight:cote,color:0xf3f6f4,shader,clipBias:shader==GLACE?0:.002,multisample:4});
   Object.assign(r.getRenderTarget().texture,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}); // vu de loin ou de biais, sans pointillés
   r.position.copy(P[0]).add(P[2]).multiplyScalar(.5);const n=V3().crossVectors(P[1].clone().sub(P[0]),P[3].clone().sub(P[0])).normalize();r.up.copy(P[3]).sub(P[0]).normalize();r.lookAt(r.position.clone().add(n));Z[z].add(r);miroirs.push(r);r.userData.n=n;
   const pts=[];for(const u of[.5,.06,.35,.65,.94])for(const v of[.5,.06,.94])pts.push(P[0].clone().lerp(P[1],u).addScaledVector(P[3].clone().sub(P[0]),v).addScaledVector(n,.04));r.userData.pts=pts;return r}
@@ -335,18 +338,24 @@ const couvert=(z,p)=>J.rooms.some(r=>r[0]==z&&!r[6]&&p.x>=r[2]&&p.x<=r[4]&&-p.z>
 for(const s of J.special){const P=s.P.map(p=>V3(...p));
   if(s.k=='mirror'){plan(P,s.z,TAIN,tactile?512:768);continue}
   const c=P[0].clone().add(P[2]).multiplyScalar(.5),n=V3().crossVectors(P[1].clone().sub(P[0]),P[3].clone().sub(P[0])).normalize().multiplyScalar(.25),interieur=!s.f&&couvert(s.z,c.clone().add(n))&&couvert(s.z,c.clone().sub(n));
-  if(interieur&&!s.d&&!tactile&&P[0].distanceTo(P[1])*P[1].distanceTo(P[2])>.6){for(const Q of[P,[P[1],P[0],P[3],P[2]]]){const r=plan(Q,s.z,GLACE,512);Object.assign(r.material,{transparent:true,depthWrite:false,blending:T.CustomBlending,blendDst:T.OneMinusSrcAlphaFactor});r.renderOrder=5;r.userData.vitre=1}continue}
-  const o=s.d?DY[s.d]:null,g=new T.BufferGeometry;const q=P.map(p=>o?p.clone().sub(o.p):p);
+  // porte de douche : son reflet la suit quand elle tourne ; hors de vue, dans une photo et au téléphone, la prise floutée le remplace. De face elle ne montre
+  // rien, les arêtes de la pièce y feraient des rectangles pâles ; de biais elle est retenue, elle ferait un voile blanc.
+  // Fermée, elle ne cache pas ce qui est derrière (enVue)
+  const o=s.d?DY[s.d]:null,claire=o&&interieur;if(claire){o.claire=[];o.plans=[]}
+  if(interieur&&!tactile&&P[0].distanceTo(P[1])*P[1].distanceTo(P[2])>.6){for(const Q of[P,[P[1],P[0],P[3],P[2]]]){const r=plan(Q,s.z,GLACE,512);Object.assign(r.material,{transparent:true,depthWrite:false,blending:T.CustomBlending,blendDst:T.OneMinusSrcAlphaFactor});r.renderOrder=5;r.userData.vitre=1;if(o){o.g.add(r);r.position.sub(o.p);const u=r.userData;Object.assign(u,{vantail:o,t:0,n0:u.n,p0:u.pts.map(p=>p.clone().sub(o.p))});o.plans.push(r)}}if(!o)continue}
+  const g=new T.BufferGeometry;const q=P.map(p=>o?p.clone().sub(o.p):p);
   g.setAttribute('position',new T.Float32BufferAttribute(q.flatMap(p=>[p.x,p.y,p.z]),3));if(s.f)g.setAttribute('coin',new T.Float32BufferAttribute([0,0,0,1,1,1,1,0],2));g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();
-  const me=new T.Mesh(g,s.f?depoli(s.f):interieur?paroi:vitre);me.renderOrder=5;me.userData.vitre=1;me.castShadow=!!s.f; // le verre dépoli arrête le soleil : pas de tache nette derrière lui, sa lueur est dans la lumière précalculée
+  const me=new T.Mesh(g,s.f?depoli(s.f):claire?verreFlou:interieur?paroi:vitre);me.renderOrder=5;me.userData.vitre=1;if(claire)o.claire.push(me);me.castShadow=!!s.f; // le verre dépoli arrête le soleil : pas de tache nette derrière lui, sa lueur est dans la lumière précalculée
   me.onBeforeRender=()=>{me.material.blendSrc=R.getRenderTarget()?T.OneFactor:T.OneMinusDstColorFactor}; // à l'écran, un reflet se voit moins sur un fond clair
   (o?o.g:Z[s.z]).add(me)}
+const claires=Object.keys(DY).filter(k=>DY[k].claire);
 // lampes des images calculées : invisibles dans la pièce, elles brillent dans les miroirs et les reflets
 const ronde=new T.SphereGeometry(1,16,12),plane=new T.PlaneGeometry(1,1).rotateX(Math.PI/2);
 for(const[z,x,y,w,a,b,...c]of J.lampes){const m=new T.Mesh(b?plane:ronde,new T.MeshBasicMaterial({color:new T.Color(...c)}));m.position.set(x,y,w);m.scale.set(a,b?1:a,b||a);m.layers.set(1);Z[z].add(m)}
 // une fenêtre vue dans un miroir garde toute sa clarté, comme sur les images : l'exposition ne se règle qu'à l'écran, où le miroir prend celle de la direction où l'on regarde
-let dansReflet=false; // un miroir vu dans un autre garde sa dernière image : deux reflets l'un dans l'autre ne coûtent pas quatre rendus
-for(const r of miroirs){Object.assign(r.material.uniforms,EXPO,{dehors:DEDANS});const rend=r.onBeforeRender;r.onBeforeRender=function(...a){if(r.userData.vitre)r.material.blendSrc=R.getRenderTarget()?T.OneFactor:T.OneMinusDstColorFactor;if(dansReflet)return;dansReflet=true;rend.apply(this,a);dansReflet=false}}
+let dansReflet=false; // un miroir ou une vitre ne se dessine pas dans le reflet d'un autre : il y montrerait son image d'avant, faite pour un autre regard ; et deux reflets ne coûtent pas quatre rendus
+for(const r of miroirs){Object.assign(r.material.uniforms,EXPO,{dehors:DEDANS});const rend=r.onBeforeRender;r.onBeforeRender=function(...a){if(r.userData.vitre)r.material.blendSrc=R.getRenderTarget()?T.OneFactor:T.OneMinusDstColorFactor;if(dansReflet)return;
+  const v=miroirs.map(m=>m.visible);for(const m of miroirs)m.visible=false;dansReflet=true;rend.apply(this,a);dansReflet=false;miroirs.forEach((m,i)=>m.visible=v[i])}}
 // ciel et lointain : panorama calculé d'après le relief réel (pipeline/panorama.py), zénith et sol comprimés
 const lointain=t=>{t.wrapT=T.ClampToEdgeWrapping;t.minFilter=T.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;return t},cieux=[],brume=new T.DataTexture(new Uint8Array([150,170,195,255]),1,1);brume.needsUpdate=true; // brume : en attendant le ciel
 const LIT_CIEL='uniform sampler2D t;uniform vec3 g;varying vec3 d;void main(){vec3 n=normalize(d);float e=degrees(asin(clamp(n.y,-1.,1.))),f=e>50.?(90.-e)/400.:e>-35.?.1+(50.-e)*.82/85.:.92-(e+35.)*.08/55.;vec2 u=vec2(atan(n.z,n.x)/6.2831853+.5,1.-f);gl_FragColor=vec4(textureGrad(t,u,vec2(0.),vec2(0.)).rgb*g,1.);';
@@ -391,7 +400,7 @@ function traverse(s,x,y,z,a,b,c){let u=0,v=1; // le segment (x,y,z) → (a,b,c) 
   for(let i=0;i<3;i++){const o=i?i>1?z:y:x,d=(i?i>1?c:b:a)-o,p=s[i>1?4:i],q=s[i>1?5:i+2];if(Math.abs(d)<1e-6){if(o<p||o>q)return false;continue}
     const m=(p-o)/d,n=(q-o)/d;u=Math.max(u,Math.min(m,n));v=Math.min(v,Math.max(m,n));if(u>v)return false}return true}
 function enVue(m){const c=cam.position,n=m.userData.n,p=m.userData.pts;if(V3().subVectors(c,p[0]).dot(n)<0||p[0].distanceTo(c)>7)return false;
-  const L=[...murs,...portes.filter(q=>DY[q.door].t<.04).map(q=>q.r)].filter(s=>c.x<s[0]||c.x>s[2]||-c.z<s[1]||-c.z>s[3]);
+  const L=[...murs,...portes.filter(q=>DY[q.door].t<.04&&!DY[q.door].claire).map(q=>q.r)].filter(s=>c.x<s[0]||c.x>s[2]||-c.z<s[1]||-c.z>s[3]);
   return p.some(q=>!L.some(s=>traverse(s,c.x,-c.z,c.y,q.x,-q.z,q.y)))}
 function avance(dx,dy){const n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/.05));let b=false;for(let i=0;i<n;i++){const a=dx/n,c=dy/n;
   if(!touche(E.x+a,E.y,E.z))E.x+=a;else b=true;if(!touche(E.x,E.y+c,E.z))E.y+=c;else b=true;const h=hauteur(E.x,E.y,E.z);if(h>-5)E.z=h}return b}
@@ -665,7 +674,7 @@ function passage(x,y){ray.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/inner
   for(const l of TR.liens){const X=l.px-o.x,Y=l.py+o.z,D=Math.hypot(X,Y),u=(d.x*X-d.z*Y)/D;if(!l.libre||D>=a||u<.05)continue;const t=D/u,c=(d.x*Y+d.z*X)/D*t,h=o.y+d.y*t-l.pz;if(Math.abs(c)<.5&&h>-.15&&h<2.15){m=l;a=D}}return m}
 // dans une photo : un passage ou sa porte, on y va ; le sol, on va au lieu voisin de ce côté ; un placard, on revient à la vue 3D pour l'ouvrir ; ailleurs, les anneaux se signalent
 function clic360(x,y){if(TR.va)return;let l=passage(x,y);if(l){tour360(l.k,null,l.e);return}
-  const d=ray.ray.direction,h=ray.intersectObjects(visibles(),false).find(i=>!i.object.userData.vitre),k=h?.object.parent.userData.porte;
+  const d=ray.ray.direction,h=ray.intersectObjects(visibles(),false).find(i=>!i.object.userData.vitre||DY[i.object.parent.userData.porte]?.claire),k=h?.object.parent.userData.porte;
   if(k&&h.distance<4.5){const q=portes.find(p=>p.door==k)?.r;l=q&&TR.liens.find(l=>Math.hypot((q[0]+q[2])/2-l.px,(q[1]+q[3])/2-l.py)<.9);if(l)tour360(l.k,null,l.e);else{quitte();bascule(k);passager()}return}
   if(h&&h.point.y<TOUR[TR.k].o-1.5){const c=Math.atan2(-d.x,-d.z),e=l=>Math.abs(ecart(Math.atan2(cam.position.x-l.px,l.py+cam.position.z)-c));l=TR.liens.reduce((a,b)=>a&&e(a)<e(b)?a:b,null);if(l&&e(l)<.6){tour360(l.k,null,l.e);return}}
   const p=$('sauts');TR.tous=performance.now()+1600;p.classList.remove('bat');void p.offsetWidth;p.classList.add('bat')}
@@ -728,7 +737,7 @@ function pas(dt,t){tete(dt);if(guide)pasGuide();const vite=k=>Math.min(1,dt*k);l
   for(let k=0;k<52;k++)reg[k]+=(regC[k]-reg[k])*vite(3.5);expose(vite(3.5));dome.material.uniforms.g.value.setScalar(LOIN*J.expo.paysage[+neige]);fade.value+=(fa-fade.value)*vite(9);dome.position.copy(cam.position);
   const mues=Object.keys(DY).filter(k=>DY[k].t!==DY[k].cible);for(const k of mues){const d=DY[k];d.t+=Math.sign(d.cible-d.t)*Math.min(Math.abs(d.cible-d.t),dt*2.2);pose(d);bouge=true}if(mues.length)eclaire(mues);
   if(bouge&&(t-tOmbre>70||!Object.values(DY).some(d=>d.t!==d.cible))){bouge=false;tOmbre=t;ombres(0)}
-  for(const m of miroirs)m.visible=mode=='marche'&&enVue(m)&&TR.a<1;pas360(dt)}
+  for(const m of miroirs){const u=m.userData,d=u.vantail;if(d&&u.t!==d.t){u.t=d.t;u.n=u.n0.clone().applyQuaternion(d.g.quaternion);u.pts=u.p0.map(p=>p.clone().applyQuaternion(d.g.quaternion).add(d.g.position))}m.visible=mode=='marche'&&enVue(m)&&TR.a<1}for(const k of claires)for(const v of DY[k].claire)v.visible=!DY[k].plans.some(r=>r.visible);pas360(dt)}
 // au repos, rien n'est redessiné : l'image ne change que si la caméra, une porte, l'exposition ou l'affichage changent
 let vu0=-1;
 function empreinte(){let h=0;const a=v=>{h=(h*31+Math.round(v*2e4)+9e6)%4294967291},{position:p,quaternion:q}=cam;
