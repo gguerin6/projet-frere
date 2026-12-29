@@ -305,8 +305,8 @@
    "code_origine": "g2",
    "niveau": "rdc",
    "axe_position": [
-    4.35,
-    4.467,
+    4.407,
+    4.4665,
     0.0
    ],
    "axe_direction": [
@@ -354,8 +354,8 @@
    "code_origine": "g4",
    "niveau": "rdc",
    "axe_position": [
-    9.61,
-    5.383,
+    9.553,
+    5.3835,
     0.0
    ],
    "axe_direction": [
@@ -697,8 +697,8 @@
    "code_origine": "ea",
    "niveau": "n1",
    "axe_position": [
-    9.71,
-    3.77,
+    9.68,
+    3.7705,
     2.9
    ],
    "axe_direction": [
@@ -746,8 +746,8 @@
    "code_origine": "a1",
    "niveau": "n1",
    "axe_position": [
-    3.445,
-    3.483,
+    3.495,
+    3.482,
     2.9
    ],
    "axe_direction": [
@@ -762,9 +762,9 @@
    "courbe": "smoothstep",
    "liee_a": null,
    "boite_fermee": [
-    3.395,
+    3.471,
     2.8,
-    3.495,
+    3.535,
     3.5,
     2.9,
     4.94
@@ -774,7 +774,7 @@
    "declencheur": {
     "type": "cylindre",
     "centre": [
-     3.445,
+     3.503,
      3.15,
      2.9
     ],
@@ -795,8 +795,8 @@
    "code_origine": "a2",
    "niveau": "n1",
    "axe_position": [
-    3.587,
-    5.215,
+    3.5865,
+    5.158,
     2.9
    ],
    "axe_direction": [
@@ -844,8 +844,8 @@
    "code_origine": "a3",
    "niveau": "n1",
    "axe_position": [
-    3.445,
-    5.093,
+    3.388,
+    5.0935,
     2.9
    ],
    "axe_direction": [
@@ -893,8 +893,8 @@
    "code_origine": "a4",
    "niveau": "n1",
    "axe_position": [
-    4.42,
-    5.083,
+    4.412,
+    5.0835,
     2.9
    ],
    "axe_direction": [
@@ -1009,7 +1009,7 @@
    "boite_fermee": [
     2.773,
     4.28,
-    3.398,
+    3.348,
     4.33,
     2.9,
     5.296
@@ -1019,7 +1019,7 @@
    "declencheur": {
     "type": "cylindre",
     "centre": [
-     3.0855,
+     3.0605,
      4.305,
      2.9
     ],
@@ -1040,8 +1040,8 @@
    "code_origine": "eb",
    "niveau": "n2",
    "axe_position": [
-    8.2,
-    6.77,
+    8.1995,
+    6.74,
     5.8
    ],
    "axe_direction": [
@@ -1089,8 +1089,8 @@
    "code_origine": "b1",
    "niveau": "n2",
    "axe_position": [
-    5.815,
-    4.137,
+    5.758,
+    4.1365,
     5.8
    ],
    "axe_direction": [
@@ -1138,8 +1138,8 @@
    "code_origine": "b3",
    "niveau": "n2",
    "axe_position": [
-    5.947,
-    5.005,
+    5.9465,
+    4.948,
     5.8
    ],
    "axe_direction": [
@@ -1285,8 +1285,8 @@
    "code_origine": "c1",
    "niveau": "combles",
    "axe_position": [
-    3.663,
-    3.04,
+    3.6635,
+    2.983,
     8.72
    ],
    "axe_direction": [
@@ -1330,12 +1330,12 @@
    "id": "int-combles-porte-chambre2--vantail",
    "objet": "combles-porte-chambre2--vantail",
    "noeud": "combles-porte-chambre2--vantail",
-   "type": "porte-battante",
+   "type": "porte-coulissante",
    "code_origine": "c2",
    "niveau": "combles",
    "axe_position": [
     6.365,
-    4.773,
+    4.07,
     8.72
    ],
    "axe_direction": [
@@ -1344,7 +1344,12 @@
     1
    ],
    "angle_ferme_deg": 0,
-   "angle_ouvert_deg": 88,
+   "angle_ouvert_deg": 0,
+   "translation_ouverte_m": [
+    0.0,
+    -0.674,
+    0.0
+   ],
    "etat_par_defaut": "ouvert",
    "duree_s": 0.45,
    "courbe": "smoothstep",
@@ -1383,8 +1388,8 @@
    "code_origine": "c3",
    "niveau": "combles",
    "axe_position": [
-    5.517,
-    4.885,
+    5.5165,
+    4.942,
     8.72
    ],
    "axe_direction": [
@@ -1432,8 +1437,8 @@
    "code_origine": "c4",
    "niveau": "combles",
    "axe_position": [
-    3.637,
-    4.885,
+    3.6365,
+    4.942,
     8.72
    ],
    "axe_direction": [
@@ -1481,8 +1486,8 @@
    "code_origine": "c5",
    "niveau": "combles",
    "axe_position": [
-    2.645,
-    4.78,
+    2.668,
+    4.7985,
     8.72
    ],
    "axe_direction": [
@@ -1573,8 +1578,8 @@
   }
  ],
  "non_articules": [
-  "penderies, placards, tiroirs et banquettes-coffres : façades fixes, non découpées en ouvrants animables",
-  "fenêtres : châssis fixes",
+  "penderies, tiroirs et autres placards : façades fixes, non découpées en ouvrants animables ; seuls les quatre placards des salles de bains s’ouvrent",
+  "fenêtres : ouvrants fermés, non animés",
   "volets : ouverts, fixes",
   "électroménager : portes fixes",
   "voitures, vélos : fixes",

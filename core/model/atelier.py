@@ -94,6 +94,7 @@ def fraiseuse(zone, z, m="vertmachine", w=2.39):
     rbox(zone, "laque", (c + 0.440, -0.992, z + 0.305), (c + 0.505, -0.984, z + 0.370), 0.002, 1)
     cylindre(zone, "noir", (c + 0.4725, -0.991, z + 0.3375), (c + 0.4725, -1.010, z + 0.3375), 0.016, 14)
     rbox(zone, "acier", (c + 0.599, -0.90, z + 0.24), (c + 0.618, -0.875, z + 0.34), 0.004, 1)
+    colle(zone, "fraiseuse", (c + 0.472, -0.9856, z + 0.185), 0.120)
     # montant : glissières sombres à l'avant, boîte de vitesses à gauche, moteur derrière
     rbox(zone, m, (c - 0.16, -0.680, z + 0.50), (c + 0.16, -0.360, z + 1.575), 0.014)
     rbox(zone, "acier", (c - 0.118, -0.692, z + 0.66), (c + 0.118, -0.676, z + 1.56), 0.002, 1)
@@ -211,6 +212,7 @@ def fraiseuse(zone, z, m="vertmachine", w=2.39):
     sweep(zone, m, A, [0.022, 0.050, 0.074, 0.086, 0.090], 24, close=False)
     sweep(zone, "laque", A[::-1], [0.088, 0.084, 0.072, 0.048, 0.020], 24, close=False)
     sweep(zone, "lampe", [V(q2) + d * t for t in (0.045, 0.060, 0.095, 0.112)], [0.016, 0.030, 0.030, 0.012], 14)
+    light("spot", tuple(V(q2) + d * 0.115), 0.028, 2, vers=tuple(d))  # l'ampoule brille mais n'éclaire rien d'elle-même
     a_, b_, yp, h0, h1 = c + 0.30, c + 0.62, -1.02, z + 1.08, z + 1.34
     for p, q in (((a_, h0), (b_, h0)), ((a_, h1), (b_, h1)), ((a_, h0), (a_, h1)), ((b_, h0), (b_, h1))):
         barre(zone, (p[0], yp, p[1]), (q[0], yp, q[1]), "rouge", 0.009, 8)
@@ -225,20 +227,53 @@ def fraiseuse(zone, z, m="vertmachine", w=2.39):
 
 
 @gen
-def perceuse_colonne(zone, z, m="vert"):
-    """perceuse à colonne sur socle, 0,40 x 0,55 m, 1,70 m de haut"""
-    rbox(zone, "fonte", (0.03, -0.52, z), (0.37, -0.04, z + 0.055), 0.012)
-    cylindre(zone, "inox", (0.20, -0.13, z + 0.05), (0.20, -0.13, z + 1.62), 0.036, 18)
-    rbox(zone, "fonte", (0.145, -0.26, z + 0.86), (0.255, -0.08, z + 0.93), 0.015)
-    lathe(zone, "fonte", [(0.05, 0), (0.150, 0.012), (0.150, 0.034), (0.0001, 0.034)], (0.20, -0.33, z + 0.915), 26)
-    rbox(zone, m, (0.09, -0.48, z + 1.36), (0.31, -0.05, z + 1.59), 0.035)
-    rbox(zone, "noir", (0.075, -0.47, z + 1.59), (0.325, -0.03, z + 1.68), 0.035)
-    lathe(zone, "inox", [(0.014, 0), (0.026, 0.030), (0.026, 0.075), (0.020, 0.085), (0.020, 0.170)], (0.20, -0.33, z + 1.195), 16)
-    cylindre(zone, "inox", (0.20, -0.33, z + 1.20), (0.20, -0.33, z + 1.085), 0.004, 6)
-    cabestan(zone, (0.355, -0.30, z + 1.43), 0.13, tour=0.9)
-    for x, q in ((0.16, "vert"), (0.235, "rouge")):
-        cylindre(zone, q, (x, -0.48, z + 1.50), (x, -0.496, z + 1.50), 0.014, 12)
-    solid(zone, 0.03, -0.52, 0.37, 0, 0, 1.7)
+def perceuse_colonne(zone, z, m="gristole"):
+    """perceuse à colonne sur socle, 0,40 x 0,55 m, 1,68 m de haut : moteur debout derrière la colonne, courroie sous son carter, table réglable à la manivelle"""
+    c, yc, yb = 0.20, -0.225, -0.395  # axes : colonne, broche
+    rbox(zone, "fonte", (0.07, -0.530, z), (0.33, -0.085, z + 0.045), 0.012)
+    for q in (-0.47, -0.36):
+        rbox(zone, "joint", (0.10, q, z + 0.0445), (0.30, q + 0.014, z + 0.0455), 0.0003, 1)  # rainures du socle
+    lathe(zone, "fonte", [(0.066, 0.040), (0.062, 0.060), (0.048, 0.095), (0.045, 0.130)], (c, yc, z), 24)
+    cylindre(zone, "acier", (c, yc, z + 0.05), (c, yc, z + 1.52), 0.036, 24)
+    rbox(zone, "acier", (c + 0.030, yc - 0.008, z + 0.46), (c + 0.043, yc + 0.008, z + 1.24), 0.001, 1)  # crémaillère
+    # table et son collier, manivelle à droite, blocage à gauche
+    lathe(zone, "fonte", [(0.050, 0.845), (0.054, 0.850), (0.054, 0.935), (0.050, 0.940)], (c, yc, z), 24)
+    rbox(zone, "fonte", (c - 0.040, yb - 0.02, z + 0.868), (c + 0.040, yc - 0.030, z + 0.912), 0.010)
+    lathe(zone, "acier", [(0.045, 0.905), (0.128, 0.912), (0.135, 0.918), (0.135, 0.934), (0.132, 0.937), (0.0001, 0.937)], (c, yb, z), 36)
+    for q in (0.78, 0.78 + pi / 2):  # rainures en croix, perçage au centre
+        d = (0.118 * math.cos(q), 0.118 * math.sin(q))
+        sweep(zone, "joint", [(c - d[0], yb - d[1], z + 0.9352), (c + d[0], yb + d[1], z + 0.9352)], 0.0035, 6)
+    lathe(zone, "joint", [(0.010, 0.9374), (0.0001, 0.9374)], (c, yb, z), 14)
+    cylindre(zone, "fonte", (c + 0.050, yc, z + 0.890), (c + 0.082, yc, z + 0.890), 0.018, 14)
+    barre(zone, (c + 0.080, yc, z + 0.890), (c + 0.084, yc - 0.075, z + 0.835), "acier", 0.0065, 8)
+    cylindre(zone, "noir", (c + 0.084, yc - 0.075, z + 0.835), (c + 0.134, yc - 0.075, z + 0.835), 0.010, 12)
+    barre(zone, (c - 0.050, yc - 0.02, z + 0.890), (c - 0.105, yc - 0.06, z + 0.915), "acier", 0.006, 8)
+    # tête en fonte, moteur suspendu derrière
+    loft(zone, m, [(c, -0.330, z + 1.335, 0.086, 0.122, 5), (c, -0.330, z + 1.345, 0.095, 0.130, 5), (c, -0.330, z + 1.490, 0.095, 0.130, 5), (c, -0.330, z + 1.520, 0.088, 0.120, 5)], 36)
+    lathe(zone, "fonte", [(0.050, 1.318), (0.054, 1.322), (0.054, 1.350)], (c, yc, z), 24)
+    lathe(zone, "fonte", [(0.030, 1.268), (0.058, 1.275), (0.070, 1.290), *[q for i in range(7) for q in ((0.075, 1.300 + 0.024 * i), (0.075, 1.313 + 0.024 * i), (0.069, 1.314 + 0.024 * i), (0.069, 1.323 + 0.024 * i))], (0.075, 1.470), (0.075, 1.490), (0.060, 1.505)], (c, -0.088, z), 28)  # moteur à ailettes
+    rbox(zone, "noir", (c + 0.052, -0.120, z + 1.36), (c + 0.100, -0.055, z + 1.44), 0.008, 1)  # boîte à bornes
+    for s in (-1, 1):
+        cylindre(zone, "acier", (c + s * 0.045, -0.150, z + 1.42), (c + s * 0.045, -0.215, z + 1.42), 0.008, 10)
+    # carter de courroie, en deux coques
+    loft(zone, m, [(c, -0.245, z + 1.522, 0.104, 0.232, 4.5), (c, -0.245, z + 1.565, 0.110, 0.238, 4.5)], 40)
+    loft(zone, "joint", [(c, -0.245, z + 1.563, 0.107, 0.235, 4.5), (c, -0.245, z + 1.568, 0.107, 0.235, 4.5)], 40)
+    loft(zone, m, [(c, -0.245, z + 1.567, 0.111, 0.239, 4.5), (c, -0.246, z + 1.600, 0.108, 0.234, 4.2), (c, -0.248, z + 1.615, 0.098, 0.220, 3.8), (c, -0.250, z + 1.619, 0.080, 0.195, 3.4)], 40)
+    # broche, mandrin à trois mors et foret
+    lathe(zone, "acier", [(0.022, 1.268), (0.024, 1.272), (0.024, 1.340)], (c, yb, z), 20)
+    lathe(zone, "acier", [(0.0095, 1.166), (0.018, 1.180), (0.0215, 1.196), (0.0225, 1.200), (0.0225, 1.226), (0.0205, 1.228), (0.0205, 1.252), (0.0150, 1.262), (0.0120, 1.270)], (c, yb, z), 22)
+    for i in range(3):
+        q = i * 2 * pi / 3
+        barre(zone, (c + 0.0085 * math.cos(q), yb + 0.0085 * math.sin(q), z + 1.176), (c + 0.0050 * math.cos(q), yb + 0.0050 * math.sin(q), z + 1.156), "acier", 0.0028, 6)
+    cylindre(zone, "acier", (c, yb, z + 1.170), (c, yb, z + 1.085), 0.0035, 8)
+    cabestan(zone, (c + 0.140, -0.330, z + 1.415), 0.13, "acier", 0.9)
+    # façade : marche, arrêt, vitesses et plaque
+    rbox(zone, "noir", (c - 0.072, -0.4675, z + 1.385), (c + 0.010, -0.456, z + 1.445), 0.003, 1)
+    for x, q in ((c - 0.050, "vert"), (c - 0.014, "rouge")):
+        cylindre(zone, q, (x, -0.467, z + 1.415), (x, -0.476, z + 1.415), 0.0125, 14)
+    colle(zone, "vitesses", (c, -0.4845, z + 1.545), 0.050)
+    colle(zone, "perceuse", (c + 0.045, -0.4612, z + 1.425), 0.060)
+    solid(zone, 0.03, -0.53, 0.37, 0, 0, 1.7)
 
 
 @gen
@@ -248,14 +283,17 @@ def touret(zone, z, w=0.46):
     rbox(zone, "noir", (c - 0.16, -0.36, z), (c + 0.16, -0.06, z + 0.018), 0.005, 1)
     rbox(zone, "noir", (c - 0.055, -0.265, z + 0.018), (c + 0.055, -0.155, z + 0.86), 0.010)
     rbox(zone, "noir", (c - 0.17, -0.34, z + 0.86), (c + 0.17, -0.08, z + 0.885), 0.006, 1)
-    rbox(zone, "bleu", (c - 0.075, -0.265, z + 0.885), (c + 0.075, -0.155, z + 0.94), 0.010, 1)
-    cylindre(zone, "bleu", (c - 0.10, -0.21, z + 0.99), (c + 0.10, -0.21, z + 0.99), 0.068, 22)
+    rbox(zone, "bleumachine", (c - 0.075, -0.265, z + 0.885), (c + 0.075, -0.155, z + 0.94), 0.010, 1)
+    cylindre(zone, "bleumachine", (c - 0.10, -0.21, z + 0.99), (c + 0.10, -0.21, z + 0.99), 0.068, 22)
+    colle(zone, "touret", (c, -0.2657, z + 0.913), 0.070)
     for s, q in ((-1, "beton"), (1, "laiton")):
         cylindre(zone, "inox", (c + s * 0.10, -0.21, z + 0.99), (c + s * 0.19, -0.21, z + 0.99), 0.012, 10)
         cylindre(zone, q, (c + s * 0.140, -0.21, z + 0.99), (c + s * 0.165, -0.21, z + 0.99), 0.076, 26)
         secteur(zone, "noir", c + s * 0.152 - 0.026, c + s * 0.152 + 0.026, (-0.21, z + 0.99), 0.078, 0.092, -0.55, pi + 0.05)
         rbox(zone, "inox", (c + s * 0.152 - 0.028, -0.325, z + 0.955), (c + s * 0.152 + 0.028, -0.292, z + 0.963), 0.002, 1)
     lathe(zone, "inox", [(0.030, 0), (0.034, 0.05), (0.031, 0.05), (0.028, 0.012), (0.0001, 0.012)], (c, -0.312, z + 0.885), 14)
+    rbox(zone, "laque", (c + 0.066, -0.002, z + 1.426), (c + 0.220, 0, z + 1.580), 0.0005, 1)
+    colle(zone, "lunettes", (c + 0.143, -0.0024, z + 1.503), 0.150)  # panneau au mur, à côté de la meule
     solid(zone, c - 0.21, -0.36, c + 0.21, -0.05, 0, 1.08)
 
 
@@ -271,8 +309,24 @@ def scie_onglet(zone, x, y, z):
     b = (y - 0.10, z + 0.33)
     cylindre(zone, "inox", (x - 0.0016, *b), (x + 0.0016, *b), 0.127, 40)
     secteur(zone, "jaune", x - 0.026, x + 0.026, b, 0.020, 0.140, -0.35, pi - 0.25, 20)
-    cylindre(zone, "noir", (x + 0.026, *b), (x + 0.170, *b), 0.050, 18)
-    sweep(zone, "noir", coude([(x, b[0] - 0.10, b[1] + 0.09), (x, b[0] - 0.20, b[1] + 0.10), (x, b[0] - 0.21, b[1] - 0.02)], 0.05), 0.014, 8)
+    secteur(zone, "bac", x - 0.014, x + 0.014, b, 0.045, 0.134, pi - 0.25, 2 * pi - 0.42, 20)  # carter mobile : tête relevée, il couvre tout le bas de la lame
+    cylindre(zone, "noir", (x + 0.026, *b), (x + 0.150, *b), 0.050, 20)  # moteur
+    cylindre(zone, "bac", (x + 0.150, *b), (x + 0.168, *b), 0.046, 20)
+    for i in range(6):
+        q = i * pi / 3
+        cylindre(zone, "joint", (x + 0.167, b[0] + 0.026 * math.cos(q), b[1] + 0.026 * math.sin(q)), (x + 0.1686, b[0] + 0.026 * math.cos(q), b[1] + 0.026 * math.sin(q)), 0.007, 8)
+    cylindre(zone, "acier", (x - 0.027, *b), (x - 0.034, *b), 0.016, 6)
+    # poignée fermée à gâchette
+    sweep(zone, "noir", coude([(x, b[0] - 0.085, b[1] + 0.105), (x, b[0] - 0.175, b[1] + 0.120), (x, b[0] - 0.215, b[1] + 0.055), (x, b[0] - 0.195, b[1] - 0.030), (x, b[0] - 0.115, b[1] - 0.010)], 0.045), 0.0155, 10)
+    rbox(zone, "rouge", (x - 0.007, b[0] - 0.196, b[1] + 0.032), (x + 0.007, b[0] - 0.180, b[1] + 0.074), 0.003, 1)
+    # sac à poussière sur sa buse, presse verticale
+    sweep(zone, "noir", [(x, b[0] + 0.095, b[1] + 0.085), (x + 0.010, b[0] + 0.135, b[1] + 0.095)], 0.020, 12)
+    loft(zone, "toilebleue", [(x + 0.012, b[0] + 0.185, b[1] - 0.045, 0.020, 0.018, 2.4), (x + 0.012, b[0] + 0.188, b[1] - 0.030, 0.044, 0.038, 2.8), (x + 0.012, b[0] + 0.185, b[1] + 0.045, 0.050, 0.044, 2.8), (x + 0.012, b[0] + 0.178, b[1] + 0.105, 0.040, 0.036, 2.6), (x + 0.012, b[0] + 0.174, b[1] + 0.122, 0.018, 0.016, 2.4)], 24)
+    cylindre(zone, "acier", (x - 0.175, y + 0.008, z + 0.05), (x - 0.175, y + 0.008, z + 0.235), 0.007, 10)
+    rbox(zone, "noir", (x - 0.187, y - 0.085, z + 0.185), (x - 0.163, y + 0.020, z + 0.207), 0.005, 1)
+    cylindre(zone, "acier", (x - 0.175, y - 0.070, z + 0.110), (x - 0.175, y - 0.070, z + 0.240), 0.0055, 10)
+    lathe(zone, "noir", [(0.0001, 0), (0.019, 0.003), (0.019, 0.015), (0.0001, 0.018)], (x - 0.175, y - 0.070, z + 0.238), 14)
+    lathe(zone, "noir", [(0.017, 0), (0.017, 0.007), (0.0001, 0.009)], (x - 0.175, y - 0.070, z + 0.103), 14)
 
 
 @gen
@@ -291,22 +345,30 @@ def compresseur(zone, x, y, z):
 
 
 @gen
-def aspiration_copeaux(zone, x, y, z, vers=()):
-    """aspirateur d'atelier à cyclone : la cuve, le séparateur et le conduit qui part vers les machines"""
+def aspiration_copeaux(zone, x, y, z):
+    """aspirateur d'atelier à cyclone : la cuve, le séparateur et son flexible, enroulé sur la tête quand il ne sert pas"""
     for a in (0.6, 2.2, 3.8, 5.4):
         cylindre(zone, "caoutchouc", (x + 0.13 * math.cos(a) - 0.012, y + 0.13 * math.sin(a), z + 0.028), (x + 0.13 * math.cos(a) + 0.012, y + 0.13 * math.sin(a), z + 0.028), 0.028, 12)
     lathe(zone, "bleu", [(0.150, 0.055), (0.178, 0.07), (0.182, 0.26), (0.182, 0.44), (0.176, 0.46)], (x, y, z), 26)
     lathe(zone, "noir", [(0.186, 0.455), (0.186, 0.485), (0.070, 0.520), (0.055, 0.530)], (x, y, z), 26)
     lathe(zone, "bac", [(0.050, 0.525), (0.060, 0.62), (0.108, 0.88), (0.108, 1.00), (0.0001, 1.00)], (x, y, z), 24)
     lathe(zone, "noir", [(0.110, 1.00), (0.135, 1.02), (0.135, 1.20), (0.100, 1.26), (0.0001, 1.27)], (x, y, z), 24)
-    if vers:
-        tuyau(zone, "joint", [(x + 0.06, y - 0.085, z + 0.94), (x + 0.16, y - 0.12, z + 0.94), *vers], 0.027, 10, 0.12)
-    solid(zone, x - 0.18, y - 0.18, x + 0.18, y + 0.18, 0, 1.25)
+    T = np.linspace(-0.55, -0.55 + 3.72 * pi, 64)  # deux tours autour de la tête, sur deux crochets
+    P = [(x + 0.060, y - 0.088, z + 0.945), (x + 0.120, y - 0.100, z + 0.965), *[(x + 0.170 * math.cos(q), y + 0.170 * math.sin(q), z + 1.035 + 0.064 * (q - T[0]) / (2 * pi)) for q in T]]
+    e = P[-1]
+    P += [(e[0] - 0.050, e[1] - 0.030, e[2] - 0.045), (x - 0.050, y - 0.224, z + 0.90), (x - 0.046, y - 0.217, z + 0.60), (x - 0.045, y - 0.213, z + 0.46)]  # il redescend côté passage, l'établi touche presque l'autre côté
+    P = souple(P, 420 if FIN else 110)  # flexible annelé : une onde tous les 8 mm dans les images
+    sweep(zone, "joint", [tuple(p) for p in P], [0.0245 + 0.0025 * (i % 2) for i in range(len(P))] if FIN else 0.026, 10)
+    sweep(zone, "noir", [(x - 0.045, y - 0.212, z + 0.475), (x - 0.045, y - 0.212, z + 0.36), (x - 0.045, y - 0.212, z + 0.20)], [0.029, 0.024, 0.017], 14)  # suceur long, dans sa pince
+    rbox(zone, "noir", (x - 0.072, y - 0.240, z + 0.33), (x - 0.018, y - 0.172, z + 0.355), 0.005, 1)
+    for q in (0.9, 3.9):
+        barre(zone, (x + 0.128 * math.cos(q), y + 0.128 * math.sin(q), z + 1.055), (x + 0.205 * math.cos(q), y + 0.205 * math.sin(q), z + 1.005), "noir", 0.007, 8)
+    solid(zone, x - 0.19, y - 0.21, x + 0.19, y + 0.19, 0, 1.25)
 
 
 # ---------------------------------------------------------------- travail du bois (tour demandé par l'utilisateur, modèle non précisé : gabarit courant)
 @gen
-def tour_bois(zone, z, m="vertmachine", w=1.60):
+def tour_bois(zone, z, m="grismachine", w=1.60):
     """tour à bois, 1 m entre pointes, axe à 1,08 m du sol : poupée fixe à gauche de l'opérateur, banc et pieds en fonte, une pièce en cours"""
     y, h = -0.27, z + 1.08  # axe de broche
     part("bati", "banc, pieds et poupée fixe", "equipement")
@@ -326,6 +388,7 @@ def tour_bois(zone, z, m="vertmachine", w=1.60):
     for x, q, r in ((0.095, "rouge", 0.016), (0.150, "ledvert", 0.012), (0.205, "noir", 0.017)):
         cylindre(zone, q, (x, y - 0.110, h + 0.068), (x, y - 0.124, h + 0.068), r, 14)
     rbox(zone, "laquenoire", (0.075, y - 0.1085, h - 0.070), (0.175, y - 0.103, h - 0.025), 0.001, 1)  # afficheur de vitesse
+    colle(zone, "tour", (0.285, y - 0.1056, h + 0.045), 0.085)
     volant(zone, (-0.005, y, h), 0.075, "x", -1, "acier")
     cylindre(zone, "noir", (0.06, -0.15, z + 0.63), (0.33, -0.15, z + 0.63), 0.085, 22)  # moteur, sous la poupée
     rbox(zone, m, (0.335, -0.235, z + 0.52), (0.375, -0.075, h - 0.04), 0.012)
@@ -353,14 +416,14 @@ def tour_bois(zone, z, m="vertmachine", w=1.60):
 
 @gen
 def outils_tour(zone, z, w=0.86, n=7):
-    """râtelier mural des gouges, planes et bédanes, manches vers le bas ; z = bas du râtelier"""
+    """râtelier mural des gouges, planes et bédanes, manches vers le bas, dans des encoches ouvertes devant ; z = bas du râtelier"""
     for q in (0.03, 0.30):
-        rbox(zone, "chene", (0, -0.070, z + q), (w, 0, z + q + 0.028), 0.004, 1)
+        rbox(zone, "chene", (0, -0.052, z + q), (w, 0, z + q + 0.028), 0.004, 1)
     for i in range(n):
         x, l = w * (i + 0.5) / n, 0.20 + 0.025 * ((i * 3) % 4)
-        sweep(zone, "chenefonce" if i % 3 else "chene", [(x, -0.036, z + 0.005 + q) for q in (0.0, 0.02, 0.10, 0.19, 0.27, 0.285)], [0.010, 0.016, 0.014, 0.018, 0.015, 0.012], 12)
-        cylindre(zone, "laiton", (x, -0.036, z + 0.285), (x, -0.036, z + 0.312), 0.0125, 12)
-        rbox(zone, "acier", (x - 0.009, -0.041, z + 0.31), (x + 0.009, -0.031, z + 0.31 + l), 0.002, 1)
+        sweep(zone, "chenefonce" if i % 3 else "chene", [(x, -0.052, z + 0.005 + q) for q in (0.0, 0.02, 0.10, 0.19, 0.27, 0.285)], [0.010, 0.016, 0.014, 0.018, 0.015, 0.012], 12)
+        cylindre(zone, "laiton", (x, -0.052, z + 0.285), (x, -0.052, z + 0.312), 0.0125, 12)
+        rbox(zone, "acier", (x - 0.009, -0.057, z + 0.31), (x + 0.009, -0.047, z + 0.31 + l), 0.002, 1)
     solid(zone, 0, -0.08, w, 0, 1.2, 1.9)
 
 
@@ -368,7 +431,7 @@ def outils_tour(zone, z, w=0.86, n=7):
 def etabli_menuisier(zone, z, w=1.62, p=0.70, h=0.92):
     """établi de menuisier en hêtre : plateau épais percé de trous de valet, presse de bout, piétement et tablette basse ; long bord en façade"""
     part("plateau", "plateau, piétement et tablette", "mobilier")
-    rbox(zone, "chene", (0, -p, z + h - 0.075), (w, 0, z + h), 0.006)
+    lamelles(zone, w, p, z + h - 0.075, z + h, round(p / 0.058))
     for i in range(9):  # trous de valet, le long du bord avant
         lathe(zone, "joint", [(0.0125, 0.0006), (0.0001, 0.0006)], (0.14 + 0.165 * i, -p + 0.10, z + h), 14)
     for x in (0.12, w - 0.21):
@@ -403,11 +466,39 @@ def etabli_menuisier(zone, z, w=1.62, p=0.70, h=0.92):
 
 
 # ---------------------------------------------------------------- établi, outillage et rangements
+def etau_etabli(zone: str, e: float, y: float, z: float, m: str = "bleumachine", ouvert: float = 0.030) -> None:
+    """étau de 125 mm sur socle tournant, axe x=e, centre du socle en y, posé à l'altitude z ; les mors passent devant le bord de l'établi : une pièce longue y pend"""
+    lathe(zone, m, [(0.075, 0), (0.075, 0.014), (0.070, 0.019), (0.052, 0.024), (0.050, 0.034)], (e, y, z), 28)
+    for q in (0.5, 2.6, 4.7):
+        cylindre(zone, "acier", (e + 0.062 * math.cos(q), y + 0.062 * math.sin(q), z + 0.018), (e + 0.062 * math.cos(q), y + 0.062 * math.sin(q), z + 0.027), 0.008, 6)
+    loft(zone, m, [(e, y, z + 0.030, 0.040, 0.048, 3), (e, y - 0.006, z + 0.052, 0.036, 0.044, 3), (e, y - 0.020, z + 0.082, 0.040, 0.046, 3.5), (e, y - 0.040, z + 0.106, 0.056, 0.036, 6), (e, y - 0.050, z + 0.122, 0.0625, 0.030, 9), (e, y - 0.052, z + 0.153, 0.0625, 0.027, 9)], 28)  # corps et mors fixe
+    rbox(zone, m, (e - 0.030, y - 0.030, z + 0.104), (e + 0.030, y + 0.046, z + 0.136), 0.007)  # enclume
+    a = y - 0.079 - 0.012 - ouvert - 0.012  # nu arrière du mors mobile
+    rbox(zone, m, (e - 0.0225, a - 0.040, z + 0.046), (e + 0.0225, y - 0.010, z + 0.091), 0.005)  # coulisseau
+    loft(zone, m, [(e, a - 0.030, z + 0.036, 0.030, 0.026, 3), (e, a - 0.030, z + 0.070, 0.036, 0.030, 3), (e, a - 0.024, z + 0.104, 0.054, 0.028, 6), (e, a - 0.022, z + 0.122, 0.0625, 0.022, 9), (e, a - 0.020, z + 0.153, 0.0625, 0.020, 9)], 28)
+    for q, s in ((y - 0.079, -1), (a, 1)):  # mors rapportés en acier, une vis à chaque bout
+        rbox(zone, "acier", (e - 0.0625, min(q, q + s * 0.012), z + 0.126), (e + 0.0625, max(q, q + s * 0.012), z + 0.154), 0.0012, 1)
+    revolution(zone, m, "y", (e, 0, z + 0.068), [(a - 0.050, 0.027), (a - 0.066, 0.025), (a - 0.070, 0.019)], 20)
+    cylindre(zone, "acier", (e, a - 0.068, z + 0.068), (e, a - 0.098, z + 0.068), 0.011, 14)
+    revolution(zone, "acier", "y", (e, 0, z + 0.068), [(a - 0.094, 0.014), (a - 0.097, 0.0165), (a - 0.121, 0.0165), (a - 0.124, 0.013)], 18)
+    b, c, s = a - 0.109, math.cos(0.42), math.sin(0.42)  # levier : il a glissé vers le bas, comme toujours
+    p, q = (e - 0.078 * c, b, z + 0.068 + 0.078 * s), (e + 0.142 * c, b, z + 0.068 - 0.142 * s)
+    cylindre(zone, "acier", p, q, 0.006, 10)
+    for o in (p, q):
+        lathe(zone, "acier", [(0.0001, -0.010), (0.0075, -0.007), (0.010, 0), (0.0075, 0.007), (0.0001, 0.010)], o, 12)
+
+
+def lamelles(zone: str, w: float, p: float, z0: float, z1: float, n: int, m: str = "chene") -> None:
+    """plateau d'établi en bois massif : n lamelles collées côte à côte, chacune avec son fil ; joints de 0,3 mm"""
+    for i in range(n):
+        rbox(zone, m, (0, -p + p * i / n + 0.00015, z0), (w, -p + p * (i + 1) / n - 0.00015, z1), 0.0011 if 0 < i < n - 1 else 0.003, 1)
+
+
 @gen
 def etabli(zone, z, w=2.40, p=0.65, h=0.92, tiroirs=(0.05, 0.65), etau=2.08):
     """établi lourd : plateau épais, piétement en acier, bloc de tiroirs et étau ; tiroirs = (x0, x1), etau = abscisse de l'étau"""
     part("plateau", "plateau et piétement", "mobilier")
-    rbox(zone, "chene", (0, -p, z + h - 0.055), (w, 0, z + h), 0.007)
+    lamelles(zone, w, p, z + h - 0.055, z + h, round(p / 0.058))
     for x in (0.0, w - 0.06):
         for y in (-p + 0.05, -0.10):
             rbox(zone, "noir", (x, y, z), (x + 0.06, y + 0.05, z + h - 0.055), 0.004, 1)
@@ -417,21 +508,35 @@ def etabli(zone, z, w=2.40, p=0.65, h=0.92, tiroirs=(0.05, 0.65), etau=2.08):
     a, b = tiroirs
     rbox(zone, "laquev", (a, -p + 0.06, z + 0.09), (b, -0.05, z + h - 0.06), 0.006, 1)
     H = [0.10, 0.31, 0.48, 0.61, 0.73, h - 0.07]
-    for q0, q1 in zip(H, H[1:]):
-        facade(zone, "laquev", a, b, z + q0, z + q1, -p + 0.036)
-        poignee_h(zone, a, b, -p + 0.036, z + q1 - 0.035, "inox")
+    for i, (q0, q1) in enumerate(zip(H, H[1:])):
+        d = 0.024 if i == 3 and w > 2 else 0.0  # un tiroir mal refermé
+        facade(zone, "laquev", a, b, z + q0, z + q1, -p + 0.036 - d)
+        poignee_h(zone, a, b, -p + 0.036 - d, z + q1 - 0.035, "inox")
+        if d:
+            rbox(zone, "bac", (a + 0.014, -p + 0.056 - d, z + q0 + 0.014), (b - 0.014, -p + 0.064, z + q1 - 0.030), 0.002, 1)
     part("etau", "étau à mors parallèles", "equipement")
-    e, t_ = etau, z + h
-    rbox(zone, "bleu", (e - 0.085, -0.545, t_), (e + 0.085, -0.375, t_ + 0.030), 0.008, 1)
-    rbox(zone, "bleu", (e - 0.070, -0.500, t_ + 0.030), (e + 0.070, -0.385, t_ + 0.125), 0.014)
-    rbox(zone, "bleu", (e - 0.070, -0.690, t_ + 0.035), (e + 0.070, -0.590, t_ + 0.125), 0.014)
-    rbox(zone, "bleu", (e - 0.035, -0.6885, t_ + 0.022), (e + 0.035, -0.400, t_ + 0.070), 0.006, 1)
-    for y in (-0.507, -0.590):
-        rbox(zone, "inox", (e - 0.066, y, t_ + 0.085), (e + 0.066, y + 0.008, t_ + 0.126), 0.001, 1)
-    cylindre(zone, "inox", (e, -0.69, t_ + 0.058), (e, -0.775, t_ + 0.058), 0.012, 10)
-    cylindre(zone, "inox", (e - 0.105, -0.765, t_ + 0.058), (e + 0.105, -0.765, t_ + 0.058), 0.006, 8)
+    etau_etabli(zone, etau, -p + 0.079, z + h)
     part(None)
     solid(zone, 0, -p, w, 0, 0, 1.0)
+
+
+def crochet(zone: str, x: float, y: float, z: float, l: float = 0.026) -> None:
+    """crochet de panneau perforé : la tige sort du plan y, son bout remonte"""
+    sweep(zone, "inox", [(x, y, z), (x, y - l, z), (x, y - l - 0.004, z + 0.003), (x, y - l - 0.005, z + 0.011)], 0.0024, 6)
+
+
+def cle_mixte(zone: str, l: float, k: float) -> None:
+    """clé mixte de longueur l, pendue par son œil à l'origine, fourche en bas ; k = échelle des têtes"""
+    e, r = 0.0032, 0.0165 * k
+    tourne(zone, "inox", [(r * 0.62, -e), (r, -e * 0.7), (r, e * 0.7), (r * 0.62, e), (r * 0.62, -e)], (0, 0, 0), (0, -1, 0), 18)
+    rbox(zone, "inox", (-0.0052 * k, -e * 0.62, -l + r * 0.9), (0.0052 * k, e * 0.62, -r * 0.86), 0.0015, 1)
+    A = np.linspace(-pi / 2 + 0.26 + 0.62, 1.5 * pi + 0.26 - 0.62, 15)  # tête à fourche, ouverte de biais
+    P = [(1.18 * r * math.cos(a), 1.12 * r * math.sin(a)) for a in A]
+    d, n_ = (math.sin(0.26), -math.cos(0.26)), (math.cos(0.26), math.sin(0.26))
+    P += [(n_[0] * s * r * 0.60 + d[0] * t_ * r, n_[1] * s * r * 0.60 + d[1] * t_ * r) for s, t_ in ((-1, 0.10), (0, -0.16), (1, 0.10))]
+    n = len(P)
+    vs = [(p, y_, q - l) for y_ in (-e, e) for p, q in P]
+    add(zone, "inox", vs, plein(vs, [tuple(range(n))[::-1], tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]), ang=35)
 
 
 @gen
@@ -444,17 +549,28 @@ def panneau_outils(zone, z, w=1.70, h=0.80, m="laquev"):
     part("outils", "clés, marteaux, serre-joints, scies, tournevis et pinces", "decoration")
     y = -0.032
     for i in range(9):  # clés plates
-        x, l = 0.07 + 0.045 * i, 0.25 - 0.016 * i
-        barre(zone, (x, y, z + h - 0.05), (x, y, z + h - 0.05 - l), "inox", 0.0055 - 0.0003 * i)
-        for q in (0, l):
-            cylindre(zone, "inox", (x, y - 0.004, z + h - 0.05 - q), (x, y + 0.004, z + h - 0.05 - q), 0.0165 - 0.0008 * i, 10)
+        x, l, k = 0.07 + 0.045 * i, 0.25 - 0.016 * i, 1 - 0.045 * i
+        crochet(zone, x, y + 0.012, z + h - 0.050 + 0.006 * k)
+        if i == 6:  # celle-ci n'est pas à sa place : elle sert
+            continue
+        with penche((x, y, z + h - 0.050), ry=(0.022, -0.014, 0.030, -0.026, 0.010, -0.018, 0, 0.024, -0.030)[i]):
+            cle_mixte(zone, l, k)
     for i, (l, q) in enumerate(((0.30, "noir"), (0.27, "noir"), (0.33, "jaune"))):  # marteaux et maillet
         x = 0.55 + 0.12 * i
-        barre(zone, (x, y - 0.012, z + h - 0.07), (x, y - 0.012, z + h - 0.07 - l), "chene", 0.012, 8)
-        rbox(zone, q, (x - 0.052, y - 0.028, z + h - 0.085), (x + 0.052, y + 0.004, z + h - 0.052), 0.006, 1)
+        for s in (-1, 1):  # la tête repose sur deux crochets
+            crochet(zone, x + s * 0.024, y + 0.012, z + h - 0.088, 0.040)
+        with penche((x, y - 0.012, z + h - 0.070), ry=(0.030, -0.022, 0.018)[i]):
+            sweep(zone, "chene", [(0, 0, -q_ * l) for q_ in (0.0, 0.25, 0.55, 0.85, 1.0)], [0.0105, 0.0095, 0.0125, 0.0145, 0.0120], 12)
+            if i < 2:  # marteaux : table carrée d'un côté, panne de l'autre
+                rbox(zone, "acier", (-0.014, -0.014, -0.016), (0.014, 0.014, 0.018), 0.003, 1)
+                sweep(zone, "acier", [(-0.012, 0, 0), (-0.030, 0, 0), (-0.034, 0, 0), (-0.056, 0, 0)], [0.013, 0.011, 0.0145, 0.0145], 12)
+                sweep(zone, "acier", [(0.012, 0, 0), (0.030, 0, -0.001), (0.058, 0, -0.006)], [0.011, 0.0095, 0.004], 10)
+            else:
+                cylindre(zone, q, (-0.052, 0, 0), (0.052, 0, 0), 0.022, 16)
     for i, l in enumerate((0.62, 0.62, 0.46, 0.46)):  # serre-joints
-        x = 0.96 + 0.085 * i
+        x = 0.93 + 0.085 * i
         rbox(zone, "inox", (x - 0.010, y - 0.004, z + h - 0.06 - l), (x + 0.010, y + 0.004, z + h - 0.06), 0.001, 1)
+        crochet(zone, x, y + 0.012, z + h - 0.062, 0.030)
         for d in (0.03, 0.62 * l):
             rbox(zone, "rouge", (x - 0.013, y - 0.085, z + h - 0.06 - d - 0.028), (x + 0.013, y + 0.004, z + h - 0.06 - d), 0.004, 1)
         cylindre(zone, "noir", (x, y - 0.072, z + h - 0.06 - 0.62 * l - 0.03), (x, y - 0.072, z + h - 0.06 - 0.62 * l - 0.14), 0.011, 8)
@@ -482,6 +598,33 @@ def panneau_outils(zone, z, w=1.70, h=0.80, m="laquev"):
 
 
 @gen
+def tapis_pastilles(zone, x0, y0, x1, y1, z, h=0.014, b=0.040):
+    """tapis en caoutchouc à pastilles, bords biseautés sur 4 cm"""
+    e = MAT["tapis"]["scale"]
+    P = [(x0, y0, z + 0.001), (x1, y0, z + 0.001), (x1, y1, z + 0.001), (x0, y1, z + 0.001), (x0 + b, y0 + b, z + h), (x1 - b, y0 + b, z + h), (x1 - b, y1 - b, z + h), (x0 + b, y1 - b, z + h)]
+    poly(zone, "tapis", (x0 + b, y0 + b, z + h), (1, 0, 0), (0, 1, 0), [(0, 0), (x1 - x0 - 2 * b, 0), (x1 - x0 - 2 * b, y1 - y0 - 2 * b), (0, y1 - y0 - 2 * b)], lm=1)
+    for i in range(4):
+        j = (i + 1) % 4
+        a, c = V(P[i]), V(P[j])
+        n = max(1, round((c - a).length / 0.10))
+        vs = [tuple(V(p).lerp(V(q), k / n)) for p, q in ((P[i], P[j]), (P[4 + i], P[4 + j])) for k in range(n + 1)]
+        add(zone, "caoutchouc", vs, [(k, k + 1, n + 2 + k, n + 1 + k) for k in range(n)], ang=30)
+
+
+@gen
+def copeaux(zone, x, y, rx, ry, z, n, graine):
+    """copeaux de bois frisés tombés autour de (x, y), plus serrés au centre"""
+    rnd = random.Random(graine)
+    for _ in range(n):
+        a, d = rnd.uniform(0, 2 * pi), rnd.gauss(0, 0.55)
+        cx, cy, q = x + rx * d * math.cos(a), y + ry * rnd.gauss(0, 0.55) * math.sin(a), rnd.uniform(0, 2 * pi)
+        r, l, t = rnd.uniform(0.003, 0.0085), rnd.uniform(0.005, 0.014), rnd.uniform(2.2, 7.5)
+        k, pas = max(4, int(t / 0.85)), rnd.uniform(0.0, 0.004)
+        vs = [(s * l / 2 + pas * u, r * (1 + 0.09 * u) * math.sin(u), r * (1 + 0.09 * t) - r * (1 + 0.09 * u) * math.cos(u) + 0.0004) for u in np.linspace(0, t, k + 1) for s in (-1, 1)]
+        add(zone, "lambris" if rnd.random() < 0.45 else "chene", xf(vs, (cx, cy, z), q), [f for i in range(k) for f in ((2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2), (2 * i + 2, 2 * i + 3, 2 * i + 1, 2 * i))[: 1 if FIN else 2]], ang=70)  # images : une seule face, deux faces confondues se font de l'ombre
+
+
+@gen
 def visserie(zone, z, w=0.80, p=0.34, h=1.96, colonnes=5):
     """rayonnage étroit : bacs de visserie par taille, mallettes d'outils électroportatifs en haut"""
     N_ = (0.10, 0.44, 0.68, 0.90, 1.12, 1.34, 1.66)
@@ -495,7 +638,7 @@ def visserie(zone, z, w=0.80, p=0.34, h=1.96, colonnes=5):
         for i in range(colonnes):
             a = 0.035 + d * i
             rbox(zone, ("bleu", "bac", "joint", "bac")[N_.index(q) - 1], (a + 0.004, -p + 0.012, z + q + 0.018), (a + d - 0.004, -0.05, z + q + 0.135), 0.006, 1)
-            rbox(zone, "laque", (a + 0.030, -p + 0.0095, z + q + 0.060), (a + d - 0.030, -p + 0.013, z + q + 0.090), 0.001, 1)
+            colle(zone, f"bac{(N_.index(q) - 1) * colonnes + i}", (a + d / 2, -p + 0.0114, z + q + 0.075), d - 0.056)
     for x0, x1, q, l, m in ((0.05, 0.40, N_[5], 0.115, "laquev"), (0.05, 0.40, N_[5] + 0.118, 0.115, "noir"), (0.44, 0.76, N_[5], 0.20, "bleu"), (0.06, 0.42, N_[6], 0.13, "rouge"), (0.46, 0.75, N_[6], 0.22, "joint"), (0.04, 0.38, N_[0], 0.24, "joint"), (0.42, 0.76, N_[0], 0.20, "laque")):
         rbox(zone, m, (x0, -p + 0.02, z + q + 0.018), (x1, -0.04, z + q + 0.018 + l), 0.012)
         rbox(zone, "noir", ((x0 + x1) / 2 - 0.06, -p + 0.008, z + q + 0.018 + l * 0.60), ((x0 + x1) / 2 + 0.06, -p + 0.021, z + q + 0.018 + l * 0.60 + 0.022), 0.004, 1)
@@ -557,8 +700,13 @@ def bac_laver(zone, z, w=0.60, p=0.50):
     for x in (0.05, w - 0.08):
         rbox(zone, "noir", (x, -p + 0.06, b - h - 0.035), (x + 0.03, 0, b - h), 0.004, 1)
         sweep(zone, "noir", [(x + 0.015, -p + 0.10, b - h - 0.03), (x + 0.015, -0.01, b - h - 0.26)], 0.011, 8)
+    rbox(zone, "inox", (0.030, -0.105, b + 0.014), (0.130, -0.010, b + 0.020), 0.002, 1)  # tablette du savon
     rbox(zone, "vert", (0.05, -0.085, b + 0.02), (0.11, -0.030, b + 0.15), 0.012)  # savon d'atelier
-    cylindre(zone, "blanc", (w - 0.13, -0.075, b + 0.40), (w - 0.13 + 0.10, -0.075, b + 0.40), 0.055, 18)
+    cylindre(zone, "blanc", (w - 0.13, -0.075, b + 0.40), (w - 0.13 + 0.10, -0.075, b + 0.40), 0.055, 24)
+    cylindre(zone, "pages", (w - 0.131, -0.075, b + 0.40), (w - 0.029, -0.075, b + 0.40), 0.020, 14)  # mandrin du rouleau, porté par deux pattes
+    for x in (w - 0.138, w - 0.022):
+        barre(zone, (x, -0.075, b + 0.40), (x, -0.010, b + 0.412), "inox", 0.0045, 8)
+    barre(zone, (w - 0.140, -0.075, b + 0.40), (w - 0.020, -0.075, b + 0.40), "inox", 0.0045, 8)
     solid(zone, 0, -p, w, 0, 0.3, 0.95)
 
 

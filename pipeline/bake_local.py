@@ -6,8 +6,10 @@ Usage : python3 pipeline/bake_local.py piece G 0.25,-3.9,5.65,0.0 256
             lumière autour de chaque porte dans son autre position -> core/lighting/portes.npz. La lumière précalculée vaut pour les portes dans leur
             position de départ : sans ce complément, une porte que l'on ouvre laisse au sol la ligne noire de son ombre, et une porte que l'on ferme
             laisse sur le mur celle de son vantail. L'application passe d'une lumière à l'autre quand le vantail bouge. Une demi-minute par porte.
-            Une porte de placard donne aussi leur lumière aux objets qu'elle cache (core/lighting/D*.npz) : à refaire après lumiere.py.
-Avec --affine, les rebonds viennent de la lumière déjà calculée (raccourci.py, qui demande .cache/bk) : plus rapide et moins de grain.
+            Une porte de placard donne aussi leur lumière aux objets qu'elle cache (core/lighting/D*.npz), réglette LED allumée (reglette()) : à refaire après lumiere.py.
+Avec --affine, les rebonds viennent de la lumière déjà calculée (raccourci.py, qui demande .cache/bk) : plus rapide et moins de grain. Pas pour une porte qui laisse entrer le
+soleil (tout le rez-de-chaussée, ea) ni pour un placard (la, ma, lb, mb) : cette lumière est celle de la porte dans sa position de départ, et la tache de soleil au sol n'éclairerait
+rien autour d'elle. On nomme alors ces portes, sans --affine : python3 pipeline/bake_local.py portes A 64 ea la ma ; les autres portes de l'étage gardent leur lumière.
 """
 import contextlib
 import os
@@ -19,11 +21,13 @@ sys.argv = [sys.argv[0], "", "0", "0", "0"] + ["--affine"] * ("--affine" in sys.
 from bake import *  # noqa: E402,F403
 
 import cv2  # noqa: E402
+from mathutils import Matrix  # noqa: E402
 from lumiere import PLAGES, denoise, l2s, lisse  # noqa: E402
 from sortie import empreinte_lumiere, lire_geometrie, npz  # noqa: E402
 
 G_ = lire_geometrie()
 CARTES = RACINE + "/core/lighting/"
+LED = 0.14  # clarté des réglettes des placards, à l'échelle des cartes : un mur éclairé d'une salle de bains y vaut environ 0,1
 
 
 def lire(z: str) -> np.ndarray:
@@ -263,15 +267,49 @@ def marge(k: str) -> float:
     return 1.5 if k[0] in "pef" else 0.6
 
 
+def vers_fond(k: str) -> tuple:
+    """placard : emprise du vantail fermé, axe qui traverse la porte et sens (1 ou -1) où se trouve le contenu"""
+    pose(k, False)
+    P = np.array([DENSE[k].matrix_world @ V(c) for c in DENSE[k].bound_box])
+    a, b_, q = P.min(0), P.max(0), G_["obj"]["D" + dyns[k]["zone"]]
+    dedans = [i for i, m in enumerate(G_["noms"]) if m.split("--")[0] == dyns[k]["dedans"]]
+    i = 0 if b_[0] - a[0] < b_[1] - a[1] else 1
+    fond = q["P"][np.unique(q["T"][np.isin(q["ob"][q["tp"]], dedans)])].mean(0)
+    return a, b_, i, 1 if fond[i] > (a[i] + b_[i]) / 2 else -1
+
+
 def boite(k: str) -> tuple:
-    """emprise du vantail dans ses deux positions, élargie ; toute la hauteur de l'étage"""
+    """emprise du vantail dans ses deux positions, élargie ; toute la hauteur de l'étage ; un placard, jusqu'à son fond"""
     P, m = [], marge(k)
     for ouvert in (True, False):
         pose(k, ouvert)
         P += [DENSE[q].matrix_world @ V(c) for q in vantaux(k) for c in DENSE[q].bound_box]
     pose(k, dyns[k]["open"])
+    if dyns[k].get("dedans"):
+        a, b_, i, s = vers_fond(k)
+        P += [(a if s < 0 else b_) + np.eye(3)[i] * s * 0.7]
+        pose(k, dyns[k]["open"])
     P, h = np.array(P), ZH[dyns[k]["zone"]]
     return (P[:, 0].min() - m, P[:, 1].min() - m, h - 0.3, P[:, 0].max() + m, P[:, 1].max() + m, h + 2.9)
+
+
+def reglette(k: str) -> object:
+    """placard : une réglette LED court dans l'encadrement et s'allume avec la porte, comme dans un vrai placard à linge ; sans elle, la lumière de la pièce n'y entre presque pas
+    et l'on ne voit pas ce qu'il contient. Ici, une lampe dans tout le cadre, tournée vers le fond : même clarté de haut en bas, sans tache sur ce qui la touche"""
+    a, b_, i, s = vers_fond(k)
+    vers = np.zeros(3)
+    vers[i] = s
+    centre = (a + b_) / 2
+    centre[i] = b_[i] if s > 0 else a[i]  # la face intérieure du vantail
+    l = bpy.data.lights.new("reglette-" + k, "AREA")
+    l.shape, l.size, l.size_y = "RECTANGLE", b_[1 - i] - a[1 - i] - 0.04, b_[2] - a[2] - 0.04
+    l.color, l.energy = (1.0, 0.86, 0.70), LED * math.pi * l.size * l.size_y  # blanc chaud ; énergie = clarté x pi x surface
+    e = bpy.data.objects.new("reglette-" + k, l)
+    bpy.context.scene.collection.objects.link(e)
+    z, y = -vers, np.array([0.0, 0.0, 1.0])
+    x = np.cross(y, z)
+    e.matrix_world = Matrix([[*map(float, (x[j], y[j], z[j], centre[j]))] for j in range(3)] + [[0, 0, 0, 1]])
+    return e
 
 
 def lumiere_vantail(q: str, n: int) -> np.ndarray:
@@ -328,6 +366,7 @@ def portes(zones: str, n: int, seules: list) -> None:
         print(f"étage {z} : {len(K)} portes, position de départ {time.time() - t:.0f} s", flush=True)
         for k in K:
             t = time.time()
+            led = reglette(k) if dyns[k].get("dedans") else None
             pose(k, not dyns[k]["open"])
             with e([B[k]]):
                 L, vu = e.lumiere(n)
@@ -336,6 +375,7 @@ def portes(zones: str, n: int, seules: list) -> None:
                 tab[f"{q}|l"] = lumiere_vantail(q, n)
             if dyns[k].get("dedans"):
                 contenu(k, 4 * n)
+                bpy.data.lights.remove(led.data)
             pose(k, dyns[k]["open"])
             rects, pixels, ecart = [], [], []
             for i in touches:

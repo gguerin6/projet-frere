@@ -1483,14 +1483,14 @@
       [
        2.995,
        3.965,
-       "mur"
+       "chene"
       ]
      ],
      "ends": [
-      "mur",
+      "chene",
       null
      ],
-     "jamb": "mur",
+     "jamb": "chene",
      "lm": 1,
      "cap": true,
      "grpn": "",
@@ -2000,7 +2000,7 @@
       [
        0.55,
        6.5,
-       "pierre"
+       "moellon"
       ]
      ],
      "ends": null,
@@ -2228,7 +2228,7 @@
    "categorie": "cloison",
    "porteur": null,
    "boite": [
-    2.8,
+    2.794,
     5.6239,
     0.0,
     3.4,

@@ -21,7 +21,7 @@ def libre(B,P,N,d):
     X=norme(np.cross(np.where(abs(N[:,:1])>.7,[[0,1.,0]],[[1.,0,0]]),N));Y=np.cross(N,X);D=np.einsum('kj,jnc->nkc',DEMI,np.stack([X,Y,N]));o=np.zeros(len(P))
     for i,(p,dirs) in enumerate(zip((P+N*.0015).tolist(),D.tolist())): p=Vector(p);o[i]=sum(B.ray_cast(p,Vector(q),d)[0] is None for q in dirs)/len(DEMI)
     return o
-VESTES={'n1-banc-entree':'linvert','n2-pateres':'linocre','rdc-banc--affaires':'toilebleue','rdc-tenue-atelier':'toilebleue'}  # objet, étoffe
+VESTES={'n1-banc-entree':'toilebleue','n2-pateres':'linocre','rdc-banc--affaires':'toilebleue','rdc-tenue-atelier':'toilebleue'}  # objet, étoffe
 def vestes(G,o,L):
     """épaisseurs cachées des vestes : un point deux fois plus sombre que l'étoffe voisine tournée du même côté prend sa lumière ; la doublure, qui se voit au revers
     d'un pli, en prend la moitié ; rend le nombre de points repris"""
@@ -45,7 +45,7 @@ def plis(G,o,L):
         for q in np.unique(ob[mi==i]) if m.startswith('lin') else ():
             v=np.unique(o['T'][(mi==i)&(ob==q)]);r=v[::4];k=min(64,len(r));repris=np.zeros(len(v),bool)
             if k<8 or not any(c in G['noms'][q] for c in LITERIE): continue
-            d,j=cKDTree(o['P'][r]).query(o['P'][v],k=k,distance_upper_bound=.07);w=np.isfinite(d);j[~w]=0;w[:,0]=True
+            d,j=cKDTree(o['P'][r]).query(o['P'][v],k=k,distance_upper_bound=.07);w=np.isfinite(d);j[~w]=0;w&=np.einsum('nkc,nc->nk',o['N'][r[j]],o['N'][v])>.3;w[:,0]=True  # tournés du même côté : sinon la face d'un coussin prend le jour qui tombe sur son dos
             for _ in range(30):  # jusqu'à ce que plus rien ne change
                 y=L[r].mean(1);Y=np.where(w,y[j],np.nan);t=np.nanpercentile(Y,90,axis=1);s=L[v].mean(1)<.98*PLI*t
                 if not s.any(): break
@@ -85,6 +85,8 @@ def bouts(z,G,L):
     return int(x.sum())
 if __name__=='__main__':
     G=lire_geometrie();D=RACINE+'/core/lighting/'
+    for n,m in VESTES.items():
+        if n not in G['noms'] or not any(m in o['mats'] and ((o['ob']==G['noms'].index(n))&(o['mi']==list(o['mats']).index(m))).any() for k,o in G['obj'].items() if k[0]=='D'): print('ATTENTION, veste introuvable, corriger VESTES :',n,m,flush=True)
     for z in sys.argv[1:]:
         with np.load(D+f'D{z}.npz') as q: L={k:q[k] for k in q}
         n=bouts(z,G,L)+sum(f(G,G['obj'][k],L[k]) for f in(vestes,plis,pieds) for k in L if k in G['obj']);npz(D+f'D{z}.npz',L);print('BOUTS',z,n,'sommets repris',flush=True)

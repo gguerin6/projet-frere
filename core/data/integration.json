@@ -535,8 +535,8 @@
   },
   "interactions_proposees": {},
   "objets_non_articules": [
-    "penderies, placards, tiroirs et banquettes-coffres : façades fixes, non découpées en ouvrants animables",
-    "fenêtres : châssis fixes",
+    "penderies, tiroirs et autres placards : façades fixes, non découpées en ouvrants animables ; seuls les quatre placards des salles de bains s’ouvrent",
+    "fenêtres : ouvrants fermés, non animés",
     "volets : ouverts, fixes",
     "électroménager : portes fixes",
     "voitures, vélos : fixes",

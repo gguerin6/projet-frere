@@ -30,7 +30,7 @@
     [
      "Places au salon",
      "3",
-     "6"
+     "4"
     ],
     [
      "Douches",
@@ -65,7 +65,7 @@
     [
      "Rangements",
      "7,7 m³",
-     "6,7 m³"
+     "6,2 m³"
     ],
     [
      "Surface au sol",
@@ -100,7 +100,7 @@
     [
      "Places au salon",
      "4",
-     "6"
+     "5"
     ],
     [
      "Baignoire",
@@ -135,12 +135,12 @@
     [
      "Plan de travail libre",
      "1,7 m",
-     "4,0 m"
+     "3,4 m"
     ],
     [
      "Rangements",
      "12,4 m³",
-     "17,0 m³"
+     "16,4 m³"
     ],
     [
      "Surface au sol",
@@ -151,6 +151,11 @@
      "dont 1,80 m de hauteur et plus",
      "72,8 m²",
      "71,5 m²"
+    ],
+    [
+     "Surface habitable au sens de la loi",
+     "70,0 m²",
+     "68,7 m²"
     ],
     [
      "Mezzanine, puis simple palier",
@@ -198,7 +203,7 @@
      "13"
     ],
     [
-     "Chaussures de ski au séchage",
+     "Paires de chaussures au séchage",
      "0",
      "16"
     ],
@@ -246,6 +251,11 @@
      "Surface chauffée des logements",
      "148,5 m²",
      "145,1 m²"
+    ],
+    [
+     "Surface habitable au sens de la loi",
+     "121,3 m²",
+     "118,4 m²"
     ],
     [
      "Garages, atelier et local technique",

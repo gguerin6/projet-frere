@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\", "/")
-CARTES = RACINE + "/.cache/bk/"
+CARTES = RACINE + ("/.cache/bk-soir/" if os.environ.get("MAISON_SOIR") == "1" else "/.cache/bk/")
 ETAGES, COTE = "GABCX", 2048  # cartes placées côte à côte, puis 16 colonnes noires pour les formes denses, éclairées par sommet
 LARGEUR = COTE * len(ETAGES) + 16
 

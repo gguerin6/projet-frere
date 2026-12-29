@@ -32,6 +32,7 @@ _p.add_argument("--sortie", default="")
 _p.add_argument("--scene", default="")
 _p.add_argument("--enregistre", default="")
 _p.add_argument("--redeveloppe", action="store_true")
+_p.add_argument("--remesure", action="store_true", help="avec --redeveloppe : exposition et balance refaites d'après l'image, quand les règles de exposition() ont changé")
 _p.add_argument("--expositions", action="store_true")
 _p.add_argument("--complet", action="store_true")
 _p.add_argument("--fils", type=int, default=int(os.environ.get("MAISON_THREADS", 0)) or 4)
@@ -74,14 +75,28 @@ APP = open(RACINE + "/standalone/src/app.js", encoding="utf-8").read()
 nombre = lambda motif: [float(v) for v in re.search(motif, APP).groups()]
 CONTRASTE, SATURATION = nombre(r"pow\(max\(color,0\.\),vec3\(([\d.]+)\)\)")[0], nombre(r"color=l\+\(color-l\)\*([\d.]+)")[0]
 LOIN = 2.07  # le panorama est enregistré sur une échelle deux fois plus basse que la lumière de scene.py
+SOLEIL = np.array([0.314, -0.778, 0.545])  # direction du soleil de scene.py, où le panorama montre aussi le sien
 DEHORS = dehors_vu("ete")  # exposition du dehors vu de l'intérieur, selon la direction ; la même que dans app.js
-MOYENNE, NETTETE = (0.53, 0.47), 0.30  # clarté moyenne visée par l'exposition automatique, dedans et dehors ; accentuation finale
+MOYENNE, BLANCS, NETTETE = (0.65, 0.56), (82, 78), 0.30  # dedans et dehors : clarté moyenne visée, et clarté L* des surfaces claires (80e centile) ; accentuation finale. Un photographe d'architecture
+# surexpose d'un diaphragme : une cellule ramènerait une pièce blanche au gris
+NEUTRE = 0.65  # part corrigée de la dominante de couleur : au-delà, ce qui est au soleil bleuit (neutralise())
+SANS_JOUR = ("rdc-garage", "rdc-technique", "rdc-atelier-bricolage", "rdc-abri-velos", "n1-salle-eau", "n1-wc", "n1-degagement", "n2-salle-bain", "n2-wc", "combles-salle-eau", "combles-bagagerie", "combles-palier")
+# pièces que les lampes éclairent plus que le jour : 0,8, sinon leurs murs blancs restent jaunes
+RETENUE = {"rdc-abri-velos": -1.3, "rdc-atelier-bricolage": -0.7, "rdc-garage": -0.4, "rdc-technique": -0.2, "combles-chambre1": -0.3, "n2-sejour-cuisine": -0.2, "n1-chambre1": -0.2}  # diaphragmes en moins : une remise de tôle ou un atelier ne s'éclaire pas comme un séjour
+ECLAT = 2.2  # au-delà de cette lumière, un halo léger, comme dans un objectif
+DOUX = (2.0, 0.42)  # au-delà de cette lumière, la pente tombe peu à peu à cette valeur ; la même courbe dans app.js (AgXToneMapping)
+SOIR = os.environ.get("MAISON_SOIR") == "1"  # tours.py --soir
+if SOIR:
+    MOYENNE, BLANCS, NEUTRE, DEHORS = (0.42, 0.33), (63, 46), 0.4, [1e6] * 12  # le soir reste le soir : appareil moins ouvert, le bleu gardé ; dehors plus sombre que dedans, aucun filtre sur les vitres
+HIVER = os.environ.get("MAISON_HIVER") == "1"  # tours.py --hiver
+if HIVER and not SOIR:
+    MOYENNE, BLANCS = (0.65, 0.61), (82, 82)  # dehors, sous la neige : un peu plus clair qu'en été, sans délaver le ciel ni les façades
 EXPOSITIONS = RACINE + "/core/lighting/expositions.json"
 
 
 def _matiere(nom: str, construit) -> object:
     m = bpy.data.materials.new(nom)
-    m.use_nodes = True
+    m.use_nodes, m.use_fake_user = True, True  # gardée dans la scène enregistrée même si rien ne la porte : filtre() la cherche par son nom, toutes portes fermées comprises
     nt = m.node_tree
     nt.nodes.clear()
     s = nt.nodes.new("ShaderNodeOutputMaterial")
@@ -120,17 +135,33 @@ def vitrages() -> None:
             n.inputs[a].default_value = v
         return n
 
-    def claire(nt: object):
-        clair, voit = noeud(nt, "ShaderNodeBsdfTransparent", Color=(0.985, 0.99, 0.985, 1)), noeud(nt, "ShaderNodeBsdfTransparent", Color=(0.96, 0.975, 0.965, 1))
-        voit.name = "filtre"
+    def reflet(nt: object, faces: int) -> object:
+        """part renvoyée par une vitre de tant de faces, la même des deux côtés : vue par son revers, une face simple passerait sinon pour l'intérieur d'un bloc de verre,
+        et deviendrait un miroir au-delà de 42 degrés"""
+        dos, fr = nt.nodes.new("ShaderNodeNewGeometry"), nt.nodes.new("ShaderNodeFresnel")
+        ior, passe, reste = (nt.nodes.new("ShaderNodeMath") for _ in range(3))
+        ior.operation, passe.operation, reste.operation = "MULTIPLY_ADD", "POWER", "SUBTRACT"
+        ior.inputs[1].default_value, ior.inputs[2].default_value = 1 / 1.5 - 1.5, 1.5  # Cycles inverse l'indice au revers : on le lui donne déjà inversé
+        un = nt.nodes.new("ShaderNodeMath")
+        un.operation, un.inputs[0].default_value, passe.inputs[1].default_value, reste.inputs[0].default_value = "SUBTRACT", 1.0, float(faces), 1.0
+        for a, b in ((dos.outputs["Backfacing"], ior.inputs[0]), (ior.outputs[0], fr.inputs["IOR"]), (fr.outputs[0], un.inputs[1]), (un.outputs[0], passe.inputs[0]), (passe.outputs[0], reste.inputs[1])):
+            nt.links.new(a, b)
+        return reste.outputs[0]
+
+    def claire(nt: object, faces: int = 4):
+        clair, voit = noeud(nt, "ShaderNodeBsdfTransparent", Color=(0.985, 0.99, 0.985, 1)), nt.nodes.new("ShaderNodeBsdfTransparent")
+        retenue = noeud(nt, "ShaderNodeGamma", Color=(0.96, 0.975, 0.965, 1))  # réglée par filtre() ou rampe() : elle vaut pour le dehors et pour le reflet, vus dans la même vitre
+        retenue.name = "filtre"
+        nt.links.new(retenue.outputs[0], voit.inputs[0])
         ray, mx = nt.nodes.new("ShaderNodeLightPath"), nt.nodes.new("ShaderNodeMixShader")
         nt.links.new(ray.outputs["Is Camera Ray"], mx.inputs[0])
         nt.links.new(clair.outputs[0], mx.inputs[1])
         nt.links.new(voit.outputs[0], mx.inputs[2])
-        g, fr, m2 = noeud(nt, "ShaderNodeBsdfAnisotropic", Roughness=0.0), noeud(nt, "ShaderNodeFresnel", IOR=1.5), nt.nodes.new("ShaderNodeMixShader")
+        g, m2 = noeud(nt, "ShaderNodeBsdfAnisotropic", Roughness=0.0), nt.nodes.new("ShaderNodeMixShader")
         x = nt.nodes.new("ShaderNodeMath")
         x.operation = "MULTIPLY"
-        nt.links.new(fr.outputs[0], x.inputs[0])
+        nt.links.new(retenue.outputs[0], g.inputs["Color"])
+        nt.links.new(reflet(nt, faces), x.inputs[0])
         nt.links.new(ray.outputs["Is Camera Ray"], x.inputs[1])  # le reflet n'est vu que de la caméra : la lumière entre comme dans le précalcul
         nt.links.new(x.outputs[0], m2.inputs[0])
         nt.links.new(mx.outputs[0], m2.inputs[1])
@@ -138,20 +169,23 @@ def vitrages() -> None:
         return m2.outputs[0]
 
     def givree(nt: object):
-        """verre dépoli : la lumière le traverse comme dans le précalcul, l'appareil voit une surface claire (assombrie par filtre() au soleil, sinon elle serait brûlée)"""
-        a, t, mx = noeud(nt, "ShaderNodeBsdfTranslucent", Color=(0.92, 0.95, 0.95, 1)), noeud(nt, "ShaderNodeBsdfTransparent", Color=(0.97, 0.98, 0.98, 1)), noeud(nt, "ShaderNodeMixShader")
-        d, m2 = noeud(nt, "ShaderNodeBsdfDiffuse", Color=(0.85, 0.89, 0.89, 1)), nt.nodes.new("ShaderNodeMixShader")
-        ray, a.name, d.name = nt.nodes.new("ShaderNodeLightPath"), "givre-a", "givre-b"
-        m2.inputs[0].default_value = 0.45
-        nt.links.new(a.outputs[0], m2.inputs[1])
-        nt.links.new(d.outputs[0], m2.inputs[2])
+        """verre dépoli : il arrête le soleil et répand sa lumière, comme dans le précalcul (depolis(), bake.py) ; l'appareil voit une surface claire, assombrie par filtre() au
+        soleil, sinon elle serait brûlée"""
+        def verre(prefixe: str) -> object:
+            a, d, m = noeud(nt, "ShaderNodeBsdfTranslucent", Color=(0.92, 0.95, 0.95, 1)), noeud(nt, "ShaderNodeBsdfDiffuse", Color=(0.85, 0.89, 0.89, 1)), noeud(nt, "ShaderNodeMixShader", Fac=0.45)
+            a.name, d.name = prefixe + "-a", prefixe + "-b"
+            nt.links.new(a.outputs[0], m.inputs[1])
+            nt.links.new(d.outputs[0], m.inputs[2])
+            return m.outputs[0]
+
+        ray, mx = nt.nodes.new("ShaderNodeLightPath"), nt.nodes.new("ShaderNodeMixShader")
         nt.links.new(ray.outputs["Is Camera Ray"], mx.inputs[0])
-        nt.links.new(t.outputs[0], mx.inputs[1])
-        nt.links.new(m2.outputs[0], mx.inputs[2])
+        nt.links.new(verre("lumiere"), mx.inputs[1])
+        nt.links.new(verre("givre"), mx.inputs[2])
         return mx.outputs[0]
 
     dedans = lambda z, p: any(r[0] == z and not r[6] and r[2] <= p[0] <= r[4] and r[3] <= p[1] <= r[5] for r in ROOMS)
-    mats = {"glass": _matiere("vitre-claire", claire), "cloison": _matiere("vitre-interieure", claire), "frost": _matiere("vitre-givree", givree), "soleil": _matiere("vitre-givree-soleil", givree), "mirror": _matiere("miroir-net", lambda nt: noeud(nt, "ShaderNodeBsdfAnisotropic", Color=(0.90, 0.92, 0.91, 1), Roughness=0.0).outputs[0])}
+    mats = {"glass": _matiere("vitre-claire", claire), "cloison": _matiere("vitre-interieure", lambda nt: claire(nt, 2)), "frost": _matiere("vitre-givree", givree), "soleil": _matiere("vitre-givree-soleil", givree), "mirror": _matiere("miroir-net", lambda nt: noeud(nt, "ShaderNodeBsdfAnisotropic", Color=(0.90, 0.92, 0.91, 1), Roughness=0.0).outputs[0])}
     for i, s in enumerate(specials):
         k = "frost" if s.get("frost") else s["kind"]
         if k not in mats or s["zone"] == "N":
@@ -178,6 +212,20 @@ def vitrages() -> None:
         me.materials.append(mats[k])
         o = bpy.data.objects.new(f"special-{i}", me)
         sc.collection.objects.link(o)
+    sans_doubles()
+
+
+def sans_doubles() -> None:
+    """une lampe double l'objet allumé que l'on voit (ampoule, bandeau, tube). Miroirs et vitres claires ne la reçoivent pas : seul l'objet s'y reflète, sinon une seconde barre blanche y apparaît.
+    Le parquet, l'émail et la pierre la reçoivent toujours, leur brillance vient d'elle ; le verre dépoli aussi, que les lampes éclairent par derrière"""
+    c = bpy.data.collections.get("miroirs") or bpy.data.collections.new("miroirs")
+    for o in [o for o in bpy.data.objects if o.name.startswith("special-") and "givree" not in o.data.materials[0].name and o.name not in c.objects]:
+        c.objects.link(o)
+    for q in c.collection_objects:
+        q.light_linking.link_state = "EXCLUDE"
+    for o in bpy.data.objects:
+        if o.type == "LIGHT" and o.data.type != "SUN" and not o.data.cycles.is_portal:
+            o.light_linking.receiver_collection = c
 
 
 def sans_coupes() -> None:
@@ -216,10 +264,12 @@ def rebonds_simples() -> None:
             nt.links.new(a, b)
 
 
-def lointain() -> None:
+def lointain(saison: str = "ete") -> None:
     """paysage réel derrière les fenêtres et dans les reflets ; le ciel de scene.py n'éclaire plus que les surfaces mates"""
-    f = O + "pano_ete.npy"  # valeurs complètes du dernier calcul ; à défaut, l'image de l'application
-    im = np.load(f).astype("f4") if os.path.exists(f) else s2l(np.asarray(Image.open(RACINE + "/assets/paysage/ete.jpg").convert("RGB"), "f4") / 255).astype("f4")
+    from sortie import PAYSAGE
+
+    f = O + f"pano_{saison}.npy"  # valeurs complètes du dernier calcul ; à défaut, l'image de l'application, quatre fois plus sombre l'hiver
+    im = np.load(f).astype("f4") if os.path.exists(f) else (s2l(np.asarray(Image.open(RACINE + f"/assets/paysage/{saison}.jpg").convert("RGB"), "f4") / 255) / PAYSAGE[saison]).astype("f4")
     w = im.shape[1]
     h = w // 2
     e = 90 - (np.arange(h) + 0.5) / h * 180
@@ -228,6 +278,8 @@ def lointain() -> None:
     b = np.clip(f - a, 0, 1)[:, None, None].astype("f4")
     px = np.ones((h, w, 4), "f4")
     px[..., :3] = (im[a] * (1 - b) + im[a + 1] * b)[::-1]  # mêmes colonnes dans l'application et dans une texture d'environnement de Blender ; lignes à partir du bas
+    if vieux := bpy.data.images.get("loin"):
+        bpy.data.images.remove(vieux)  # changement de saison : près d'un gigaoctet à rendre
     I = bpy.data.images.new("loin", w, h, float_buffer=True)
     I.colorspace_settings.name = "Linear Rec.709"
     I.pixels.foreach_set(px.ravel())
@@ -236,6 +288,8 @@ def lointain() -> None:
     ciel, sortie = next(n for n in nt.nodes if n.type == "BACKGROUND" and n.name != "loin"), next(n for n in nt.nodes if n.type == "OUTPUT_WORLD")
     for n in [n for n in nt.nodes if n.get("loin")]:
         nt.nodes.remove(n)
+    for q in [q for q in bpy.data.images if q.name.split(".")[0] == "loin" and q != I]:  # le panorama remplacé : 0,7 Go en mémoire
+        bpy.data.images.remove(q)
     tx, fond, ray, mx = (nt.nodes.new(t) for t in ("ShaderNodeTexEnvironment", "ShaderNodeBackground", "ShaderNodeLightPath", "ShaderNodeMixShader"))
     tx.image, fond.name, fond.inputs[1].default_value = I, "loin", LOIN
     vu, neufs = ray.outputs["Is Camera Ray"], [tx, fond, ray, mx]
@@ -258,6 +312,92 @@ def lointain() -> None:
         nt.links.new(a, b)
 
 
+def lointain_a_jour(scene: str) -> None:
+    """reprend le panorama s'il a été recalculé depuis l'enregistrement de la scène"""
+    f = O + "pano_ete.npy"
+    if os.path.exists(f) and os.path.getmtime(f) > os.path.getmtime(scene):
+        lointain()
+
+
+def eteint_le_rez_de_chaussee() -> None:
+    """tubes et ampoules de l'atelier, du garage et du local à vélos : leur verre devient blanc mat, sinon il brillerait dans le noir derrière les portes vitrées. Les appliques de façade restent allumées"""
+    blanc = _matiere("tube-eteint", lambda nt: nt.nodes.new("ShaderNodeBsdfDiffuse").outputs[0])
+    for me in {o.data for o in bpy.data.objects if o.type == "MESH" and o.name[:3] in ("A_G", "D_G")}:
+        i = me.materials.find("lampe")
+        if i >= 0:
+            me.materials[i] = blanc
+
+
+def retient(nom: str, garde: float) -> None:
+    """assombrit une matière allumée pour l'œil et les miroirs ; ce qu'elle éclaire ne change pas"""
+    if nom not in bpy.data.materials:
+        return
+    nt = bpy.data.materials[nom].node_tree
+    s = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+    ray, ou, x, mx, noir = (nt.nodes.new("ShaderNode" + t) for t in ("LightPath", "Math", "Math", "MixShader", "Emission"))
+    ou.operation, x.operation, x.inputs[1].default_value, noir.inputs["Strength"].default_value = "MAXIMUM", "MULTIPLY", 1 - garde, 0
+    for a, b in ((ray.outputs["Is Camera Ray"], ou.inputs[0]), (ray.outputs["Is Singular Ray"], ou.inputs[1]), (ou.outputs[0], x.inputs[0]), (x.outputs[0], mx.inputs[0]), (s.inputs[0].links[0].from_socket, mx.inputs[1]), (noir.outputs[0], mx.inputs[2]), (mx.outputs[0], s.inputs[0])):
+        nt.links.new(a, b)
+
+
+def crepuscule(nt: object, s: object) -> tuple:
+    """le panorama est pris en plein jour : le soleil y brille, et un pré y est aussi clair que le ciel. Rend sa couleur sans le soleil, ramené à la clarté du ciel voisin, et la part à en
+    garder : la terre, qui le soir ne reçoit plus que le ciel, s'assombrit (TERRE). Elle se reconnaît à sa couleur : le ciel et les nuages ont toujours un cinquième de bleu de plus que de vert"""
+    from scene_soir import TERRE, TERRE_NEIGE
+
+    vers, angle, pres, voisin, sans, rvb, bleu, part = (nt.nodes.new("ShaderNode" + t) for t in ("TexCoord", "VectorMath", "MapRange", "VectorMath", "Mix", "SeparateColor", "Math", "MapRange"))
+    angle.operation, voisin.operation, bleu.operation, sans.data_type = "DOT_PRODUCT", "MINIMUM", "DIVIDE", "RGBA"
+    angle.inputs[1].default_value, voisin.inputs[1].default_value = SOLEIL, (0.34, 0.42, 0.60)
+    for n, v in ((pres, (0.940, 0.985, 0, 1)), (part, (1.02, 1.18, TERRE_NEIGE if HIVER else TERRE, 1))):  # de 20 à 10 degrés du soleil ; de la terre au ciel
+        n.interpolation_type = "SMOOTHSTEP"
+        for i, x in zip(("From Min", "From Max", "To Min", "To Max"), v):
+            n.inputs[i].default_value = x
+    for a, b in ((vers.outputs["Generated"], angle.inputs[0]), (angle.outputs["Value"], pres.inputs["Value"]), (s, voisin.inputs[0]), (pres.outputs[0], sans.inputs[0]), (s, sans.inputs[6]), (voisin.outputs[0], sans.inputs[7]),
+                 (sans.outputs[2], rvb.inputs[0]), (rvb.outputs[2], bleu.inputs[0]), (rvb.outputs[1], bleu.inputs[1]), (bleu.outputs[0], part.inputs["Value"])):
+        nt.links.new(a, b)
+    return sans.outputs[2], part.outputs[0]
+
+
+def met_le_soir() -> None:
+    """heure bleue, sur la scène du jour : soleil couché, ciel et paysage assombris et bleuis, crêtes en silhouette ; chaque lampe garde la part que lui donne scene_soir.py"""
+    from scene_soir import BLEU, CIEL, PAYSAGE, RETENUE, part
+
+    for o in [o for o in bpy.data.objects if o.type == "LIGHT"]:
+        d = o.data
+        if d.type == "SUN":
+            o.hide_render = True
+        elif not d.cycles.is_portal:
+            d.energy *= part(d.type.lower(), tuple(o.location), max(d.size, d.size_y) if d.type == "AREA" else d.shadow_soft_size)
+    eteint_le_rez_de_chaussee()
+    for nom, garde in RETENUE.items():
+        retient(nom, garde)
+    nt = sc.world.node_tree
+    for n in [n for n in nt.nodes if n.type == "BACKGROUND"]:
+        s = n.inputs[0].links[0].from_socket
+        g, t, u = (nt.nodes.new("ShaderNode" + q) for q in ("Gamma", "VectorMath", "VectorMath"))
+        t.operation, u.operation, u.inputs["Scale"].default_value = "MULTIPLY", "SCALE", 1.0
+        g.inputs[1].default_value = PAYSAGE[1] if n.name == "loin" else 1.0
+        t.inputs[1].default_value = BLEU
+        if n.name == "loin":
+            s, terre = crepuscule(nt, s)
+            nt.links.new(terre, u.inputs["Scale"])
+        for a, b in ((s, g.inputs[0]), (g.outputs[0], t.inputs[0]), (t.outputs[0], u.inputs[0]), (u.outputs[0], n.inputs[0])):
+            nt.links.new(a, b)
+        n.inputs[1].default_value = PAYSAGE[0] if n.name == "loin" else CIEL
+
+
+def met_l_hiver() -> None:
+    """neige du modèle, panorama d'hiver, végétation et sols de saison, sur la scène du jour ; à faire avant le raccourci de lumière, dont la neige est exclue"""
+    import scene_hiver
+
+    scene_hiver.neige_du_modele()
+    lointain("hiver")
+    scene_hiver.vegetation(), scene_hiver.neige_vraie(), scene_hiver.sols_mouilles()
+
+
+SOLS_DEHORS = ("herbe", "terre", "asphalte", "enrobe_cour", "enrobe_reprise", "trait_blanc", "gravier", "accotement", "arbres")
+
+
 def parois_dehors() -> object:
     """arbre des parois verticales du dehors, contre lesquelles l'herbe s'arrête"""
     from mathutils.bvhtree import BVHTree
@@ -267,7 +407,7 @@ def parois_dehors() -> object:
         if z[0] != "X" or z in dyns:
             continue
         for m, vs, fs, *_ in L:
-            if m in ("herbe", "terre", "asphalte", "arbres"):
+            if m in SOLS_DEHORS:
                 continue
             vs = np.asarray(vs, float)
             t = np.array([(f[0], f[i], f[i + 1]) for f in fs for i in range(1, len(f) - 1)])
@@ -277,7 +417,7 @@ def parois_dehors() -> object:
             V_.append(vs)
     n = sum(map(len, V_))
     for p in patches:
-        if p["zone"] == "X" and p["mat"] not in ("herbe", "terre", "asphalte", "arbres"):
+        if p["zone"] == "X" and p["mat"] not in SOLS_DEHORS:
             q = np.asarray(p["P"], float)
             u = np.cross(*(q[list(p["T"][0][1:])] - q[p["T"][0][0]]))
             if abs(u[2]) < 0.6 * np.linalg.norm(u):
@@ -296,7 +436,7 @@ def sur_l_herbe() -> object:
         n = len(V_)
         V_ += [tuple(map(float, v)) for v in vs]
         F_ += [[n + k for k in f] for f in fs]
-        H += [m == "herbe"] * len(fs)
+        H += [m in ("herbe", "accotement")] * len(fs)
     T = BVHTree.FromPolygons(V_, F_)
 
     def sous(x: np.ndarray) -> bool:
@@ -323,36 +463,84 @@ def ecarte(T: object, X: np.ndarray, N: np.ndarray, ecart: float) -> np.ndarray:
     return garde
 
 
+LOIN_PRE, BOUT_PRE = 55.0, 112.0  # m de la maison : changement de carrés d'herbe, puis fin des brins, là où commence le panorama
+
+
 def semis(P: np.ndarray, d: np.ndarray, g) -> tuple:
     """un point par case d'une grille de 25 cm, tiré au hasard dans sa case puis posé sur les triangles P : au hasard seul, des plaques resteraient nues.
-    Plus clair au loin (d : distance de chaque triangle à la maison). Rend les points mélangés et leur triangle"""
+    Jusqu'à deux sur une forte pente, où la case couvre plus de terrain. Plus clair au loin (d : distance de chaque triangle à la maison) ; au-delà de LOIN_PRE,
+    de grands carrés d'herbe prennent la suite, bien moins serrés. Rend les points mélangés et leur triangle"""
     pas, X, I = 0.25, [], []
     for i, t in enumerate(P):
         (x0, y0), (x1, y1) = np.floor(t[:, :2].min(0) / pas).astype(int), np.ceil(t[:, :2].max(0) / pas).astype(int)
         u, v = (q.ravel() for q in np.meshgrid(np.arange(x0, x1), np.arange(y0, y1)))
-        r = np.stack([np.modf(np.abs(np.sin(u * a + v * b + c) * 43758.5453))[0] for a, b, c in ((12.9898, 78.233, 0), (39.346, 11.135, 1), (73.156, 52.235, 2))])  # le même tirage pour tous les triangles d'une case
-        x, y = (u + r[0]) * pas, (v + r[1]) * pas
         (ax, ay), (bx, by), (cx, cy) = t[:, :2]
         D = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
         if abs(D) < 1e-9:
             continue
-        k, l = ((by - cy) * (x - cx) + (cx - bx) * (y - cy)) / D, ((cy - ay) * (x - cx) + (ax - cx) * (y - cy)) / D
-        ok = (k >= 0) & (l >= 0) & (k + l <= 1) & (r[2] < np.interp(d[i], [12, 30, 75], [1.0, 0.62, 0.22]))
-        X.append(k[ok, None] * t[0] + l[ok, None] * t[1] + (1 - k - l)[ok, None] * t[2])
-        I.append(np.full(ok.sum(), i))
+        serre = np.interp(d[i], [12, 30, LOIN_PRE], [1.0, 0.62, 0.38]) if d[i] < LOIN_PRE else 0.09
+        serre *= np.linalg.norm(np.cross(t[1] - t[0], t[2] - t[0])) / abs(D)  # surface réelle sur surface en plan
+        for tour in range(2 if serre > 1 else 1):
+            r = np.stack([np.modf(np.abs(np.sin(u * a + v * b + c + 7 * tour) * 43758.5453))[0] for a, b, c in ((12.9898, 78.233, 0), (39.346, 11.135, 1), (73.156, 52.235, 2))])  # le même tirage pour tous les triangles d'une case
+            x, y = (u + r[0]) * pas, (v + r[1]) * pas
+            k, l = ((by - cy) * (x - cx) + (cx - bx) * (y - cy)) / D, ((cy - ay) * (x - cx) + (ax - cx) * (y - cy)) / D
+            ok = (k >= 0) & (l >= 0) & (k + l <= 1) & (r[2] < serre - tour)
+            X.append(k[ok, None] * t[0] + l[ok, None] * t[1] + (1 - k - l)[ok, None] * t[2])
+            I.append(np.full(ok.sum(), i))
     X, I = np.concatenate(X), np.concatenate(I)
     o = g.permutation(len(X))
     return X[o], I[o]
 
 
+def nuances(m: str) -> None:
+    """un vrai pré n'est pas uni : bandes sèches, creux plus verts, passages. Ses nuances, à 50 cm près, sont celles de la photographie aérienne du dépôt (IGN), ombres, toits et
+    routes retirés ; 1 : couleur moyenne. Appliquées au sol et aux brins, d'après leur place dehors"""
+    nt, n = bpy.data.materials[m].node_tree, 464
+    if (im := bpy.data.images.get("nuances du pre")) is None:
+        import cv2
+
+        J, G_ = json.load(open(RACINE + "/assets/ortho/pres.json")), json.load(open(RACINE + "/core/data/building.json", encoding="utf-8"))["georeference"]
+        u = (np.arange(n) + 0.5) * 0.5 - n / 4
+        X, Y = np.meshgrid(u + 5, u + 3.5)  # première ligne au sud, comme les images de Blender
+        t, (ce, cn), k = math.radians(G_["rotation_deg"]), J["centre_l93"], J["px"] / (2 * J["demi"])
+        e, o = G_["origine_est"] + X * math.cos(t) - Y * math.sin(t), G_["origine_nord"] + X * math.sin(t) + Y * math.cos(t)
+        a = cv2.remap(cv2.GaussianBlur(cv2.imread(RACINE + "/assets/ortho/pres.jpg")[..., ::-1], (0, 0), 1.0), ((e - ce + J["demi"]) * k - 0.5).astype("f4"), ((cn + J["demi"] - o) * k - 0.5).astype("f4"), cv2.INTER_LINEAR) / 255.0
+        a = np.maximum(np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4) - (0.017, 0.022, 0.030), 0.002).astype("f4")
+        v = a @ np.array((0.2126, 0.7152, 0.0722), "f4")
+        pre = (a[..., 1] > 0.98 * a[..., 0]) & (v > 0.045) & (v < 0.20)
+        pre = cv2.erode(pre.astype("u1"), np.ones((3, 3), "u1")).astype("f4")
+        moyenne = a[pre > 0].mean(0)
+        for s in (2.0, 7.0, 40.0):  # sous les arbres, les toits et les routes : la couleur du pré voisin
+            g = cv2.GaussianBlur(pre, (0, 0), s)
+            a = np.where(pre[..., None] > 0, a, cv2.GaussianBlur(a * pre[..., None], (0, 0), s) / np.maximum(g, 1e-4)[..., None])
+            pre = np.maximum(pre, (g > 0.05).astype("f4"))
+        a = np.where(pre[..., None] > 0, a / moyenne, 1.0)
+        im = bpy.data.images.new("nuances du pre", n, n, float_buffer=True)
+        im.colorspace_settings.name = "Non-Color"
+        im.pixels.foreach_set(np.dstack([cv2.GaussianBlur(a, (0, 0), 0.8).clip(0.5, 2.0), np.ones((n, n))]).astype("f4").ravel())
+        im.pack()
+    N, K = nt.nodes.new, nt.links.new
+    geo, place, image = N("ShaderNodeNewGeometry"), N("ShaderNodeMapping"), N("ShaderNodeTexImage")
+    place.vector_type, place.inputs["Location"].default_value, place.inputs["Scale"].default_value = "POINT", (0.5 - 5 / (n / 2), 0.5 - 3.5 / (n / 2), 0), (2 / n, 2 / n, 1)
+    image.image, image.extension = im, "EXTEND"
+    K(geo.outputs["Position"], place.inputs["Vector"]), K(place.outputs[0], image.inputs[0])
+    for x in [q for q in nt.nodes if q.type in ("BSDF_PRINCIPLED", "BSDF_DIFFUSE", "BSDF_TRANSLUCENT")]:
+        c = x.inputs["Base Color" if x.type == "BSDF_PRINCIPLED" else "Color"]
+        if c.links:
+            f = N("ShaderNodeVectorMath")
+            f.operation = "MULTIPLY"
+            K(c.links[0].from_socket, f.inputs[0]), K(image.outputs["Color"], f.inputs[1]), K(f.outputs[0], c)
+
+
 def ombre_du_pied() -> None:
-    """entre les brins, le sol est à l'ombre : on l'assombrit là où l'herbe pousse en relief, de moins en moins jusqu'à 75 m"""
+    """entre les brins, le sol est à l'ombre : on l'assombrit là où l'herbe pousse en relief. Au loin les brins sont plus clairsemés, et ce sol se voit davantage :
+    il y prend la clarté d'ensemble du pré, réglée sur la photographie aérienne (chaussée 2,8 fois plus claire que l'herbe)"""
     nt = bpy.data.materials["herbe"].node_tree
     N, K = nt.nodes.new, nt.links.new
     b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"]
     geo, dist, cadre, m = N("ShaderNodeNewGeometry"), N("ShaderNodeVectorMath"), N("ShaderNodeMapRange"), N("ShaderNodeVectorMath")
     dist.operation, dist.inputs[1].default_value, m.operation = "DISTANCE", (5, 3.5, 3), "SCALE"
-    for k, v in (("From Min", 30), ("From Max", 75), ("To Min", 0.42), ("To Max", 1.0)):
+    for k, v in (("From Min", 30), ("From Max", 100), ("To Min", 0.65), ("To Max", 0.45)):
         cadre.inputs[k].default_value = v
     K(geo.outputs["Position"], dist.inputs[0]), K(dist.outputs["Value"], cadre.inputs["Value"]), K(cadre.outputs[0], m.inputs["Scale"])
     K(b.links[0].from_socket, m.inputs[0]), K(m.outputs[0], b)
@@ -361,7 +549,7 @@ def ombre_du_pied() -> None:
 def nature() -> None:
     """dehors, en volume : les arbres isolés à la place de leurs plans découpés, et de l'herbe sur les talus autour de la maison"""
     import arbres
-    from arbres_proches import ARBRES
+    from arbres_proches import CENTRE, plants
     from environs import terre
 
     m = bpy.data.materials["arbres"]
@@ -369,27 +557,50 @@ def nature() -> None:
     m.node_tree.links.new(m.node_tree.nodes.new("ShaderNodeBsdfTransparent").outputs[0], m.node_tree.nodes.new("ShaderNodeOutputMaterial").inputs[0])
     vert = bpy.data.collections.new("nature")
     sc.collection.children.link(vert)
-    for i, (x, y, h) in enumerate(ARBRES):
-        arbres.plante(np.array([[x, y, float(terre(x, y)), h]]), "epicea", 1 + i % 3, 0, vert, True, np.random.default_rng(i))
+    for i, (x, y, h, bas, large, e, k) in enumerate(plants()):  # houppier bien plus large que haut : deux pieds côte à côte
+        u = [(0.0, 1.0)] if large < 1.3 else [(-0.16 * large * h, 1.0), (0.16 * large * h, 0.88)]
+        a = i * 2.4
+        arbres.plante(np.array([[x + v * math.cos(a), y + v * math.sin(a), float(terre(x + v * math.cos(a), y + v * math.sin(a))) - bas * h * q, h * q] for v, q in u]), e, k, 0 if e == "feuillu" or math.dist((x, y), CENTRE) < 45 else 1, vert, True, np.random.default_rng(i))  # les haies d'en face, à 45 m, gardent des feuilles de 5 cm
+    for n in bpy.data.materials["arbre-feuillu-1"].node_tree.nodes:  # vert de feuillage au soleil de midi, moins vif que dans le panorama, où l'air l'éteint
+        if n.type == "HUE_SAT":
+            for prise, a, b in (("Saturation", 0.62, 0.86), ("Value", 0.62, 1.10)):
+                r = n.inputs[prise].links[0].from_node
+                r.inputs["To Min"].default_value, r.inputs["To Max"].default_value = a, b
     P = [[p["P"][k] for k in t] for p in patches if p["mat"] == "herbe" and p["zone"] == "X" for t in p["T"]]  # talus de la maison
     P += [[q[1][k] for k in t[:3]] for z, L in dense.items() if z[0] == "X" and z not in dyns for q in L if q[0] == "herbe" for t in q[2]]  # prés alentour
     P = np.array(P, float)
     c = P.mean(1)
     d = np.hypot(c[:, 0] - 5, c[:, 1] - 3.5)
-    P, d = P[d < 75], d[d < 75]
+    P, d = P[d < BOUT_PRE], d[d < BOUT_PRE]
     n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
     a = np.linalg.norm(n, axis=1)
     ok = (a > 1e-6) & (n[:, 2] / np.maximum(a, 1e-9) > 0.3)
     P, n, a, d = P[ok], n[ok] / a[ok][:, None], a[ok] / 2, d[ok]
     g, T, herbe = np.random.default_rng(11), parois_dehors(), sur_l_herbe()
     ombre_du_pied()
+    arbres.touffes(20, 0.42, 80, 9, 0.85)  # crée la matière des brins
+    nuances("herbe"), nuances("brins")
+    droit = lambda N: N * 0.35 + (0, 0, 0.65)  # l'herbe d'un talus pousse vers le ciel plus que sur la pente
     X_, i_ = semis(P, d, g)
+    loin = d[i_] > LOIN_PRE
+    for q in range(4):
+        X, i = X_[loin][q::4], i_[loin][q::4]
+        ok = herbe(X)
+        arbres.pose(X[ok], n[i][ok], arbres.touffes(30 + q, 1.25, 34, 8, 1.5), vert, g)
+    B = np.array([[p["P"][k] for k in t] for p in patches if p["mat"] == "accotement" and p["zone"] == "X" for t in p["T"]] + [[q[1][k] for k in t[:3]] for z, L in dense.items() if z == "X" for q in L if q[0] == "accotement" for t in q[2]], float)
+    B = B[np.hypot(*(B.mean(1)[:, :2] - CENTRE).T) < LOIN_PRE]
+    if len(B):  # bord de route : quelques touffes courtes, l'enrobé ne finit plus au couteau
+        Y, j = semis(B, np.full(len(B), 30.0), g)
+        Y = Y[: len(Y) // 2]
+        Y = Y[herbe(Y)]
+        arbres.pose(Y, np.tile((0.0, 0, 1), (len(Y), 1)), arbres.touffes(41, 0.42, 45, 8, 0.8), vert, g, 0.55)
+    X_, i_ = X_[~loin], i_[~loin]
     for q in range(5):
         X, i = X_[q::5].copy(), i_[q::5]
         pres = np.array([T.find_nearest((x[0], x[1], x[2] + 0.12), 0.42)[0] is not None for x in X])
         loin = ~pres
         loin[loin] = herbe(X[loin])
-        arbres.pose(X[loin], n[i][loin], arbres.touffes(20 + q, 0.42, 80, 9, 0.85), vert, g)
+        arbres.pose(X[loin], droit(n[i][loin]), arbres.touffes(20 + q, 0.42, 80, 9, 0.85), vert, g)
         # au pied des murs : des touffes plus petites et plus serrées, un carré entier passerait au travers
         N = np.repeat(n[i][pres], 4, 0)
         Y = np.repeat(X[pres], 4, 0)
@@ -401,12 +612,43 @@ def nature() -> None:
             if not r[6]:
                 ok &= (Y[:, 0] < r[2] - 0.05) | (Y[:, 0] > r[4] + 0.05) | (Y[:, 1] < r[3] - 0.05) | (Y[:, 1] > r[5] + 0.05)
         ok[ok] = herbe(Y[ok])
-        arbres.pose(Y[ok], N[ok], arbres.touffes(20 + q, 0.42, 80, 9, 0.85), vert, g, 0.42)
+        arbres.pose(Y[ok], droit(N[ok]), arbres.touffes(20 + q, 0.42, 80, 9, 0.85), vert, g, 0.42)
     print("herbe et arbres posés :", len(P), "faces d'herbe,", round(float(a.sum())), "m²", flush=True)
 
 
+def pose_dessus(m: str, x0: float, y0: float, x1: float, y1: float, z: float) -> object:
+    """ce qui touche un tapis, sans le tapis lui-même : pieds de meubles, socles, bas de rideau ; None s'il est nu. Seules les faces qui passent au ras de la laine sont gardées"""
+    from mathutils.bvhtree import BVHTree
+
+    a, b, V_, F_ = np.array((x0 - 0.04, y0 - 0.04, z - 0.004), "f4"), np.array((x1 + 0.04, y1 + 0.04, z + 0.05), "f4"), [], []
+    for o in sc.objects:
+        if o.type != "MESH" or o.hide_render or not len(o.data.polygons):
+            continue
+        C_ = np.array([o.matrix_world @ V(c) for c in o.bound_box])
+        if (C_.max(0) < a).any() or (C_.min(0) > b).any():
+            continue
+        me = o.data
+        P, l, d, k = np.empty(len(me.vertices) * 3, "f4"), np.empty(len(me.loops), "i4"), np.empty(len(me.polygons), "i4"), np.empty(len(me.polygons), "i4")
+        me.vertices.foreach_get("co", P)
+        me.loops.foreach_get("vertex_index", l)
+        me.polygons.foreach_get("loop_start", d)
+        me.polygons.foreach_get("material_index", k)
+        P = P.reshape(-1, 3) @ np.array(o.matrix_world.to_3x3(), "f4").T + np.array(o.matrix_world.translation, "f4")
+        ici = np.ones(len(d), bool)
+        for i in range(3):
+            q = P[l, i]
+            ici &= (np.maximum.reduceat(q, d) >= a[i]) & (np.minimum.reduceat(q, d) <= b[i])
+        ici &= ~np.array([q is not None and q.name == m for q in me.materials] or [False])[k]
+        fin = np.append(d[1:], len(l))
+        for i in np.flatnonzero(ici):
+            F_.append(list(range(len(V_), len(V_) + fin[i] - d[i])))
+            V_ += P[l[d[i] : fin[i]]].tolist()
+    return BVHTree.FromPolygons(V_, F_) if F_ else None
+
+
 def poils(m: str, x0: float, y0: float, x1: float, y1: float, z: float, long_: float = 0.017, larg: float = 0.00075) -> None:
-    """laine d'un tapis : 55 000 brins au m², couleur prise dans la texture du tapis, penchés par touffes ; tapis-brosse : fibres de coco courtes et droites"""
+    """laine d'un tapis : 55 000 brins au m², couleur prise dans la texture du tapis, penchés par touffes ; tapis-brosse : fibres de coco courtes et droites.
+    Aucun brin sous un meuble ni au travers de ses pieds : la laine s'y couche"""
     brosse = m == "coco"
     if brosse:
         long_, larg = 0.009, 0.00045
@@ -414,7 +656,7 @@ def poils(m: str, x0: float, y0: float, x1: float, y1: float, z: float, long_: f
     g = np.random.default_rng(round(x0 * 100 + y0 * 1000))
     X, Y = g.uniform(x0 + 0.004, x1 - 0.004, n), g.uniform(y0 + 0.004, y1 - 0.004, n)
     img = next((k.image for k in bpy.data.materials[m].node_tree.nodes if k.type == "TEX_IMAGE" and k.image.colorspace_settings.name != "Non-Color" and k.image.name != "lumiere"), None)  # « lumiere » : la carte du raccourci, pas une couleur
-    col = np.ones((n, 3)) * g.uniform(0.55, 1.5, (n, 1))
+    col = np.ones((n, 3)) * g.uniform(0.62, 1.3, (n, 1))
     if img is not None:
         a = np.empty(img.size[0] * img.size[1] * 4, "f4")
         img.pixels.foreach_get(a)
@@ -422,7 +664,7 @@ def poils(m: str, x0: float, y0: float, x1: float, y1: float, z: float, long_: f
         col = s2l(a[((Y / s % 1) * img.size[1]).astype(int) % img.size[1], ((X / s % 1) * img.size[0]).astype(int) % img.size[0], :3])
         if MAT[m].get("tint"):
             col = np.repeat(col.mean(1, keepdims=True) / max(1e-4, float(s2l(a[::7, ::7, :3]).mean())), 3, 1)
-    col = col * np.array(MAT[m]["col"][:3])
+    col = col * (np.array([0.42, 0.27, 0.13]) if brosse else np.array(MAT[m]["col"][:3]))  # coco : couleur d'une fibre seule, le tapis en paraît trois fois plus sombre, ses brins se font de l'ombre
     if m == "berbere":  # motif net : fond écru, losanges bruns
         lum = col.mean(1, keepdims=True)
         col = np.where(lum > np.median(lum) * 0.55, np.array([[0.62, 0.55, 0.455]]), np.array([[0.055, 0.034, 0.022]]))
@@ -433,6 +675,14 @@ def poils(m: str, x0: float, y0: float, x1: float, y1: float, z: float, long_: f
     for i in range(4):
         t = i / 3
         P[:, i] = np.c_[X + pen[:, 0] * t**1.6 + g.normal(0, 0.0007, n) * i, Y + pen[:, 1] * t**1.6 + g.normal(0, 0.0007, n) * i, z + L * (t - 0.28 * t * t)]
+    T = pose_dessus(m, x0, y0, x1, y1, z)
+    if T:
+        def libre(p: np.ndarray, q: np.ndarray) -> bool:
+            u = T.ray_cast((p[0], p[1], p[2] + 0.004), (1, 0, 0), 3.0)[1]  # dans un pied : la première paroi rencontrée est vue de l'intérieur
+            return not (u and u[0] > 0) and T.ray_cast(p, q - p, float(np.linalg.norm(q - p)) + 0.002)[2] is None
+
+        garde = np.array([libre(p, q) for p, q in zip(P[:, 0].astype("f8"), P[:, 3].astype("f8"))], bool)
+        P, col, n = P[garde], col[garde], int(garde.sum())
     hc = bpy.data.hair_curves.new("poils")
     hc.add_curves([4] * n)
     hc.position_data.foreach_set("vector", P.ravel())
@@ -476,16 +726,37 @@ def dehors_(vue: str) -> bool:
     return vue[0] == "X"
 
 
+def neutralise(z: str, x: float, y: float) -> None:
+    """part corrigée de la dominante de couleur, selon la pièce où l'on se tient ; à appeler avant exposition()"""
+    global NEUTRE
+    if not SOIR:
+        NEUTRE = 0.8 if any(i in SANS_JOUR and r[0] == z and r[2] <= x <= r[4] and r[3] <= y <= r[5] for r, i in zip(ROOMS, ROOM_IDS)) else 0.65
+
+
+def retenue(z: str, x: float, y: float) -> float:
+    """réglage propre à la pièce où l'on se tient"""
+    return next((RETENUE[i] for r, i in zip(ROOMS, ROOM_IDS) if i in RETENUE and r[0] == z and r[2] <= x <= r[4] and r[3] <= y <= r[5]), 0.0)
+
+
+def givre(k: float) -> float:
+    """retenue du verre dépoli des grandes portes, en plein soleil, d'après celle des vitres claires ; aucune quand elles n'en ont pas : vu de dehors, ou le soir"""
+    return 0.45 * k if k < 1 else 1.0
+
+
 def filtre(k: float) -> None:
     """assombrit ce que l'on voit à travers les vitres et les portes ouvertes"""
     for m, c in (("vitre-claire", (0.96, 0.975, 0.965)), ("baie-ouverte", (1, 1, 1))):
         bpy.data.materials[m].node_tree.nodes["filtre"].inputs[0].default_value = (*(v * k for v in c), 1)
-    n, k = bpy.data.materials["vitre-givree-soleil"].node_tree.nodes, min(1.0, 0.45 * k) if k < 1 else 1.0
+    n, k = bpy.data.materials["vitre-givree-soleil"].node_tree.nodes, givre(k)
     n["givre-a"].inputs[0].default_value, n["givre-b"].inputs[0].default_value = (0.92 * k, 0.95 * k, 0.95 * k, 1), (0.85 * k, 0.89 * k, 0.89 * k, 1)
 
 
 def appareil(p: tuple, q: tuple, c_: dict, z: str, dehors: bool) -> object:
     """appareil de niveau, posé au-dessus du sol, tourné vers q"""
+    if not ARGS.expositions:
+        from matieres import relief
+
+        relief(z)  # murs de pierre de cet étage
     sol = altitude(p[0], p[1], ZH[z] + p[2] + 0.1)
     sol = sol if sol > -5 else ZH[z] + p[2]
     oeil = min(c_["oeil"], ridge - sl * abs(p[0] - 5) - 0.13 - sol) if z == "C" else c_["oeil"]
@@ -518,15 +789,17 @@ def calcule(w: int, h: int, spp: int, debruite: bool = True) -> np.ndarray:
     return a.reshape(h, w, 4)[::-1, :, :3]
 
 
-def mesure(dehors: bool, w: int = 240, h: int = 136, spp: int = 12, tours: int = 2) -> tuple:
-    """exposition et balance de l'appareil en place, par une petite image d'essai ; le filtre des vitres en dépend, d'où deux tours"""
+def mesure(dehors: bool, moins: float = 0.0, w: int = 240, h: int = 136, spp: int = 12, tours: int = 2) -> tuple:
+    """exposition et balance de l'appareil en place, par une petite image d'essai ; le filtre des vitres en dépend, d'où deux tours. moins : réglage de la pièce (retenue) ;
+    le filtre le compense, comme dans tours.py et dans l'application : une pièce que l'on montre plus sombre n'assombrit pas le paysage de ses fenêtres"""
     k, wb = 0.3 if dehors else 3.2, (1, 1, 1)
     a = sc.camera.rotation_euler.z * 6 / math.pi  # même repère que l'application : 0 au nord, en tournant vers l'ouest
     i, f = math.floor(a), a - math.floor(a)
     clarte = DEHORS[i % 12] * (1 - f) + DEHORS[(i + 1) % 12] * f
     for _ in range(1 if dehors else tours):
         filtre(1.0 if dehors else min(1.0, clarte / 2**k))
-        k, wb = exposition(calcule(w, h, spp), MOYENNE[dehors])  # débruitée : le grain tromperait la mesure d'un tiers de diaphragme
+        k, wb = exposition(calcule(w, h, spp), dehors)  # débruitée : le grain tromperait la mesure d'un tiers de diaphragme
+    k += moins
     filtre(1.0 if dehors else min(1.0, clarte / 2**k))
     return k, wb
 
@@ -536,7 +809,8 @@ def prend(vue: str, w: int, h: int, spp: int) -> tuple:
     _, p, q, c_ = reglages(vue)
     dehors = dehors_(vue)
     o = appareil(p, q, c_, vue[0], dehors)
-    k, wb = mesure(dehors)
+    neutralise(vue[0], *p[:2])
+    k, wb = mesure(dehors, retenue(vue[0], *p[:2]))
     a = calcule(w, h, spp)
     bpy.data.objects.remove(o)
     return a, k, wb
@@ -589,7 +863,7 @@ def directions(a: np.ndarray, b: np.ndarray, dehors: bool) -> list:
         v = ((0.5 - haut / (2 * math.pi / 5)) * a.shape[0] - 0.5).astype("f4")
         A, B = (cv2.remap(np.concatenate([m, m[:, :1]], 1), u, v, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for m in (a, b))
         for _ in range(1 if dehors else 6):
-            k, wb = exposition(A + B * min(1.0, DEHORS[q] / 2**k), MOYENNE[dehors])
+            k, wb = exposition(A + B * min(1.0, DEHORS[q] / 2**k), dehors)
         T.append([round(k, 2), *(round(v, 3) for v in wb)])
     return T
 
@@ -604,29 +878,64 @@ def pieces() -> None:
         r = max(L, key=lambda r: (r[4] - r[2]) * (r[5] - r[3]))
         z, dehors = r[0], bool(len(r) > 6 and r[6])
         x, y = debout(L, z, r[8] if dehors else 0)
-        T = directions(*tour_d_horizon(x, y, z, r[8] if dehors else 0, dehors), dehors)
+        neutralise(z, x, y)
+        T = [[round(t[0] + RETENUE.get(i, 0), 2), *t[1:]] for t in directions(*tour_d_horizon(x, y, z, r[8] if dehors else 0, dehors), dehors)]
         note("pieces", i, T)
         print("PIECE", i, (round(x, 2), round(y, 2)), [t[0] for t in T], round(time.time() - t0), "s", flush=True)
 
 
-def exposition(a: np.ndarray, cible: float) -> tuple:
-    """ce que ferait l'automatisme d'un appareil : clarté moyenne visée, dominante de couleur corrigée à moitié"""
+def luminosite(s: np.ndarray) -> np.ndarray:
+    """L* d'une image prête à afficher"""
+    y = np.where(s <= 0.04045, s / 12.92, ((s + 0.055) / 1.055) ** 2.4) @ np.array([0.2126, 0.7152, 0.0722], "f4")
+    return np.where(y > 0.008856, 116 * np.cbrt(y) - 16, 903.3 * y)
+
+
+def balance(v: np.ndarray) -> np.ndarray:
+    """gains des trois couleurs, d'après ce qui est clair et presque neutre (murs, plafonds, draps) ; la médiane de l'image, point de départ, est souvent du bois"""
+    g = np.maximum(np.median(v, 0), 1e-6)
+    depart = wb = (g[1] / g) ** (0.8 * NEUTRE)
+    for _ in range(4):
+        b = v * wb
+        y, c = b @ np.array([0.2126, 0.7152, 0.0722], "f4"), b.max(1) / np.maximum(b.min(1), 1e-6)
+        bas, haut = np.percentile(y, (45, 97))
+        s = (y > bas) & (y < haut)
+        s &= c < np.clip(np.percentile(c[s], 35), 1.15, 1.6) if s.any() else False
+        if s.sum() < 0.03 * len(v):
+            return depart
+        g = np.maximum(np.median(v[s], 0), 1e-6)
+        wb = (g[1] / g) ** NEUTRE
+    return np.sqrt(depart * wb)
+
+
+def exposition(a: np.ndarray, dehors: bool) -> tuple:
+    """réglages d'un photographe d'architecture : à mi-chemin entre une clarté moyenne et des blancs vraiment blancs ; dominante de couleur corrigée en partie"""
     a = np.minimum(a.astype("f4"), 50)
     pas = max(1, a.shape[1] // 240)
     if pas > 1:
         h, w = a.shape[0] // pas * pas, a.shape[1] // pas * pas
         a = a[:h, :w].reshape(h // pas, pas, w // pas, pas, 3).mean((1, 3))
     g = np.maximum(np.median(a.reshape(-1, 3), 0), 1e-6)
-    wb = tuple(float(v) for v in np.clip((g[1] / g) ** 0.55, 0.75, 1.35))
-    bas, haut = -3.0, 7.0
-    for _ in range(12):
-        k = (bas + haut) / 2
-        bas, haut = (k, haut) if float(courbe(a * np.array(wb, "f4") * 2**k).mean()) < cible else (bas, k)
+    wb = tuple(float(v) for v in np.clip((g[1] / g) ** (0.22 if SOIR else 0.55) if dehors else balance(a.reshape(-1, 3)), 0.65, 1.70))
+    k = 0.0
+    for atteint in (lambda s: s.mean() >= MOYENNE[dehors], lambda s: np.percentile(luminosite(s), 80) >= BLANCS[dehors]):
+        bas, haut = -3.0, 11.0
+        for _ in range(13):
+            m = (bas + haut) / 2
+            bas, haut = (bas, m) if atteint(courbe(a * np.array(wb, "f4") * 2**m)) else (m, haut)
+        k += (bas + haut) / 4
     return k, wb
 
 
+def doux(a: np.ndarray) -> np.ndarray:
+    """hautes lumières retenues, couleur gardée : au soleil, le bois et les tissus ne pâlissent plus, comme sur une photo d'architecture faite de plusieurs poses"""
+    t, g = DOUX
+    x = np.maximum(np.log2(np.maximum(a @ np.array([0.2126, 0.7152, 0.0722], "f4"), 1e-6) / t), 0)
+    return a * (2.0 ** ((g - 1) * (x - 0.6 * (1 - np.exp(-x / 0.6)))))[..., None].astype("f4")
+
+
 def courbe(a: np.ndarray) -> np.ndarray:
-    """AgX de three.js, contraste et saturation de l'application ; entrée linéaire exposée, sortie prête à afficher"""
+    """hautes lumières retenues, puis AgX de three.js, contraste et saturation de l'application ; entrée linéaire exposée, sortie prête à afficher"""
+    a = doux(a)
     M = lambda m, v: v @ np.array(m, "f4").T
     vers2020 = [[0.6274, 0.3293, 0.0433], [0.0691, 0.9195, 0.0113], [0.0164, 0.0880, 0.8956]]
     de2020 = [[1.6605, -0.5876, -0.0728], [-0.1246, 1.1329, -0.0083], [-0.0182, -0.1006, 1.1187]]
@@ -648,7 +957,7 @@ def developpe(a: np.ndarray, k: float, wb: tuple) -> np.ndarray:
 
     a = np.maximum(a.astype("f4"), 0) * np.array(wb, "f4") * 2**k
     H, W = a.shape[:2]
-    haut = np.minimum(np.maximum(a - 1.6, 0), 6)
+    haut = np.minimum(np.maximum(a - ECLAT, 0), 6)
     s = courbe(a + sum(cv2.GaussianBlur(haut, (0, 0), W * e) * q for e, q in ((0.004, 0.10), (0.014, 0.05), (0.045, 0.030))))
     s = s + (s - cv2.GaussianBlur(s, (0, 0), W / 1600)) * NETTETE
     g = cv2.GaussianBlur(np.random.default_rng(5).normal(0, 1, (H, W)).astype("f4"), (0, 0), 0.7)
@@ -700,9 +1009,9 @@ if __name__ == "__main__":
     if not ARGS.redeveloppe:
         if not ARGS.scene:
             enregistre(ARGS.enregistre or O + "maison.blend")
-        elif os.path.exists(O + "pano_ete.npy") and os.path.getmtime(O + "pano_ete.npy") > os.path.getmtime(ARGS.scene):
-            lointain()  # paysage recalculé depuis l'enregistrement de la scène
-        if not ARGS.complet:
+        else:
+            lointain_a_jour(ARGS.scene)
+        if not ARGS.complet and (ARGS.vues or ARGS.expositions):  # enregistrer la scène ne demande aucune lumière
             from raccourci import raccourci
 
             raccourci({k_: v_.get("moy") for k_, v_ in MAT.items()})
@@ -727,7 +1036,9 @@ if __name__ == "__main__":
             a_, k_, wb_ = prend(v_, L_, H_, ARGS.spp)
             np.savez(lineaire + v_ + ".npz", a=a_.astype("f2"), k=k_, wb=wb_)
         q_ = np.load(lineaire + v_ + ".npz")
-        k_, wb_ = float(q_["k"]) + ARGS.ev + reglages(v_)[3].get("ev", 0), tuple(float(x) for x in q_["wb"])
+        neutralise(v_[0], *reglages(v_)[1][:2])
+        k_, wb_ = exposition(q_["a"], dehors_(v_)) if ARGS.remesure else (float(q_["k"]), tuple(float(x) for x in q_["wb"]))
+        k_ += ARGS.ev + reglages(v_)[3].get("ev", 0) + (retenue(v_[0], *reglages(v_)[1][:2]) if ARGS.remesure else 0)
         img_ = developpe(q_["a"], k_, wb_)
         n_ = enregistrement(img_, dossier + v_ + (".jpg" if ARGS.essai else ".webp"))
         if not ARGS.essai:

@@ -43,6 +43,13 @@ def prep(m):
 used={p['mat'] for p in patches}|{q[0] for v in dense.values() for q in v}|{'miroir','verre'}
 for m in used: prep(m)
 IMG={}
+def lumineux(b,p,M):
+    """surface allumée (verre d'une ampoule, bandeau, tube) : l'œil et les miroirs la voient, à la clarté d'une vraie lampe ; ce qui éclaire la pièce, c'est la lampe de lighting(), posée au même endroit.
+    Les surfaces mates ne la voient donc pas : sa lumière compterait deux fois"""
+    nt=b.node_tree;p.inputs['Base Color'].default_value=(0,0,0,1);p.inputs['Specular IOR Level'].default_value=0;p.inputs['Emission Color'].default_value=(*M['col'][:3],1);e=p.inputs['Emission Strength'];e.default_value=M['emit']*.8
+    ray,ou,x=nt.nodes.new('ShaderNodeLightPath'),nt.nodes.new('ShaderNodeMath'),nt.nodes.new('ShaderNodeMath');ou.operation,x.operation,x.inputs[1].default_value='MAXIMUM','MULTIPLY',M['emit']*.8
+    for a,c in((ray.outputs['Is Camera Ray'],ou.inputs[0]),(ray.outputs['Is Singular Ray'],ou.inputs[1]),(ou.outputs[0],x.inputs[0]),(x.outputs[0],e)): nt.links.new(a,c)
+    b.cycles.emission_sampling='NONE'
 def bmat(m):
     if m in bpy.data.materials: return bpy.data.materials[m]
     M=MAT[m];b=bpy.data.materials.new(m);b.use_nodes=True;nt=b.node_tree;p=next(n for n in nt.nodes if n.type=='BSDF_PRINCIPLED')
@@ -53,7 +60,7 @@ def bmat(m):
         uv=nt.nodes.new('ShaderNodeUVMap');uv.uv_map='u0';nt.links.new(uv.outputs[0],t.inputs[0])
         x=nt.nodes.new('ShaderNodeVectorMath');x.operation='MULTIPLY';x.inputs[1].default_value=M['col'][:3];nt.links.new(t.outputs[0],x.inputs[0]);nt.links.new(x.outputs[0],p.inputs['Base Color'])
     else: p.inputs['Base Color'].default_value=(*M['col'][:3],1)
-    if M['emit']: p.inputs['Emission Color'].default_value=(*M['col'][:3],1);p.inputs['Emission Strength'].default_value=M['emit']*.8
+    if M['emit']: lumineux(b,p,M)
     if M['kind']=='decoupe': # plan découpé : transparent hors du motif
         nt.links.new(t.outputs['Alpha'],p.inputs['Alpha'])
     if M['kind']=='voile':
@@ -88,6 +95,13 @@ def mk(name,V_,Fc,mats,mi,uv0,uv1=None,lisse=None):
     l=me.uv_layers.new(name='u0');l.data.foreach_set('uv',np.asarray(uv0,'f').ravel())
     if uv1 is not None: l=me.uv_layers.new(name='u1');l.data.foreach_set('uv',np.asarray(uv1,'f').ravel())
     me.update();o=bpy.data.objects.new(name,me);sc.collection.objects.link(o);return o
+def aretes_vives(me,lim):
+    """chaque forme garde l'arrondi prévu par son auteur (ang de lib.add) ; lim : en degrés, un angle par face, une arête est vive au-delà"""
+    n,t,e=np.empty((len(me.polygons),3),'f4'),np.empty(len(me.polygons),'i4'),np.empty(len(me.loops),'i4')
+    me.polygons.foreach_get('normal',n.ravel());me.polygons.foreach_get('loop_total',t);me.loops.foreach_get('edge_index',e)
+    f=np.repeat(np.arange(len(t)),t);i=np.argsort(e,kind='stable');e,f=e[i],f[i];d=np.flatnonzero(e[1:]==e[:-1]);v=np.zeros(len(me.edges),bool)
+    v[e[d]]=(n[f[d]]*n[f[d+1]]).sum(1)<np.cos(np.radians(np.minimum(lim[f[d]],lim[f[d+1]])))
+    (me.attributes.get('sharp_edge') or me.attributes.new('sharp_edge','BOOLEAN','EDGE')).data.foreach_set('value',v);me.update()
 def build():
     for z in 'GABCXN':
         ps=[p for p in patches if p['zone']==z and p['T']]
@@ -112,7 +126,7 @@ def build():
         for m,vs,fs,u,sm,ang in L:
             Vs+=[tuple(v) for v in (np.asarray(vs)-piv)];Fs+=[tuple(b+i for i in f) for f in fs];mi+=[mats.index(m)]*len(fs);uv+=list(u);b+=len(vs)
         o=mk('D_'+k,Vs,Fs,mats,mi,uv);o.data.polygons.foreach_set('use_smooth',[True]*len(o.data.polygons))
-        o.data.set_sharp_from_angle(angle=math.radians(42))
+        aretes_vives(o.data,np.concatenate([np.full(len(q[2]),q[5],'f4') for q in L]))
         if k in dyns: 
             gl=dyns[k].get('glisse') if dyns[k]['open'] else None
             o.location=(piv[0]+gl[0],piv[1]+gl[1],piv[2]) if gl else piv;o.rotation_euler[2]=math.radians(dyns[k]['ang']) if dyns[k]['open'] else 0
@@ -122,24 +136,29 @@ def neige(on):
     """la neige (zone N) n'est visible que pour son propre calcul et les vues d'hiver"""
     for o in [ARCH[z][0] for z in ARCH if z=='N']+[o for k,o in DENSE.items() if k[0]=='N']: o.hide_render=not on
 build()
+SOIR=os.environ.get('MAISON_SOIR')=='1' # heure bleue : soleil couché, lampes allumées ; seulement pour les vues à 360 degrés du soir (tours.py --soir) et la lumière qui leur sert
+CIEL,BLEU=1.15,(1.,1.,1.) # clarté et teinte du ciel qui éclaire les surfaces mates
+if SOIR: from scene_soir import CIEL,BLEU,part
 def lighting():
     a=bpy.data.images.load(D+'hdri/lago_disola_2k.hdr');w,h=a.size;px=np.empty(w*h*4,'f');a.pixels.foreach_get(px);px=px.reshape(h,w,4)
     lum=px[...,:3].mean(2);print('hdr moy',lum[h//2:].mean(),lum.max())
-    k=1/np.minimum(lum,8*np.median(lum[h//2:]))[h//2:].mean();px[...,:3]*=k;px[...,:3]=np.minimum(px[...,:3],7)
+    k=1/np.minimum(lum,8*np.median(lum[h//2:]))[h//2:].mean();px[...,:3]*=k;px[...,:3]=np.minimum(px[...,:3],7)*np.array(BLEU,'f')
     px=np.roll(px,int((.75-.70)*w),1);b=bpy.data.images.new('sky',w,h,float_buffer=True);b.pixels.foreach_set(px.ravel());b.pack()
     W_=bpy.data.worlds.new('w');sc.world=W_;W_.use_nodes=True;nt=W_.node_tree;e=nt.nodes.new('ShaderNodeTexEnvironment');e.image=b
-    bg=next(n for n in nt.nodes if n.type=='BACKGROUND');nt.links.new(e.outputs[0],bg.inputs[0]);bg.inputs[1].default_value=1.15
+    bg=next(n for n in nt.nodes if n.type=='BACKGROUND');nt.links.new(e.outputs[0],bg.inputs[0]);bg.inputs[1].default_value=CIEL
     W_.cycles.sampling_method='MANUAL';W_.cycles.sample_map_resolution=512
-    def L(n,t,loc,**k):
+    def L(n,t,loc,vers=None,**k):
         l=bpy.data.lights.new(n,t);o=bpy.data.objects.new(n,l);o.location=loc;sc.collection.objects.link(o)
+        if vers: o.rotation_euler=V(vers).to_track_quat('-Z','Y').to_euler()  # sinon vers le bas
         for q,v in k.items(): setattr(l,q,v)
         return o
-    s=L('sun','SUN',(0,0,20),energy=22,angle=.02,color=(1,.93,.82));el,az=math.radians(33),math.radians(22)
+    s=L('sun','SUN',(0,0,20),energy=0 if SOIR else 22,angle=.02,color=(1,.93,.82));el,az=math.radians(33),math.radians(22)
     s.rotation_euler=V((math.sin(az)*math.cos(el),-math.cos(az)*math.cos(el),math.sin(el))).to_track_quat('Z','Y').to_euler()
     for i,q in enumerate(lights):
-        if q['kind']=='area': L(f'l{i}','AREA',q['p'],shape='RECTANGLE',size=q['size'][0],size_y=q['size'][1],energy=q['power']*.1375,color=q['col'])
-        elif q['kind']=='spot': L(f'l{i}','SPOT',q['p'],spot_size=2.1,spot_blend=.7,energy=q['power']*.275,color=q['col'],shadow_soft_size=q['size'])
-        else: L(f'l{i}','POINT',q['p'],energy=q['power']*.1375,color=q['col'],shadow_soft_size=q['size'])
+        k=dict(vers=q.get('vers'),color=q['col']);w=q['power']*(part(q['kind'],q['p'],np.max(q['size'])) if SOIR else 1)
+        if q['kind']=='area': L(f'l{i}','AREA',q['p'],shape='RECTANGLE',size=q['size'][0],size_y=q['size'][1],energy=w*.1375,**k)
+        elif q['kind']=='spot': L(f'l{i}','SPOT',q['p'],spot_size=2.1,spot_blend=.7,energy=w*.275,shadow_soft_size=q['size'],**k)
+        else: L(f'l{i}','POINT',q['p'],energy=w*.1375,shadow_soft_size=q['size'],use_soft_falloff=not q.get('ampoule'),**k)  # ampoule : vraie sphère autour du verre dessiné, qui sinon ferait de l'ombre à sa propre lumière
     # portails : guident l'échantillonnage du ciel, tournés vers l'intérieur
     for Q,p,rot in((S1+S2+PS+[LUC],lambda u,v:(u,-.03,v),(90,0,0)),(N1+N2+PN,lambda u,v:(u,DP+.03,v),(-90,0,0)),(E1+E2,lambda u,v:(W+.03,u,v),(0,90,0))):
         for a,b,c,d in Q:

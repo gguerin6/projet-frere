@@ -27,7 +27,7 @@ Fusion : déclarer chaque ancien avec `--remplace ancien nouveau`. Division : `-
 | `hypothese` | supposé, à confirmer |
 | `proposition_claude` | choix d'aménagement de Claude |
 
-Tout ce qui est dans `core/model/` est une proposition, sauf mention. Précision (`precision_m`) et confiance sont indiquées par cote dans `building.json`.
+La vue « Existant et projet » de l'application prend ses couleurs dans ces valeurs : les tenir à jour, c'est la tenir juste. Tout ce qui est dans `core/model/` est une proposition, sauf mention. Précision (`precision_m`) et confiance sont indiquées par cote dans `building.json`.
 
 ## Versions
 `version.json` : modèle, schéma des données, contrat. Majeure du modèle : l'enveloppe ou une ancre bouge. Mineure : intérieur modifié. Correctif : visuel ou erreur. Le contrat ne passe en majeure que si l'origine, les axes, le format, une entrée ou un champ disparaissent. La révision est une empreinte de tous les fichiers de référence, de la géométrie, de la lumière et des ressources.

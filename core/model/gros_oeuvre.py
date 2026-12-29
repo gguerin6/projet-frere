@@ -9,7 +9,7 @@ from shapely.ops import unary_union
 
 from equipements import interrupteur, prise
 from house import *
-from pieces import FINITIONS, PIECES, REVETEMENTS, SOLS
+from pieces import FINITIONS, PIECES, REVETEMENTS, SOLS, TRAMES
 
 CLO = BAT["plan"]["cloisons"]
 GAR = BAT["garages"]
@@ -126,7 +126,7 @@ def plinthes(zone: str, h: float = 0.07, e: float = 0.010, pas: float = 0.16) ->
         F_ += [(o, o + 1, o + 2, m + 3), (m, m + 4, m + 2, m + 1)]
         fs += F_ if direct else [q[::-1] for q in F_]
     if vs:
-        ob(f"{NIV[zone]}-plinthes", f"Plinthes, {BAT['niveaux'][NIV[zone]]['nom'].split(',')[0].lower()}", "revetement")
+        ob(f"{NIV[zone]}-plinthes", f"Plinthes, {BAT['niveaux'][NIV[zone]]['nom'].split(' : ')[0].lower()}", "revetement")
         add(zone, "laque", vs, fs, ang=30)
 
 
@@ -160,7 +160,7 @@ def mural(zone: str, k: int, x: float, y: float, h: float) -> place:
 def appareillage(zone: str, liste: list[tuple]) -> None:
     """commandes et prises d'un niveau : (type, k, x, y, hauteur, nombre, épaisseur du revêtement, sur un meuble) ; type = i (commande), p (prise), u (prise avec ports de charge)"""
     pre = NIV[zone]
-    ob(f"{pre}-appareillage", f"Interrupteurs et prises, {BAT['niveaux'][pre]['nom'].split(',')[0].lower()}", "equipement")
+    ob(f"{pre}-appareillage", f"Interrupteurs et prises, {BAT['niveaux'][pre]['nom'].split(' : ')[0].lower()}", "equipement")
     for ty, k, x, y, h, n, *r in liste:
         dy, meuble = r + [0.0, False][len(r):]
         with place(k, x, y) if meuble else mural(zone, k, x, y, h):
@@ -251,12 +251,12 @@ def sols(zone: str, rot: bool = False, extra: list = ()) -> None:
     for sid, geom in G.items():
         nom, m = REVETEMENTS[sid]
         ob(sid, nom, "sol")
-        surface(zone, m, geom, ZH[zone], rot=rot if MAT[m]["grain"] else False)
+        surface(zone, m, geom, ZH[zone], rot=rot if MAT[m]["grain"] else False, off=tuple(-d / MAT[m]["scale"] for d in TRAMES[sid]) if sid in TRAMES else None)
 
 
 def plafonds(zone: str, m: str = "plafond") -> None:
     pre = NIV[zone]
     for p in PIECES:
         if p["zone"] == zone and p["sol"]:
-            ob(f"{pre}-plafond", f"Plafond du {BAT['niveaux'][pre]['nom'].split(',')[0].lower()}", "plafond")
+            ob(f"{pre}-plafond", f"Plafond du {BAT['niveaux'][pre]['nom'].split(' : ')[0].lower()}", "plafond")
             surface(zone, "betonmur" if p["mur"] == "betonmur" else m, emprise(p["id"]), ZH[zone] + p["h"] if p["h"] else HAUT[zone], False, grp="plaf")

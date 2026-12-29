@@ -38,10 +38,10 @@ VIEWS = dict(
         ("Chambre 2, deux lits", [4.55, 5.14, 0], [7.00, 5.14, 0.80], dict(champ=64, bas=0.14)),
         ("Salle de bains, buanderie", [2.70, 4.45, 0], [1.15, 6.00, 0.92], dict(oeil=1.45, champ=70, bas=0.10)),
         ("WC", [4.25, 5.34, 0], [3.48, 6.27, 0.95], dict(oeil=1.60, champ=84, bas=0.52)),
-        ("Séjour, vers le repas", [3.74, 3.02, 0], [7.40, 1.72, 0.95], dict(oeil=1.45, champ=60, bas=0.10)),
+        ("Séjour, vers le repas", [3.74, 3.02, 0], [7.40, 1.72, 0.95], dict(oeil=1.45, champ=60, bas=0.025)),  # plus bas, le haut du fauteuil et un bout de table basse mordent le bord de l’image
     ],
     B=[
-        ("Grande pièce de vie, vers le salon", [8.30, 2.30, 0], [2.00, 2.30, 1.00], dict(oeil=1.50, champ=60, bas=0.08)),
+        ("Grande pièce de vie, vers le salon", [8.12, 2.30, 0], [2.00, 2.30, 1.00], dict(oeil=1.50, champ=60, bas=0.08)),
         ("Salon, face à l’écran", [2.45, 1.80, 0], [0.50, 4.95, 0.80], dict(oeil=1.52, champ=60, bas=0.15)),
         ("Cuisine", [6.20, 2.62, 0], [9.1, 1.45, 0.95], dict(champ=58)),
         ("Grande pièce de vie, vers la cuisine", [3.75, 2.62, 0], [8.0, 1.55, 0.95], dict(oeil=1.48, champ=60, bas=0.10)),
@@ -57,7 +57,7 @@ VIEWS = dict(
         ("Chambre 1, rangement sous la pente", [4.00, 0.86, 0], [2.45, 2.30, 0.85], dict(champ=66)),
         ("Chambre 2, lit 140", [6.98, 2.93, 0], [6.30, 0.70, 0.75], dict(oeil=1.40, champ=66, bas=0.16)),
         ("Chambre 3", [6.05, 5.12, 0], [7.95, 6.54, 0.6], dict(oeil=1.45, champ=66, bas=0.15)),
-        ("Salle d’eau, vers la douche", [2.50, 5.20, 0], [4.80, 5.90, 0.95], dict(oeil=1.45, champ=68, bas=0.18)),
+        ("Salle d’eau, vers la douche", [2.50, 5.20, 0], [4.80, 5.90, 0.95], dict(oeil=1.45, champ=65.5, bas=0.18)),
         ("Palier et escalier", [3.32, 4.42, 0], [6.2, 3.95, 0.85]),
         ("Salle d’eau, vers la vasque et le WC", [4.10, 5.22, 0], [2.50, 6.10, 0.85], dict(oeil=1.55, champ=72, bas=0.36)),
     ],

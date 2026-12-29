@@ -1,16 +1,21 @@
 """Comparaison avant / après : core/data/etat-initial.json (version 1.0.0, figée) contre le modèle courant.
 
-Appelé par donnees.py, écrit core/generated/indicateurs.json. En ligne de commande, affiche les mêmes tableaux en Markdown :
-  python3 pipeline/indicateurs.py
+Appelé par donnees.py, écrit core/generated/indicateurs.json. En ligne de commande, affiche les mêmes tableaux en Markdown ; --ecrit les recopie
+dans docs/refonte-2026-12.md, entre ses repères « indicateurs » (npm run build:docs). scripts/valider.py contrôle qu'ils y sont à jour :
+  python3 pipeline/indicateurs.py [--ecrit]
 """
 import json
 import os
+import sys
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _E = json.load(open(RACINE + "/core/data/building.json", encoding="utf-8"))
 _d = (_E["enveloppe"]["faitage_z_interieur"] - _E["niveaux"]["combles"]["sol"] - 1.8) / _E["enveloppe"]["pente_toit"]
 DEBOUT = (_E["enveloppe"]["faitage_x"] - _d, _E["enveloppe"]["faitage_x"] + _d)  # combles : bande où l'on dispose de 1,80 m sous le rampant ; même toit avant et après
 COULOIRS = ("degagement", "palier", "mezzanine")
+_t = _E["plan"]["escalier"]
+MARCHES = (_t["tremie"][2] - _t["tremie"][0]) * (_t["tremie"][3] - _t["tremie"][1]) + (_t["depart_x"] - _t["tremie"][2]) * _t["largeur"]  # la loi ne compte ni les marches ni leur cage ; même trémie avant et après
+DOCUMENT, REPERES = RACINE + "/docs/refonte-2026-12.md", ("<!-- indicateurs -->\n", "<!-- /indicateurs -->")
 fr = lambda v, n=0: f"{v:.{n}f}".replace(".", ",")
 
 
@@ -62,7 +67,7 @@ def comparer(R: dict, objs: list[dict]) -> list[dict]:
              ["Surface au sol", fr(s0["sol" + n], 1) + " m²", fr(s1["sol" + n], 1) + " m²"]]
         if n == "2":
             L.insert(5, ["Baignoire", *v("baignoire")])
-            L += [["dont 1,80 m de hauteur et plus", fr(s0["habitable2"], 1) + " m²", fr(s1["habitable2"], 1) + " m²"], ["Mezzanine, puis simple palier", fr(s0["couloir2"], 1) + " m²", fr(s1["couloir2"], 1) + " m²"]]
+            L += [["dont 1,80 m de hauteur et plus", fr(s0["habitable2"], 1) + " m²", fr(s1["habitable2"], 1) + " m²"], ["Surface habitable au sens de la loi", *(fr(s["habitable2"] - MARCHES, 1) + " m²" for s in (s0, s1))], ["Mezzanine, puis simple palier", fr(s0["couloir2"], 1) + " m²", fr(s1["couloir2"], 1) + " m²"]]
         T.append(dict(titre=titre, lignes=L))
     a, b = A["commun"], U["commun"]
     tot = lambda D, c: sum(D[k].get(c, 0) for k in ("logement1", "logement2"))
@@ -71,10 +76,10 @@ def comparer(R: dict, objs: list[dict]) -> list[dict]:
     aires = lambda c: [fr(s0[c], 1) + " m²", fr(s1[c], 1) + " m²"]
     T.append(dict(titre="Maison", lignes=[
         ["Couchages permanents", *deux("permanents")], ["Couchages au plus", *(fr(tot(D, "permanents") + tot(D, "appoint")) for D in (A, U))], ["Douches", *deux("douche")], ["Baignoire", *deux("baignoire")], ["WC", *deux("wc")],
-        ["Lave-linge au garage", *seul("lave_linge")], ["Paires de skis", *seul("skis")], ["Chaussures de ski au séchage", *seul("chaussures")], ["Vélos à l’abri", *seul("velos")],
+        ["Lave-linge au garage", *seul("lave_linge")], ["Paires de skis", *seul("skis")], ["Paires de chaussures au séchage", *seul("chaussures")], ["Vélos à l’abri", *seul("velos")],
         ["Places de voiture, cour comprise", *(fr(D.get("voitures", 0) + D.get("voitures_cour", 0)) for D in (a, b))], ["dont à l’abri", *seul("voitures")], ["Bornes de recharge", *seul("recharge")],
         ["Garage", *aires("garages")], ["Atelier de bricolage", *aires("atelier")], ["Local technique", *aires("technique")], ["Local vélos et skis, dans l’abri existant", *aires("ski")],
-        ["Surface chauffée des logements", *aires("chaud")], ["Garages, atelier et local technique", *aires("froid")]]))
+        ["Surface chauffée des logements", *aires("chaud")], ["Surface habitable au sens de la loi", *(fr(s["sol1"] + s["habitable2"] - MARCHES, 1) + " m²" for s in (s0, s1))], ["Garages, atelier et local technique", *aires("froid")]]))
     return T
 
 
@@ -82,8 +87,23 @@ def generer(R: dict, objs: list[dict], W) -> None:
     W("indicateurs", dict(reference="1.0.0", tableaux=comparer(R, objs)), "Comparaison avant / après. Avant : core/data/etat-initial.json ; après : usages déclarés dans le modèle et surfaces des pièces")
 
 
+def markdown() -> str:
+    """les trois tableaux de indicateurs.json"""
+    T = json.load(open(RACINE + "/core/generated/indicateurs.json", encoding="utf-8"))["tableaux"]
+    return "\n".join(f"| {t['titre']} | Avant | Après |\n|---|---|---|\n" + "".join("| " + " | ".join(l) + " |\n" for l in t["lignes"]) for t in T)
+
+
+def document() -> tuple[str, str, str]:
+    """le document coupé en trois : avant les tableaux, les tableaux, après"""
+    s = open(DOCUMENT, encoding="utf-8").read()
+    a, b = s.index(REPERES[0]) + len(REPERES[0]), s.index(REPERES[1])
+    return s[:a], s[a:b], s[b:]
+
+
 if __name__ == "__main__":
-    for t in json.load(open(RACINE + "/core/generated/indicateurs.json", encoding="utf-8"))["tableaux"]:
-        print(f"\n| {t['titre']} | Avant | Après |\n|---|---|---|")
-        for l in t["lignes"]:
-            print("| " + " | ".join(l) + " |")
+    if "--ecrit" in sys.argv:
+        avant, _, apres = document()
+        open(DOCUMENT, "w", encoding="utf-8", newline="\n").write(avant + markdown() + apres)
+        print("tableau avant et après :", DOCUMENT)
+    else:
+        print(markdown())

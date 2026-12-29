@@ -1,6 +1,6 @@
-"""Textures dessinées pour le projet (raccordables) : herbe d'alpage, terre plantée, enrobé, béton taloché, pierre jointoyée à la chaux.
+"""Textures dessinées pour le projet (raccordables) : herbe d'alpage, terre plantée, enrobé, béton taloché. Les murs de pierre : genere_moellons.py.
 
-Usage : python assets/textures/genere_sols.py [herbe] [terre] [enrobe] [beton] [pierre]   (toutes par défaut, environ 40 s)
+Usage : python assets/textures/genere_sols.py [herbe] [terre] [enrobe] [beton]   (toutes par défaut, environ 40 s)
 Écrit projet_<nom>/Diffuse.jpg et nor_gl.jpg, lus comme les autres textures par le modèle et par l'application.
 """
 import os
@@ -111,68 +111,57 @@ def enrobe() -> None:
 
 
 def beton() -> None:
-    """béton taloché : grain fin, nuances de séchage peu marquées, petits pores ; 2 m de côté"""
-    rng = np.random.default_rng(3)
-    g = 0.020 * bruit(rng, 5) + 0.024 * bruit(rng, 22) + 0.024 * bruit(rng, 90) + 0.030 * rng.standard_normal((M, M))
-    c = np.clip(np.array((160, 157, 151)) * (1 + g[..., None]), 0, 255)
-    a, b = Image.fromarray(c.astype("u1")), Image.fromarray(np.clip(170 + 420 * g, 0, 255).astype("u1"))
-    d = [ImageDraw.Draw(a), ImageDraw.Draw(b)]
-    for i in range(26_000):
-        r = 1.6 + 3.2 * rng.random() ** 3
-        x, y = rng.random(2) * M
-        t = (np.arange(5) + rng.random(5) * 0.7) * 2 * np.pi / 5
-        v = np.clip(rng.normal(150, 13), 110, 190)
-        pose(d, "polygon", np.stack([x + r * np.cos(t), y + r * np.sin(t)], 1), (int(v * 1.01), int(v), int(v * 0.965)), 172)
-    for i in range(1500):
-        r = 1.2 + 2.6 * rng.random() ** 2
-        x, y = rng.random(2) * M
-        pose(d, "ellipse", np.array([(x - r, y - r), (x + r, y + r)]), (104, 101, 96), 60)
-    ecrit("projet_beton", a, b, 0.7, 1.6)
+    """dalle de béton lissée à l'hélicoptère, 4 m de côté en 2 048 points : grain fin, nuages de séchage, passes de lisseuse en arcs, quelques pores. Ni éclat ni granulat apparent :
+    ils faisaient un granito, et le motif de 2 m se voyait. Même couleur moyenne qu'avant : la lumière calculée reste juste"""
+    n, rng = 2048, np.random.default_rng(3)
 
+    def b(s: float) -> np.ndarray:
+        """bruit lissé raccordable, taches de s points (2 mm)"""
+        k = max(1, int(s / 4))
+        z = flou(rng.standard_normal((n // k, n // k)).astype("f4"), s / k, mode="wrap")
+        if k > 1:
+            z = np.asarray(Image.fromarray(np.pad(z, 4, mode="wrap")).resize((n + 8 * n // (n // k), n + 8 * n // (n // k)), Image.BICUBIC))
+            o = (len(z) - n) // 2
+            z = z[o : o + n, o : o + n]
+        return (z - z.mean()) / z.std()
 
-def pierre() -> None:
-    """mur de moellons rejointoyé à la chaux, 1,90 m de côté : les pierres de stone_wall_04 (Poly Haven, CC0), chacune dans sa nuance, et des joints clairs
-    presque à fleur à la place de la terre sombre de l'original"""
-    from scipy.ndimage import binary_closing, binary_opening, label, minimum_filter
-
-    rng = np.random.default_rng(8)
-    d = f"{ICI}/stone_wall_04/"
-    c = np.asarray(Image.open(d + "Diffuse.jpg").convert("RGB"), float) / 255
-    nm = np.asarray(Image.open(d + "nor_gl.jpg").convert("RGB").resize((N, N), Image.LANCZOS), float) / 127.5 - 1
-    large = lambda a: np.pad(a, [(64, 64), (64, 64)] + [(0, 0)] * (a.ndim - 2), mode="wrap")
-    lum = c.mean(2)
-    sat = (c.max(2) - c.min(2)) / np.maximum(c.max(2), 1e-3)
-    q = flou(lum - 0.9 * np.maximum(sat - 0.12, 0), 2.2, mode="wrap")
-    m = binary_opening(binary_closing(large(q > 0.375), iterations=7), iterations=5)
-    m = binary_opening(flou(m.astype(float), 7) > 0.47, iterations=4)  # contours pleins, sans creux
-    e, n = label(m)
-    m, e = m[64:-64, 64:-64], e[64:-64, 64:-64]
-    k = flou(m.astype(float), 2.4, mode="wrap")
-    k = np.clip((k - 0.50) / 0.42, 0, 1)  # le mortier déborde de quelques millimètres sur les pierres
-    k = np.minimum(k, flou(minimum_filter(np.clip((flou(lum, 1.6, mode="wrap") - 0.235) / 0.07, 0, 1), 7, mode="wrap"), 1.2, mode="wrap"))  # joints étroits entre deux pierres serrées
-    # une nuance par pierre : calcaire beige, gris clair, un peu d'ocre
-    t = rng.normal(0, 1, (n + 1, 2))
-    t = np.clip(t, -1.6, 1.6)
-    nu = np.stack([1.17 + 0.070 * t[:, 0] + 0.020 * t[:, 1], 1.09 + 0.070 * t[:, 0], 0.965 + 0.070 * t[:, 0] - 0.032 * t[:, 1]], 1)
-    nu = np.stack([flou(nu[e][..., i], 3, mode="wrap") for i in range(3)], 2)
-    pi_ = c * nu
-    grain = lum - flou(lum, 9, mode="wrap")
-    r = np.random.default_rng(5)
-    b = lambda s_: (lambda x: (x - x.mean()) / x.std())(flou(r.standard_normal((N, N)), s_, mode="wrap"))
-    g = 0.42 * grain + 0.018 * b(1.0) + 0.020 * b(4) + 0.026 * b(40)
-    j = np.array((0.800, 0.760, 0.685)) * (1 + 1.1 * g)[..., None]
-    ombre = 1 - 0.20 * np.clip(1 - np.abs(k - 0.35) / 0.35, 0, 1)  # trait d'ombre au bord de chaque pierre
-    im = np.clip((pi_ * k[..., None] + j * (1 - k[..., None])) * ombre[..., None], 0, 1)
-    # relief : les joints creusent moins, le grain du mortier reste
-    f = 0.34 + 0.50 * k
-    dy, dx = np.gradient(flou(g, 0.8, mode="wrap") * 5 * (1 - k) + k * 0.9)
-    v = np.dstack([nm[..., 0] * f - dx, nm[..., 1] * f + dy, np.maximum(nm[..., 2], 0.2)])
+    nuage = b(128)
+    bord = np.exp(-(((nuage - 0.35) / 0.10) ** 2))  # liseré plus sombre au bord d'une zone qui a séché plus tard
+    passes = Image.new("L", (n, n), 128)
+    d = ImageDraw.Draw(passes)
+    for _ in range(170):  # lisseuse : faisceaux d'arcs presque parallèles
+        cx, cy, r0, t0, l = *(rng.random(2) * n), rng.uniform(180, 420), rng.uniform(0, 360), rng.uniform(50, 150)
+        for i in range(int(rng.integers(8, 22))):
+            r, v = r0 + i * rng.uniform(3, 7), int(128 + rng.normal(0, 26))
+            e0, w = rng.uniform(-3, 3), int(rng.integers(1, 4))
+            for dx in (-n, 0, n):
+                for dy in (-n, 0, n):
+                    if -r < cx + dx < n + r and -r < cy + dy < n + r:
+                        d.arc((cx + dx - r, cy + dy - r, cx + dx + r, cy + dy + r), t0 + e0, t0 + l, fill=v, width=w)
+    passes = flou(np.asarray(passes, "f4") / 128 - 1, 1.1, mode="wrap")
+    grain = flou(rng.standard_normal((n, n)).astype("f4"), 0.6, mode="wrap")
+    grain /= grain.std()
+    g = 0.016 * grain + 0.012 * b(3) + 0.013 * b(16) + 0.020 * b(64) + 0.030 * nuage - 0.022 * bord + 0.110 * passes
+    c = np.array((160, 157, 151), "f4") * (1 + g[..., None] * np.array((1.0, 1.0, 1.06), "f4"))
+    h = 150 + 260 * (0.10 * passes + 0.006 * grain + 0.012 * b(10))
+    im, h = Image.fromarray(np.clip(c, 0, 255).astype("u1")), Image.fromarray(np.clip(h, 0, 255).astype("u1"))
+    e = [ImageDraw.Draw(im), ImageDraw.Draw(h)]
+    for _ in range(230):  # pores
+        r = 0.7 + 1.5 * rng.random() ** 3
+        x, y = rng.uniform(4, n - 4, 2)
+        for q, v in zip(e, ((112, 109, 104), 95)):
+            q.ellipse((x - r, y - r, x + r, y + r), fill=v)
+    os.makedirs(f"{ICI}/projet_beton", exist_ok=True)
+    a = np.asarray(im, "f4")
+    im = Image.fromarray(np.clip(a * (np.array((158, 155, 149)) / a.mean((0, 1))), 0, 255).astype("u1"))
+    im.save(f"{ICI}/projet_beton/Diffuse.jpg", quality=88)
+    z = flou(np.asarray(h, "f4") / 255, 0.7, mode="wrap")
+    v = np.stack([-(np.roll(z, -1, 1) - np.roll(z, 1, 1)) * 1.3, (np.roll(z, -1, 0) - np.roll(z, 1, 0)) * 1.3, np.ones_like(z)], 2)
     v /= np.linalg.norm(v, axis=2, keepdims=True)
-    os.makedirs(f"{ICI}/projet_pierre", exist_ok=True)
-    Image.fromarray((im * 255).astype("u1")).save(f"{ICI}/projet_pierre/Diffuse.jpg", quality=92)
-    Image.fromarray(((v * 0.5 + 0.5) * 255).astype("u1")).save(f"{ICI}/projet_pierre/nor_gl.jpg", quality=92)
+    Image.fromarray(((v * 0.5 + 0.5) * 255).astype("u1")).save(f"{ICI}/projet_beton/nor_gl.jpg", quality=86)
+    print("projet_beton couleur moyenne", np.round(np.asarray(im, float).mean((0, 1))))
 
 
 if __name__ == "__main__":
-    for f in sys.argv[1:] or ("herbe", "terre", "enrobe", "beton", "pierre"):
+    for f in sys.argv[1:] or ("herbe", "terre", "enrobe", "beton"):
         globals()[f]()

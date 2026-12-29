@@ -282,7 +282,7 @@
   },
   "combles-appareillage": {
    "type": "objet",
-   "nom": "Interrupteurs et prises, combles : logement 2",
+   "nom": "Interrupteurs et prises, combles",
    "depuis": "2.0.0",
    "statut": "actif"
   },
@@ -290,6 +290,12 @@
    "type": "objet",
    "nom": "Valises et couettes de réserve",
    "depuis": "2.0.0",
+   "statut": "actif"
+  },
+  "combles-baguettes": {
+   "type": "objet",
+   "nom": "Baguettes d’épicéa entre les murs et le lambris",
+   "depuis": "2.4.0",
    "statut": "actif"
   },
   "combles-balisage": {
@@ -302,6 +308,24 @@
    "type": "objet",
    "nom": "Barres d’appui des fenêtres de pignon",
    "depuis": "2.0.0",
+   "statut": "actif"
+  },
+  "combles-barriere-escalier": {
+   "type": "objet",
+   "nom": "Barrière enroulable en haut de l’escalier, ouverte",
+   "depuis": "2.4.0",
+   "statut": "actif"
+  },
+  "combles-barriere-escalier--coffret": {
+   "type": "objet",
+   "nom": "Barrière enroulable en haut de l’escalier, ouverte : coffret",
+   "depuis": "2.4.0",
+   "statut": "actif"
+  },
+  "combles-barriere-escalier--crochets": {
+   "type": "objet",
+   "nom": "Barrière enroulable en haut de l’escalier, ouverte : colliers et doigts du poteau",
+   "depuis": "2.4.0",
    "statut": "actif"
   },
   "combles-cage-est": {
@@ -517,6 +541,12 @@
    "depuis": "2.1.0",
    "statut": "actif"
   },
+  "combles-ch1-livre": {
+   "type": "objet",
+   "nom": "Livre laissé sur le lit du bas",
+   "depuis": "2.4.0",
+   "statut": "actif"
+  },
   "combles-ch1-penderie": {
    "type": "objet",
    "nom": "Armoire toute hauteur de la chambre 1",
@@ -565,7 +595,9 @@
    "type": "objet",
    "nom": "Tableau",
    "depuis": "1.0.0",
-   "statut": "actif"
+   "statut": "supprime",
+   "retire_en": "2.4.0",
+   "remplace_par": []
   },
   "combles-ch1-tableau-sud": {
    "type": "objet",
@@ -627,13 +659,13 @@
   },
   "combles-ch2-chevets": {
    "type": "objet",
-   "nom": "Tables et lampes de chevet",
+   "nom": "Tables de chevet",
    "depuis": "2.0.0",
    "statut": "actif"
   },
   "combles-ch2-chevets--objets": {
    "type": "objet",
-   "nom": "Tables et lampes de chevet : livres et verre d’eau",
+   "nom": "Tables de chevet : livres et verre d’eau",
    "depuis": "2.0.0",
    "statut": "actif"
   },
@@ -656,6 +688,12 @@
    "statut": "supprime",
    "retire_en": "2.0.0",
    "remplace_par": []
+  },
+  "combles-ch2-liseuses": {
+   "type": "objet",
+   "nom": "Liseuses du lit de la chambre 2",
+   "depuis": "2.4.0",
+   "statut": "actif"
   },
   "combles-ch2-lit": {
    "type": "objet",
@@ -901,7 +939,7 @@
   },
   "combles-coffrage-ventilation": {
    "type": "objet",
-   "nom": "Coffrages des conduits de ventilation : gaine droite sous la souche, fausse poutre au-dessus de la douche et du palier",
+   "nom": "Coffrages des conduits de ventilation : gaine droite sous la souche, coffrage blanc au-dessus de la douche et du palier",
    "depuis": "2.0.0",
    "statut": "actif"
   },
@@ -1204,7 +1242,7 @@
   },
   "combles-plinthes": {
    "type": "objet",
-   "nom": "Plinthes, combles : logement 2",
+   "nom": "Plinthes, combles",
    "depuis": "2.0.0",
    "statut": "actif"
   },
@@ -1222,13 +1260,13 @@
   },
   "combles-porte-chambre2": {
    "type": "objet",
-   "nom": "Porte de la chambre 2",
+   "nom": "Porte à galandage de la chambre 2",
    "depuis": "1.0.0",
    "statut": "actif"
   },
   "combles-porte-chambre2--vantail": {
    "type": "objet",
-   "nom": "Porte de la chambre 2 : vantail",
+   "nom": "Porte à galandage de la chambre 2 : vantail coulissant",
    "depuis": "1.0.0",
    "statut": "actif"
   },
@@ -1356,7 +1394,9 @@
    "type": "objet",
    "nom": "Tableau du palier",
    "depuis": "2.0.0",
-   "statut": "actif"
+   "statut": "supprime",
+   "retire_en": "2.4.0",
+   "remplace_par": []
   },
   "combles-thermostats": {
    "type": "objet",
@@ -1570,13 +1610,13 @@
   },
   "ext-applique-3": {
    "type": "objet",
-   "nom": "Applique extérieure, garage du rez-de-chaussée",
+   "nom": "Applique extérieure, porte de l’atelier",
    "depuis": "2.0.0",
    "statut": "actif"
   },
   "ext-applique-4": {
    "type": "objet",
-   "nom": "Applique extérieure, atelier sous la terrasse",
+   "nom": "Applique extérieure, portes du garage",
    "depuis": "2.0.0",
    "statut": "actif"
   },
@@ -1718,7 +1758,7 @@
   },
   "ext-environs-arbres": {
    "type": "objet",
-   "nom": "Arbres isolés",
+   "nom": "Arbres et haies alentour",
    "depuis": "2.0.0",
    "statut": "actif"
   },
@@ -2398,7 +2438,7 @@
   },
   "n1-appareillage": {
    "type": "objet",
-   "nom": "Interrupteurs et prises, 1er étage : logement 1",
+   "nom": "Interrupteurs et prises, 1er étage",
    "depuis": "2.0.0",
    "statut": "actif"
   },
@@ -2416,7 +2456,7 @@
   },
   "n1-banc-entree": {
    "type": "objet",
-   "nom": "Banc d’entrée, chaussures et patères",
+   "nom": "Banc d’entrée à lattes, chaussures sur deux claies, patères des grands et des petits",
    "depuis": "1.0.0",
    "statut": "actif"
   },
@@ -2544,7 +2584,7 @@
   },
   "n1-ch1-penderie": {
    "type": "objet",
-   "nom": "Placard de la chambre 1, creusé dans la cloison : penderie et étagères",
+   "nom": "Placard de la chambre 1, creusé dans la cloison, à deux portes coulissantes : penderie et étagères",
    "depuis": "1.0.0",
    "statut": "actif"
   },
@@ -2614,6 +2654,12 @@
    "type": "objet",
    "nom": "Tapis",
    "depuis": "1.0.0",
+   "statut": "actif"
+  },
+  "n1-ch1-tete": {
+   "type": "objet",
+   "nom": "Tête de lit : panneau de chêne d’un mur à l’autre",
+   "depuis": "2.4.0",
    "statut": "actif"
   },
   "n1-ch2-bacs": {
@@ -2737,7 +2783,11 @@
    "type": "objet",
    "nom": "Lit 90 × 190, au sud : tête de lit",
    "depuis": "2.1.0",
-   "statut": "actif"
+   "statut": "remplace",
+   "retire_en": "2.4.0",
+   "remplace_par": [
+    "n1-ch2-tete"
+   ]
   },
   "n1-ch2-lits-nord": {
    "type": "objet",
@@ -2781,7 +2831,11 @@
    "type": "objet",
    "nom": "Lit 90 × 190, au nord : tête de lit",
    "depuis": "2.1.0",
-   "statut": "actif"
+   "statut": "remplace",
+   "retire_en": "2.4.0",
+   "remplace_par": [
+    "n1-ch2-tete"
+   ]
   },
   "n1-ch2-pateres": {
    "type": "objet",
@@ -2841,6 +2895,12 @@
    "type": "objet",
    "nom": "Tapis",
    "depuis": "1.0.0",
+   "statut": "actif"
+  },
+  "n1-ch2-tete": {
+   "type": "objet",
+   "nom": "Tête de lit commune : panneau de chêne d’un mur à l’autre, éclairage indirect dans son chant",
+   "depuis": "2.4.0",
    "statut": "actif"
   },
   "n1-ch2-vase": {
@@ -2947,6 +3007,12 @@
    "type": "objet",
    "nom": "Corniche du séjour : conduit d’extraction de la cuisine et éclairage indirect",
    "depuis": "2.0.0",
+   "statut": "actif"
+  },
+  "n1-coupe-table": {
+   "type": "objet",
+   "nom": "Coupe de poires sur la table",
+   "depuis": "2.4.0",
    "statut": "actif"
   },
   "n1-cuisine": {
@@ -3091,7 +3157,7 @@
   },
   "n1-ecran": {
    "type": "objet",
-   "nom": "Écran mural de 140 cm, face au canapé",
+   "nom": "Écran de 140 cm au nu des lames, face au canapé",
    "depuis": "1.0.0",
    "statut": "actif"
   },
@@ -3170,8 +3236,14 @@
   },
   "n1-meuble-tv": {
    "type": "objet",
-   "nom": "Console suspendue sous l’écran, deux poufs dessous",
+   "nom": "Caisson bas suspendu sous l’écran, du même chêne que le mur",
    "depuis": "1.0.0",
+   "statut": "actif"
+  },
+  "n1-mur-ecran": {
+   "type": "objet",
+   "nom": "Mur d’écran en lames de chêne, du sol au plafond",
+   "depuis": "2.4.0",
    "statut": "actif"
   },
   "n1-mur-est": {
@@ -3220,7 +3292,7 @@
   },
   "n1-plafond": {
    "type": "objet",
-   "nom": "Plafond du 1er étage : logement 1",
+   "nom": "Plafond du 1er étage",
    "depuis": "1.0.0",
    "statut": "actif"
   },
@@ -3228,7 +3300,9 @@
    "type": "objet",
    "nom": "Plante sur l’appui de la fenêtre est",
    "depuis": "1.0.0",
-   "statut": "actif"
+   "statut": "supprime",
+   "retire_en": "2.4.0",
+   "remplace_par": []
   },
   "n1-plante-salon": {
    "type": "objet",
@@ -3240,23 +3314,25 @@
    "type": "objet",
    "nom": "Plante de table",
    "depuis": "1.0.0",
-   "statut": "actif"
+   "statut": "supprime",
+   "retire_en": "2.4.0",
+   "remplace_par": []
   },
   "n1-plinthes": {
    "type": "objet",
-   "nom": "Plinthes, 1er étage : logement 1",
+   "nom": "Plinthes, 1er étage",
    "depuis": "2.0.0",
    "statut": "actif"
   },
   "n1-porte-chambre1": {
    "type": "objet",
-   "nom": "Porte de la chambre 1",
+   "nom": "Porte de la chambre 1, prise dans les lames du mur d’écran",
    "depuis": "1.0.0",
    "statut": "actif"
   },
   "n1-porte-chambre1--vantail": {
    "type": "objet",
-   "nom": "Porte de la chambre 1 : vantail",
+   "nom": "Porte de la chambre 1, prise dans les lames du mur d’écran : vantail",
    "depuis": "1.0.0",
    "statut": "actif"
   },
@@ -3398,6 +3474,14 @@
    "type": "objet",
    "nom": "Deux poufs rangés sous la console",
    "depuis": "2.0.0",
+   "statut": "supprime",
+   "retire_en": "2.4.0",
+   "remplace_par": []
+  },
+  "n1-prise-table": {
+   "type": "objet",
+   "nom": "Prise de sol sous la table, pour l’appareil à raclette",
+   "depuis": "2.4.0",
    "statut": "actif"
   },
   "n1-rideaux-1": {
@@ -3624,7 +3708,9 @@
    "type": "objet",
    "nom": "Spot",
    "depuis": "2.0.0",
-   "statut": "actif"
+   "statut": "supprime",
+   "retire_en": "2.4.0",
+   "remplace_par": []
   },
   "n1-spot-520-445": {
    "type": "objet",
@@ -3648,7 +3734,9 @@
    "type": "objet",
    "nom": "Spot",
    "depuis": "2.0.0",
-   "statut": "actif"
+   "statut": "supprime",
+   "retire_en": "2.4.0",
+   "remplace_par": []
   },
   "n1-spot-730-100": {
    "type": "objet",
@@ -3958,7 +4046,7 @@
   },
   "n1-tableau-electrique": {
    "type": "objet",
-   "nom": "Tableau électrique du logement 1, encastré dans le dégagement",
+   "nom": "Tableau électrique du logement 1, dans le vestiaire de l’entrée",
    "depuis": "2.1.0",
    "statut": "actif"
   },
@@ -3972,6 +4060,12 @@
    "type": "objet",
    "nom": "Tableau du salon",
    "depuis": "1.0.0",
+   "statut": "actif"
+  },
+  "n1-tapis-entree": {
+   "type": "objet",
+   "nom": "Tapis-brosse encastré dans la pierre de l’entrée",
+   "depuis": "2.4.0",
    "statut": "actif"
   },
   "n1-tapis-salon": {
@@ -3990,7 +4084,9 @@
    "type": "objet",
    "nom": "Vase",
    "depuis": "1.0.0",
-   "statut": "actif"
+   "statut": "supprime",
+   "retire_en": "2.4.0",
+   "remplace_par": []
   },
   "n1-ventilation": {
    "type": "objet",
@@ -4000,7 +4096,7 @@
   },
   "n1-vestiaire": {
    "type": "objet",
-   "nom": "Vestiaire de l’entrée, 42 cm de profondeur",
+   "nom": "Vestiaire de l’entrée, 42 cm de profondeur ; tableau électrique derrière la porte du nord",
    "depuis": "2.0.0",
    "statut": "actif"
   },
@@ -4132,7 +4228,7 @@
   },
   "n2-appareillage": {
    "type": "objet",
-   "nom": "Interrupteurs et prises, 2e étage : logement 2",
+   "nom": "Interrupteurs et prises, 2e étage",
    "depuis": "2.0.0",
    "statut": "actif"
   },
@@ -4232,7 +4328,9 @@
    "type": "objet",
    "nom": "Bol",
    "depuis": "1.0.0",
-   "statut": "actif"
+   "statut": "supprime",
+   "retire_en": "2.4.0",
+   "remplace_par": []
   },
   "n2-cage-escalier": {
    "type": "piece",
@@ -4538,8 +4636,14 @@
   },
   "n2-distribution": {
    "type": "objet",
-   "nom": "Placard technique de l’entrée : collecteur du plancher chauffant, vannes et tableau du logement 2",
+   "nom": "Placard électrique de l’entrée : tableau du logement 2, derrière un miroir en pied",
    "depuis": "2.0.0",
+   "statut": "actif"
+  },
+  "n2-distribution--miroir": {
+   "type": "objet",
+   "nom": "Placard électrique de l’entrée : tableau du logement 2, derrière un miroir en pied : miroir en pied, 44 × 200 cm",
+   "depuis": "2.4.0",
    "statut": "actif"
   },
   "n2-ecran": {
@@ -4592,7 +4696,7 @@
   },
   "n2-fauteuil-lecture": {
    "type": "objet",
-   "nom": "Fauteuil de lecture, près de la fenêtre",
+   "nom": "Fauteuil de lecture en bois et laine écrue, près de la fenêtre",
    "depuis": "2.1.0",
    "statut": "actif"
   },
@@ -4766,7 +4870,7 @@
   },
   "n2-plafond": {
    "type": "objet",
-   "nom": "Plafond du 2e étage : logement 2",
+   "nom": "Plafond du 2e étage",
    "depuis": "1.0.0",
    "statut": "actif"
   },
@@ -4778,7 +4882,7 @@
   },
   "n2-plinthes": {
    "type": "objet",
-   "nom": "Plinthes, 2e étage : logement 2",
+   "nom": "Plinthes, 2e étage",
    "depuis": "2.0.0",
    "statut": "actif"
   },
@@ -4868,7 +4972,7 @@
   },
   "n2-pouf": {
    "type": "objet",
-   "nom": "Deux poufs rangés sous la console",
+   "nom": "Pouf du fauteuil de lecture",
    "depuis": "2.0.0",
    "statut": "actif"
   },
@@ -5250,49 +5354,49 @@
   },
   "n2-table-basse": {
    "type": "objet",
-   "nom": "Table basse ronde",
+   "nom": "Table basse ronde, plateau de pierre claire",
    "depuis": "1.0.0",
    "statut": "actif"
   },
   "n2-table-repas": {
    "type": "objet",
-   "nom": "Table de repas 160 × 90 et six chaises, une septième place en bout",
+   "nom": "Table de repas 170 × 90 : six places, une septième d’appoint en bout",
    "depuis": "1.0.0",
    "statut": "actif"
   },
   "n2-table-repas--chaise-1": {
    "type": "objet",
-   "nom": "Table de repas 160 × 90 et six chaises, une septième place en bout : chaise",
+   "nom": "Table de repas 170 × 90 : six places, une septième d’appoint en bout : chaise",
    "depuis": "2.0.0",
    "statut": "actif"
   },
   "n2-table-repas--chaise-2": {
    "type": "objet",
-   "nom": "Table de repas 160 × 90 et six chaises, une septième place en bout : chaise",
+   "nom": "Table de repas 170 × 90 : six places, une septième d’appoint en bout : chaise",
    "depuis": "2.0.0",
    "statut": "actif"
   },
   "n2-table-repas--chaise-3": {
    "type": "objet",
-   "nom": "Table de repas 160 × 90 et six chaises, une septième place en bout : chaise",
+   "nom": "Table de repas 170 × 90 : six places, une septième d’appoint en bout : chaise",
    "depuis": "2.0.0",
    "statut": "actif"
   },
   "n2-table-repas--chaise-4": {
    "type": "objet",
-   "nom": "Table de repas 160 × 90 et six chaises, une septième place en bout : chaise",
+   "nom": "Table de repas 170 × 90 : six places, une septième d’appoint en bout : chaise",
    "depuis": "2.0.0",
    "statut": "actif"
   },
   "n2-table-repas--chaise-5": {
    "type": "objet",
-   "nom": "Table de repas 160 × 90 et six chaises, une septième place en bout : chaise",
+   "nom": "Table de repas 170 × 90 : six places, une septième d’appoint en bout : chaise",
    "depuis": "2.1.0",
    "statut": "actif"
   },
   "n2-table-repas--chaise-6": {
    "type": "objet",
-   "nom": "Table de repas 160 × 90 et six chaises, une septième place en bout : chaise",
+   "nom": "Table de repas 170 × 90 : six places, une septième d’appoint en bout : chaise",
    "depuis": "2.1.0",
    "statut": "actif"
   },
@@ -5346,13 +5450,19 @@
   },
   "n2-table-repas--chemin": {
    "type": "objet",
-   "nom": "Table de repas 160 × 90 et six chaises, une septième place en bout : chemin de table",
+   "nom": "Table de repas 170 × 90 : six places, une septième d’appoint en bout : chemin de table",
    "depuis": "2.0.0",
+   "statut": "actif"
+  },
+  "n2-table-repas--pied": {
+   "type": "objet",
+   "nom": "Table de repas 170 × 90 : six places, une septième d’appoint en bout : pieds en T",
+   "depuis": "2.4.0",
    "statut": "actif"
   },
   "n2-table-repas--plateau": {
    "type": "objet",
-   "nom": "Table de repas 160 × 90 et six chaises, une septième place en bout : plateau",
+   "nom": "Table de repas 170 × 90 : six places, une septième d’appoint en bout : plateau",
    "depuis": "1.0.0",
    "statut": "actif"
   },
@@ -5386,7 +5496,9 @@
    "type": "objet",
    "nom": "Tableau du coin repas",
    "depuis": "1.0.0",
-   "statut": "actif"
+   "statut": "supprime",
+   "retire_en": "2.4.0",
+   "remplace_par": []
   },
   "n2-tableau-salon": {
    "type": "objet",
@@ -5402,7 +5514,7 @@
   },
   "n2-tapis-salon": {
    "type": "objet",
-   "nom": "Tapis du salon",
+   "nom": "Tapis du salon, laine écrue unie",
    "depuis": "1.0.0",
    "statut": "actif"
   },
@@ -5440,7 +5552,7 @@
   },
   "n2-vestiaire": {
    "type": "objet",
-   "nom": "Vestiaire de l’entrée : manteaux et chaussures",
+   "nom": "Vestiaire de l’entrée : manteaux et chaussures ; vannes et collecteur du chauffage au fond, derrière la première porte",
    "depuis": "2.0.0",
    "statut": "actif"
   },
@@ -5590,13 +5702,13 @@
   },
   "rdc-appareillage": {
    "type": "objet",
-   "nom": "Interrupteurs et prises, rez-de-chaussée : atelier",
+   "nom": "Interrupteurs et prises, rez-de-chaussée",
    "depuis": "2.0.0",
    "statut": "actif"
   },
   "rdc-arrivee-eau": {
    "type": "objet",
-   "nom": "Arrivée d’eau : compteur, filtre, vannes de coupure",
+   "nom": "Arrivée d’eau : compteur, filtre, puis une vanne et un compteur par logement",
    "depuis": "2.0.0",
    "statut": "actif"
   },
@@ -5654,10 +5766,22 @@
    "depuis": "1.0.0",
    "statut": "actif"
   },
+  "rdc-ballon-eau-1--groupe-securite": {
+   "type": "objet",
+   "nom": "Ballon d’eau chaude 300 L, logement 1 : groupe de sécurité, vanne et compteur d’eau froide",
+   "depuis": "2.4.0",
+   "statut": "actif"
+  },
   "rdc-ballon-eau-2": {
    "type": "objet",
    "nom": "Ballon d’eau chaude 300 L, logement 2",
    "depuis": "1.0.0",
+   "statut": "actif"
+  },
+  "rdc-ballon-eau-2--groupe-securite": {
+   "type": "objet",
+   "nom": "Ballon d’eau chaude 300 L, logement 2 : groupe de sécurité, vanne et compteur d’eau froide",
+   "depuis": "2.4.0",
    "statut": "actif"
   },
   "rdc-ballon-tampon": {
@@ -5698,7 +5822,7 @@
   },
   "rdc-borne-recharge": {
    "type": "objet",
-   "nom": "Borne de recharge 7,4 kW, entre les deux voitures",
+   "nom": "Borne de recharge, entre les deux voitures",
    "depuis": "2.0.0",
    "statut": "actif"
   },
@@ -5934,6 +6058,12 @@
    "retire_en": "2.1.0",
    "remplace_par": []
   },
+  "rdc-evacuation-evier": {
+   "type": "objet",
+   "nom": "Évacuation de l’évier du 1er, apparente sous le plafond de l’atelier",
+   "depuis": "2.4.0",
+   "statut": "actif"
+  },
   "rdc-extincteur-1": {
    "type": "objet",
    "nom": "Extincteur du garage, près de la porte de la maison",
@@ -5942,7 +6072,7 @@
   },
   "rdc-extincteur-2": {
    "type": "objet",
-   "nom": "Extincteur de l’atelier, à côté des batteries en charge",
+   "nom": "Extincteur de l’atelier, près de la porte coupe-feu",
    "depuis": "2.0.0",
    "statut": "actif"
   },
@@ -6300,7 +6430,7 @@
   },
   "rdc-plafond": {
    "type": "objet",
-   "nom": "Plafond du rez-de-chaussée : atelier",
+   "nom": "Plafond du rez-de-chaussée",
    "depuis": "1.0.0",
    "statut": "actif"
   },
@@ -6510,7 +6640,7 @@
   },
   "rdc-reseaux-plafond": {
    "type": "objet",
-   "nom": "Nourrices isolées sous plafond",
+   "nom": "Tuyaux isolés sous plafond, vers la colonne technique",
    "depuis": "2.0.0",
    "statut": "actif"
   },
@@ -6585,6 +6715,12 @@
    "statut": "supprime",
    "retire_en": "2.1.0",
    "remplace_par": []
+  },
+  "rdc-siphon-sol": {
+   "type": "objet",
+   "nom": "Siphon de sol, entonnoir des deux groupes de sécurité",
+   "depuis": "2.4.0",
+   "statut": "actif"
   },
   "rdc-sol": {
    "type": "objet",
@@ -6756,7 +6892,7 @@
   },
   "rdc-voiture-2": {
    "type": "objet",
-   "nom": "Voiture au garage, porte ouest, en marche arrière (gabarit 4,40 × 1,82 m)",
+   "nom": "Voiture au garage sous sa housse, porte ouest, en marche arrière (gabarit 4,40 × 1,82 m)",
    "depuis": "2.0.0",
    "statut": "actif"
   },

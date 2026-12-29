@@ -1,6 +1,6 @@
 """Contrôles du modèle. python3 scripts/valider.py [--complet]   (--complet ajoute GLB, navigation et tests)"""
 from commun import *
-import jsonschema,math,subprocess
+import jsonschema,math,re,subprocess
 RES=[]
 def test(nom,f):
     try: r=f();RES.append(dict(controle=nom,resultat='reussi',detail=r if isinstance(r,str) else ''))
@@ -84,6 +84,55 @@ def reseaux():
             m,z=o['boite'],H[b['niveau']]
             if o['niveau']==b['niveau'] and o['id'].endswith(('-vestiaire','-penderie','--colonne-froid','-lave-linge','-dressing','-etageres')) and m[2]<z+.12 and any(min(q[2],m[3])-max(q[0],m[0])>.06<min(q[3],m[4])-max(q[1],m[1]) for q in b['rects']): e.append(f"{b['id']} passe sous {o['id']}")
     assert not e,' ; '.join(e);return f"{len(N['raccordements'])} appareils raccordés, {len(N['chauffage']['boucles'])} boucles de chauffage"
+def tuyaux():
+    """le local technique se tient : aucun tuyau isolé ne finit dans le vide (dans l'axe de chaque bout, une surface à 3 cm au plus), aucune évacuation n'a moins de 1 % de pente"""
+    import numpy as np
+    from sortie import lire_geometrie
+    e=[];pentes=[(100*abs(a[2]-b[2])/math.dist(a[:2],b[:2]),n,a) for n,L in lire('core/data/reseaux.json')['lignes'].items() for t,q in L if t=='evacuation' for a,b in zip(q,q[1:]) if math.dist(a[:2],b[:2])>.12]
+    e+=[f'évacuation à {p:.1f} % ({n}, depuis {a})' for p,n,a in pentes if p<1]
+    G=lire_geometrie();Q=G['obj'];o=Q['DG'];A=np.concatenate([q['P'][q['T']] for k,q in Q.items() if k in('AG','DG')]);d0=sum(len(q['T']) for k,q in Q.items() if k=='AG' and list(Q).index('AG')<list(Q).index('DG'))
+    lo,hi=A.min(1),A.max(1);n=np.bincount(o['tp']);ordre=np.argsort(o['tp'],kind='stable');deb=np.r_[0,np.cumsum(n)];bouts=np.flatnonzero((n>6)&np.isin(np.array(o['mats'])[o['mi']],('isolant','manchon')))
+    for c in bouts: # un bout de tuyau : une face de neuf côtés ou plus ; ce : son centre, u : l'axe
+        i=d0+ordre[deb[c]:deb[c+1]];p=A[i].reshape(-1,3);ce=(p.min(0)+p.max(0))/2;u=np.cross(A[i[0],1]-A[i[0],0],A[i[-1],2]-A[i[-1],0]);u/=np.linalg.norm(u)
+        k=((lo<ce+.03)&(hi>ce-.03)).all(1);k[i]=False;a,b,v=A[k,0],A[k,1]-A[k,0],A[k,2]-A[k,0];h=np.cross(u,v);s=(b*h).sum(1);m=np.abs(s)>1e-12;s=np.where(m,s,1);w=np.cross(ce-a,b);x,y,z=((ce-a)*h).sum(1)/s,(w*u).sum(1)/s,(v*w).sum(1)/s
+        if not (m&(x>-1e-6)&(y>-1e-6)&(x+y<1+1e-6)&(np.abs(z)<.03)).any(): e.append(f"{G['noms'][o['ob'][c]]} : tuyau dans le vide en {[round(float(q),2) for q in ce]}")
+    assert not e,' ; '.join(e);return f'{len(bouts)} bouts de tuyaux tous raccordés, {len(pentes)} tronçons d’évacuation à {min(pentes)[0]:.1f} % au moins'.replace('.',',')
+def textes():
+    """les chiffres recopiés à la main dans les documents et les textes affichés sont ceux du modèle : une phrase à trous, puis ce qu'il faut y lire. Un nombre est juste s'il l'est
+    à son dernier chiffre près. Une phrase réécrite n'est plus suivie : elle est signalée, ce n'est pas une faute. Les récits d'une version passée (CHANGELOG, état 1.0.0…) ne sont pas lus"""
+    import fiche_releve,indicateurs,plans_svg
+    g=lambda n,k:lire(f'core/generated/{n}.json')[k];B=lire('core/data/building.json');V=lire('version.json')['modele'];N,E,A=B['niveaux'],B['enveloppe'],B['abords'];P={p['id']:p for p in g('pieces','pieces')};K=lire('core/data/reseaux.json')['chauffage'];U={}
+    for o in g('objets','objets'):
+        for k,v in (o.get('usage') or {}).items():
+            if k in('velos','skis','snowboards','chaussures'): U[k]=U.get(k,0)+v
+    e=g('escaliers','escaliers')[0];x0,y0,x1,y1=e['tremie'];cage=(e['hauteurs'],100*e['hauteur_marche'],100*e['giron'],e['echappee_min_m']);m2=lambda *z:sum(p['surface_m2'] for i,p in P.items() if i.startswith(z));cm=lambda i:tuple(100*(b-a) for a,b in(B['ouvertures'][i]['rect'][:2],B['ouvertures'][i]['rect'][2:]))
+    faite=E['faitage_z_interieur']-N['combles']['sol'];toit=100*(B['enveloppe_info']['faitage_exterieur_z']['valeur']-E['faitage_z_interieur']);portes,vues,tours=len(g('interactions','interactions')),len(g('navigation','points_apparition')),len(lire('core/data/tours.json')['points'])
+    pluie=B['ouvertures']['n1-fenetre-nord']['rect'][2];boucles=sum((r[2]-r[0])*(r[3]-r[1]) for b in K['boucles'] for r in b['rects']);tuyau=sum(math.dist(p,q) for L in K['liaison_pac'].values() for p,q in zip(L,L[1:]));a,b=(v['rect'] for v in B['stationnement']['voitures'])
+    vie=P['n2-sejour-cuisine'];SUIVI={
+     'HANDOVER.md':(('refonte complète, version {}.',V),('atelier de {} m² sous la maison',m2('rdc-atelier')),('une seule pièce de vie de {} m²',vie['surface_m2'])),
+     'package.json':(('"version": "{}"',V),),
+     'docs/specifications.md':(('opérationnelles dans la version {}.',V),('Les {} vantaux s’ouvrent',portes),('{} points, l’été',tours),('les {} images fixes en plein écran',vues),('aux {} points de vue, une image',vues)),
+     'docs/problemes-connus.md':(('problèmes connus ({})',V),('giron {} cm, {}°, {} m de hauteur libre',cage[2],e['pente_deg'],cage[3]),('une seule petite fenêtre, {} × {} cm',*cm('combles-lucarne'))),
+     'docs/refonte-2026-12.md':(('gardée telle quelle : {} × {} m, au milieu',x1-x0,y1-y0),('{} hauteurs de {} cm, giron {} cm, {} m de hauteur libre',*cage),('place le faîtage à {} m, avec une pente de {} %',E['faitage_z_interieur']+toit/100,100*E['pente_toit']),
+      ('En supposant {} cm de toiture isolée, il reste {} m au faîtage',toit,faite),('seule fenêtre existante, {} × {} cm',*cm('combles-lucarne')),('une seule pièce de {} m², entrée de {} m²',vie['surface_m2'],m2('n2-entree')),('hors local technique, {} m²',m2('rdc-atelier')),
+      ('qu’une pièce de {} m², longue de {} m',vie['surface_m2'],max(r[2] for r in vie['rectangles'])-min(r[0] for r in vie['rectangles'])),('{} m de tuyaux au lieu de',tuyau),('en {} points de la maison',tours),('{} m² de boucles dessinées pour {} m²',boucles,m2('n1-','n2-','combles-')),('environ {} m² chauffés',m2('n1-','n2-','combles-'))),
+     'core/data/validations.json':(('{} × {} m, au milieu de l’étage',x1-x0,y1-y0),('La lucarne existante, {} × {} cm',*cm('combles-lucarne')),('{} m au faîtage et 1,80 m sur {} m de large',faite,2*(faite-1.8)/E['pente_toit']),('et {} cm de toiture supposés',toit),
+      ('{} × {} cm supposés, à {} m du sol',*cm('n1-fenetre-nord'),pluie-N['n1']['sol']),('elle est à {} cm du sol',100*(pluie-A['cour_nord_ouest']['z'])),('Allèges de {} cm',100*(B['ouvertures']['combles-fenetre-pignon-se']['rect'][2]-N['combles']['sol'])),
+      ('{} et {} m mesurés sur photo',cm('rdc-garage-porte-1')[0]/100,cm('rdc-garage-porte-2')[0]/100),('Entre les deux voitures, {} cm',100*(b[0]-a[2]))),
+     'core/data/building.json':(('l’appentis : {} vélos, {} paires de skis, {} snowboards et {} paires de chaussures',*(U.get(k,0) for k in('velos','skis','snowboards','chaussures'))),('remplit exactement : {} hauteurs de {} cm',*cage[:2])),
+     'integration/open-world/INTEGRATION.md':(('| Emprise maçonnerie | {} × {} m |',E['largeur'],E['profondeur']),('`data/lumieres.json` ({} sources',len(g('lumieres','interieures'))))}
+    propre=str.maketrans({'’':"'",'\u00a0':' ','\u202f':' '});nombre=r'(\d+(?: \d{3})*(?:[.,]\d+)*)';fautes,perdues,n=[],[],0
+    dec=lambda t:len(t.partition(',')[2]);juste=lambda t,v:t==v if isinstance(v,str) else abs(float(t.replace(' ','').replace(',','.'))-v)<=.5*10**-dec(t)+1e-6
+    for f,S in SUIVI.items():
+        L=open(R+f,encoding='utf8').read().translate(propre).split('\n')
+        for phrase,*v in S:
+            m=re.compile(nombre.join(map(re.escape,phrase.translate(propre).split('{}'))));T=[(i,q) for i,l in enumerate(L,1) for q in m.finditer(l)];n+=len(T)*len(v);perdues+=[f'{f} « {phrase} »']*(not T)
+            fautes+=[f"{f}:{i} « {q[0]} », attendu "+', '.join(w if isinstance(w,str) else f'{w:.2f}'.rstrip('0').rstrip('.').replace('.',',') for w in v) for i,q in T if not all(map(juste,q.groups(),v))]
+    if indicateurs.document()[1]!=indicateurs.markdown(): fautes.append('docs/refonte-2026-12.md : tableau avant et après à refaire (npm run build:docs)')
+    fautes+=[f'docs/plans/plan-{z}.svg à refaire (npm run build:docs)' for z in plans_svg.EMPRISES if open(R+f'docs/plans/plan-{z}.svg',encoding='utf8').read()!=plans_svg.plan(z)]
+    fautes+=[f'{f} à refaire (npm run build:docs)' for f,q in(('docs/plans/coupe.svg',plans_svg.coupe),('docs/fiche-de-releve.html',fiche_releve.fiche)) if not os.path.exists(R+f) or open(R+f,encoding='utf8').read()!=q()]
+    vides={os.path.relpath(f,R):k for f in sorted(glob.glob(R+'*.md')+glob.glob(R+'docs/*.md')) if (k:=open(f,encoding='utf8').read().count('À COMPLÉTER'))}  # blancs laissés pour un calcul en cours : signalés, à remplir avant de publier
+    assert not fautes,' ; '.join(fautes);return f'{n} nombres suivis dans {len(SUIVI)} fichiers, tableau et plans à jour'+(' ; phrases réécrites, plus suivies : '+', '.join(perdues) if perdues else '')+(' ; À COMPLÉTER : '+', '.join(f'{f} ({k})' for f,k in vides.items()) if vides else '')
 def glb():
     import struct
     v=lire('version.json')['modele'];r=[]
@@ -99,7 +148,7 @@ def nav():
     p=subprocess.run([sys.executable,'tests/test_navigation.py'],cwd=R,capture_output=True,text=True,encoding='utf-8',env={**os.environ,'PYTHONUTF8':'1'});assert p.returncode==0,p.stdout[-500:]+p.stderr[-300:];return p.stdout.strip().split('\n')[-1]
 def lancer(complet=False):
     RES.clear()
-    for n,f in(('Schémas JSON',schemas),('Identifiants permanents',ids),('Référentiel spatial et ancres',repere),('Dimensions',dimensions),('Objets et pièces',objets),('Programme du projet',programme),('Réseaux',reseaux),('Références aux assets',assets),('Lumière précalculée accordée à la géométrie',lumiere)): test(n,f)
+    for n,f in(('Schémas JSON',schemas),('Identifiants permanents',ids),('Référentiel spatial et ancres',repere),('Dimensions',dimensions),('Objets et pièces',objets),('Programme du projet',programme),('Réseaux',reseaux),('Tuyaux et pentes',tuyaux),('Chiffres des documents et des textes',textes),('Références aux assets',assets),('Lumière précalculée accordée à la géométrie',lumiere)): test(n,f)
     if complet:
         for n,f in(('Fichiers GLB',glb),('Validateur glTF Khronos',gltf),('Parcours de navigation (rayon 20 cm)',nav)): test(n,f)
     return RES

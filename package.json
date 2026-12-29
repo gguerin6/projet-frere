@@ -1,6 +1,6 @@
 {
  "name": "house-interior",
- "version": "1.0.0",
+ "version": "2.4.0",
  "private": true,
  "description": "Intérieur du 1798 route des Launes (Beuil) : modèle paramétrique, application autonome et paquet d'intégration",
  "scripts": {
@@ -10,6 +10,7 @@
   "build:data": "node scripts/py.mjs pipeline/donnees.py",
   "build:web": "node scripts/py.mjs pipeline/web.py",
   "build:glb": "node scripts/py.mjs pipeline/glb.py",
+  "build:docs": "node scripts/py.mjs scripts/plans_svg.py && node scripts/py.mjs scripts/fiche_releve.py && node scripts/py.mjs pipeline/indicateurs.py --ecrit",
   "ids": "node scripts/py.mjs scripts/identifiants.py",
   "ids:sync": "node scripts/py.mjs scripts/identifiants.py --sync",
   "validate": "node scripts/py.mjs scripts/valider.py",

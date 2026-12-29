@@ -1,6 +1,6 @@
 # État exact de la version 1.0.0
 
-Référence : `original/artifact/`, captures dans `screenshots/` (31 vues et leurs caméras), plans cotés dans `docs/plans/`.
+Référence : `original/artifact/`. Ses captures et ses plans ne sont plus ici : `screenshots/` montre la 2.0.0, `docs/plans/` l'aménagement actuel.
 
 | Niveau | Pièces (m² au sol) |
 |---|---|
@@ -11,7 +11,7 @@ Référence : `original/artifact/`, captures dans `screenshots/` (31 vues et leu
 
 Combles : la surface habitable légale (plus de 1,80 m) est inférieure ; elle n'a pas été calculée.
 
-- Fonctions : `specifications.md`. Limites : `problemes-connus.md`.
+- `specifications.md` et `problemes-connus.md` décrivent la version actuelle, pas celle-ci.
 - 321 objets ou parties, 17 interactions dont une proposée, 109 obstacles, 11 surfaces de marche.
 - Éclairage : soleil à 33° de hauteur, 22° à l'est du sud ; ciel « lago_disola » ; 59 lampes. Tout est figé dans `core/lighting/`.
 - Cartes de lumière : 1024 px (garage), 2048 px (étages), 1536 px (extérieur).

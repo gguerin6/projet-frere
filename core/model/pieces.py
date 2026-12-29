@@ -78,10 +78,11 @@ FINITIONS = [
     ("A", "S", (3.49, 6.45, 4.31, 6.55), "teinte"),  # WC, au fond
     ("A", "NSEO", (0.5, 5.08, 1.57, 6.55), "calcaire"),  # douche, du sol au plafond
     # 2e étage
-    ("B", "E", (0.5, 0.5, 0.7, 6.55), "pierre"),  # tout le mur ouest du salon
+    ("B", "E", (0.5, 0.5, 0.7, 6.55), "moellon"),  # tout le mur ouest du salon : une image faite pour lui, posée une seule fois
     ("B", "NSEO", (3.15, 5.66, 5.82, 6.55), "calcaire"),  # autour de la baignoire et du banc, du sol au plafond
     ("B", "S", (5.86, 6.45, 6.67, 6.55), "teinte"),  # WC, au fond
     ("B", "O", (3.5, 2.9, 3.62, 4.0), "chene"),  # bout de l'escalier
+    ("B", "E", (3.68, 2.9, 3.75, 4.0), "chene"),  # son revers, qui dépasse de 6,5 cm le nu des placards : blanc, il coupait le chêne d'une bande de haut en bas
     # combles
     ("C", "N", (5.2, 0.5, 9.1, 0.6), "teinte"),  # pignon sud, chambre 2 ; la chambre 1, comme la chambre 2 du 1er, n'a qu'une petite fenêtre : tous ses murs restent clairs
     ("C", "S", (5.44, 6.45, 9.1, 6.55), "teinte"),  # chambre 3, au nord
@@ -90,6 +91,10 @@ FINITIONS = [
 ]
 
 SOLS = [
-    ("A", "n1-sol-entree", (7.75, 3.55, 9.45, 4.85)),
+    ("A", "n1-sol-entree", (7.09, 3.69, 9.45, 6.50)),  # toute l'alcôve de l'entrée et de la cuisine, jusqu'au nu de la cloison : on se déchausse et on cuisine sur la pierre
     ("B", "n2-sol-parquet", (3.68, 3.085, 6.32, 3.965)),
+    ("B", "n2-sol-entree", (7.10, 3.965, 9.45, 4.35)),  # une seule droite entre pierre et parquet, dans le prolongement du mur de l'escalier
 ]
+
+# calepinage : décalage de la trame des dalles (est, nord) pour que la coupe la plus étroite visible fasse 22 cm, comme le poserait un carreleur
+TRAMES = {"n1-sol-entree": (0.17, 0.0), "n1-sol-salle-eau": (0.17, 0.10)}

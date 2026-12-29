@@ -8,16 +8,16 @@ En deux passes, bien plus vite et avec moins de grain : une première, grossièr
 --affine : au-delà du premier rebond, la lumière vient de la première (raccourci.py). La neige, qui change la lumière du dehors, se calcule toujours en entier.
 Un métal n'a pas de couleur diffuse : son précalcul donne zéro, et ses reflets s'éteindraient dans l'application. Sa lumière est donc mesurée à part, sur
 des points blancs mats posés à sa surface ; --metaux ne refait que cela. De même pour les deux côtés de chaque vitre dépolie (core/lighting/vitres.json),
-seule chose que refait --vitres. Les grandes faces qui n'ont de sommets qu'à leurs coins (maisons du lointain,
+seule chose que refait --vitres. Les grands meubles ont leur propre carte, à la place d'une valeur par sommet (meubles.py) ; --meubles ne refait que celle-là. Les grandes faces qui n'ont de sommets qu'à leurs coins (maisons du lointain,
 vantail d'une seule pièce) sont mesurées en pleine surface ; --pans ne refait que cela."""
 import copy,json,os,sys,time
-AFFINE,METAUX,VITRES,SEULS_PANS=(a in sys.argv for a in('--affine','--metaux','--vitres','--pans'));sys.argv=[a for a in sys.argv if a not in('--affine','--metaux','--vitres','--pans')]
+AFFINE,METAUX,VITRES,SEULS_PANS,MEUBLES=(a in sys.argv for a in('--affine','--metaux','--vitres','--pans','--meubles'));sys.argv=[a for a in sys.argv if a not in('--affine','--metaux','--vitres','--pans','--meubles')]
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'core','model'))
 import plan;ORIGINE=copy.deepcopy(plan.MAT)  # couleurs avant que scene.py ne les adapte à ses images réduites
 from scene import *
 import raccourci as rc
 zs=sys.argv[1]; spp,vs,sol=[int(sys.argv[i]) if len(sys.argv)>i else d for i,d in((2,72),(3,256),(4,32))]
-BK=RACINE+'/.cache/bk/';os.makedirs(BK,exist_ok=True)
+BK=RACINE+'/.cache/bk'+'-soir'*SOIR+'/';os.makedirs(BK,exist_ok=True)
 b=sc.render.bake;b.use_pass_direct=b.use_pass_indirect=True;b.use_pass_color=False;b.margin=4;b.margin_type='EXTEND';b.use_clear=True
 C.use_adaptive_sampling=False;C.use_denoising=False
 def sel(o):
@@ -26,6 +26,17 @@ def sel(o):
 from geometrie import reprend
 from sortie import cle_vitre,lire_geometrie
 reprend()  # la lumière doit toujours correspondre à la géométrie enregistrée, pas aux tissus que cette machine simulerait
+import meubles;AVEC=meubles.pose(DENSE,'' if SOIR or METAUX or VITRES or SEULS_PANS else zs)  # étages dont les grands meubles ont leur carte
+def depolis():
+    """vitres dépolies : elles arrêtent le soleil et répandent sa lumière (même verre que givree() dans photos.py) ; les vitres claires laissent tout passer et n'ont pas à être là"""
+    m=bpy.data.materials.new('vitre depolie');m.use_nodes=True;nt=m.node_tree;nt.nodes.clear();a,d,x,s=(nt.nodes.new('ShaderNode'+t) for t in('BsdfTranslucent','BsdfDiffuse','MixShader','OutputMaterial'))
+    a.inputs[0].default_value,d.inputs[0].default_value,x.inputs[0].default_value=(.92,.95,.95,1),(.85,.89,.89,1),.45
+    for i,o in((a.outputs[0],x.inputs[1]),(d.outputs[0],x.inputs[2]),(x.outputs[0],s.inputs[0])): nt.links.new(i,o)
+    for q in specials:
+        if not q.get('frost') or q['zone']=='N': continue
+        k=q.get('dyn');P=np.array(q['P'],float)-(dyns[k]['pivot'] if k else 0);me=bpy.data.meshes.new('depoli');me.from_pydata(P.tolist(),[],[(0,1,2,3)]);me.materials.append(m)
+        o=bpy.data.objects.new('depoli',me);sc.collection.objects.link(o);o.parent=DENSE.get(k)  # la vitre suit son vantail
+depolis()
 if AFFINE: assert rc.connues()==rc.ETAGES and rc.raccourci(rc.moyennes(ORIGINE)),'--affine : première passe de toutes les zones nécessaire'
 def soleil_seul(on):
     """ne laisse que le soleil et son rayonnement direct"""
@@ -33,11 +44,11 @@ def soleil_seul(on):
         if o.type=='LIGHT' and o.data.type!='SUN': o.hide_render=on
     for m in bpy.data.materials:
         if m.name in MAT and MAT[m.name]['emit']: next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED').inputs['Emission Strength'].default_value=0 if on else MAT[m.name]['emit']*.8
-    next(n for n in sc.world.node_tree.nodes if n.type=='BACKGROUND').inputs[1].default_value=0 if on else 1.15
+    next(n for n in sc.world.node_tree.nodes if n.type=='BACKGROUND').inputs[1].default_value=0 if on else CIEL
     b.use_pass_indirect=not on;rc.actif(not on)
-def carte(z,n,g,marge=4):
-    """lumière reçue par les faces planes de l'étage : (R, R, 4), alpha = 1 là où une face couvre le point ; n échantillons, graine g"""
-    o,ps=ARCH[z];sel(o);R=RES[z];im=bpy.data.images.new('L'+z,R,R,alpha=True,float_buffer=True);im.colorspace_settings.name='Linear Rec.709' if 'Linear Rec.709' in [i.name for i in bpy.types.Image.bl_rna.properties['colorspace_settings'].fixed_type.properties['name'].enum_items] else im.colorspace_settings.name
+def carte(z,n,g,marge=4,nom='L'):
+    """lumière reçue par les faces planes de l'étage (L) ou par ses grands meubles (M) : (R, R, 4), alpha = 1 là où une face couvre le point ; n échantillons, graine g"""
+    o=DENSE[z] if nom=='M' else ARCH[z][0];sel(o);R=RES[z];im=bpy.data.images.new(nom+z,R,R,alpha=True,float_buffer=True);im.colorspace_settings.name='Linear Rec.709' if 'Linear Rec.709' in [i.name for i in bpy.types.Image.bl_rna.properties['colorspace_settings'].fixed_type.properties['name'].enum_items] else im.colorspace_settings.name
     for m in o.data.materials:
         nt=m.node_tree;q=nt.nodes.get('BK') or nt.nodes.new('ShaderNodeTexImage');q.name='BK';q.image=im;nt.nodes.active=q
     o.data.uv_layers.active=o.data.uv_layers['u1']
@@ -70,7 +81,7 @@ def metaux_objets(z,suf,n):
     if not len(i): return
     v=np.empty(len(me.loops),'i4');me.loops.foreach_get('vertex_index',v);P=np.empty(len(me.vertices)*3,'f');me.vertices.foreach_get('co',P);N=np.empty(len(me.loops)*3,'f');me.corner_normals.foreach_get('vector',N)
     q,j=np.unique(np.round(np.c_[P.reshape(-1,3)[v[i]],N.reshape(-1,3)[i]],4),axis=0,return_inverse=True);f=BK+f'D{z}{suf}.npy';a=np.load(f);a[i]=mates(q[:,:3],q[:,3:],n,0)[j.ravel()];np.save(f,a)
-PANS={'X':('ext-environs-maisons',2.,0.,1.2)};VANTAIL=(None,.4,.2,60.)  # objet, surface d'un pan et de chacun de ses triangles (m² au moins), points par m²
+PANS={'X':('ext-environs-maisons',2.,0.,1.2)};VANTAIL=(None,.4,.012,150.)  # objet, surface d'un pan et de chacun de ses triangles (m² au moins ; un vantail est fait de lames coupées en tronçons), points par m²
 def pans(k,a,n):
     """grandes faces qui n'ont de sommets qu'à leurs coins, cachés ou dans une encoignure (mur lointain derrière un volet, vantail d'une seule pièce contre son
     cadre) : la face entière en paraîtrait à l'ombre. Leur lumière est mesurée en pleine surface, là où rien ne les recouvre, puis répartie au plus juste
@@ -89,21 +100,26 @@ def pans(k,a,n):
     m=np.clip(np.ceil(A*dens),1,60).astype(int);t=np.repeat(np.arange(len(T)),m);r=np.random.default_rng(1798).random((len(t),2));r=np.where(r.sum(1)[:,None]>1,1-r,r);w=np.c_[1-r.sum(1),r]*.96+.04/3
     p,n_=(np.einsum('ij,ijk->ik',w,V[T[t]]) for V in(P,N));n_/=np.linalg.norm(n_,axis=1)[:,None];dg=bpy.context.evaluated_depsgraph_get()
     vu=np.array([not sc.ray_cast(dg,a+b*.002,b,distance=.15)[0] for a,b in zip(p,n_)]);p,n_,w,t=p[vu],n_[vu],w[vu],t[vu]
+    if not len(p): return a  # ouvert contre un mur ou un meuble : rien à mesurer de ce côté
     E=mates(p,n_,n,0);W=sp.csr_matrix((w.ravel(),(np.repeat(np.arange(len(t)),3),K[t].ravel())),(len(t),nk));D=sp.diags(A[t]/m[t]);M=(W.T@D@W).tocsr();d=np.asarray(W.T@D.diagonal());b=W.T@(D@E);su=d>1e-4
     moy=b/np.maximum(d,1e-9)[:,None];L=np.zeros((nk,3));i=np.flatnonzero(su);L[i]=np.stack([spsolve((M[i][:,i]+sp.diags(.15*d[i])).tocsc(),b[i,k]+.15*d[i]*moy[i,k]) for k in range(3)],1)
     v=K[t].ravel();lo=np.full((nk,3),1e9);hi=np.zeros((nk,3));e=np.repeat(E,3,0);np.minimum.at(lo,v,e);np.maximum.at(hi,v,e);L=np.clip(L,lo,hi)
     a=a.copy();v=su[K];a[T[v]]=L[K[v]];print('grands pans',k,len(T),'faces',len(t),'points',flush=True);return a
 def vitres(z,n):
-    """lumière moyenne reçue devant et derrière chaque vitre dépolie de l'étage, portes fermées ; devant : vers P1-P0 x P3-P0"""
+    """lumière reçue devant et derrière chaque vitre dépolie de l'étage, portes fermées, en 5 x 3 points (de P0 vers P1, puis vers P3) ; devant : vers P1-P0 x P3-P0"""
     f=RACINE+'/core/lighting/vitres.json';J=json.load(open(f)) if os.path.exists(f) else {};L=[q for q in specials if q.get('frost') and q['zone']==z]
     J={k:v for k,v in J.items() if k[0]!=z}
+    PN=[]
     for q in L:
-        p=np.array(q['P'],float);a,b=p[1]-p[0],p[3]-p[0];m=np.cross(a,b);m/=np.linalg.norm(m);P=np.array([p[0]+a*u+b*v for u in(.1,.3,.5,.7,.9) for v in(.15,.5,.85)])
-        J[cle_vitre(q)]=[[round(float(v),4) for v in mates(P,np.tile(m*k,(len(P),1)),n,0).mean(0)] for k in(1,-1)]
-    if L: json.dump(J,open(f+'.neuf','w'),indent=0);os.replace(f+'.neuf',f)
-def cartes(z,suites): # suites : [(suffixe du fichier, échantillons, graine)]
-    for suf,n,g in suites: a=carte(z,n,g);np.save(BK+f'L{z}.{suf}.npy',a.astype('f2'))
-    return a[...,:3].mean()
+        p=np.array(q['P'],float);a,b=p[1]-p[0],p[3]-p[0];m=np.cross(a,b);m/=np.linalg.norm(m);P=np.array([p[0]+a*u+b*v for u in(.1,.3,.5,.7,.9) for v in(.15,.5,.85)]);PN+=[(P,np.tile(m*k,(len(P),1))) for k in(1,-1)]
+    if not L: return
+    E=mates(*(np.concatenate(q) for q in zip(*PN)),n*4,0).reshape(len(L),2,-1,3)  # toutes à la fois : chaque appel relit la scène entière
+    for q,e in zip(L,E): J[cle_vitre(q)]=e.round(4).tolist()
+    json.dump(J,open(f+'.neuf','w'),indent=0);os.replace(f+'.neuf',f)
+quoi=lambda z: 'LM' if z in AVEC else 'L'  # cartes d'un étage : L, ses faces planes ; M, ses grands meubles
+def cartes(z,suites,noms='L'): # suites : [(suffixe du fichier, échantillons, graine)]
+    for nom in noms:
+        for suf,n,g in suites: np.save(BK+f'{nom}{z}.{suf}.npy',carte(z,n,g,nom=nom).astype('f2'))
 def objets(z,suf,n):
     for k,o in DENSE.items():
         zone=dyns[k]['zone'] if k in dyns else k[0]
@@ -119,11 +135,14 @@ for z in zs:
             for k in DENSE:
                 if k in PANS and k==z or k in dyns and dyns[k]['zone']==z: f=BK+f'D{k}{suf}.npy';np.save(f,pans(k,np.load(f),n))
         soleil_seul(False);continue
-    if z!='N': vitres(z,vs or 256)
+    if z!='N' and not SOIR and not MEUBLES: vitres(z,vs or 256)  # le soir ne sert qu'aux vues à 360 degrés : l'application garde ses vitres du jour
     if VITRES: continue
     moities=[(i,spp//2,i) for i in (1,2)];t=time.time()
+    if MEUBLES:
+        if z in AVEC: cartes(z,moities,'M');soleil_seul(True);cartes(z,[('s',sol,3)],'M');soleil_seul(False);print('BAKE M',z,round(time.time()-t),'s',flush=True)
+        continue
     if spp:
-        if not METAUX: cartes(z,moities)
+        if not METAUX: cartes(z,moities,quoi(z))
         metaux_carte(z,moities);print('BAKE L',z,round(time.time()-t),'s',flush=True)
     if vs:
         if not METAUX: objets(z,'',vs)
@@ -131,6 +150,6 @@ for z in zs:
         print('BAKE D',z,round(time.time()-t),'s',flush=True)
     if sol:
         soleil_seul(True)
-        if not METAUX: cartes(z,[('s',sol,3)]);objets(z,'.s',sol*2)
+        if not METAUX: cartes(z,[('s',sol,3)],quoi(z));objets(z,'.s',sol*2)
         metaux_carte(z,[('s',sol,3)]);metaux_objets(z,'.s',sol*2)
         soleil_seul(False);print('BAKE S',z,round(time.time()-t),'s',flush=True)

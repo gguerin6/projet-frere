@@ -994,7 +994,7 @@
    "objet": "rdc-perceuse",
    "niveau": "rdc",
    "boite": [
-    9.03,
+    9.02,
     3.81,
     9.55,
     4.15,
@@ -1033,10 +1033,10 @@
    "objet": "rdc-aspiration-atelier",
    "niveau": "rdc",
    "boite": [
-    4.02,
-    3.42,
-    4.38,
-    3.78,
+    4.01,
+    3.39,
+    4.39,
+    3.79,
     0.0,
     1.25
    ],
@@ -1077,7 +1077,7 @@
     8.74,
     2.09,
     0.0,
-    0.62
+    0.606
    ],
    "classe": "mobilier"
   },
@@ -1099,9 +1099,9 @@
    "niveau": "rdc",
    "boite": [
     1.64,
-    -3.84,
+    -3.79,
     4.14,
-    -3.5,
+    -3.45,
     0.1,
     2.0
    ],
@@ -1112,9 +1112,9 @@
    "niveau": "rdc",
    "boite": [
     0.35,
-    -3.84,
+    -3.82,
     1.55,
-    -3.44,
+    -3.42,
     0.1,
     2.0
    ],
@@ -1124,9 +1124,9 @@
    "objet": "rdc-banc",
    "niveau": "rdc",
    "boite": [
-    0.33,
+    0.38,
     -2.92,
-    0.73,
+    0.78,
     -1.42,
     0.1,
     0.55
@@ -1138,9 +1138,9 @@
    "niveau": "rdc",
    "boite": [
     4.22,
-    -3.84,
+    -3.825,
     5.52,
-    -3.28,
+    -3.265,
     0.0,
     1.0
    ],
@@ -1502,37 +1502,11 @@
    "niveau": "n1",
    "boite": [
     3.49,
-    0.97,
-    3.91,
-    2.27,
+    1.005,
+    3.85,
+    2.235,
     2.9,
     3.6
-   ],
-   "classe": "mobilier"
-  },
-  {
-   "objet": "n1-pouf",
-   "niveau": "n1",
-   "boite": [
-    3.542,
-    1.122,
-    3.878,
-    1.458,
-    2.9,
-    3.275
-   ],
-   "classe": "mobilier"
-  },
-  {
-   "objet": "n1-pouf",
-   "niveau": "n1",
-   "boite": [
-    3.542,
-    1.782,
-    3.878,
-    2.118,
-    2.9,
-    3.275
    ],
    "classe": "mobilier"
   },
@@ -1576,6 +1550,19 @@
    "classe": "mobilier"
   },
   {
+   "objet": "n1-tableau-electrique",
+   "niveau": "n1",
+   "boite": [
+    9.35,
+    3.28,
+    9.45,
+    3.64,
+    3.4,
+    4.9
+   ],
+   "classe": "equipement"
+  },
+  {
    "objet": "n1-banc-entree",
    "niveau": "n1",
    "boite": [
@@ -1584,7 +1571,7 @@
     9.45,
     5.54,
     2.9,
-    3.4
+    3.35
    ],
    "classe": "mobilier"
   },
@@ -1619,9 +1606,9 @@
    "niveau": "n1",
    "boite": [
     0.55,
-    1.05,
-    2.69,
-    2.71,
+    1.22,
+    2.64,
+    2.88,
     2.9,
     3.5
    ],
@@ -1632,9 +1619,9 @@
    "niveau": "n1",
    "boite": [
     0.55,
-    0.64,
-    0.86,
-    1.02,
+    0.81,
+    0.87,
+    1.19,
     2.9,
     3.45
    ],
@@ -1645,9 +1632,9 @@
    "niveau": "n1",
    "boite": [
     0.55,
-    2.74,
-    0.86,
-    3.12,
+    2.91,
+    0.87,
+    3.29,
     2.9,
     3.45
    ],
@@ -1658,7 +1645,7 @@
    "niveau": "n1",
    "boite": [
     0.62,
-    3.56,
+    3.552,
     1.98,
     4.24,
     2.9,
@@ -1671,7 +1658,7 @@
    "niveau": "n1",
    "boite": [
     3.7,
-    5.88,
+    5.85,
     4.1,
     6.5,
     2.9,
@@ -1750,6 +1737,19 @@
    "boite": [
     2.773,
     3.64,
+    3.348,
+    4.31,
+    2.9,
+    5.296
+   ],
+   "classe": "mobilier"
+  },
+  {
+   "objet": "n1-salle-eau-etageres",
+   "niveau": "n1",
+   "boite": [
+    3.348,
+    3.64,
     3.398,
     4.31,
     2.9,
@@ -1800,7 +1800,7 @@
    "objet": "n1-ch2-chevets",
    "niveau": "n1",
    "boite": [
-    6.68,
+    6.67,
     4.94,
     7.0,
     5.34,
@@ -2074,7 +2074,7 @@
    "niveau": "n2",
    "boite": [
     0.73,
-    6.08,
+    6.14,
     2.53,
     6.5,
     5.8,
@@ -2083,41 +2083,28 @@
    "classe": "mobilier"
   },
   {
-   "objet": "n2-pouf",
-   "niveau": "n2",
-   "boite": [
-    1.012,
-    6.112,
-    1.348,
-    6.448,
-    5.8,
-    6.16
-   ],
-   "classe": "mobilier"
-  },
-  {
-   "objet": "n2-pouf",
-   "niveau": "n2",
-   "boite": [
-    1.912,
-    6.112,
-    2.248,
-    6.448,
-    5.8,
-    6.16
-   ],
-   "classe": "mobilier"
-  },
-  {
    "objet": "n2-fauteuil-lecture",
    "niveau": "n2",
    "boite": [
     0.7,
-    0.76,
+    0.7,
     1.58,
-    1.64,
+    1.58,
     5.8,
     6.65
+   ],
+   "classe": "mobilier"
+  },
+  {
+   "objet": "n2-pouf",
+   "niveau": "n2",
+   "boite": [
+    1.752,
+    1.282,
+    2.088,
+    1.618,
+    5.8,
+    6.14
    ],
    "classe": "mobilier"
   },
@@ -2138,10 +2125,10 @@
    "objet": "n2-plante",
    "niveau": "n2",
    "boite": [
-    2.99,
-    0.7,
-    3.33,
-    1.06,
+    2.9,
+    0.73,
+    3.3,
+    1.13,
     5.8,
     8.2
    ],
@@ -2154,7 +2141,7 @@
     4.48,
     0.57,
     5.38,
-    2.17,
+    2.27,
     5.8,
     6.6
    ],
@@ -2295,7 +2282,7 @@
    "niveau": "n2",
    "boite": [
     6.065,
-    5.88,
+    5.85,
     6.465,
     6.5,
     5.8,
@@ -2603,6 +2590,19 @@
    "classe": "garde-corps"
   },
   {
+   "objet": "combles-barriere-escalier",
+   "niveau": "combles",
+   "boite": [
+    3.736,
+    3.085,
+    3.804,
+    3.175,
+    8.72,
+    9.58
+   ],
+   "classe": "equipement"
+  },
+  {
    "objet": "combles-placards-palier",
    "niveau": "combles",
    "boite": [
@@ -2665,7 +2665,7 @@
     8.72,
     9.18
    ],
-   "classe": "eclairage"
+   "classe": "mobilier"
   },
   {
    "objet": "combles-ch2-chevets",
@@ -2678,16 +2678,16 @@
     8.72,
     9.18
    ],
-   "classe": "eclairage"
+   "classe": "mobilier"
   },
   {
    "objet": "combles-ch2-coffre",
    "niveau": "combles",
    "boite": [
     8.45,
-    0.6,
+    0.556,
     9.05,
-    2.96,
+    2.989,
     8.72,
     9.52
    ],
@@ -2737,7 +2737,7 @@
    "niveau": "combles",
    "boite": [
     5.445,
-    5.6,
+    5.66,
     5.83,
     6.5,
     8.72,
@@ -2764,7 +2764,7 @@
    "boite": [
     2.35,
     5.285,
-    2.97,
+    3.0,
     5.685,
     8.72,
     9.72
@@ -3232,9 +3232,9 @@
    "objet": "n1-porte-chambre1--vantail",
    "interaction": "int-n1-porte-chambre1--vantail",
    "boite": [
-    3.395,
+    3.471,
     2.8,
-    3.495,
+    3.535,
     3.5,
     2.9,
     4.94
@@ -3299,7 +3299,7 @@
    "boite": [
     2.773,
     4.28,
-    3.398,
+    3.348,
     4.33,
     2.9,
     5.296
@@ -3875,7 +3875,7 @@
     ],
     "oeil": 1.45,
     "champ_vertical_deg": 60,
-    "decentrement_vertical": 0.1
+    "decentrement_vertical": 0.025
    },
    "regarde": [
     7.4,
@@ -3888,13 +3888,13 @@
    "nom": "Grande pièce de vie, vers le salon",
    "niveau": "n2",
    "position": [
-    8.3,
+    8.12,
     2.3,
     5.8
    ],
    "prise_de_vue": {
     "position": [
-     8.3,
+     8.12,
      2.3,
      5.8
     ],
@@ -4113,8 +4113,8 @@
    "nom": "Salon, vu de l’écran",
    "niveau": "n2",
    "position": [
-    1.0149,
-    5.8735,
+    1.0041,
+    5.9391,
     5.8
    ],
    "prise_de_vue": {
@@ -4238,7 +4238,7 @@
    "nom": "Salle d’eau, vers la douche",
    "niveau": "combles",
    "position": [
-    3.19,
+    3.22,
     5.2,
     8.72
    ],
@@ -4249,7 +4249,7 @@
      8.72
     ],
     "oeil": 1.45,
-    "champ_vertical_deg": 68,
+    "champ_vertical_deg": 65.5,
     "decentrement_vertical": 0.18
    },
    "regarde": [
@@ -4553,7 +4553,7 @@
  "zones_inaccessibles": [
   "volume derrière les pieds-droits des combles (x < 0,95 et x > 9,05)",
   "niche de la pompe à chaleur",
-  "bûcher et cour nord-ouest",
+  "cour nord-ouest",
   "bâtiments voisins"
  ]
 }

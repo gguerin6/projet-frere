@@ -1,7 +1,7 @@
 """Panorama d'été et d'hiver vu de la maison, calculé par Cycles : relief, forêts d'arbres modélisés un par un, hameaux, routes.
 
 Mêmes données et mêmes hypothèses que pipeline/paysage.py (qui en donne une version dessinée, sans Blender) : relief, forêts, bâtiments et routes de l'IGN ;
-essences au pied près, couleurs et fenêtres supposées. Écrit assets/paysage/ete.jpg et hiver.jpg, fond de l'application et des images.
+essences au pied près, fenêtres supposées. En été, la couleur du sol et les arbres isolés viennent de la photographie aérienne du dépôt (assets/ortho, IGN). Écrit assets/paysage/ete.jpg et hiver.jpg, fond de l'application et des images.
 Usage : python pipeline/panorama.py [ete|hiver] [--large 9216] [--spp 48] [--essai] [--assemble] [--cadre 0.70,0.80,0.4,0.8] ; --essai : petite image dans .cache ;
 --cadre : seulement une fenêtre de l'image (abscisses de gauche à droite, 0 = ouest, 0,25 = nord ; lignes de haut en bas), à pleine finesse ;
 --assemble : reprend une image déjà calculée, sans la refaire, après un changement de brume, de ciel ou de développement.
@@ -170,6 +170,85 @@ def altitude(x: np.ndarray, y: np.ndarray) -> np.ndarray:
     return z - SOL - d**2 * 0.87 / (2 * 6371000)
 
 
+def lisse_masque(a: np.ndarray, m: np.ndarray, r: float) -> np.ndarray:
+    """remplace les points masqués par la couleur moyenne de ce qui les entoure"""
+    k = 1 - m.astype(f4)
+    return np.where(m[..., None], cv2.GaussianBlur(a * k[..., None], (0, 0), r) / np.maximum(cv2.GaussianBlur(k, (0, 0), r), 1e-3)[..., None], a)
+
+
+def photo(nom: str, demi: float, pas: float) -> np.ndarray:
+    """photographie aérienne IGN du dépôt, ramenée dans le repère de la maison : couleur linéaire, sans le voile bleuté de l'air, réglée pour qu'une route soit grise, à 0,17 de clarté.
+    Première ligne au nord"""
+    import json
+
+    J, G = json.load(open(R + f"/assets/ortho/{nom}.json")), json.load(open(R + "/core/data/building.json", encoding="utf-8"))["georeference"]
+    u = np.arange(-demi, demi, pas) + pas / 2
+    X, Y = np.meshgrid(u, -u)
+    t, (ce, cn) = math.radians(G["rotation_deg"]), J["centre_l93"]
+    e, n = G["origine_est"] + X * math.cos(t) - Y * math.sin(t), G["origine_nord"] + X * math.sin(t) + Y * math.cos(t)
+    im, k = cv2.imread(R + f"/assets/ortho/{nom}.jpg")[..., ::-1], J["px"] / (2 * J["demi"])
+    if pas * k > 1.5:
+        im = cv2.GaussianBlur(im, (0, 0), pas * k / 2.4)
+    a = cv2.remap(im, ((e - ce + J["demi"]) * k - 0.5).astype("f4"), ((cn + J["demi"] - n) * k - 0.5).astype("f4"), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE).astype(f4) / 255
+    a = np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
+    return (np.maximum(a - C(0.017, 0.022, 0.030), 0.002) * C(0.405, 0.45, 0.505)).astype(f4)
+
+
+def ombres(a: np.ndarray) -> np.ndarray:
+    """ombres portées et feuillages sombres : bien plus foncés que ce qui les entoure à 20 m"""
+    L_ = (np.sqrt(np.clip(a @ C(0.2126, 0.7152, 0.0722), 0, 1)) * 255).astype("u1")
+    return L_ < cv2.medianBlur(L_, 41) * 0.74
+
+
+PRES = []  # photographie à 1 m et ombres, jusqu'à 1120 m
+
+
+def pres() -> tuple:
+    if not PRES:
+        a = photo("moyen", 1120, 1.0)
+        PRES.extend((a, ombres(a)))
+    return PRES
+
+
+def sol_photo(x: np.ndarray, y: np.ndarray, gx: np.ndarray, gy: np.ndarray) -> np.ndarray:
+    """couleur propre du sol en été : prés, chemins, éboulis tels qu'ils sont ; ombres effacées, pentes redressées (soleil de la photographie : est, 38 degrés)"""
+    from scipy.ndimage import map_coordinates
+
+    d = np.hypot(x - CX, y - CY)
+    a, m = pres()
+    a = lisse_masque(a, cv2.dilate(m.astype("u1"), np.ones((3, 3), "u1")) > 0, 9.0)
+    lit = lambda im, demi, pas: np.stack([map_coordinates(im[..., k], [(demi - y) / pas - 0.5, (x + demi) / pas - 0.5], order=1, mode="nearest") for k in range(3)], -1).astype(f4)
+    t = pente_douce(250, 700, d)[..., None]
+    c = lit(a, 1120, 1.0) * (1 - t) + lit(cv2.GaussianBlur(a, (0, 0), 3.0), 1120, 1.0) * t
+    t = pente_douce(900, 1080, d)[..., None]
+    c = c * (1 - t) + lit(photo("loin", 11800, 8.0), 11800, 8.0) * t
+    c = c / (0.35 + 0.65 * np.clip((1 - 1.28 * gx) / np.sqrt(1 + gx * gx + gy * gy), 0.25, 1.7))[..., None]
+    Y = (c @ C(0.2126, 0.7152, 0.0722))[..., None]
+    sec = np.clip((c[..., :1] / np.maximum(c[..., 1:2], 1e-4) - 0.79) / 0.22, 0, 1)  # 0 : herbe verte, 1 : terre, route, roche
+    return np.clip(Y * C(0.65, 1.18, 0.27) * (1 - sec) + c * sec, 0.004, 0.6)
+
+
+def isoles() -> tuple:
+    """arbres isolés de la photographie, entre 115 m et 1,1 km : le soleil y est à l'est, chaque ombre finit au pied d'un arbre et sa longueur donne la hauteur.
+    Les ombres des maisons et des bois, déjà dessinés, sont écartées"""
+    m = pres()[1]
+    out = []
+    for i in range(0, len(m), 5):
+        q = np.r_[0, m[i : i + 3].any(0).astype(int), 0]
+        a, b = np.flatnonzero(np.diff(q) == 1), np.flatnonzero(np.diff(q) == -1)
+        k = (b - a >= 5) & (b - a <= 32)
+        out.append(np.c_[b[k] - 1120.0, np.full(k.sum(), 1120.0 - i - 1.5), (b - a)[k] * 0.68])
+    x, y, h = np.concatenate(out).T
+    r = np.random.default_rng(7).random((len(x), 4))
+    x, y, h = x - 0.2 * h, y + (r[:, 0] - 0.5) * 3, h * (0.85 + 0.3 * r[:, 1])
+    d, k = np.hypot(x - CX, y - CY), vegetation(x, y) & 7
+    ok = (d > 118) & (d < 1100) & ((k == 0) | (k == 7))
+    for u in range(-2, 17, 2):
+        ok &= carte(x + u, y, np.hypot(x + u - CX, y - CY), 2) == 0
+    ok &= carte(x, y, d, 3) == 0
+    return x[ok], y[ok], h[ok], np.where(r[:, 2] < np.where(h > 8, 0.72, 0.35), 0, 3)[ok], d[ok], r[ok]
+
+
 def terrain(hiver: bool) -> dict:
     """sol en anneaux de plus en plus larges ; rend aussi l'horizon, pour ne pas planter les arbres cachés"""
     na = 1200 if ESSAI else 3600
@@ -188,9 +267,9 @@ def terrain(hiver: bool) -> dict:
     q = {n: (w.astype(f4) if w.dtype.kind == "f" else w) for n, w in q.items()}
     q["r"] = q["r"] + 300  # le grain fin de la version dessinée ne tient pas sur ce maillage : c'est la matière et l'herbe qui le donnent
     c = np.concatenate([sol_nu({n: w[i : i + 60] for n, w in q.items()}, hiver)[0] for i in range(0, len(rr), 60)])
-    if not hiver:  # prés d'été : plus verts et plus denses que dans la version dessinée
-        vert = np.clip((c[..., 1:2] - c[..., 2:3]) / 0.08, 0, 1)
-        c = c * (1 - vert + vert * np.array((0.50, 0.585, 0.44)))
+    if not hiver:
+        vu = (1 - pente_douce(11000, 11700, R_))[..., None]
+        c = c * (1 - vu) + sol_photo(x, y, gx, gy) * vu
     c = np.where(foretloin[..., None], (0.018, 0.030, 0.012) if not hiver else (0.10, 0.11, 0.12), c)  # sous-bois sombre
     N = na
     i, j = np.meshgrid(np.arange(len(rr) - 1), np.arange(N), indexing="ij")
@@ -244,9 +323,14 @@ def semis(hz: dict) -> list:
     b[p] = carte(x[p], y[p], d[p], 2) > 0
     m &= ~b
     P, k, d, q = P[m], k[m], d[m], q[m]
+    x, y, T, ei, di, qi = isoles()
+    Pi = np.stack([x, y, altitude(x, y) - 0.15, T], 1)
+    m = visibles(Pi, T, hz)
+    dit("arbres isolés", int(m.sum()), "sur", len(m))
     h = np.mod(q[:, 3] * 97.31, 1)  # essences mêlées : le code 5 est un mélange d'épicéas et de feuillus, le 6 de pins et de mélèzes
     e = np.select([k == 1, k == 2, k == 3, k == 4, k == 5], [np.where(h < 0.88, 0, 2), np.where(h < 0.90, 1, 0), np.where(h < 0.85, 2, 0), np.where(h < 0.9, 3, 0), np.where(h < 0.55, 0, 3)], np.where(h < 0.6, 2, 1))
-    dit("arbres visibles", len(P), "sur", len(m), {foret.ESSENCES[i]: int((e == i).sum()) for i in range(4)})
+    P, e, d, q = np.concatenate([P, Pi[m]]), np.concatenate([e, ei[m]]), np.concatenate([d, di[m]]), np.concatenate([q, qi[m]])
+    dit("arbres visibles", len(P), {foret.ESSENCES[i]: int((e == i).sum()) for i in range(4)})
     return P, e, d, q
 
 
@@ -296,14 +380,15 @@ def maisons(hiver: bool) -> None:
         z0, z1, z2 = sol - SOL - ch - 2.5, bas - SOL - ch, haut - SOL - ch
         f = lambda u, v, z: (cx + u * c - v * s, cy + u * s + v * c, z)
         mur = np.array(MURS[(i + 1) % 6])
-        bois = (i + 1) % 5 < 2
         hd_ = hd - 0.3
         zs = sol - SOL - ch
+        lim = zs + 2.75 * max(1, math.floor((z1 - zs - 1.6) / 2.75))
+        bois = (i + 1) % 5 < 2 and 4 * hw * hd_ < 150 and z1 > zs + 4.4  # bois au dernier étage et au pignon des petites maisons, jamais sur un immeuble
         coins = [(-hw, -hd_), (hw, -hd_), (hw, hd_), (-hw, hd_)]
         for j in range(4):
             (u0, v0), (u1, v1) = coins[j], coins[(j + 1) % 4]
             l = math.hypot(u1 - u0, v1 - v0)
-            for za, zb, col in ((z0, min(z1, zs + 2.8), mur), (zs + 2.8, z1, np.array(MURS[3]) if bois else mur)):
+            for za, zb, col in ((z0, min(z1, lim), mur), (lim, z1, np.array(MURS[3]) if bois else mur)):
                 if zb - za < 0.1:
                     continue
                 V += [f(u0, v0, za), f(u1, v1, za), f(u1, v1, zb), f(u0, v0, zb)]

@@ -9,7 +9,7 @@
   {"id": "circulation", "critere": "Toutes les pièces du logement atteintes à pied, puis retour au village"},
   {"id": "escalier", "critere": "Montée et descente n2-escalier sans blocage"},
   {"id": "collisions", "critere": "Aucun mur traversable ; portes bloquantes fermées, franchissables ouvertes"},
-  {"id": "interactions", "critere": "Les 29 interactions répondent, les vantaux liés bougent ensemble"},
+  {"id": "interactions", "critere": "Toutes les interactions de data/interactions.json répondent, les vantaux liés bougent ensemble"},
   {"id": "eclairage", "critere": "Pièces ni noires ni surexposées dans chaque état jour/nuit du village"},
   {"id": "vue-exterieure", "critere": "Le village est visible par les fenêtres ; aucun scintillement de surfaces confondues"},
   {"id": "performances", "critere": "Images par seconde mesurées avant et après, dehors et dedans ; mémoire libérée en s'éloignant"},

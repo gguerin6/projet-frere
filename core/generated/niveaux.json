@@ -37,7 +37,7 @@
    ],
    "provenance": "photographie",
    "precision_m": 0.2,
-   "note": "Sol déduit du balcon ; plafond et épaisseur de dalle supposés"
+   "note": "Sol déduit du balcon ; plafond supposé. Entre le plafond du dessous et ce sol, 25 cm : 15 cm de dalle brute et 10 cm de sol chauffant, à relever"
   },
   {
    "id": "n2",
@@ -55,7 +55,7 @@
    ],
    "provenance": "photographie",
    "precision_m": 0.2,
-   "note": "Sol déduit de la porte nord et des fenêtres ; dalle supposée 25 cm"
+   "note": "Sol déduit de la porte nord et des fenêtres. Entre le plafond du dessous et ce sol, 25 cm : 15 cm de dalle brute et 10 cm de sol chauffant, à relever"
   },
   {
    "id": "combles",

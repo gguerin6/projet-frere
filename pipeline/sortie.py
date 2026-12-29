@@ -17,6 +17,9 @@ def npz(chemin,tab):
             i=zipfile.ZipInfo(k+'.npy',(2026,1,1,0,0,0));i.compress_type=zipfile.ZIP_DEFLATED;i.external_attr=0o644<<16;z.writestr(i,b.getvalue())
     os.replace(chemin+'.tmp',chemin)
 def ecrire_geometrie(G):
+    if os.path.exists(GEO): # les images calculées avec la géométrie que l'on remplace sont d'abord notées avec elle (releve.py) : seules celles des étages changés se périment
+        try: import releve;releve.note_tout()
+        except Exception as e: print('images non relevées :',e)
     tab={};meta={k:v for k,v in G.items() if k!='obj'};meta['obj']={}
     for k,o in G['obj'].items():
         meta['obj'][k]=dict(mats=o['mats'],grp=sorted(set(o['grp'])) if o['grp'] else None)
@@ -34,9 +37,9 @@ def lire_geometrie(chemin=GEO):
             if f'{k}|{a}' in z: o[a]=z[f'{k}|{a}']
         if gi: o['grp']=np.array(gi,object)[z[f'{k}|grp']]
     return G
-BOIS=dict(parquet=.92,lambris=.88,chenefonce=.85,chene=.93,bois_ext=.93,bardage=.93,volet=.93)  # saturation gardée : les photos d'origine des bois sont un peu trop vives
+BOIS=dict(parquet=.92,lambris=.88,panne=.88,chenefonce=.85,chene=.93,bois_ext=.93,bardage=.93,volet=.93)  # saturation gardée : les photos d'origine des bois sont un peu trop vives
 # accord de la visite avec les images calculées, mesuré matière par matière : couleur (la laine d'un tapis se fait de l'ombre, les ondes d'une tôle s'éclairent l'une l'autre), rugosité
-ACCORD=dict(berbere=.56,granit=1.25,tole=1.2,skis=1.15,auto2=1.35,coco=.36);ACCORD_RUGOSITE=dict(laquev=.5,noirmat=.62)
+ACCORD=dict(berbere=.56,granit=1.25,tole=1.2,skis=1.15,auto2=1.35,coco=1.05);ACCORD_RUGOSITE=dict(laquev=.5,noirmat=.62)
 PAYSAGE=dict(ete=1.,hiver=.25)  # valeur écrite dans l'image du lointain pour une clarté de 1 : la neige au soleil dépasse 2, elle serait toute blanche dans une image à 8 bits
 def dehors_vu(saison):
     """exposition du dehors vu de l'intérieur, tous les 30 degrés depuis le nord, en tournant vers l'ouest : clair sans être brûlé. Un paysage à contre-jour
@@ -46,7 +49,7 @@ def dehors_vu(saison):
     el=np.interp((np.arange(448)+.5)/448,(0,.10,.92,1),(90,50,-35,-90));q=np.log(np.maximum(a[abs(el)<14]@np.array((.2126,.7152,.0722),'f4'),1e-3)).mean(0);T=[]
     for k in range(12):
         d=((np.arange(720)+.5)/720-(.25-k/12)+.5)%1-.5;w=np.where(abs(d)<1/6,np.cos(d*3*np.pi)**2,0)
-        T.append(round(float(np.clip(1.45*(.34/np.exp((q*w).sum()/w.sum()))**.7,.7*PAYSAGE[saison]**.5,2.8)),2))
+        T.append(round(float(np.clip(2.6*(.34/np.exp((q*w).sum()/w.sum()))**.7,1.3*PAYSAGE[saison]**.5,3.4)),2))
     return T
 def cle_vitre(s):
     """repère d'une vitre dépolie dans core/lighting/vitres.json : étage et milieu"""
@@ -55,6 +58,14 @@ def vitre_depolie(s,L,k=np.array((1.14,1.17,1.22))):
     """clarté d'une vitre dépolie vue de devant et de derrière, d'après la lumière reçue de chaque côté : même verre que givree() dans photos.py ;
     k : accord mesuré sur les images (porte d'entrée et salle de bains du 2e), où ces vitres sont un peu plus claires et plus froides"""
     d,q=(np.array(v) for v in L[cle_vitre(s)]);return [(k*(.55*np.array((.92,.95,.95))*b+.45*np.array((.85,.89,.89))*a)).round(4).tolist() for a,b in((d,q),(q,d))]
+def empreinte_forme(z,G):
+    """résume les formes d'un étage, sommet par sommet : la lumière enregistrée est rangée dans leur ordre et ne vaut que pour elles. Notée par lumiere.py dans D<étage>.npz"""
+    h=hashlib.sha256()
+    for k in sorted(G['obj']):
+        if (k[1:] if k[0]=='A' else G['dyns'][k[1:]]['zone'] if k[1:] in G['dyns'] else k[1])==z:
+            for a in('P','T','u1'):
+                if G['obj'][k].get(a) is not None: h.update(np.round(G['obj'][k][a],4).tobytes())
+    return h.hexdigest()[:16]
 def empreinte_lumiere(z,G):
     """résume la carte de lumière et les portes d'un étage : portes.npz ne vaut que pour elles"""
     h=hashlib.sha256(open(RACINE+f'/core/lighting/L{z}.webp','rb').read())
@@ -79,7 +90,7 @@ def lire_portes(G):
     if not os.path.exists(f): return {}
     q=dict(np.load(f));P={}
     for z in 'GABC':
-        if f'empreinte|{z}' in q and q[f'empreinte|{z}'].tobytes().decode()!=empreinte_lumiere(z,G): print('lumière des portes non à jour, étage',z,': ignorée (bake_local.py portes',z+')');continue
+        if f'empreinte|{z}' not in q or q[f'empreinte|{z}'].tobytes().decode()!=empreinte_lumiere(z,G): print('lumière des portes non à jour, étage',z,': ignorée (bake_local.py portes',z+')');continue
         for k,v in q.items():
             d,a=k.split('|')
             if d in G['dyns'] and G['dyns'][d]['zone']==z: P.setdefault(d,{})[a]=v
@@ -87,19 +98,27 @@ def lire_portes(G):
         if 'p' in v: v['p']=sans_taches(v['r'],v['p'])
     return P
 
-def lire_lumiere(G,exige=True):
-    """lumière par sommet des formes denses ; exige=False : None si elle date d'une géométrie précédente, au lieu d'arrêter"""
-    L={}
+def lire_lumiere(G,exige=True,facultatif=''):
+    """lumière par sommet des formes denses ; exige=False : None si elle date d'une géométrie précédente, au lieu d'arrêter ; facultatif : étages dont on peut se passer
+    (la neige), absents du résultat si leur lumière est périmée"""
+    L={};perimes=set()
     for z in 'GABCXN':
         f=RACINE+f'/core/lighting/D{z}.npz'
         if os.path.exists(f):
             with np.load(f) as q:
-                for k in q: L[k]=q[k]
+                L.update({k:q[k] for k in q if k[:9]!='empreinte'})
+                if f'empreinte|{z}' in q and q[f'empreinte|{z}'].tobytes().decode()!=empreinte_forme(z,G): perimes.add(z)
     for k,o in G['obj'].items():
         if k[0]=='D':
-            if k not in L: L[k]=np.full((len(o['P']),3),.3,'f4');print('lumière manquante, valeur neutre :',k)
-            if len(L[k])!=len(o['P']) and not exige: print('lumière précalculée non à jour (',k,') : ignorée');return None
-            assert len(L[k])==len(o['P']),f'{k} : la géométrie a changé depuis le précalcul. Relancer bake.py puis lumiere.py sur cette zone.'
+            z=G['dyns'][k[1:]]['zone'] if k[1:] in G['dyns'] else k[1]
+            if k not in L:
+                if z in facultatif: perimes.add(z);continue
+                L[k]=np.full((len(o['P']),3),.3,'f4');print('lumière manquante, valeur neutre :',k)
+            if len(L[k])==len(o['P']) and z not in perimes: continue
+            if z in facultatif: perimes.add(z);continue
+            if not exige: print('lumière précalculée non à jour (',k,') : ignorée');return None
+            raise SystemExit(f'{k} : la géométrie a changé depuis le précalcul. Relancer bake.py {z} puis lumiere.py {z}.')
+    for z in perimes: print('lumière de l\'étage',z,'périmée : étage laissé de côté');L={k:v for k,v in L.items() if (G['dyns'][k[1:]]['zone'] if k[1:] in G['dyns'] else k[1])!=z}
     for k,o in G['obj'].items():
         if 'tartan' in o['mats']: # plaid : reprend la lumière du canapé là où il est trop sombre
             from scipy.spatial import cKDTree

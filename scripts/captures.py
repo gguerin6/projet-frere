@@ -12,7 +12,7 @@ PRISE = """js => {
   for (let i = 0; i < 60; i++) V.pas(.05, i * 50);
   V.R.render(V.S, V.cam);
   const c = V.cam, d = c.getWorldDirection(new V.T.Vector3());
-  return {position_glb: c.position.toArray(), direction_glb: d.toArray(), champ_vertical_deg: c.fov, decentrement_vertical: V.E.bas, exposition: V.R.toneMappingExposure};
+  return {position_glb: c.position.toArray(), direction_glb: d.toArray(), champ_vertical_deg: c.fov, decentrement_vertical: V.E.bas, exposition: 2 ** V.reg[48]};  // moyenne des douze directions
 }"""
 
 
@@ -43,10 +43,11 @@ def main(dossier: str) -> None:
     os.makedirs(dossier)
     cameras = []
     with Page(LARGEUR, HAUTEUR) as p:
-        p.avant_chargement("window.__fige = true")
+        p.avant_chargement("window.__fige = true; try { localStorage.setItem('visite-1798', 'vue') } catch {}")  # sans la carte d'accueil
         p.ouvrir(f"http://127.0.0.1:{s.server_port}/")
         p.attendre('window.V && !document.getElementById("load")')
-        p.evaluer("() => { document.head.insertAdjacentHTML('beforeend', '<style>#aide,#photo{display:none}</style>') }")
+        p.evaluer("() => V.charge('E').then(() => 1)")  # la maison se monte étage par étage, derrière la photo
+        p.evaluer("() => { document.head.insertAdjacentHTML('beforeend', '<style>#aide,#photo,#act{display:none!important}</style>') }")
         for nom, js, legende in vues():
             c = p.evaluer(PRISE, js)
             p.capture(f"{dossier}/{nom}.jpg")

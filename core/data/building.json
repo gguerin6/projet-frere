@@ -84,7 +84,7 @@
    "plafond": 5.55,
    "provenance": "photographie",
    "precision_m": 0.2,
-   "note": "Sol déduit du balcon ; plafond et épaisseur de dalle supposés"
+   "note": "Sol déduit du balcon ; plafond supposé. Entre le plafond du dessous et ce sol, 25 cm : 15 cm de dalle brute et 10 cm de sol chauffant, à relever"
   },
   "n2": {
    "nom": "2e étage : logement 2",
@@ -93,7 +93,7 @@
    "plafond": 8.47,
    "provenance": "photographie",
    "precision_m": 0.2,
-   "note": "Sol déduit de la porte nord et des fenêtres ; dalle supposée 25 cm"
+   "note": "Sol déduit de la porte nord et des fenêtres. Entre le plafond du dessous et ce sol, 25 cm : 15 cm de dalle brute et 10 cm de sol chauffant, à relever"
   },
   "combles": {
    "nom": "Combles : logement 2",
@@ -379,7 +379,7 @@
    "provenance": "proposition_claude",
    "precision_m": null,
    "confiance": "projet",
-   "note": "Percement du pignon proposé : fenêtre verticale, jamais recouverte par la neige du toit, barre d’appui à 1 m car l’allège n’a que 75 cm. À valider (structure, autorisation d’urbanisme). Le terrain nord n’est qu’à 4 m environ sous cette fenêtre : la seule des combles qu’une échelle de secours atteindrait facilement, au-dessus d’un lit"
+   "note": "Percement du pignon proposé : fenêtre verticale, jamais recouverte par la neige du toit, barre d’appui à 1 m car l’allège n’a que 75 cm. À valider (structure, autorisation d’urbanisme). Le terrain nord n’est qu’à 4 m environ sous cette fenêtre : la seule des combles qu’une échelle de secours atteindrait facilement"
   }
  },
  "ouvertures_convention": "rect = [début, fin, z bas, z haut] en mètres absolus ; début/fin suivant x pour les murs sud et nord, suivant y pour les murs est et ouest",
@@ -778,7 +778,7 @@
    ],
    "tremie_provenance": "utilisateur",
    "tremie_precision_m": 0.3,
-   "note": "La trémie EXISTE : au centre du volume, grand côté parallèle à la façade sur cour (position et orientation données par l’utilisateur, 2026-12-27) ; dimensions 2,64 × 0,88 m jugées correctes. Ne plus la déplacer ni la tourner. L’escalier la remplit exactement : 16 hauteurs de 18,25 cm, départ à l’est entre la cuisine et l’entrée, arrivée à l’ouest, 2,12 m d’échappée.",
+   "note": "La trémie EXISTE : au centre du volume, grand côté parallèle à la façade sur cour (position et orientation données par l’utilisateur, 2026-12-27) ; dimensions 2,64 × 0,88 m jugées correctes. Ne plus la déplacer ni la tourner. L’escalier la remplit exactement : 16 hauteurs de 18,25 cm, départ à l’est entre la cuisine et l’entrée, arrivée à l’ouest, 1,94 m de hauteur libre au-dessus des marches, pour 1,90 m recommandés.",
    "rambarde": {
     "hauteur": 1.0,
     "ecart_barreaux": 0.11,
@@ -913,7 +913,7 @@
    9.55,
    6.6
   ],
-  "plafond_note": "faux plafond de 10 cm sous la dalle, isolant contre le bruit et le feu : l’atelier est sous le logement 1 (proposition_claude)"
+  "plafond_note": "faux plafond de 10 cm sous la dalle, isolant contre le bruit, le froid et le feu : l’atelier est sous le logement 1 (proposition_claude) ; 13 à 16 cm si le thermicien demande plus d’isolant, et aucune évacuation dedans"
  },
  "appentis": {
   "_doc": "Abri en tôle existant contre la façade sud, conservé. Sert de local commun aux vélos et aux skis.",
@@ -962,7 +962,7 @@
     ],
     "gabarit": "voiture compacte, 4,25 × 1,80 m",
     "orientation": "en marche avant : portière du conducteur côté milieu, 76 cm entre les deux voitures",
-    "recharge": "borne 7,4 kW, au mur du fond"
+    "recharge": "borne au mur du fond"
    }
   ],
   "borne": [
@@ -998,7 +998,7 @@
   },
   "usages": {
    "skis": {
-    "nom": "Vélos et skis (aujourd’hui)",
+    "nom": "Vélos et skis (ce projet)",
     "actuel": true,
     "travaux": "Dans l’appentis : 13 vélos, 13 paires de skis, 2 snowboards et 16 paires de chaussures au séchage. Le fond de l’atelier sert au travail du bois."
    },

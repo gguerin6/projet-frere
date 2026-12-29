@@ -10,21 +10,30 @@ J = 0.0022  # demi-joint entre façades
 
 # ---------------------------------------------------------------- petites briques
 def facade(zone: str, m: str, x0: float, x1: float, z0: float, z1: float, y: float, ep: float = 0.02) -> None:
-    box(zone, m, (x0 + J, y, z0 + J), (x1 - J, y + ep, z1 - J), skip="N")
+    box(zone, m, (x0 + J, y, z0 + J), (x1 - J, y + ep, z1 - J), skip="N", suite=True)
 
 
 def barre(zone: str, p: tuple, q: tuple, m: str = "noir", r: float = 0.007, seg: int = 6) -> None:
     sweep(zone, m, [p, q], r, seg)
 
 
+def pattes(zone: str, y: float, P: tuple, m: str) -> None:
+    """les deux pattes d'une poignée barre, aux points P = (x, z) : du dos de la barre à la façade, qu'elles frôlent à 0,4 mm sans y entrer. Tubes ouverts, bouts cachés : ils gardent
+    ainsi des points de lumière à l'air libre, et aucune face ne se confond avec la façade"""
+    for x, z in P:
+        sweep(zone, m, [(x, y - 0.0245, z), (x, y - 0.0004, z)], 0.0045, 6, close=False)
+
+
 def poignee_h(zone: str, x0: float, x1: float, y: float, z: float, m: str = "noir") -> None:
-    """poignée horizontale centrée"""
+    """poignée horizontale centrée, sur deux pattes"""
     c, l = (x0 + x1) / 2, min(0.32, (x1 - x0) * 0.5) / 2
     barre(zone, (c - l, y - 0.028, z), (c + l, y - 0.028, z), m, 0.006)
+    pattes(zone, y, ((c - l + 0.04, z), (c + l - 0.04, z)), m)
 
 
 def poignee_v(zone: str, x: float, y: float, z0: float, z1: float, m: str = "noir") -> None:
     barre(zone, (x, y - 0.028, z0), (x, y - 0.028, z1), m, 0.006)
+    pattes(zone, y, ((x, z0 + 0.04), (x, z1 - 0.04)), m)
 
 
 def fond(zone: str, x0: float, x1: float, z0: float, z1: float, y: float) -> None:
@@ -45,12 +54,53 @@ def coude(pts: list, r: float = 0.05, n: int = 4) -> list:
     return [tuple(p) for p in [*out, P[-1]]]
 
 
-def tuyau(zone: str, m: str, pts: list, r: float = 0.014, seg: int = 7, rayon: float = 0.05) -> None:
-    sweep(zone, m, coude(pts, rayon), r, seg)
+def tuyau(zone: str, m: str, pts: list, r: float = 0.014, seg: int = 7, rayon: float = 0.05, n: int = 4, pas: float = 0.0) -> None:
+    """tube aux coudes arrondis en n points ; pas = longueur maximale d'un tronçon droit : la lumière est calculée par sommet, un long tube d'une pièce serait uniforme"""
+    P = coude(pts, rayon, n)
+    if pas:
+        P = [tuple(V(a).lerp(V(b), k / e)) for a, b in zip(P, P[1:]) for e in (max(1, math.ceil((V(b) - V(a)).length / pas)),) for k in range(e)] + [P[-1]]
+    sweep(zone, m, P, r, seg)
 
 
 def cylindre(zone: str, m: str, p: tuple, q: tuple, r: float, seg: int = 16) -> None:
     sweep(zone, m, [p, q], r, seg)
+
+
+_ETIQ: dict = {}  # place de chaque étiquette dans projet_etiquettes (assets/textures/genere_atelier.py)
+
+
+def colle(zone: str, nom: str, o: tuple, l: float, u: tuple = (1, 0, 0), v: tuple = (0, 0, 1), r: float = 0.0) -> None:
+    """étiquette imprimée de largeur l, centrée en o ; u : sens de la lecture, v : vers le haut ; r : rayon du cylindre vertical sur lequel elle est collée"""
+    if not _ETIQ:
+        _ETIQ.update(json.load(open(f"{D}textures/projet_etiquettes/etiquettes.json", encoding="utf-8")))
+    x0, y0, x1, y1 = _ETIQ[nom]
+    h, o, u, v = l * (y1 - y0) / (x1 - x0), V(o), V(u).normalized(), V(v).normalized()
+    N_, k = u.cross(v), 8 if r else 1
+    A = [(i / k - 0.5) * l for i in range(k + 1)]
+    P = [tuple(o + (u * (r * math.sin(a / r)) + N_ * (r * math.cos(a / r) - r) if r else u * a) + v * (b * h)) for b in (-0.5, 0.5) for a in A]
+    fs = [(i, i + 1, k + 2 + i, k + 1 + i) for i in range(k)]
+    add(zone, "etiquettes", P, fs, [(x0 + (x1 - x0) * (j % (k + 1)) / k, 1 - (y1 if j <= k else y0)) for f in fs for j in f], ang=60)
+
+
+def fiche(zone: str, p: tuple, d: tuple, fil: list, m: str = "noir") -> None:
+    """fiche branchée en p, sortie vers d, et son câble de 9 mm qui passe par les points `fil`"""
+    p, d = V(p), V(d).normalized()
+    cylindre(zone, m, tuple(p + d * 0.002), tuple(p + d * 0.040), 0.0185, 14)
+    sweep(zone, m, [tuple(p + d * a) for a in (0.038, 0.047, 0.060)], [0.0155, 0.0090, 0.0056], 12)
+    Q = [tuple(p + d * 0.054), tuple(p + d * 0.076 + V((0, 0, -0.022))), *fil]
+    sweep(zone, m, [tuple(q) for q in souple(Q, fin(6, 12) * len(Q))], 0.0045, 6)
+
+
+def tube_elec(zone: str, pts: list, mur: tuple, pas: float = 0.45) -> None:
+    """tube électrique gris de 20 mm posé sur un mur de pierre, colliers tous les `pas` ; mur = direction du mur"""
+    tuyau(zone, "bac", pts, 0.010, 8, 0.045)
+    for a, b in zip(pts, pts[1:]):
+        a, b = V(a), V(b)
+        n = max(1, int((b - a).length / pas))
+        for k in range(n):
+            q = a.lerp(b, (k + 0.5) / n)
+            bague(zone, "joint", tuple(q), tuple(b - a), 0.010, 0.016, 0.0025)
+            barre(zone, tuple(q), tuple(q + V(mur) * 0.011), "joint", 0.007, 6)
 
 
 def douchette(zone: str, x: float, z: float, metal: str, flexible: list) -> None:
@@ -101,12 +151,6 @@ def livres(zone: str, x0: float, x1: float, y: float, z: float, graine: int, pro
     """rangée de livres, tranches vers -y, dos des livres au nu y"""
     rnd = random.Random(graine)
     x = x0
-    if zone == "C":  # combles : boîtes planes, la lumière de cet étage est déjà calculée avec elles
-        while x < x1 - 0.03:
-            w, h = rnd.uniform(0.018, 0.042), rnd.uniform(0.17, 0.26)
-            box(zone, rnd.choice(["bleu", "rouge", "laquev", "laque", "linocre", "joint", "jaune"]), (x, y, z), (x + w, y + prof, z + h), skip="BN", lm=0.4)
-            x += w + 0.002
-        return
     while x < x1 - 0.03:
         w, h, p = rnd.uniform(0.014, 0.040), rnd.uniform(0.18, 0.265), prof * rnd.uniform(0.80, 1.0)
         livre(zone, (x, y + rnd.uniform(0, 0.012), z), w, p, h, rnd.randrange(64))
@@ -134,6 +178,8 @@ def _micro_ondes(zone: str, a: float, b: float, y: float, z0: float, z1: float) 
     box(zone, "ledvert", (b - 0.12, y - 0.009, z1 - 0.085), (b - 0.05, y - 0.007, z1 - 0.06), skip="N", lm=0.2)
     cylindre(zone, "inox", (b - 0.085, y - 0.007, z0 + 0.11), (b - 0.085, y - 0.026, z0 + 0.11), 0.021, 14)
     barre(zone, (b - 0.168, y - 0.035, z0 + 0.06), (b - 0.168, y - 0.035, z1 - 0.06), "inox", 0.007)
+    for h in (z0 + 0.10, z1 - 0.10):  # deux pattes, du dos de la barre à la vitre
+        sweep(zone, "inox", [(b - 0.168, y - 0.0305, h), (b - 0.168, y - 0.0074, h)], 0.0045, 6, close=False)
 
 
 def _evier(zone: str, cx: float, zt: float, w: float = 0.50, metal: str = "noir") -> tuple:
@@ -252,9 +298,10 @@ def lineaire(zone, z, H, modules, front="laque", hauts=(), hotte=None, fenetre=N
     if hotte:
         part("hotte", "hotte intégrée", "electromenager")
         a, b = hotte
-        box(zone, front, (a + J, -0.36, z + 1.50), (b - J, 0, z + H), skip="NBT")
+        fond(zone, a, b, z + 1.50, z + H, -0.3295)
+        box(zone, front, (a + J, -0.35, z + 1.50), (b - J, 0, z + H), skip="NBT")  # au nu des meubles hauts : ses deux joints se lisent comme les autres
         box(zone, "inox", (a + 0.03, -0.345, z + 1.488), (b - 0.03, -0.01, z + 1.50), skip="T")
-        light("area", ((a + b) / 2, -0.20, z + 1.47), (b - a - 0.2, 0.05), 3)
+        light("area", ((a + b) / 2, -0.20, z + 1.47), (b - a - 0.2, 0.05), 1.5)  # 700 lumens
     for a, b, k in hauts:
         zb = z + 1.45
         if k == "meuble":
@@ -284,7 +331,7 @@ def lineaire(zone, z, H, modules, front="laque", hauts=(), hotte=None, fenetre=N
                 box(zone, "chene", (a + 0.01, -0.24, z + zz), (b - 0.01, 0, z + zz + 0.03), skip="N")
         part("bandeau-lumineux", "bandeau lumineux", "eclairage")
         box(zone, "lampe", (a + 0.04, -0.12, zb - 0.006), (b - 0.04, -0.10, zb - 0.001), skip="T", lm=0.2)
-        light("area", ((a + b) / 2, -0.11, zb - 0.02), (b - a - 0.08, 0.03), 5 * (b - a))
+        light("area", ((a + b) / 2, -0.11, zb - 0.02), (b - a - 0.08, 0.03), 2.2 * (b - a))  # ruban de 1 000 lumens par mètre : 800 lux sur le plan, une crédence claire mais pas brûlée
     part(None)
     solid(zone, 0, -P - 0.02, L, 0, 0, H)
 
@@ -299,9 +346,19 @@ def assiettes(zone: str, x: float, y: float, z: float, n: int = 8, r: float = 0.
         lathe(zone, "blanc", [(r * 0.4, 0), (r, 0.018), (r * 1.01, 0.022), (r * 0.4, 0.006), (0.0001, 0.005)], (x, y, z + i * 0.011), 20)
 
 
-def bouilloire(zone: str, x: float, y: float, z: float, m: str = "inox") -> None:
-    lathe(zone, m, [(0.075, 0), (0.08, 0.02), (0.068, 0.17), (0.05, 0.19), (0.0001, 0.20)], (x, y, z), 20)
-    sweep(zone, "noir", [(x + 0.07, y, z + 0.17), (x + 0.13, y, z + 0.16), (x + 0.13, y, z + 0.06), (x + 0.078, y, z + 0.04)], 0.009, 6)
+def bouilloire(zone: str, x: float, y: float, z: float, m: str = "inox", rz: float = 0.0) -> None:
+    """bouilloire électrique sur son socle ; rz : direction de l'anse, le bec est à l'opposé"""
+    c, s = math.cos(rz), math.sin(rz)
+    P = lambda r, h, t=0.0: (x + r * c - t * s, y + r * s + t * c, z + h)
+    lathe(zone, "noirmat", [(0.078, 0), (0.082, 0.004), (0.082, 0.014), (0.074, 0.020), (0.0001, 0.020)], (x, y, z), 32)
+    corps = _anneaux([(0.074, 0.022), (0.079, 0.032), (0.078, 0.070), (0.071, 0.130), (0.062, 0.180), (0.057, 0.196)], 4)
+    lathe(zone, m, [(0.0001, 0.021), *corps, (0.054, 0.199), (0.0001, 0.199)], (x, y, z), 36)
+    lathe(zone, "noirmat", [(0.053, 0.198), (0.052, 0.204), (0.040, 0.209), (0.0001, 0.211)], (x, y, z), 32)  # couvercle
+    lathe(zone, "noirmat", [(0.009, 0.209), (0.012, 0.218), (0.010, 0.224), (0.0001, 0.225)], (x, y, z), 16)
+    # bec : un pli de tôle qui sort du haut de la cuve
+    B = [P(-r, h, t) for r, h, t in ((0.050, 0.150, -0.021), (0.074, 0.154, 0.0), (0.050, 0.150, 0.021), (0.050, 0.197, 0.026), (0.092, 0.199, 0.0), (0.050, 0.197, -0.026))]
+    add(zone, m, B, plein(B, [(0, 1, 4, 5), (1, 2, 3, 4), (5, 4, 3), (0, 2, 1), (0, 5, 3, 2)]), ang=30)
+    tuyau(zone, "noirmat", [P(0.052, 0.186), P(0.112, 0.190), P(0.116, 0.062), P(0.074, 0.050)], 0.0095, 10, 0.028)
 
 
 def bouteille(zone: str, x: float, y: float, z: float, m: str = "laquev", h: float = 0.29, r: float = 0.036) -> None:
@@ -373,10 +430,12 @@ def cafetiere(zone: str, x: float, y: float, z: float) -> None:
 
 
 def pot_ustensiles(zone: str, x: float, y: float, z: float) -> None:
-    lathe(zone, "ceram", [(0.05, 0), (0.055, 0.01), (0.055, 0.14), (0.05, 0.14), (0.048, 0.02), (0.0001, 0.02)], (x, y, z), 18)
-    for i in range(5):
-        a = i * 1.3
-        sweep(zone, "chene" if i % 2 else "inox", [(x + 0.02 * math.cos(a), y + 0.02 * math.sin(a), z + 0.03), (x + 0.06 * math.cos(a), y + 0.06 * math.sin(a), z + 0.30)], [0.004, 0.012], 6)
+    """pot de céramique, deux cuillères et une spatule de bois, tête en haut"""
+    lathe(zone, "ceram", [(0.047, 0), (0.053, 0.006), (0.055, 0.020), (0.055, 0.130), (0.054, 0.137), (0.051, 0.140), (0.0485, 0.137), (0.048, 0.022), (0.0001, 0.020)], (x, y, z), 32)
+    cuillere = [(0.024, 0.0050, 0.0050, 2), (0.120, 0.0056, 0.0052, 2), (0.200, 0.0062, 0.0050, 2), (0.214, 0.0100, 0.0052, 2), (0.228, 0.0190, 0.0066, 2), (0.246, 0.0260, 0.0076, 2), (0.262, 0.0265, 0.0072, 2), (0.276, 0.0200, 0.0058, 2), (0.284, 0.0100, 0.0040, 2), (0.287, 0.0020, 0.0015, 2)]
+    spatule = [(0.024, 0.0050, 0.0048, 2), (0.120, 0.0058, 0.0046, 2.2), (0.190, 0.0068, 0.0044, 2.4), (0.212, 0.0150, 0.0040, 3), (0.232, 0.0235, 0.0036, 4), (0.268, 0.0265, 0.0032, 5), (0.300, 0.0275, 0.0026, 5), (0.304, 0.0255, 0.0014, 5)]
+    for q, a, incl, k in ((cuillere, 0.5, 0.17, 1.0), (cuillere, 2.75, 0.13, 0.93), (spatule, 4.55, 0.15, 1.0)):  # azimut, inclinaison, longueur
+        loft(zone, "chene", [(0.0, 0.012 + (h * k - 0.024) * incl, h * k, u, v, n) for h, u, v, n in q], 16, a, (x, y, z))
 
 
 # ---------------------------------------------------------------- repas et séjour
@@ -400,29 +459,11 @@ def table_ovale(zone, cx, cy, L, l=0.52, z=0.0, h=0.39, m="chene"):
     fs = [(i * seg + k, i * seg + (k + 1) % seg, (i + 1) * seg + (k + 1) % seg, (i + 1) * seg + k) for i in range(len(R) - 1) for k in range(seg)]
     fs += [tuple(range(seg))[::-1], tuple((len(R) - 1) * seg + k for k in range(seg))]
     fs = plein(vs, fs)
-    add(zone, m, vs, fs, [((vs[q][1] + vs[q][2]) / s, vs[q][0] / s) for g in fs for q in g], ang=60)  # fil du bois dans la longueur
+    add(zone, m, vs, fs, [((vs[q][1] + vs[q][2]) / s, (vs[q][0] + 8 * vs[q][2]) / s) for g in fs for q in g], ang=60)  # fil du bois dans la longueur ; coupé net aux deux bouts, sans s'étirer sur le chant
     for sx in (-1, 1):
         for sy in (-1, 1):
             a, b = (cx + sx * L * 0.30, cy + sy * l * 0.27, z + h - 0.028), (cx + sx * L * 0.385, cy + sy * l * 0.37, z)
             sweep(zone, m, [a, tuple((p + 3 * q) / 4 for p, q in zip(b, a)), tuple((p + q) / 2 for p, q in zip(a, b)), b], [0.021, 0.021, 0.018, 0.0115], 16)
-
-
-@gen
-def table_seule(zone, cx, cy, L, l, z, rz=0.0, m="chene", pieds="noir", chemin=""):
-    """table rectangulaire, grand axe le long de x local ; chemin = matière du chemin de table"""
-    deb = len(dense.get(cur[0] or zone, []))
-    f = lambda x, y, h: tuple(xf([(x, y, h)], (cx, cy, z), rz)[0])
-    a, b = f(-L / 2, -l / 2, 0.71), f(L / 2, l / 2, 0.75)
-    part("plateau", "plateau", "mobilier")
-    rbox(zone, m, tuple(min(p, q) for p, q in zip(a, b)), tuple(max(p, q) for p, q in zip(a, b)), 0.012)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            sweep(zone, pieds, [f(sx * (L / 2 - 0.14), sy * (l / 2 - 0.12), 0.71), f(sx * (L / 2 - 0.07), sy * (l / 2 - 0.08), 0)], 0.017, 8)
-    if chemin:
-        part("chemin", "chemin de table", "decoration")
-        jete(zone, chemin, deb, lambda c: f(*c), rz, (0.36, L + 0.30), (0, 0, pi / 2), 0.765, ("table", L, l), fronce=0.0, franges=False, ep=0.0025)
-    part(None)
-    solid(zone, a[0], a[1], b[0], b[1], 0, 0.8)
 
 
 @gen
@@ -535,51 +576,47 @@ def meuble_tele(zone, z, L, H, niche=1.20, m="chene", graine=5):
     solid(zone, 0, -0.37, L, 0, 0, H)
 
 
-@gen
-def pouf(zone, x, y, z, l=0.45, m="linocre", h=0.40):
-    """pouf rond à huit quartiers cousus, l de diamètre"""
-    r, seg = l / 2, 64
-    P = [(0.30, 0.0), (0.80, 0.0), (0.90, 0.03), (0.975, 0.14), (1.0, 0.36), (0.995, 0.62), (0.955, 0.83), (0.87, 0.945), (0.72, 0.988), (0.45, 1.0), (0.18, 1.0)]
-    vs, fs = [], []
-    for a, b in P:
-        for k in range(seg):
-            q = 2 * pi * k / seg
-            couture = 1 - 0.030 * max(0.0, 1 - abs(((k + 4) % 8) - 4) / 1.5) * min(1, a * 1.3)
-            vs.append((x + r * a * couture * math.cos(q), y + r * a * couture * math.sin(q), z + 0.006 + h * b))
-    for i in range(len(P) - 1):
-        for k in range(seg):
-            j = (k + 1) % seg
-            fs.append((i * seg + k, i * seg + j, (i + 1) * seg + j, (i + 1) * seg + k))
-    n = (len(P) - 1) * seg
-    fs += [tuple(range(seg))[::-1], tuple(n + k for k in range(seg))]
-    add(zone, m, vs, plein(vs, fs), ang=60)
-    solid(zone, x - l * 0.42, y - l * 0.42, x + l * 0.42, y + l * 0.42, 0, h)  # rond : le carré qui l'enferme fermerait des passages réels
-
-
 # ---------------------------------------------------------------- sanitaires
+def rosace(zone: str, m: str, x: float, y: float, z: float, r: float = 0.025, e: float = 0.006) -> None:
+    """rosace d'un robinet ou d'une tige qui sort d'une paroi, face vers -y"""
+    tourne(zone, m, [(r, 0), (r, e * 0.7), (r - e * 0.3, e), (0.0001, e)], (x, y, z), (0, -1, 0), 24)
+
+
+def bonde(zone: str, m: str, x: float, y: float, z: float, r: float = 0.0315) -> None:
+    """bonde à clapet, à peine bombée, posée au fond d'une cuve"""
+    lathe(zone, m, [(r, 0), (r, 0.0022), (r * 0.94, 0.0034), (r * 0.5, 0.0046), (0.0001, 0.0050)], (x, y, z), 28)
+
+
 @gen
-def vasque(zone, z, w, n=1, prof=0.48, m="chene", miroir=(1.20, 2.05), metal="laiton", puissance=9, joues=(True, True), dessus="quartzite", motif=(0.10, 0.55)):
-    """meuble vasque suspendu, plateau et dosseret d'une même plaque jusqu'au miroir éclairé (bas, haut) ; n vasques ; motif : endroit de la plaque où il est taillé"""
+def vasque(zone, z, w, n=1, prof=0.48, m="chene", miroir=(1.05, 2.05), metal="laiton", puissance=9, joues=(True, True), dessus="quartzite", motif=(0.10, 0.55)):
+    """meuble vasque suspendu, plateau et dosseret d'une même plaque jusqu'au miroir éclairé (bas, haut, au-dessus du sol) ; n vasques ; motif : endroit de la plaque où il est taillé.
+    Plan à 75 cm : la cuve posée dessus met le bord à 87,5 cm, et le miroir descend assez pour un enfant"""
     part("meuble-vasque", "meuble vasque", "sanitaire")
-    box(zone, m, (0, -prof + 0.02, z + 0.36), (w, 0, z + 0.82), skip="NS" + ("" if joues[0] else "W") + ("" if joues[1] else "E"))
-    fond(zone, 0, w, z + 0.36, z + 0.82, -prof + 0.0205)
+    h = 0.75
+    box(zone, m, (0, -prof + 0.02, z + h - 0.49), (w, 0, z + h - 0.03), skip="NS" + ("" if joues[0] else "W") + ("" if joues[1] else "E"))
+    fond(zone, 0, w, z + h - 0.49, z + h - 0.03, -prof + 0.0205)
     k = max(1, round(w / 0.55))
     for i in range(k):
-        for c, d in ((0.36, 0.59), (0.59, 0.82)):
+        for c, d in ((h - 0.49, h - 0.26), (h - 0.26, h - 0.03)):
             facade(zone, m, w * i / k, w * (i + 1) / k, z + c, z + d, -prof)
             poignee_h(zone, w * i / k, w * (i + 1) / k, -prof, z + d - 0.03, metal)
-    box(zone, dessus, (0, -prof - 0.01, z + 0.82), (w, 0, z + 0.85), skip="NT")
-    rect(zone, dessus, (0, -prof - 0.01, z + 0.85), (1, 0, 0), (0, 1, 0), w, prof + 0.01, off=motif)
-    k = (miroir[0] if miroir else 1.15) - 0.85
-    rect(zone, dessus, (0, -0.012, z + 0.85), (1, 0, 0), (0, 0, 1), w, k, off=(motif[0], motif[1] + (prof + 0.01) / MAT[dessus]["scale"]))
-    rect(zone, dessus, (0, -0.012, z + 0.85 + k), (1, 0, 0), (0, 1, 0), w, 0.012, lm=0.2)
+    box(zone, dessus, (0, -prof - 0.01, z + h - 0.03), (w, 0, z + h), skip="NT")
+    rect(zone, dessus, (0, -prof - 0.01, z + h), (1, 0, 0), (0, 1, 0), w, prof + 0.01, off=motif)
+    k = (miroir[0] if miroir else 1.05) - h
+    rect(zone, dessus, (0, -0.012, z + h), (1, 0, 0), (0, 0, 1), w, k, off=(motif[0], motif[1] + (prof + 0.01) / MAT[dessus]["scale"]))
+    rect(zone, dessus, (0, -0.012, z + h + k), (1, 0, 0), (0, 1, 0), w, 0.012, lm=0.2)
     R_ = min(0.215, prof / 2 - 0.02, w / n / 2 - 0.02)
+    zr = z + h + 0.23  # robinet mural, 10 cm au-dessus du bord de la cuve
     for i in range(n):
         cx, cy = w * (i + 0.5) / n, -prof / 2 - 0.005
         s = R_ / 0.215
-        lathe(zone, "ceram", [(0.13 * s, 0), (0.19 * s, 0.03), (0.215 * s, 0.10), (0.217 * s, 0.125), (0.207 * s, 0.125), (0.198 * s, 0.10), (0.16 * s, 0.035), (0.10 * s, 0.026), (0.045 * s, 0.021), (0.0001, 0.02)], (cx, cy, z + 0.85), 32)
-        sweep(zone, metal, [(cx, 0, z + 1.08), (cx, -0.13, z + 1.08), (cx, -0.15, z + 1.065)], 0.011, 8)
-        barre(zone, (cx + 0.09, 0, z + 1.08), (cx + 0.09, -0.05, z + 1.08), metal, 0.014, 10)
+        lathe(zone, "ceram", [(0.13 * s, 0), (0.19 * s, 0.03), (0.215 * s, 0.10), (0.2165 * s, 0.120), (0.2160 * s, 0.1235), (0.2135 * s, 0.125), (0.2095 * s, 0.1248), (0.2070 * s, 0.1230), (0.198 * s, 0.10), (0.16 * s, 0.035), (0.10 * s, 0.026), (0.045 * s, 0.021), (0.0001, 0.02)], (cx, cy, z + h), 40)
+        bonde(zone, metal, cx, cy, z + h + 0.0205)
+        rosace(zone, metal, cx, -0.012, zr)
+        sweep(zone, metal, [(cx, -0.012, zr), (cx, -0.130, zr), *arc((cx, -0.130, zr), (cx, -0.150, zr - 0.020), (cx, -0.150, zr), 5)[1:], (cx, -0.150, zr - 0.026)], 0.011, 12)
+        rosace(zone, metal, cx + 0.09, -0.012, zr)
+        cylindre(zone, metal, (cx + 0.09, -0.012, zr), (cx + 0.09, -0.058, zr), 0.0165, 18)
+        barre(zone, (cx + 0.09, -0.050, zr + 0.010), (cx + 0.09, -0.056, zr + 0.055), metal, 0.0035, 8)  # manette du mitigeur
     if miroir:
         part("miroir", "miroir éclairé", "sanitaire")
         a, b, z0, z1 = 0.05, w - 0.05, z + miroir[0], z + miroir[1]
@@ -588,22 +625,33 @@ def vasque(zone, z, w, n=1, prof=0.48, m="chene", miroir=(1.20, 2.05), metal="la
         box(zone, "lampe", (a, -0.05, z1 + 0.012), (b, -0.03, z1 + 0.022), skip="N", lm=0.2)
         light("area", (w / 2, -0.12, z1 + 0.02), (min(1.0, w - 0.1), 0.04), puissance)
     part("objets", "objets de toilette", "decoration")
-    savon(zone, 0.05, -0.07, z + 0.85, "ceram" if m != "blanc" else "laquev")
-    gobelet(zone, w / 2 if n == 2 else w - 0.055, -0.065, z + 0.85)
+    savon(zone, 0.05, -0.07, z + h, "ceram" if m != "blanc" else "laquev")
+    gobelet(zone, w / 2 if n == 2 else w - 0.055, -0.065, z + h)
     part(None)
     solid(zone, 0, -prof, w, 0, 0, 1.0)
 
 
 @gen
 def lave_mains(zone, z, w=0.36, prof=0.22):
+    """lave-mains de céramique sur un petit caisson de chêne : cuve creusée de 26 x 13 cm et 55 mm, bonde, bec et manette au mur ; miroir à partir de 1,05 m"""
     part("lave-mains", "lave-mains", "sanitaire")
-    box(zone, "chene", (0, -prof, z + 0.45), (w, 0, z + 0.80), skip="N")
-    rbox(zone, "ceram", (0, -prof - 0.01, z + 0.80), (w, 0, z + 0.88), 0.012)
-    box(zone, "blanc", (0.05, -prof + 0.03, z + 0.879), (w - 0.05, -0.05, z + 0.8815), skip="B")
-    sweep(zone, "laiton", [(w / 2, 0, z + 1.02), (w / 2, -0.10, z + 1.02), (w / 2, -0.11, z + 1.005)], 0.009, 8)
+    box(zone, "chene", (0, -prof, z + 0.45), (w, 0, z + 0.79), skip="N")
+    box(zone, "joint", (0.004, -prof + 0.012, z + 0.79), (w - 0.004, 0, z + 0.80), skip="NTB", lm=0.2)  # gorge : la porte du caisson s'ouvre par là, sans poignée
+    a, b, zr = w / 2, (prof + 0.01) / 2, z + 0.88
+    x, y, u, v = a, -b - 0.008, min(0.130, a - 0.022), min(0.065, b - 0.026)  # la cuve est avancée de 8 mm, vers la main
+    loft(zone, "ceram", [(a, -b, z + 0.80, a - 0.004, b - 0.004, 24), (a, -b, z + 0.804, a, b, 26), (a, -b, zr - 0.012, a, b, 26), (a, -b, zr - 0.0035, a - 0.0035, b - 0.0035, 24), (a, -b, zr, a - 0.012, b - 0.012, 22),
+                         (x, y, zr, u + 0.007, v + 0.007, 6.5), (x, y, zr - 0.002, u + 0.002, v + 0.002, 6.2), (x, y, zr - 0.009, u - 0.002, v - 0.002, 6.0), (x, y, zr - 0.024, u - 0.007, v - 0.007, 5.6), (x, y, zr - 0.040, u - 0.016, v - 0.014, 5.0),
+                         (x, y, zr - 0.050, u - 0.030, v - 0.024, 4.2), (x, y, zr - 0.0538, u - 0.052, v - 0.035, 3.4), (x, y, zr - 0.055, u - 0.090, v - 0.045, 2.6)], 64, cap0=False)
+    bonde(zone, "laiton", x, y, zr - 0.0548, 0.0225)
+    zb = z + 0.98
+    rosace(zone, "laiton", a, 0, zb, 0.022)
+    sweep(zone, "laiton", [(a, 0, zb), (a, -0.090, zb), *arc((a, -0.090, zb), (a, -0.106, zb - 0.016), (a, -0.106, zb), 5)[1:], (a, -0.106, zb - 0.022)], 0.009, 12)
+    rosace(zone, "laiton", a + 0.085, 0, zb, 0.022)
+    cylindre(zone, "laiton", (a + 0.085, 0, zb), (a + 0.085, -0.040, zb), 0.0135, 16)
+    barre(zone, (a + 0.085, -0.033, zb + 0.008), (a + 0.085, -0.038, zb + 0.045), "laiton", 0.003, 8)  # manette
     part("miroir", "miroir", "sanitaire")
-    specials.append(dict(kind="mirror", zone=zone, P=[(0.02, -0.02, z + 1.15), (w - 0.02, -0.02, z + 1.15), (w - 0.02, -0.02, z + 1.85), (0.02, -0.02, z + 1.85)]))
-    box(zone, "noir", (0.01, -0.019, z + 1.14), (w - 0.01, 0, z + 1.86), skip="N")
+    specials.append(dict(kind="mirror", zone=zone, P=[(0.02, -0.02, z + 1.05), (w - 0.02, -0.02, z + 1.05), (w - 0.02, -0.02, z + 1.85), (0.02, -0.02, z + 1.85)]))
+    box(zone, "noir", (0.01, -0.019, z + 1.04), (w - 0.01, 0, z + 1.86), skip="N")
     part(None)
     solid(zone, 0, -prof, w, 0, 0, 0.9)
 
@@ -671,23 +719,41 @@ def baignoire(zone, z, L=1.70, l=0.75, h=0.57, metal="laiton", pierre="quartzite
     solid(zone, p, -d, q, 0, 0, h)
 
 
+def rouleau_papier(zone: str, x: float, y: float, z: float, s: int = -1, r: float = 0.047) -> None:
+    """rouleau entamé sur sa tige coudée, qui longe la paroi x (la pièce est du côté s) ; axe à la hauteur z, milieu en y ; papier mat, percé, une feuille pend de neuf centimètres"""
+    X, l = x + s * (r + 0.015), 0.049  # demi-longueur du papier
+    tourne(zone, "noir", [(0.021, 0), (0.021, 0.005), (0.018, 0.007), (0.0001, 0.007)], (x, y + l + 0.022, z), (s, 0, 0), 24)
+    tuyau(zone, "noir", [(x + s * 0.006, y + l + 0.022, z), (X, y + l + 0.022, z), (X, y - l - 0.012, z), (X, y - l - 0.014, z + 0.016)], 0.0055, 10, 0.012)
+    zc = z - 0.0135  # le rouleau pend : le haut de son tube de carton repose sur la tige
+    tourne(zone, "plafond", [(0.0205, -l), (r - 0.0015, -l), (r, -l + 0.0015), (r, l - 0.0015), (r - 0.0015, l), (0.0205, l), (0.0205, -l)], (X, y, zc), (0, 1, 0), 40)
+    tourne(zone, "tole", [(0.0204, -l - 0.0004), (0.0204, l + 0.0004), (0.0190, l + 0.0004), (0.0190, -l - 0.0004), (0.0204, -l - 0.0004)], (X, y, zc), (0, 1, 0), 24)
+    e = X + s * (r + 0.0004)  # la feuille quitte le rouleau du côté de la pièce et tombe droit, à peine vrillée
+    G = [[(e + s * (0.0006 + 0.006 * (k / 6) ** 2 + 0.0015 * (k / 6) * math.sin(2.4 * u + 0.6)), y + u * (l - 0.0008), zc - 0.090 * k / 6) for u in np.linspace(-1, 1, 7)] for k in range(7)]
+    feuille(zone, "plafond", G, 2 * l, 0.09, 0.0006)
+
+
 @gen
-def wc_mural(zone, z, larg=0.64, fond_="teinte"):
-    """WC suspendu, axe x=0 ; bâti-support de la teinte du mur, tablette de chêne"""
+def wc_mural(zone, z, larg=0.64, fond_="teinte", rouleau=None):
+    """WC suspendu, axe x=0 ; bâti-support de la teinte du mur, tablette de chêne, plaque à deux touches.
+    rouleau = (x, y, hauteur) : x = nu de la paroi de côté qui le porte, y = distance devant le mur du fond, comptée en négatif ; sans indication, la paroi au bout du bâti,
+    21 cm devant la cuvette, à 65 cm du sol : là où la main le trouve sans se retourner"""
     part("wc", "WC suspendu", "sanitaire")
     wc(zone, 0, -0.31, z, 0)
     a = larg / 2
     box(zone, fond_, (-a, -0.12, z), (a, 0, z + 1.08), skip="NB")
     box(zone, "chene", (-a, -0.13, z + 1.08), (a, 0, z + 1.10), skip="N")
-    box(zone, "blanc", (-0.12, -0.127, z + 0.90), (0.12, -0.12, z + 1.02), skip="N")
-    barre(zone, (0.26, -0.12, z + 0.72), (0.26, -0.20, z + 0.72), "noir", 0.006)
-    cylindre(zone, "blanc", (0.20, -0.20, z + 0.72), (0.31, -0.20, z + 0.72), 0.05, 14)
+    rbox(zone, "blanc", (-0.123, -0.1255, z + 0.880), (0.123, -0.1195, z + 1.040), 0.0025)
+    rect(zone, "joint", (-0.1055, -0.1258, z + 0.9015), (1, 0, 0), (0, 0, 1), 0.211, 0.117, lm=0.2)  # fond des deux jours de 2 mm
+    for p, q in ((-0.1045, 0.029), (0.031, 0.1045)):  # grande et petite chasse
+        rbox(zone, "blanc", (p, -0.1290, z + 0.9025), (q, -0.1250, z + 1.0175), 0.0012)
+    x, y, h = rouleau or (a, -0.86, 0.65)
+    rouleau_papier(zone, x, y, z + h, -1 if x > 0 else 1)
     part(None)
-    solid(zone, -0.2, -0.62, 0.2, 0, 0, 1.0)
+    solid(zone, -0.2, -0.65, 0.2, 0, 0, 1.0)
 
 
 @gen
-def porte_serviettes(zone, z, w=0.50, z0=0.60, n=10, linge="linvert"):
+def porte_serviettes(zone, z, w=0.50, z0=0.60, n=10, linge="linblanc"):
     """échelle porte-serviettes murale, non chauffante"""
     part("seche-serviettes", "échelle porte-serviettes", "equipement")
     for k in range(n):
@@ -697,7 +763,7 @@ def porte_serviettes(zone, z, w=0.50, z0=0.60, n=10, linge="linvert"):
         for h in (0.1, 0.9):
             barre(zone, (q, 0, z + z0 + h), (q, -0.06, z + z0 + h), "noir", 0.007)
     k = min(n - 2, 7)
-    serviette(zone, linge, w * 0.10, w * 0.90, -0.06, z + z0 + 0.06 + k * 0.105, 0.50, 0.41, 0.0155, n)
+    drap(zone, "eponge" if linge == "linblanc" else linge, w * 0.13, w * 0.87, -0.06, z + z0 + 0.06 + k * 0.105, 0.50, 0.41, 0.010, n)
     part(None)
 
 
@@ -732,25 +798,35 @@ def colonne_linge(zone, z, w=0.60, p=0.60, etagere=True):
 
 
 # ---------------------------------------------------------------- couchages
-def _matelas(zone: str, a: tuple, b: tuple, z: float, tete: str, couette: str = "linvert", ep: float = 0.16) -> None:
-    """matelas, oreiller et couette pliée ; tete = O ou E (extrémité de l'oreiller, axe x)"""
+def _matelas(zone: str, a: tuple, b: tuple, z: float, tete: str, couette: str = "linvert", ep: float = 0.16, flanc=lambda x: 0.040) -> None:
+    """matelas, oreiller et couette pliée ; tete = O ou E (extrémité de l'oreiller, axe x) ; flanc(x) : de combien la couette peut dépasser le matelas du côté ouvert (-y)"""
     x0, x1, y0, y1 = a[0], b[0], a[1], b[1]
     L, l = x1 - x0, y1 - y0
     soft(zone, "linblanc", ((x0 + x1) / 2, (y0 + y1) / 2, z + ep / 2), (L, l, ep), 0.04, 0, 8)
     q = pi / 2 if tete == "O" else -pi / 2
     f = lambda p: tuple(xf([p], ((x0 + x1) / 2, (y0 + y1) / 2, z), q)[0])
-    literie(zone, f, q, l, L, ep, couette, -0.005, 0.56, 0.24, graine=round(z * 100) % 97)
+    bute = lambda v, d, m: v if v <= d else d + (m - d) * math.tanh((v - d) / (m - d))  # s'écrase peu à peu à partir de d, sans dépasser m
+
+    def tient(p: tuple) -> tuple:
+        """l'étoffe reste dans le lit : elle s'appuie contre le pied, la barrière et l'échelle au lieu de les traverser"""
+        X, Y, Z_ = f(p)
+        X = bute(X, x1 - 0.025, x1 + 0.004) if tete == "O" else -bute(-X, -x0 - 0.025, -x0 + 0.004)
+        m = flanc(X)
+        return X, -bute(-Y, -y0 + m - 0.026, -y0 + m), Z_
+
+    literie(zone, tient, q, l, L, ep, couette, 0.07, 0.56, 0.24, graine=round(z * 100) % 97)  # retombée de 7 cm : elle couvre la tranche du matelas, jusqu'au longeron
     gonfle(zone, "linblanc", "oreiller", f((0, L / 2 - 0.255, ep + 0.082)), (min(0.62, l - 0.10), 0.44, 0.15), q + 0.03, rx=0.26, mou=1.0)
 
 
-def liseuse(zone: str, x: float, y: float, z: float, dx: float = 0.0, dy: float = -1.0) -> None:
-    """applique de lecture orientable : platine, bras, tête"""
-    n = (dx, dy)
+def liseuse(zone: str, x: float, y: float, z: float, dx: float = 0.0, dy: float = -1.0, p: float = 4.0) -> None:
+    """applique de lecture : platine, bras, tête creuse penchée vers le livre (dx, dy : de quel côté). Elle porte sa lumière : la source est au fond de la tête, qui ne laisse sortir
+    qu'un faisceau vers le bas ; p = 4 : 300 candelas, un millier de lux sur l'oreiller"""
     rbox(zone, "laiton", (x - 0.025 - abs(dy) * 0.005, y - 0.025, z - 0.04), (x + 0.025, y + 0.025, z + 0.04), 0.006)
-    q = (x + n[0] * 0.13, y + n[1] * 0.13, z + 0.05)
-    sweep(zone, "laiton", [(x, y, z), (x + n[0] * 0.07, y + n[1] * 0.07, z + 0.03), q], 0.006, 6)
-    lathe(zone, "laiton", [(0.032, -0.05), (0.030, 0.0), (0.012, 0.012), (0.0001, 0.013)], q, 14)
-    lathe(zone, "lampe", [(0.0001, -0.046), (0.027, -0.046)], q, 12)
+    q, d = V((x + dx * 0.125, y + dy * 0.125, z + 0.048)), V((dx * 0.34, dy * 0.34, -0.94)).normalized()  # 20 degrés
+    sweep(zone, "laiton", coude([(x, y, z), (x + dx * 0.06, y + dy * 0.06, z + 0.040), tuple(q - d * 0.010)], 0.02, 5), 0.006, 10)
+    tourne(zone, "laiton", [(0.0001, -0.014), (0.012, -0.013), (0.024, -0.006), (0.0295, 0.004), (0.032, 0.050), (0.0312, 0.0514), (0.0300, 0.050), (0.0272, 0.012), (0.0001, 0.010)], tuple(q), tuple(d), 24)
+    tourne(zone, "lampe", [(0.0215, 0.0115), (0.0001, 0.0115)], tuple(q), tuple(d), 16)
+    light("spot", tuple(q + d * 0.0135), 0.020, p, vers=tuple(d))
 
 
 @gen
@@ -777,18 +853,22 @@ def superposes(zone, z, L=1.98, l=0.97, tete="O", echelle="E", zhaut=1.42, m="ch
     box(zone, m, (b1 - 0.03 if echelle == "E" else b0, -l + 0.002, z + zhaut + 0.11), (b1 if echelle == "E" else b0 + 0.03, -l + 0.028, z + zhaut + 0.47))
     part("echelle", "échelle", "mobilier")
     for x in (e0 + 0.04, e1 - 0.07):
-        rbox(zone, m, (x, -l - 0.045, z), (x + 0.03, -l - 0.005, z + zhaut + 0.47), 0.004)
+        rbox(zone, m, (x, -l - 0.055, z), (x + 0.03, -l - 0.015, z + zhaut + 0.47), 0.004)  # à 1,5 cm du lit : la couette retombe derrière
+        box(zone, m, (x + 0.004, -l - 0.015, z + zhaut + 0.02), (x + 0.026, -l + 0.004, z + zhaut + 0.07), skip="NS", lm=0.4)  # taquet qui la tient au longeron
     for i in range(5):
         h = 0.27 + i * (zhaut - 0.10) / 5
-        rbox(zone, m, (e0 + 0.07, -l - 0.05, z + h), (e1 - 0.07, -l - 0.005, z + h + 0.028), 0.004)
+        rbox(zone, m, (e0 + 0.07, -l - 0.06, z + h), (e1 - 0.07, -l - 0.015, z + h + 0.028), 0.004)
     part("literie", "literie", "mobilier")
-    for zz, c in ((0.27, couettes[0]), (zhaut + 0.03, couettes[1])):
-        _matelas(zone, (q + 0.003, -l + 0.033), (L - q - 0.003, -0.033), z + zz, tete, c)
+    def libre(x: float) -> float:  # lit du haut : la couette ne dépasse que devant l'échelle, là où la barrière s'interrompt
+        u = min(1, max(0, (x - e0 + 0.02) / 0.10 if echelle == "E" else (e1 + 0.02 - x) / 0.10))
+        return 0.004 + 0.036 * u * u * (3 - 2 * u)
+
+    for zz, c, d in ((0.27, couettes[0], lambda x: 0.040), (zhaut + 0.03, couettes[1], libre)):
+        _matelas(zone, (q + 0.003, -l + 0.033), (L - q - 0.003, -0.033), z + zz, tete, c, flanc=d)
     part("liseuses", "liseuses, prises et tablettes", "eclairage")
     xl = 0.30 if tete == "O" else L - 0.30
     for zz in (0.95, zhaut + 0.62):
         liseuse(zone, xl, -0.02, z + zz)
-        light("point", (xl, -0.17, z + zz - 0.02), 0.03, 3)
         a = xl + (0.12 if tete == "O" else -0.42)
         box(zone, m, (a, -0.10, z + zz - 0.10), (a + 0.30, 0, z + zz - 0.08), skip="N")
         prise(zone, a + 0.15, z + zz, usb=True)
@@ -981,7 +1061,7 @@ def linge_plie(zone: str, x: float, y: float, z: float, graine: int = 1, n: int 
             G[j, :, 0] = x + D[0] + u * L * (1 + 0.012 * math.sin(9 * t + a_[0])) + 0.0025 * math.sin(7 * t * 3 + a_[1])
             G[j, :, 1] = y + D[1] + q + 0.0022 * np.sin(b_[0] * 9 * u + a_[2] + 3 * t)
             G[j, :, 2] = z + h * mou + 0.0012 * (h / zs[3]) * np.sin(b_[1] * 11 * u + a_[3]) * math.cos(14 * q + a_[1])
-        feuille(zone, "linblanc" if graine % 2 == 0 else "linvert", G, L, 4 * P, 0.0112)
+        feuille(zone, "eponge" if graine % 2 == 0 else "linvert", G, L, 4 * P, 0.0112)
         z += 4 * pas - 0.0015
 
 
@@ -1128,12 +1208,16 @@ def snowboard(zone: str, x: float, y: float, z: float, m: str, L: float = 1.55) 
 def ratelier(zone, z, w, paires, snowboards, couleurs=("noir", "bleu", "bois", "blanc", "laquev", "gris", "rouge", "jaune"), rail=True):
     """râtelier mural sur rails continus, dos à y=0 : skis (pas de 14,5 cm) puis snowboards (pas de 30 cm)"""
     part("support", "rails et râtelier", "mobilier")
+    for x in (0.03, w / 2 - 0.02, w - 0.07):  # trois montants posés au sol, derrière les traverses : rien ne tient aux plaques de l'appentis
+        rbox(zone, "noir", (x, 0.001, z + 0.006), (x + 0.04, 0.041, z + 1.62), 0.003, 1)
+        rbox(zone, "noir", (x - 0.02, -0.075, z), (x + 0.06, 0.041, z + 0.006), 0.002, 1)
+        for b in (x - 0.008, x + 0.048):
+            cylindre(zone, "inox", (b, -0.055, z + 0.006), (b, -0.055, z + 0.013), 0.008, 6)
     for h in (0.10, 1.12):
         box(zone, "chene", (0, -0.05, z + h), (w, 0, z + h + 0.10), skip="N")
     box(zone, "noir", (0, -0.30, z + 0.055), (w, 0, z + 0.075), skip="N", lm=0.4)
     if rail:
-        for h in (1.55, 1.95):
-            box(zone, "inox", (0, -0.022, z + h), (w, 0, z + h + 0.045), skip="N", lm=0.4)
+        box(zone, "inox", (0, -0.022, z + 1.55), (w, 0, z + 1.595), skip="N", lm=0.4)
     p = (w - 0.30 * snowboards) / max(1, paires)
     part("skis", "skis et bâtons", "decoration")
     for i in range(paires):
@@ -1194,25 +1278,35 @@ def bottes(zone: str, x: float, y: float, z: float, m: str, rz: float = 0.0, env
 
 
 def casque(zone: str, x: float, y: float, z: float, m: str, rz: float = 0.0) -> None:
-    """casque et masque de ski posés, visière vers -y"""
-    P = _anneaux([(0.118, 0.040), (0.125, 0.075), (0.120, 0.120), (0.100, 0.158), (0.062, 0.182), (0.0001, 0.190)], 2)
-    seg = 24
-    tour = lambda R: [(r * math.cos(2 * pi * k / seg), 1.17 * r * math.sin(2 * pi * k / seg), h) for r, h in R for k in range(seg)]
-    fs = lambda n: [(i * seg + k, i * seg + (k + 1) % seg, (i + 1) * seg + (k + 1) % seg, (i + 1) * seg + k) for i in range(n - 1) for k in range(seg)]
-    pose = lambda vs: xf(vs, (x, y, z), rz)
-    add(zone, m, pose(tour(P)), fs(len(P)))
-    add(zone, "noir", pose(tour([(0.108, 0.034), (0.119, 0.034), (0.1195, 0.046)])), fs(3))  # jonc
-    for s in (-1, 1):
-        o = pose([(s * 0.104, 0.030, 0.045)])[0]
-        soft(zone, "noir", tuple(o), (0.030, 0.095, 0.090), 0.014, 0, 4, rz)  # oreillettes
-    bande = lambda d, h0, h1, a0, a1, n: [((0.1235 + d - 0.05 * max(0, h - 0.10)) * math.cos(q), 1.17 * (0.1235 + d - 0.05 * max(0, h - 0.10)) * math.sin(q), h) for h in (h0, h1) for q in np.linspace(a0, a1, n)]
-    ruban = lambda n: [(k, k + 1, n + k + 1, n + k) for k in range(n - 1)]
-    add(zone, "noir", pose(bande(0.004, 0.086, 0.112, -0.30, pi + 0.30, 15)), ruban(15))  # sangle du masque
-    a0, a1, n = -pi / 2 - 0.98, -pi / 2 + 0.98, 12
-    vs = [*bande(0.004, 0.056, 0.140, a0, a1, n), *bande(0.021, 0.062, 0.134, a0 + 0.05, a1 - 0.05, n)]
-    k_ = [(k, k + 1, 2 * n + k + 1, 2 * n + k) for k in range(n - 1)] + [(n + k + 1, n + k, 3 * n + k, 3 * n + k + 1) for k in range(n - 1)] + [(n, 0, 2 * n, 3 * n), (n - 1, 2 * n - 1, 4 * n - 1, 3 * n - 1)]
-    add(zone, "noir", pose(vs), k_)
-    add(zone, "ecran", pose(bande(0.021, 0.062, 0.134, a0 + 0.05, a1 - 0.05, n)), ruban(n))
+    """casque et masque de ski posés, visière vers -y : 22 cm de large, 28 de long, 23 de haut ; la coque descend sur les oreilles et la nuque, et remonte au front"""
+    R_ = np.array([(0.097, 0.0), (0.104, 0.035), (0.110, 0.080), (0.112, 0.110), (0.108, 0.148), (0.093, 0.186), (0.066, 0.214), (0.034, 0.229), (0.0, 0.234)])
+    ray = lambda h: np.interp(h, R_[:, 1], R_[:, 0])
+    seg, n = 32 if not FIN else 56, 9 if not FIN else 16
+    A = np.arange(seg) / seg * 2 * pi
+    front = np.clip(-np.sin(A), 0, 1)
+    zb = 0.004 + 0.080 * np.clip((front - 0.45) / 0.45, 0, 1) ** 1.2 + 0.018 * np.clip((np.sin(A) - 0.6) / 0.4, 0, 1)  # bord bas : front haut, oreilles basses
+    pt = lambda q, h, d=0.0: ((ray(h) + d) * math.cos(q), 1.24 * (ray(h) + d) * math.sin(q) + 0.004, h)
+    G = [[pt(q, b + (0.234 - b) * (1 - (1 - i / n) ** 1.6), 0.0) for q, b in zip(A, zb)] for i in range(n)]
+    vs = [p for c in G for p in c] + [(0, 0.004, 0.2345)]
+    k = lambda i, j: i * seg + j % seg
+    fs = [(k(i, j), k(i, j + 1), k(i + 1, j + 1), k(i + 1, j)) for i in range(n - 1) for j in range(seg)] + [(k(n - 1, j), k(n - 1, j + 1), n * seg) for j in range(seg)]
+    pose = lambda P: xf(P, (x, y, z), rz)
+    add(zone, m, pose(vs), fs, ang=70)
+    D_ = [[pt(q, b + h, d) for q, b in zip(A, zb)] for h, d in ((0.0, 0.0), (-0.002, -0.006), (0.004, -0.013), (0.045, -0.016))]  # tranche de la coque et garniture
+    add(zone, "noir", pose([p for c in D_ for p in c]), [(k(i, j + 1), k(i, j), k(i + 1, j), k(i + 1, j + 1)) for i in range(3) for j in range(seg)], ang=50)
+    bande = lambda d, h0, h1, a0, a1, c: [pt(q, h, d) for h in (h0, h1) for q in np.linspace(a0, a1, c)]
+    ruban = lambda c: [(i, i + 1, c + i + 1, c + i) for i in range(c - 1)]
+    for a0 in (-0.62, 0.0, 0.62):  # deux rangées d'aérations sur le dessus
+        for h0, h1 in ((0.176, 0.198), (0.206, 0.220)):
+            for s in (-pi / 2, pi / 2):
+                add(zone, "joint", pose(bande(0.0009, h0, h1, s + a0 * 0.8 - 0.13, s + a0 * 0.8 + 0.13, 4)), ruban(4), ang=60)
+    c = 17
+    add(zone, "noir", pose(bande(0.0035, 0.106, 0.136, -0.42, pi + 0.42, c)), ruban(c), ang=60)  # sangle du masque
+    a0, a1, c = -pi / 2 - 0.92, -pi / 2 + 0.92, 14
+    vs = [*bande(0.003, 0.084, 0.160, a0, a1, c), *bande(0.019, 0.090, 0.153, a0 + 0.06, a1 - 0.06, c)]
+    k_ = [(i, i + 1, 2 * c + i + 1, 2 * c + i) for i in range(c - 1)] + [(c + i + 1, c + i, 3 * c + i, 3 * c + i + 1) for i in range(c - 1)] + [(c, 0, 2 * c, 3 * c), (c - 1, 2 * c - 1, 4 * c - 1, 3 * c - 1)]
+    add(zone, "noir", pose(vs), k_, ang=40)
+    add(zone, "ecran", pose(bande(0.019, 0.090, 0.153, a0 + 0.06, a1 - 0.06, c)), ruban(c), ang=60)
 
 
 @gen
@@ -1220,6 +1314,9 @@ def seche_chaussures(zone, z, w, rangs=4, n=6, couleurs=("noir", "bleu", "rouge"
     """séchoir mural à air tiède : chaussures retournées sur des tubes, rangs x n paires"""
     part("support", "séchoir à chaussures ventilé", "equipement")
     rbox(zone, "inox", (0, -0.09, z + 0.10), (w, 0, z + 1.88), 0.01)
+    for x in (0.05, w - 0.09):  # deux pieds : l'appareil est posé, il ne tient pas à la paroi
+        rbox(zone, "noir", (x, -0.33, z), (x + 0.04, 0, z + 0.03), 0.004, 1)
+        rbox(zone, "noir", (x, -0.065, z + 0.028), (x + 0.04, -0.02, z + 0.102), 0.003, 1)
     p = w / n
     for r in range(rangs):
         h = 0.20 + r * 0.42
@@ -1317,9 +1414,14 @@ def etiquette(zone: str, m: str, c: tuple, r: float, z0: float, z1: float, q: fl
     add(zone, m, vs, [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)])
 
 
-def isole(zone: str, pts: list, r: float = 0.024, repere: str = "", rayon: float = 0.07, d: float = 0.12) -> None:
-    """tube sous manchon isolant ; repère de couleur (aller rouge, retour bleu) à la distance d du premier point"""
-    tuyau(zone, "isolant", pts, r, 10, rayon)
+def collerette(zone: str, c: tuple, axe: tuple, r: float, m: str = "blanc") -> None:
+    """rosace plate là où un tube entre dans un mur, un plafond ou une gaine ; axe = vers la pièce"""
+    tourne(zone, m, [(r + 0.0005, 0), (r + 0.013, 0), (r + 0.013, 0.003), (r + 0.010, 0.006), (r + 0.0005, 0.006)], c, axe, 16)
+
+
+def isole(zone: str, pts: list, r: float = 0.024, repere: str = "", rayon: float = 0.07, d: float = 0.12, m: str = "isolant") -> None:
+    """tube sous manchon isolant ; repère de couleur (aller rouge, retour bleu) à la distance d du premier point ; m : mousse noire pour le chauffage, grise pour l'eau"""
+    tuyau(zone, m, pts, r, 10, rayon, fin(6, 12), 0.6)
     a, b = V(pts[0]), V(pts[1])
     u = (b - a).normalized()
     if repere:
@@ -1329,7 +1431,7 @@ def isole(zone: str, pts: list, r: float = 0.024, repere: str = "", rayon: float
 
 def gaine_air(zone: str, pts: list, r: float = 0.064, rayon: float = 0.13) -> None:
     """gaine de ventilation en mousse rigide, avec ses manchons de raccord"""
-    tuyau(zone, "isolant", pts, r, 14, rayon)
+    tuyau(zone, "isolant", pts, r, 16, rayon, fin(9, 18), 0.6)
     for i, (a, b) in enumerate(zip(pts, pts[1:])):
         a, b = V(a), V(b)
         l, u = (b - a).length, (b - a).normalized()
@@ -1341,8 +1443,9 @@ def gaine_air(zone: str, pts: list, r: float = 0.064, rayon: float = 0.13) -> No
 
 
 @gen
-def ballon(zone, x, y, z, r=0.31, h=1.85, m="blanc", tubes=("rouge", "bleu"), ztube=2.45, vannes=True):
-    """ballon à jaquette, façade vers -y : pieds, trappe de visite, thermostat et thermomètre, couvercle rapporté, départs isolés jusqu'au plafond ; tubes = couleur des repères"""
+def ballon(zone, x, y, z, r=0.31, h=1.85, m="blanc", tubes=(), mur=None):
+    """ballon à jaquette, façade vers -y : pieds, thermostat et thermomètre, couvercle rapporté, raccords du dessus alignés, chacun avec sa vanne.
+    tubes = (décalage en x, repère ou "" si le raccord attend sous un bouchon, rayon et matière du manchon, suite du tracé) ; mur = y du mur derrière lui : trappe de visite et thermoplongeur, câble jusqu'à sa boîte"""
     for i in range(3):
         q = pi / 2 + i * 2 * pi / 3
         cylindre(zone, "noir", (x + 0.7 * r * math.cos(q), y + 0.7 * r * math.sin(q), z), (x + 0.7 * r * math.cos(q), y + 0.7 * r * math.sin(q), z + 0.05), 0.022, 10)
@@ -1357,15 +1460,16 @@ def ballon(zone, x, y, z, r=0.31, h=1.85, m="blanc", tubes=("rouge", "bleu"), zt
     cadran(zone, (x, f - 0.019, a + 0.035), 0.030, -0.7)
     box(zone, "verrenoir", (x - 0.042, f - 0.0215, a - 0.055), (x + 0.042, f - 0.020, a - 0.020), skip="N", lm=0.2)
     box(zone, "ledvert", (x - 0.030, f - 0.0220, a - 0.043), (x - 0.006, f - 0.0215, a - 0.033), skip="N", lm=0.2)
-    # trappe de visite et thermoplongeur, câble jusqu'au mur
-    if vannes:
+    if mur is not None:  # trappe de visite et thermoplongeur ; le câble fait le tour du pied et remonte au mur
         c = (x, f + 0.018, z + 0.40)
         tourne(zone, m, [(0.098, 0), (0.098, 0.028), (0.093, 0.033), (0.0001, 0.034)], c, seg=28)
         for i in range(6):
             q = i * pi / 3
             cylindre(zone, "acier", (c[0] + 0.080 * math.cos(q), c[1] - 0.033, c[2] + 0.080 * math.sin(q)), (c[0] + 0.080 * math.cos(q), c[1] - 0.038, c[2] + 0.080 * math.sin(q)), 0.006, 6)
         tourne(zone, "noir", [(0.036, 0.030), (0.036, 0.078), (0.031, 0.086), (0.0001, 0.087)], c, seg=20)
-        tuyau(zone, "noir", [(x, c[1] - 0.060, c[2] - 0.034), (x, c[1] - 0.060, z + 0.10), (x + r * 0.75, c[1] - 0.060, z + 0.012), (x + r + 0.05, y, z + 0.012)], 0.0038, 6, 0.10)
+        b = x + r + 0.045
+        tuyau(zone, "noir", [(x, c[1] - 0.060, c[2] - 0.034), (x, c[1] - 0.060, z + 0.10), (x + r * 0.75, c[1] - 0.060, z + 0.010), (b, y - 0.06, z + 0.010), (b, mur - 0.022, z + 0.010), (b, mur - 0.022, z + 0.48)], 0.0038, 6, 0.10)
+        rbox(zone, "laque", (b - 0.042, mur - 0.040, z + 0.48), (b + 0.042, mur, z + 0.565), 0.005)
     else:
         cylindre(zone, "laiton", (x, f + 0.010, z + 0.22), (x, f - 0.035, z + 0.22), 0.011, 10)  # vidange
         cylindre(zone, "noir", (x, f - 0.035, z + 0.22), (x, f - 0.055, z + 0.22), 0.014, 10)
@@ -1373,33 +1477,69 @@ def ballon(zone, x, y, z, r=0.31, h=1.85, m="blanc", tubes=("rouge", "bleu"), zt
     etiquette(zone, "joint", (x, y, z), r + 0.0018, 0.52 * h + 0.060, 0.52 * h + 0.068, -pi / 2 + 0.55, 0.09)
     for i in range(3):
         etiquette(zone, "bac", (x, y, z), r + 0.0018, 0.52 * h + 0.012 + i * 0.014, 0.52 * h + 0.016 + i * 0.014, -pi / 2 + 0.55, 0.09)
-    # raccords du dessus
-    for i, c in enumerate(tubes):
-        q = x + (i - (len(tubes) - 1) / 2) * 0.17
-        b = z + h
+    b = z + h
+    for dx, c, e, mm, *suite in tubes:
+        q = x + dx
         tourne(zone, "laiton", [(0.020, -0.004), (0.020, 0.012), (0.024, 0.013), (0.024, 0.030), (0.016, 0.034)], (q, y, b), (0, 0, 1), 12)
-        k = b + 0.030
-        if vannes:
-            cylindre(zone, "cuivre", (q, y, b + 0.02), (q, y, b + 0.150), 0.011, 10)
-            vanne(zone, (q, y, b + 0.085), (0, 0, 1), c, 0.012)
-            k = b + 0.130
-        isole(zone, [(q, y, k), (q, y, z + ztube), (q, y + r - 0.02, z + ztube)], 0.023, c, d=0.10)
+        if not c:
+            tourne(zone, "laiton", [(0.021, 0.028), (0.021, 0.046), (0.016, 0.052), (0.0001, 0.053)], (q, y, b), (0, 0, 1), 8)
+            continue
+        cylindre(zone, "cuivre", (q, y, b + 0.02), (q, y, b + 0.150), 0.011, 10)
+        vanne(zone, (q, y, b + 0.085), (0, 0, 1), c, 0.012)
+        isole(zone, [(q, y, b + 0.130), *suite], e, c, d=0.055, m=mm)
     solid(zone, x - r, y - r, x + r, y + r, 0, h)
 
 
 @gen
-def module_hydraulique(zone, z, w=0.55, p=0.48, h=1.75):
-    """module intérieur de la pompe à chaleur"""
+def groupe_securite(zone, x, y, z, s, arrivee, cuve):
+    """eau froide d'un ballon, de haut en bas : compteur, vanne, groupe de sécurité, puis le tube jusqu'au bas de la cuve. z = hauteur du groupe ; s = côté de l'entonnoir (±1) ; arrivee = tracé depuis la colonne ; cuve = dernier tronçon, vers le ballon"""
+    part("groupe-securite", "groupe de sécurité, vanne et compteur d’eau froide", "equipement")
+    isole(zone, [*arrivee, (x, y, z + 0.37)], 0.018, "bleu", 0.06, 0.10, "manchon")
+    bague(zone, "acier", (x, y, z + 0.378), (0, 0, 1), 0.018, 0.014, 0.0008)
+    cylindre(zone, "cuivre", (x, y, z + 0.38), (x, y, z - 0.10), 0.011, 10)
+    compteur_eau(zone, (x, y, z + 0.275), (0, 0, 1), 0.8)
+    vanne(zone, (x, y, z + 0.145), (0, 0, 1), "bleu", 0.013)
+    tourne(zone, "laiton", [(0.013, -0.062), (0.021, -0.062), (0.021, -0.045), (0.015, -0.040), (0.017, -0.022), (0.025, -0.012), (0.025, 0.014), (0.017, 0.024), (0.015, 0.042), (0.021, 0.046), (0.021, 0.062), (0.013, 0.062)], (x, y, z), (0, 0, 1), 14)
+    tourne(zone, "laiton", [(0.013, 0.020), (0.013, 0.036), (0.016, 0.037), (0.016, 0.043), (0.010, 0.044)], (x, y, z), (0, -1, 0), 12)  # soupape et son bouton
+    tourne(zone, "rouge", [(0.010, 0.043), (0.021, 0.045), (0.022, 0.052), (0.021, 0.063), (0.017, 0.067), (0.0001, 0.068)], (x, y, z), (0, -1, 0), 14)
+    tuyau(zone, "laiton", [(x, y, z - 0.004), (x + s * 0.072, y, z - 0.004), (x + s * 0.072, y, z - 0.062)], 0.0085, 8, 0.022)
+    isole(zone, [(x, y, z - 0.075), (x, y, cuve[0][2]), *cuve], 0.018, "", 0.05, m="manchon")
+    part(None)
+
+
+@gen
+def entonnoir(zone, x, y, z, l=0.118):
+    """entonnoir commun à deux groupes de sécurité, son siphon et le tube blanc jusqu'à la grille de sol, le tout tenu par un montant galvanisé ; z = haut de l'entonnoir, l = demi-largeur des traverses"""
+    lathe(zone, "laque", [(0.0175, -0.082), (0.022, -0.066), (0.043, -0.014), (0.0445, 0.0), (0.0415, 0.0), (0.040, -0.013), (0.020, -0.060), (0.0001, -0.062)], (x, y, z), 24)
+    lathe(zone, "laque", [(0.018, -0.090), (0.030, -0.094), (0.032, -0.102), (0.032, -0.178), (0.030, -0.186), (0.018, -0.190)], (x, y, z), 20)
+    cylindre(zone, "laque", (x, y, z - 0.07), (x, y, 0.004), 0.0165, 12)
+    for h in (0.30, 0.72):
+        bague(zone, "laque", (x, y, h), (0, 0, 1), 0.0165, 0.036, 0.003)
+    box(zone, "bac", (x - 0.018, y + 0.040, 0), (x + 0.018, y + 0.076, z + 0.62), skip="B", lm=0.3)
+    for h in (z - 0.42, z + 0.565):  # traverses, avec un collier par tube
+        box(zone, "bac", (x - l, y + 0.020, h - 0.016), (x + l, y + 0.040, h + 0.016), lm=0.3)
+        for d, r in ((-0.095, 0.018), (0.095, 0.018), *(((0, 0.0165),) if h < z else ())):
+            bague(zone, "acier", (x + d, y, h), (0, 0, 1), r, 0.020, 0.003)
+    rbox(zone, "inox", (x - 0.075, y - 0.100, 0.0005), (x + 0.075, y + 0.036, 0.005), 0.002, 1)  # siphon de sol
+    for i in range(6):
+        box(zone, "joint", (x - 0.055 + i * 0.020, y - 0.085, 0.0050), (x - 0.045 + i * 0.020, y - 0.026, 0.0054), skip="BNSEW", lm=0.1)
+
+
+@gen
+def module_hydraulique(zone, z, w=0.55, p=0.48, h=1.75, sorties=(), xg=-0.06):
+    """module intérieur de la pompe à chaleur ; sorties = (x, hauteur, repère) des tubes du dessus, qui rejoignent en éventail la colonne technique, à x = xg"""
     box(zone, "noir", (0.02, -p + 0.03, z), (w - 0.02, -0.01, z + 0.05), skip="B", lm=0.3)
     rbox(zone, "blanc", (0, -p + 0.022, z + 0.05), (w, 0, z + h), 0.008)
     rbox(zone, "blanc", (0.002, -p, z + 0.052), (w - 0.002, -p + 0.020, z + 0.918), 0.008)
     rbox(zone, "blanc", (0.002, -p, z + 0.922), (w - 0.002, -p + 0.020, z + h - 0.002), 0.008)
     rbox(zone, "verrenoir", (w / 2 - 0.115, -p - 0.006, z + 1.32), (w / 2 + 0.115, -p + 0.004, z + 1.47), 0.005)
     box(zone, "ledvert", (w / 2 - 0.07, -p - 0.0068, z + 1.40), (w / 2 + 0.01, -p - 0.0060, z + 1.43), skip="N", lm=0.2)
-    for i, c in enumerate(("rouge", "bleu")):
-        isole(zone, [(0.12 + i * 0.13, -p / 2, z + h), (0.12 + i * 0.13, -p / 2, z + 2.42)], 0.024, c)
-    tuyau(zone, "cuivre", [(0.38, -p / 2, z + h), (0.38, -p / 2, z + 2.42)], 0.012)
-    vanne(zone, (0.38, -p / 2, z + h + 0.16), (0, 0, 1), "rouge", 0.013)
+    y = -p / 2
+    for x, q, c in sorties:
+        cylindre(zone, "cuivre", (x, y, z + h - 0.005), (x, y, z + h + 0.150), 0.012, 10)
+        vanne(zone, (x, y, z + h + 0.075), (0, 0, 1), c, 0.013)
+        isole(zone, [(x, y, z + h + 0.125), (x, y, z + q), (xg, y, z + q)], 0.024, c, 0.07, 0.055)
+        collerette(zone, (xg, y, z + q), (1, 0, 0), 0.024)
     solid(zone, 0, -p, w, 0, 0, h)
 
 
@@ -1482,14 +1622,14 @@ def groupe_depart(zone: str, x: float, z: float) -> None:
 
 
 @gen
-def pompes(zone, z, w, n=3):
-    """panoplie : un départ de chauffage par logement et un pour les combles, sur collecteur isolé, avec compteurs d'énergie"""
+def pompes(zone, z, w, n=3, haut=2.28):
+    """panoplie : un départ de chauffage par logement et un pour les combles, sur collecteur isolé, avec compteurs d'énergie ; les tubes montent jusqu'à haut, la nappe du plafond les prolonge"""
     part("panoplie", "circulateurs, vannes et compteurs", "equipement")
-    p, bout = w / n, w - 0.14
+    p, a, b = w / n, 0.015, 0.085  # a et b : aller et retour de la pompe à chaleur, au bout du collecteur
     for q in (z + 1.98, z + 0.62):
-        rail(zone, 0.02, w - 0.02, q)
-    rbox(zone, "coque", (0.05, -0.205, z + 0.800), (bout, -0.055, z + 0.915), 0.016)  # collecteur
-    for q in (0.30, bout - 0.25):
+        rail(zone, 0.0, w - 0.04, q)
+    rbox(zone, "coque", (0.14, -0.205, z + 0.800), (w - 0.05, -0.055, z + 0.915), 0.016)  # collecteur
+    for q in (0.39, w - 0.30):
         rbox(zone, "acier", (q - 0.015, -0.19, z + 0.784), (q + 0.015, -0.02, z + 0.800), 0.002, 1)
         box(zone, "acier", (q - 0.015, -0.026, z + 0.60), (q + 0.015, -0.020, z + 0.800), lm=0.3)
     for i in range(n):
@@ -1499,7 +1639,7 @@ def pompes(zone, z, w, n=3):
             cylindre(zone, "laiton", (x + d, -0.130, z + 0.910), (x + d, -0.130, z + 0.955), 0.018, 10)
             cylindre(zone, "cuivre", (x + d, -0.130, z + 1.330), (x + d, -0.130, z + 1.66 if d > 0 else z + 1.50), 0.012, 10)
             vanne(zone, (x + d, -0.130, z + 1.405), (0, 0, 1), m, 0.013)
-            isole(zone, [(x + d, -0.130, z + (1.64 if d > 0 else 1.475)), (x + d, -0.130, z + 2.40)], 0.024, m, d=0.14)
+            isole(zone, [(x + d, -0.130, z + (1.64 if d > 0 else 1.475)), (x + d, -0.130, z + haut)], 0.024, m, d=0.14)
             collier(zone, (x + d, -0.130, z + 1.98), (0, 0, 1), 0.024, (x + d, -0.022, z + 1.98))
         # compteur d'énergie, sur le retour
         c = (x + 0.0625, -0.130, z + 1.545)
@@ -1508,17 +1648,16 @@ def pompes(zone, z, w, n=3):
         box(zone, "verrenoir", (c[0] - 0.032, -0.2056, c[2] + 0.004), (c[0] + 0.032, -0.205, c[2] + 0.026), skip="N", lm=0.2)
         cylindre(zone, "bac", (c[0], -0.2065, c[2] - 0.016), (c[0], -0.204, c[2] - 0.016), 0.006, 8)
         # alimentation : tube et boîte au mur
-        cylindre(zone, "bac", (x - 0.150, -0.014, z + 1.52), (x - 0.150, -0.014, z + 2.62), 0.010, 8)
+        cylindre(zone, "bac", (x - 0.150, -0.014, z + 1.52), (x - 0.150, -0.014, z + 2.645), 0.010, 8)
         rbox(zone, "laque", (x - 0.190, -0.045, z + 1.42), (x - 0.110, 0, z + 1.52), 0.005)
-    # aller et retour vers le ballon tampon ; le retour passe par le pot à boues
-    a, b = w - 0.015, w - 0.085
-    isole(zone, [(bout - 0.01, -0.165, z + 0.857), (a, -0.165, z + 0.857), (a, -0.165, z + 2.40)], 0.026, "", 0.07)
-    bague(zone, "rouge", (a, -0.165, z + 1.62), (0, 0, 1), 0.026, 0.034)
-    isole(zone, [(b, -0.085, z + 0.72), (b, -0.085, z + 2.40)], 0.026, "bleu", d=0.90)
-    for q, y in ((a, -0.165), (b, -0.085)):
-        collier(zone, (q, y, z + 1.98), (0, 0, 1), 0.026, (q, -0.022, z + 1.98))
-    tuyau(zone, "cuivre", [(b - 0.03, -0.085, z + 0.50), (bout - 0.10, -0.085, z + 0.50), (bout - 0.10, -0.110, z + 0.81)], 0.014, 10, 0.05)
-    vanne(zone, (bout - 0.10, -0.100, z + 0.68), (0, 0, 1), "bleu", 0.015)
+    # aller et retour ; le retour part du collecteur, traverse le pot à boues et remonte à côté de l'aller
+    isole(zone, [(0.15, -0.165, z + 0.857), (a, -0.165, z + 0.857), (a, -0.165, z + haut)], 0.026, "", 0.07)
+    isole(zone, [(b, -0.085, z + 0.72), (b, -0.085, z + 0.97), (b, -0.165, z + 1.09), (b, -0.165, z + haut)], 0.026, "", 0.05)
+    for q, m in ((a, "rouge"), (b, "bleu")):
+        bague(zone, m, (q, -0.165, z + 1.62), (0, 0, 1), 0.026, 0.034)
+        collier(zone, (q, -0.165, z + 1.98), (0, 0, 1), 0.026, (q, -0.022, z + 1.98))
+    tuyau(zone, "cuivre", [(b + 0.03, -0.085, z + 0.50), (0.24, -0.085, z + 0.50), (0.24, -0.110, z + 0.81)], 0.014, 10, 0.05)
+    vanne(zone, (0.24, -0.100, z + 0.68), (0, 0, 1), "bleu", 0.015)
     part("pot-a-boues", "pot à boues et filtre", "equipement")
     lathe(zone, "coque", [(0.040, 0.075), (0.050, 0.080), (0.053, 0.092), (0.053, 0.210), (0.050, 0.222), (0.040, 0.228)], (b, -0.085, z + 0.42), 22)
     lathe(zone, "laiton", [(0.020, 0.222), (0.030, 0.226), (0.030, 0.262), (0.022, 0.270), (0.022, 0.305), (0.016, 0.310)], (b, -0.085, z + 0.42), 16)
@@ -1528,39 +1667,54 @@ def pompes(zone, z, w, n=3):
     solid(zone, 0, -0.30, w, 0, 0, 1.8)
 
 
+def compteur_eau(zone: str, c: tuple, axe: tuple, k: float = 1.0) -> None:
+    """compteur d'eau sur un tube : corps de laiton, bague bleue, cadran vers -y ; k = échelle (0,8 : compteur d'un logement)"""
+    tourne(zone, "laiton", [(0.014 * k, -0.060 * k), (0.021 * k, -0.060 * k), (0.021 * k, -0.044 * k), (0.016 * k, -0.038 * k), (0.016 * k, 0.038 * k), (0.021 * k, 0.044 * k), (0.021 * k, 0.060 * k), (0.014 * k, 0.060 * k)], c, axe, 12)
+    o = (c[0], c[1] + 0.010 * k, c[2])
+    tourne(zone, "laiton", [(0.036 * k, 0), (0.038 * k, 0.004 * k), (0.038 * k, 0.030 * k), (0.034 * k, 0.034 * k)], o, seg=22)
+    tourne(zone, "bleu", [(0.036 * k, 0.032 * k), (0.039 * k, 0.036 * k), (0.039 * k, 0.052 * k), (0.036 * k, 0.055 * k), (0.031 * k, 0.055 * k), (0.031 * k, 0.050 * k), (0.0001, 0.050 * k)], o, seg=22)
+    cadran(zone, (o[0], o[1] - 0.036 * k, o[2]), 0.030 * k, 1.1, "bleu")
+
+
 @gen
-def arrivee_eau(zone, z, w=0.9):
-    """arrivée d'eau : vanne générale, compteur, réducteur de pression, filtre et anti-tartre, colonne isolée vers la nourrice"""
+def arrivee_eau(zone, z, w=0.9, haut=2.28):
+    """arrivée d'eau, dans le sens de l'eau (x décroissant) : vanne générale, compteur, réducteur de pression, filtre et anti-tartre, puis nourrice : une vanne et un compteur par logement, et le départ de l'atelier"""
     for q in (z + 0.80, z + 1.98):
         rail(zone, 0.0, w, q)
-    y, h = -0.120, z + 1.10
-    tuyau(zone, "noir", [(0.06, y, z + 0.02), (0.06, y, z + 0.86)], 0.017, 10)
+    y, h, e = -0.120, z + 1.10, w - 0.06
+    tuyau(zone, "noir", [(e, y, z + 0.004), (e, y, z + 0.86)], 0.017, 10)
+    collerette(zone, (e, y, z), (0, 0, 1), 0.017, "bac")
     for q in (0.10, 0.55):
-        bague(zone, "bleu", (0.06, y, z + q), (0, 0, 1), 0.017, 0.10, 0.0006)
-    collier(zone, (0.06, y, z + 0.80), (0, 0, 1), 0.017, (0.06, -0.022, z + 0.80))
-    tourne(zone, "laiton", [(0.019, 0), (0.026, 0.002), (0.026, 0.030), (0.018, 0.036)], (0.06, y, z + 0.85), (0, 0, 1), 8)
-    tuyau(zone, "cuivre", [(0.06, y, z + 0.88), (0.06, y, h), (w - 0.06, y, h), (w - 0.06, y, h + 0.20)], 0.013, 10, 0.04)
-    vanne(zone, (0.06, y, z + 0.97), (0, 0, 1), "rouge", 0.016)
-    # compteur
-    c = (0.185, y + 0.010, h)
-    tourne(zone, "laiton", [(0.014, -0.060), (0.021, -0.060), (0.021, -0.044), (0.016, -0.038), (0.016, 0.038), (0.021, 0.044), (0.021, 0.060), (0.014, 0.060)], (c[0], y, h), (1, 0, 0), 12)
-    tourne(zone, "laiton", [(0.036, 0), (0.038, 0.004), (0.038, 0.030), (0.034, 0.034)], c, seg=22)
-    tourne(zone, "bleu", [(0.036, 0.032), (0.039, 0.036), (0.039, 0.052), (0.036, 0.055), (0.031, 0.055), (0.031, 0.050), (0.0001, 0.050)], c, seg=22)
-    cadran(zone, (c[0], c[1] - 0.036, h), 0.030, 1.1, "bleu")
+        bague(zone, "bleu", (e, y, z + q), (0, 0, 1), 0.017, 0.10, 0.0006)
+    collier(zone, (e, y, z + 0.80), (0, 0, 1), 0.017, (e, -0.022, z + 0.80))
+    tourne(zone, "laiton", [(0.019, 0), (0.026, 0.002), (0.026, 0.030), (0.018, 0.036)], (e, y, z + 0.85), (0, 0, 1), 8)
+    tuyau(zone, "cuivre", [(e, y, z + 0.88), (e, y, h), (0.11, y, h), (0.11, y, h + 0.145)], 0.013, 10, 0.04)
+    vanne(zone, (e, y, z + 0.97), (0, 0, 1), "rouge", 0.016)
+    compteur_eau(zone, (w - 0.185, y, h), (1, 0, 0))
     # réducteur de pression et son manomètre
-    lathe(zone, "laiton", [(0.018, -0.030), (0.024, -0.024), (0.024, 0.020), (0.030, 0.026), (0.030, 0.052), (0.020, 0.062), (0.012, 0.066)], (0.335, y, h), 18)
-    cadran(zone, (0.335, y - 0.024, h - 0.004), 0.024, 0.2)
+    lathe(zone, "laiton", [(0.018, -0.030), (0.024, -0.024), (0.024, 0.020), (0.030, 0.026), (0.030, 0.052), (0.020, 0.062), (0.012, 0.066)], (w - 0.335, y, h), 18)
+    cadran(zone, (w - 0.335, y - 0.024, h - 0.004), 0.024, 0.2)
     # filtre et anti-tartre
-    for x, m in ((0.470, "bleu"), (0.640, "ceram")):
+    for x, m in ((w - 0.470, "bleu"), (w - 0.640, "ceram")):
         lathe(zone, "noir", [(0.050, -0.052), (0.066, -0.048), (0.066, -0.004), (0.058, 0.010), (0.040, 0.026), (0.020, 0.030)], (x, y, h), 26)
         lathe(zone, m, [(0.030, -0.320), (0.046, -0.316), (0.055, -0.300), (0.058, -0.180), (0.060, -0.066), (0.060, -0.050)], (x, y, h), 26)
         lathe(zone, "noir", [(0.062, -0.074), (0.068, -0.072), (0.068, -0.052), (0.062, -0.0505)], (x, y, h), 26)
         cylindre(zone, "rouge", (x, y, h + 0.026), (x, y, h + 0.038), 0.008, 10)
         etiquette(zone, "laque", (x, y, h), 0.0595, -0.230, -0.140, -pi / 2, 0.06)
-    vanne(zone, (0.405, y, h), (1, 0, 0), "bleu", 0.015)
-    vanne(zone, (0.755, y, h), (1, 0, 0), "bleu", 0.015)
-    isole(zone, [(w - 0.06, y, h + 0.18), (w - 0.06, y, z + 2.42)], 0.024, "bleu", d=0.30)
-    collier(zone, (w - 0.06, y, z + 1.98), (0, 0, 1), 0.024, (w - 0.06, -0.022, z + 1.98))
+    for x in (w - 0.405, w - 0.755):
+        vanne(zone, (x, y, h), (1, 0, 0), "bleu", 0.015)
+    # nourrice : logement 1, logement 2, et l'atelier derrière la cloison
+    b = h + 0.150
+    tourne(zone, "laiton", [(0.0001, -0.096), (0.014, -0.095), (0.019, -0.090), (0.019, 0.090), (0.014, 0.095), (0.0001, 0.096)], (0.11, y, b), (1, 0, 0), 14)
+    for x in (0.06, 0.16):
+        cylindre(zone, "cuivre", (x, y, b), (x, y, b + 0.34), 0.011, 10)
+        vanne(zone, (x, y, b + 0.085), (0, 0, 1), "bleu", 0.013)
+        compteur_eau(zone, (x, y, b + 0.215), (0, 0, 1), 0.8)
+        isole(zone, [(x, y, b + 0.315), (x, y, z + haut)], 0.020, "bleu", d=0.14, m="manchon")
+        collier(zone, (x, y, z + 1.98), (0, 0, 1), 0.020, (x, -0.022, z + 1.98))
+    tuyau(zone, "cuivre", [(0.02, y, b), (-0.045, y, b), (-0.045, 0, b)], 0.009, 8, 0.03)
+    vanne(zone, (-0.045, y / 2, b), (0, 1, 0), "bleu", 0.010, (0, 0, 1))
+    collerette(zone, (-0.045, 0, b), (0, -1, 0), 0.009)
     solid(zone, 0, -0.22, w, 0, 0, 1.7)
 
 
@@ -1573,6 +1727,7 @@ def tableau_elec(zone, z, w=0.60, h=1.15, rangs=5, prof=0.14, modules=False):
         if modules:
             box(zone, "laque", (0.05, -prof - 0.010, a), (w - 0.05, -prof, a + 0.085), skip="N", lm=0.3)
             box(zone, "pages", (0.05, -prof - 0.0035, a + 0.098), (w - 0.05, -prof, a + 0.118), skip="N", lm=0.2)
+            colle(zone, f"rang{r % 5}", (w / 2, -prof - 0.0040, a + 0.108), w - 0.105)
             n, k = int((w - 0.10) / 0.0178), 0
             while k < n:
                 e = 4 if k == 0 else 2 if (k + r) % 7 == 3 else 1  # différentiel en tête de rangée, puis disjoncteurs
@@ -1587,6 +1742,7 @@ def tableau_elec(zone, z, w=0.60, h=1.15, rangs=5, prof=0.14, modules=False):
                 q = 0.07 + i * (w - 0.14) / 9
                 box(zone, "laque", (q, -prof - 0.008, a + 0.02), (q + min(0.028, 0.08 * (w - 0.14)), -prof - 0.003, a + 0.07), skip="N", lm=0.2)
     box(zone, "ledvert", (0.06, -prof - 0.004, z + 0.80 + h - 0.05), (0.075, -prof, z + 0.80 + h - 0.035), skip="N", lm=0.2)
+    colle(zone, "danger", (w / 2, -prof - 0.0006, z + 0.80 + h - 0.052), 0.055)
     if modules:
         rbox(zone, "blanc", (w / 2 - 0.075, -0.075, z + 0.79 + h), (w / 2 + 0.075, 0, z + 2.645), 0.004)
     solid(zone, 0, -prof, w, 0, 0.5, 2)
@@ -1630,9 +1786,11 @@ def borne(zone, z):
     """borne de recharge murale 7,4 kW et son câble, axe x=0"""
     rbox(zone, "blanc", (-0.10, -0.11, z + 1.05), (0.10, 0, z + 1.42), 0.025)
     box(zone, "ledvert", (-0.05, -0.113, z + 1.345), (0.05, -0.11, z + 1.355), skip="N", lm=0.2)
-    pts = [(0.0 + 0.13 * math.sin(a), -0.05 - 0.004 * a, z + 0.95 - 0.16 * math.cos(a)) for a in np.linspace(0, 6 * pi, 40)]
-    sweep(zone, "noir", [(0, -0.06, z + 1.06), *pts], 0.011, 5)
-    sweep(zone, "noir", [(0.08, -0.13, z + 1.24), (0.08, -0.06, z + 1.20)], [0.030, 0.022], 10)
+    a = np.linspace(0, 6 * pi, 109)  # trois tours pendus au crochet, chacun un peu plus grand que le précédent
+    pts = [(0.13 * (1 + 0.012 * q) * math.sin(q), -0.045 - 0.0042 * q, z + 0.95 - 0.16 * (1 + 0.012 * q) * math.cos(q)) for q in a]
+    sweep(zone, "noir", [*souple([(0, -0.055, z + 1.06), (-0.012, -0.050, z + 0.93), (-0.008, -0.046, z + 0.82), pts[2]], 9)[:-1], *pts[2:-6], *souple([pts[-6], (0.060, -0.165, z + 0.84), (0.112, -0.190, z + 0.99), (0.098, -0.180, z + 1.13), (0.082, -0.140, z + 1.215)], 16)], 0.0095, 7)
+    sweep(zone, "noir", [(0.081, -0.142, z + 1.205), (0.080, -0.135, z + 1.235), (0.080, -0.112, z + 1.255), (0.080, -0.100, z + 1.258)], [0.017, 0.026, 0.030, 0.030], 14)  # prise rangée sur la borne
+    cylindre(zone, "noir", (0, -0.002, z + 1.03), (0, -0.115, z + 1.045), 0.014, 12)
 
 
 # ---------------------------------------------------------------- vélos et véhicules
@@ -1756,12 +1914,20 @@ def velo(zone, x, y, z, incl=68.0, m="bleu", sens=1, adulte=True):
 
 
 @gen
-def support_velos(zone, x0, x1, y, z, h=1.35, n=6):
-    """traverse et butées des vélos semi-verticaux, le long de x"""
-    box(zone, "inox", (x0, y - 0.03, z + h), (x1, y + 0.03, z + h + 0.05), lm=0.4)
-    for i in range(n):
-        x = x0 + 0.03 + (x1 - x0 - 0.09) * i / max(1, n - 1)
-        box(zone, "inox", (x, y - 0.02, z), (x + 0.03, y + 0.02, z + h), skip="B", lm=0.4)
+def support_velos(zone, x0, x1, y, z, roues, n=8):
+    """supports des vélos semi-verticaux, le long de x : une traverse par hauteur de roue, devant les pneus et jamais dans les rayons ; un étrier retient chaque roue avant.
+    y = nu avant des traverses ; roues = [(x, hauteur de l'axe de la roue avant)], altitudes absolues"""
+    H = sorted({round(h, 3) for _, h in roues})
+    for h in H:
+        box(zone, "inox", (x0, y, h - 0.025), (x1, y + 0.06, h + 0.025), lm=0.4)
+    for i in range(n):  # poteaux derrière les traverses, sur platine
+        x = x0 + 0.03 + (x1 - x0 - 0.10) * i / max(1, n - 1)
+        rbox(zone, "inox", (x, y + 0.0605, z + 0.006), (x + 0.04, y + 0.1005, H[-1] + 0.027), 0.003, 1)
+        rbox(zone, "inox", (x - 0.02, y + 0.03, z), (x + 0.06, y + 0.125, z + 0.006), 0.002, 1)
+    for x, h in roues:
+        tuyau(zone, "noir", [(x - 0.040, y + 0.004, h), (x - 0.040, y - 0.088, h + 0.012), (x + 0.040, y - 0.088, h + 0.012), (x + 0.040, y + 0.004, h)], 0.0042, 7, 0.030)
+        for s in (-1, 1):
+            cylindre(zone, "noir", (x + s * 0.040, y + 0.001, h), (x + s * 0.040, y - 0.006, h), 0.010, 10)
 
 
 @gen
@@ -1883,6 +2049,7 @@ def fraise_a_neige(zone, z):
     for x, s in ((0.165, 1), (0.535, -1)):
         tuyau(zone, "noir", [(x + s * 0.02, -0.36, z + 0.30), (x, -0.20, z + 0.72), (x, -0.135, z + 0.90), (x, -0.012, z + 0.945)], 0.0135, 10, 0.06)
         sweep(zone, "caoutchouc", [(x, -0.105, z + 0.911), (x, -0.012, z + 0.945)], 0.0175, 12)
+        rbox(zone, "noir", (x - 0.014, -0.164, z + 0.880), (x + 0.014, -0.128, z + 0.932), 0.006, 1)  # collier du levier
         tuyau(zone, m if s > 0 else "bac", [(x, -0.150, z + 0.925), (x, -0.125, z + 0.968), (x, -0.030, z + 0.988)], 0.0055, 8, 0.02)
     with penche((c, -0.175, z + 0.815), rx=0.40):
         rbox(zone, "noirmat", (-0.185, -0.012, -0.055), (0.185, 0.012, 0.055), 0.010)
@@ -2008,27 +2175,55 @@ def raquette(zone, m):
 # ---------------------------------------------------------------- menuiseries et textiles complémentaires
 @gen
 def porte_entree(zone, id, w, h, z, ch=1, ang=86, depoli=False):
-    """porte d'entrée : dormant centré sur y=0, vantail bois et oculus vitré, ouverture vers -y ; ch = 0 ou 1, charnière à x=0 ou x=w ; depoli : verre qui cache l'intérieur"""
-    for p, q in ((0, 0.05), (w - 0.05, w)):
-        box(zone, "chene", (p, -0.045, z), (q, 0.045, z + h))
-    box(zone, "chene", (0.05, -0.045, z + h - 0.05), (w - 0.05, 0.045, z + h))
-    part("vantail", "vantail", "porte")
-    with dyn(id, zone, (w - 0.05 if ch else 0.05, -0.03, z), ang if ch else -ang, False):
-        a, b, z0, z1, f = 0.053, w - 0.053, z + 0.016, z + h - 0.054, 0.095
-        y = (-0.058, -0.002)
-        rbox(zone, "chene", (a, y[0], z0), (a + f, y[1], z1), 0.005)
-        rbox(zone, "chene", (b - f, y[0], z0), (b, y[1], z1), 0.005)
-        rbox(zone, "chene", (a + f, y[0], z0), (b - f, y[1], z0 + 0.85), 0.005)
-        rbox(zone, "chene", (a + f, y[0], z1 - f), (b - f, y[1], z1), 0.005)
-        for i in range(1, 5):
-            u = a + f + (b - a - 2 * f) * i / 5
-            box(zone, "joint", (u - 0.002, y[0] - 0.0008, z0 + 0.03), (u + 0.002, y[1] + 0.0008, z0 + 0.83), skip="TBEW", lm=0.3)
-        hx, s = (a + 0.047, 1) if ch else (b - 0.047, -1)
-        for e, d in ((y[0], -0.05), (y[1], 0.05)):
-            sweep(zone, "noir", [(hx, e, z + 1.03), (hx, e + d, z + 1.03), (hx + s * 0.12, e + d, z + 1.03)], 0.009, 8)
-        ym = (y[0] + y[1]) / 2
-        specials.append(dict(kind="glass", zone=zone, dyn=id, frost=depoli, P=[(a + f, ym, z0 + 0.85), (b - f, ym, z0 + 0.85), (b - f, ym, z1 - f), (a + f, ym, z1 - f)]))
-    part(None)
+    """porte d'entrée : dormant centré sur y=0, vantail de chêne à panneau de lames et vitre au-dessus, ouverture vers -y ; ch = 0 ou 1, charnière à x=0 ou x=w ; depoli : verre qui cache
+    l'intérieur. Butée de 16 x 45 mm et joint noir sur trois côtés, seuil à butée : aucun jour autour du vantail ; béquille, cylindre et bouton, paumelles dans l'axe où il tourne"""
+    P = lambda u, d, k: (u, -d, z + k)  # u vers la droite, vu de la pièce ; d vers la pièce ; k au-dessus du sol
+    e, eb, r = 0.048, 0.066, arete(0.004, 0.058, large=True)  # dormant visible, puis joint de 5 mm ; rive de la butée
+    with tirages(44):
+        chassis(zone, "chene", P, (0, w, 0, h), [(0, 0.045)], (e, w - e), [(0, h - e)], arete(0.003, 0.045)[::-1], cotes="gdh")
+        # feuillure, butée et joints : faces planes, dont la lumière est calculée porte ouverte et porte fermée
+        for u, c in (((0, e, eb), "g"), ((w, w - e, w - eb), "d")):
+            i = lambda p, q: (min(p, q), max(p, q))
+            pave(zone, "chene", P, i(u[0], u[1]), (-0.045, 0.042), (0, h), "abh")
+            pave(zone, "chene", P, i(u[1], u[2]), (-0.045, 0), (0, h - e), c + "bh")
+            s = 1 if c == "g" else -1
+            pave(zone, "joint", P, i(u[1], u[1] + s * 0.0044), (0.024, 0.036), (0.012, h - e), c + "rbh", lm=0.3)
+            pave(zone, "joint", P, i(u[1] + s * 0.008, u[1] + s * 0.013), (0, 0.0016), (0.012, h - eb), "rbh", lm=0.3)
+        pave(zone, "chene", P, (e, w - e), (-0.045, 0.042), (h - e, h), "gda")
+        pave(zone, "chene", P, (eb, w - eb), (-0.045, 0), (h - eb, h - e), "gdh")
+        pave(zone, "joint", P, (e + 0.0044, w - e - 0.0044), (0.024, 0.036), (h - e - 0.0044, h - e), "gdrh", lm=0.3)
+        pave(zone, "joint", P, (e + 0.013, w - e - 0.013), (0, 0.0016), (h - e - 0.013, h - e - 0.008), "gdr", lm=0.3)
+        pave(zone, "noir", P, (eb, w - eb), (-0.045, 0), (0, 0.028), "gdb", lm=0.4)  # butée du seuil
+        up = w - 0.0505 if ch else 0.0505
+        for k in (0.24, h * 0.55, h - 0.28):
+            paumelle(zone, P(up, 0.060, k), 0.11, 0.0085)
+        part("vantail", "vantail", "porte")
+        with dyn(id, zone, P(up, 0.060, 0), ang if ch else -ang, False):
+            a, b, z0, z1, f = 0.053, w - 0.053, 0.016, h - 0.054, 0.095
+            R, D, J = (a, b, z0, z1), (a + f - 0.010, b - f + 0.010), [(z0 + 0.13, z0 + 0.755), (z0 + 0.84, z1 - f + 0.010)]  # traverse basse, panneau de lames, traverse, vitre
+            chassis(zone, "chene", P, R, [(0, 0.006), *r], D, J, [*r[::-1], (0, 0.0480)])
+            chassis(zone, "chene", P, R, arete(0.004, 0.002, -1, True), (a + f, b - f), [(z0 + 0.14, z0 + 0.745), (z0 + 0.85, z1 - f)], [*arete(0.003, 0.002, -1, True)[::-1], (0, 0.0425)], dos=True)
+            parcloses(zone, "chene", P, (*D, *J[1]), 0.052, 0.040)
+            n = 5
+            l = (D[1] - D[0]) / n
+            for i in range(n):  # lames verticales, joint creux en V ; dehors, les mêmes au dos
+                for d, s in ((0.051, 1), (0.009, -1)):
+                    C = [(0, d - s * 0.003), (0.003, d), (l - 0.003, d), (l, d - s * 0.003)]
+                    profilee(zone, "chene", [[(*q, *J[0]) for q in C[::s]]], [z0 + 0.34, z0 + 0.55], lambda t, q, p, u=D[0] + i * l: P(u + q, p, t), ang=30)
+            hx, s = (a + 0.0425, 1) if ch else (b - 0.0425, -1)
+            for d, v in ((0.058, -1), (0.002, 1)):  # côté pièce, puis dehors
+                bequille(zone, P(hx, d, 1.03), (0, v), (s, 0), r=0.026)
+                c, y = P(hx, d, 0.95), (0, v, 0)
+                if v < 0:  # bouton de verrou
+                    rond(zone, "noir", c, y, [(0.026, -0.0005), (0.026, 0.0065), (0.0245, 0.008)], 24)
+                    rbox(zone, "noir", P(hx - 0.0045, d + 0.007, 0.950 - 0.015), P(hx + 0.0045, d + 0.024, 0.950 + 0.015), 0.003, 1)
+                else:  # rosace de sécurité, plus épaisse, et cylindre
+                    rond(zone, "noir", c, y, [(0.027, -0.0005), (0.026, 0.0075), (0.0215, 0.011), (0.0090, 0.011)], 24)
+                    rond(zone, "inox", c, y, [(0.0086, 0.0108), (0.0086, 0.0126), (0.0078, 0.0134)], 18)
+                    rbox(zone, "joint", P(hx - 0.0008, d - 0.0136, 0.950 - 0.0042), P(hx + 0.0008, d - 0.0120, 0.950 + 0.0042), 0.0002, 1)
+            q = [(a + f, 0.85), (b - f, 0.85), (b - f, z1 - f - z0), (a + f, z1 - f - z0)]
+            specials.append(dict(kind="glass", zone=zone, dyn=id, frost=depoli, P=[P(u, 0.040, z0 + k) for u, k in q]))
+        part(None)
     solids.append(dict(door=id, r=[0, -0.08, w, 0.08, z, z + h]))
 
 
@@ -2051,11 +2246,16 @@ def porte_coulissante(zone, id, w, h, z, glisse, ouverte=True):
 
 
 @gen
-def rideaux(zone, tringle, panneaux, z0, z1, y, m="voile"):
-    """tringle (x0, x1) et panneaux plissés [(x0, x1)], le long de x au plan y"""
+def rideaux(zone, tringle, panneaux, z0, z1, y, m="voile", mur=0.055):
+    """tringle (x0, x1) et panneaux plissés [(x0, x1)], le long de x au plan y ; mur : distance du mur, en deçà de y. La tringle tient par deux supports, juste avant ses bouts, et le tissu
+    pend à des anneaux, un par pli"""
     sweep(zone, "noir", [(tringle[0], y, z1), (tringle[1], y, z1)], 0.011, 10)
     for x in tringle:
         lathe(zone, "noir", [(0.0001, -0.018), (0.013, -0.013), (0.018, 0.0), (0.013, 0.013), (0.0001, 0.018)], (x, y, z1), 14)
+    for x in (tringle[0] + 0.024, tringle[1] - 0.024):  # platine, tige, bague serrée sur la barre
+        cylindre(zone, "noir", (x, y - mur, z1), (x, y - mur + 0.005, z1), 0.020, 16)
+        barre(zone, (x, y - mur + 0.004, z1), (x, y - 0.008, z1), "noir", 0.006, 8)
+        cylindre(zone, "noir", (x - 0.008, y, z1), (x + 0.008, y, z1), 0.0145, 14)
     nz = 26
     for x0, x1 in panneaux:
         # lin lourd : plis inégaux, serrés en tête, qui se fondent deux à deux vers le bas, un peu de jeu au sol
@@ -2079,12 +2279,17 @@ def rideaux(zone, tringle, panneaux, z0, z1, y, m="voile"):
                 p = (1 - m_) * s1 * np.interp(ph1, np.arange(np_ + 1), A1) * 0.026 + m_ * (0.8 * s2 + 0.2 * s1) * np.interp(ph2, np.arange(np_ + 1), A2) * 0.036
                 dx = 0.010 * m_ * math.sin(2.3 * v + w1 + 2 * u) + 0.006 * math.cos(2 * pi * ph1) * (1 - 0.5 * m_)
                 dy = 0.007 * m_ * math.sin(3.1 * v + w2) + 0.0025 * math.sin(11 * v + 5 * u + w1) * m_
-                vs.append((x0 + L * u + dx, y + p + dy, z0 + 0.008 + (z1 - z0 - 0.018) * v))
+                vs.append((x0 + L * u + dx, y + p + dy, z0 + 0.008 + (z1 - z0 - 0.039) * v))  # tête du tissu 2 cm sous la barre
         N_ = nx + 1
         for j in range(nz):
             for i in range(nx):
                 fs.append((j * N_ + i, j * N_ + i + 1, j * N_ + N_ + i + 1, j * N_ + N_ + i))
         add(zone, m, vs, fs)
+        rnd = random.Random(round(x0 * 1000) + 7)
+        for u in k1:  # là où le pli traverse le plan de la barre ; anneau posé sur elle, un peu de travers, et son crochet
+            x, t = x0 + L * u + 0.006, rnd.uniform(-0.16, 0.16)
+            sweep(zone, "noir", [(x + 0.0175 * math.sin(t) * math.sin(q), y + 0.0175 * math.cos(t) * math.sin(q), z1 - 0.0048 + 0.0175 * math.cos(q)) for q in np.linspace(0, 2 * pi, fin(13, 25))], 0.0017, 5)
+            barre(zone, (x, y, z1 - 0.0218), (x, y, z1 - 0.036), "noir", 0.0012, 4)
 
 
 @gen
@@ -2105,20 +2310,69 @@ def store(zone, w, z1, h=0.42, m="lin"):
     add(zone, m, vs, plein(vs, fs))
 
 
-@gen
-def applique(zone, z, p=7):
-    """applique murale à abat-jour, axe x=0, dos à y=0"""
-    cylindre(zone, "laiton", (0, 0, z), (0, -0.018, z), 0.045, 18)
-    sweep(zone, "laiton", [(0, -0.018, z), (0, -0.09, z), (0, -0.09, z + 0.05)], 0.008, 6)
-    lathe(zone, "lampe", [(0.075, 0.04), (0.052, 0.19)], (0, -0.09, z), 24)
-    light("point", (0, -0.13, z + 0.12), 0.05, p)
+def abat_jour(zone: str, x: float, y: float, z: float, r0: float, r1: float, h: float, p: float, fil: str = "noir") -> float:
+    """abat-jour allumé : paroi mince de lin ouverte aux deux bouts, tendue entre deux cercles de fil ; dedans, l'ampoule opale à 40 % de la hauteur, sa douille et les trois branches
+    qui portent la toile. La lumière sort en deux arcs, dessus et dessous, et dore la toile au passage. z = bord bas ; r0, r1 = rayons en bas et en haut. Rend la hauteur du bas de la douille"""
+    seg, s, e, o = fin(28), MAT["toile"]["scale"], 0.0018, 0.006  # e : épaisseur de la paroi ; o : hauteur de l'ourlet, un peu plus épais
+    R = lambda d: r0 + (r1 - r0) * d / h
+    D = [0, o, o + 0.0007, *(np.linspace(0.14, 0.86, fin(6)) * h), h - o - 0.0007, h - o, h]
+    P = [(R(d) + 0.0008 * (d <= o or d >= h - o), d) for d in D] + [(R(d) - e, d) for d in (h, *D[-4:2:-1], 0)]  # contour fermé : dehors en montant, dedans en descendant ; lathe, lui, mettrait un couvercle
+    n, L = len(P), np.r_[0, np.cumsum([math.dist(a, b) for a, b in zip(P, P[1:] + P[:1])])]
+    vs = [(x + r * math.cos(2 * pi * k / seg), y + r * math.sin(2 * pi * k / seg), z + d) for r, d in P for k in range(seg)]
+    fs, uv = [], []
+    for i in range(n):
+        for k in range(seg):
+            fs.append((i * seg + k, i * seg + (k + 1) % seg, (i + 1) % n * seg + (k + 1) % seg, (i + 1) % n * seg + k))
+            uv += [(2 * pi * (r0 + r1) / 2 * u / seg / s, L[v] / s) for u, v in ((k, i), (k + 1, i), (k + 1, i + 1), (k, i + 1))]
+    add(zone, "toile", vs, fs, uv)
+    for d in (0.003, h - 0.003):  # fils de l'armature, contre la toile : ils y dessinent un filet sombre quand elle est éclairée
+        r = R(d) - e - 0.0013
+        sweep(zone, fil, [(x + r * math.cos(q), y + r * math.sin(q), z + d) for q in np.linspace(0, 2 * pi, seg + 1)], 0.0013, 4)
+    c = z + 0.4 * h
+    for q in (0.5, 0.5 + 2 * pi / 3, 0.5 + 4 * pi / 3):
+        r = R(0.003) - e - 0.0013
+        sweep(zone, fil, [(x + 0.0145 * math.cos(q), y + 0.0145 * math.sin(q), c - 0.034), (x + r * math.cos(q), y + r * math.sin(q), z + 0.003)], 0.0011, 4)
+    return ampoule(zone, (x, y, c), p, m=fil)
 
 
 @gen
-def lampe_poser(zone, x, y, z, p=6):
-    lathe(zone, "ceram", [(0.050, 0), (0.068, 0.045), (0.055, 0.11), (0.018, 0.15), (0.012, 0.19)], (x, y, z), 20)
-    lathe(zone, "lampe", [(0.105, 0.17), (0.078, 0.33)], (x, y, z), 24)
-    light("point", (x, y, z + 0.25), 0.06, p)
+def applique(zone, z, p=1.2):
+    """applique murale à abat-jour, axe x=0, dos à y=0 ; p = 1,2 : ampoule de 560 lumens"""
+    y = -0.095
+    cylindre(zone, "laiton", (0, 0, z), (0, -0.018, z), 0.045, 28)
+    zb = abat_jour(zone, 0, y, z + 0.040, 0.080, 0.060, 0.155, p, "laiton")
+    sweep(zone, "laiton", coude([(0, -0.018, z), (0, y, z), (0, y, zb + 0.002)], 0.026, 6), 0.0075, 10)
+
+
+@gen
+def lampe_poser(zone, x, y, z, p=1.0):
+    """lampe de chevet : pied de céramique, abat-jour de lin ; p = 1 : ampoule de 470 lumens"""
+    zb = abat_jour(zone, x, y, z + 0.17, 0.110, 0.085, 0.16, p, "laiton")
+    lathe(zone, "ceram", [(0.047, 0), *(tuple(q) for q in souple([(0.052, 0.003), (0.068, 0.045), (0.056, 0.105), (0.020, 0.145), (0.013, zb - z)], fin(12)))], (x, y, z), 28)
+
+
+@gen
+def globe(zone, x, y, z, pente=0.0, p=13, r=0.062):
+    """plafonnier : globe opale vissé sous une patère de laiton de 9 cm, à plat contre le plafond, et sa lampe au milieu du verre.
+    z = dessous du plafond à l'aplomb de l'axe ; pente = inclinaison du plafond en degrés, positive s'il monte vers +x, 0 à plat"""
+    a = math.radians(pente)
+    n = V((math.sin(a), 0, -math.cos(a)))  # vers le bas, d'équerre avec le plafond
+    c = V((x, y, z)) + n * (0.015 + r - 0.007)
+    tourne(zone + "T", "laiton", [(0.045, 0), (0.045, 0.012), (0.042, 0.015), (0.0001, 0.015)], (x, y, z), tuple(n), 32)
+    tourne(zone + "T", "opale", [(max(0.0001, r * math.sin(q)), -r * math.cos(q)) for q in np.linspace(0.42, pi, fin(12))], tuple(c), tuple(n), 28)
+    light("point", tuple(c), r + 0.0015, p, ampoule=True)
+
+
+@gen
+def plafonnier_plat(zone, x, y, z, pente=0.0, p=13):
+    """plafonnier plat de 24 cm, 3 cm d'épaisseur, posé dans la pente là où l'on passe sous un globe sans la hauteur : galette opale à bord doux dans une fine bague de laiton.
+    Mêmes paramètres que globe, même flux pour le même p ; la lampe est un carré de même surface, au ras du verre, tourné vers le bas d'équerre avec le plafond"""
+    a = math.radians(pente)
+    n = V((math.sin(a), 0, -math.cos(a)))
+    tourne(zone + "T", "laiton", [(0.1160, 0), (0.1225, 0), (0.1225, 0.0115), (0.1205, 0.0140), (0.1160, 0.0140), (0.1160, 0)], (x, y, z), tuple(n), 40)
+    tourne(zone + "T", "opale", [(0.1158, 0.004), (0.1158, 0.0150), (0.1125, 0.0205), (0.1040, 0.0250), (0.0850, 0.0280), (0.0500, 0.0295), (0.0001, 0.0300)], (x, y, z), tuple(n), 40)
+    c = 0.1158 * math.sqrt(pi)
+    light("area", tuple(V((x, y, z)) + n * 0.032), (c, c), p, vers=tuple(n))
 
 
 @gen
@@ -2141,7 +2395,6 @@ def pont_de_lit(zone, z, w0, lit, w1, H, prof=0.60, h=2.40, m="chene"):
     box(zone, m, (a, -0.16, z + 1.06), (b, 0, z + 1.085), skip="NEW")
     for x in (a + 0.24, b - 0.24):
         liseuse(zone, x, -0.03, z + 1.42)
-        light("point", (x, -0.20, z + 1.38), 0.03, 4)
     box(zone, "lampe", (a + 0.10, -0.31, z + zb - 0.006), (b - 0.10, -0.29, z + zb - 0.001), skip="T", lm=0.2)
     light("area", ((a + b) / 2, -0.30, z + zb - 0.03), (lit - 0.2, 0.03), 6)
     part(None)
@@ -2164,12 +2417,6 @@ def trappe(zone: str, x0: float, x1: float, z0: float, z1: float) -> None:
     cylindre(zone, "joint", (x1 - 0.04, -0.012, (z0 + z1) / 2), (x1 - 0.04, -0.015, (z0 + z1) / 2), 0.008, 8)
 
 
-def poignee_fenetre(zone: str, x: float, z: float) -> None:
-    """poignée d'ouvrant, axe x, dos à y=0"""
-    rbox(zone, "noir", (x - 0.012, -0.008, z - 0.03), (x + 0.012, 0, z + 0.03), 0.003)
-    sweep(zone, "noir", [(x, -0.008, z), (x, -0.045, z), (x, -0.045, z - 0.11)], 0.007, 6)
-
-
 @gen
 def aspirateur(zone, x, y, z, flexible=True):
     lathe(zone, "noir", [(0.13, 0.03), (0.15, 0.06), (0.15, 0.24), (0.11, 0.30), (0.0001, 0.31)], (x, y, z), 18)
@@ -2188,7 +2435,7 @@ def detecteur(zone: str, x: float, y: float, z: float) -> None:
 def detecteur_fuite(zone: str, x: float, y: float, z: float) -> None:
     """capteur d'eau posé au sol, relié à la coupure générale"""
     lathe(zone, "blanc", [(0.042, 0), (0.042, 0.012), (0.032, 0.020), (0.0001, 0.020)], (x, y, z), 16)
-    lathe(zone, "ledvert", [(0.004, 0.0205), (0.0001, 0.0215)], (x, y, z), 6)
+    lathe(zone, "joint", [(0.004, 0.0205), (0.0001, 0.0215)], (x, y, z), 6)  # voyant éteint : il ne s'allume qu'en cas de fuite
 
 
 def balise(zone: str, z: float) -> None:
@@ -2205,6 +2452,9 @@ def extincteur(zone, z, h=0.52):
     rbox(zone, "noir", (-0.012, -0.17, z + h * 0.99), (0.012, -0.06, z + h * 1.02), 0.004)
     sweep(zone, "noir", [(0.01, -0.12, z + h * 0.92), (0.085, -0.125, z + h * 0.86), (0.090, -0.12, z + h * 0.30)], 0.010, 7)
     box(zone, "noir", (-0.03, -0.025, z + h * 0.45), (0.03, 0, z + h * 0.52), skip="N", lm=0.4)
+    colle(zone, "consigne", (0, -0.1786, z + h * 0.40), 0.118, r=0.0786)
+    rbox(zone, "rouge", (-0.078, -0.003, z + h + 0.142), (0.078, 0, z + h + 0.298), 0.001, 1)  # panneau, visible au-dessus d'une tête
+    colle(zone, "panneau", (0, -0.0034, z + h + 0.22), 0.150)
 
 
 @gen
@@ -2212,6 +2462,22 @@ def bac_tri(zone, x, y, z, m, l=0.215, p=0.27, h=0.56):
     """bac de tri étroit à couvercle de couleur"""
     rbox(zone, "laque", (x, y, z), (x + l, y + p, z + h - 0.05), 0.018)
     rbox(zone, m, (x - 0.004, y - 0.004, z + h - 0.055), (x + l + 0.004, y + p + 0.004, z + h), 0.012)
+
+
+def bac_plastique(zone: str, m: str, x0: float, y0: float, x1: float, y1: float, z: float, h: float, couvercle_m: str = "", ep: float = 0.003) -> None:
+    """bac de rangement moulé : parois de 3 mm en légère dépouille, rebord, poignées ajourées aux deux bouts, couvercle emboîté si couvercle_m"""
+    cx, cy, a, b = (x0 + x1) / 2, (y0 + y1) / 2, abs(x1 - x0) / 2 - 0.006, abs(y1 - y0) / 2 - 0.006
+    r = lambda t: (a - 0.012 * (1 - t), b - 0.012 * (1 - t))
+    S = [(*r(0.0), 0.0), (*r(0.03), 0.004), (*r(0.93), h * 0.93), (a + 0.006, b + 0.006, h * 0.935), (a + 0.006, b + 0.006, h), (a - ep, b - ep, h), (r(0.05)[0] - ep, r(0.05)[1] - ep, ep + 0.004), (r(0.03)[0] - ep - 0.004, r(0.03)[1] - ep - 0.004, ep)]
+    loft(zone, m, [(cx, cy, z + q, u, v, 11) for u, v, q in S], 40)
+    long_x = a > b
+    for s in (-1, 1):  # poignées : jour sombre sous un bourrelet, sur les petits côtés
+        if long_x:
+            rbox(zone, "joint", (cx + s * (a - 0.0035) - 0.002, cy - 0.050, z + h * 0.72), (cx + s * (a - 0.0035) + 0.002, cy + 0.050, z + h * 0.72 + 0.024), 0.0015, 1)
+        else:
+            rbox(zone, "joint", (cx - 0.050, cy + s * (b - 0.0035) - 0.002, z + h * 0.72), (cx + 0.050, cy + s * (b - 0.0035) + 0.002, z + h * 0.72 + 0.024), 0.0015, 1)
+    if couvercle_m:
+        loft(zone, couvercle_m, [(cx, cy, z + h - 0.012, a + 0.0085, b + 0.0085, 11), (cx, cy, z + h + 0.004, a + 0.0085, b + 0.0085, 11), (cx, cy, z + h + 0.007, a + 0.005, b + 0.005, 11), (cx, cy, z + h + 0.007, a - 0.018, b - 0.018, 10), (cx, cy, z + h + 0.003, a - 0.024, b - 0.024, 10)], 40)
 
 
 def thermostat(zone: str, z: float) -> None:
@@ -2273,3 +2539,183 @@ def bouche_vmc(zone: str, x: float, y: float, z: float) -> None:
     """bouche d'extraction ou de soufflage au plafond (z = plafond)"""
     lathe(zone + "T", "blanc", [(0.075, 0), (0.07, -0.012), (0.045, -0.014), (0.045, -0.004)], (x, y, z), 20)
     lathe(zone + "T", "blanc", [(0.034, -0.004), (0.034, -0.018), (0.0001, -0.02)], (x, y, z), 16)
+
+
+# ---------------------------------------------------------------- boiseries du 1er : mur d'écran en lames, porte prise dedans, panneaux de tête ; petits équipements
+def _lame(zone: str, m: str, a: float, b: float, z0: float, z1: float, y: float, ep: float, off: tuple, haut: bool, bas: bool) -> None:
+    """une lame verticale de a à b, face au nu y tourné vers -y ; off : endroit de la texture où elle est tirée ; haut, bas : chants visibles"""
+    k = dict(lm=0.3, off=off)
+    rect(zone, m, (a, y, z0), (1, 0, 0), (0, 0, 1), b - a, z1 - z0, off=off, rot=False)
+    rect(zone, m, (a, y + ep, z0), (0, -1, 0), (0, 0, 1), ep, z1 - z0, rot=False, **k)
+    rect(zone, m, (b, y, z0), (0, 1, 0), (0, 0, 1), ep, z1 - z0, rot=False, **k)
+    if haut:
+        rect(zone, m, (a, y, z1), (1, 0, 0), (0, 1, 0), b - a, ep, **k)
+    if bas:
+        rect(zone, m, (a, y + ep, z0), (1, 0, 0), (0, -1, 0), b - a, ep, **k)
+
+
+def _fil(m: str, graine: str, n: int, l: float) -> list:
+    """endroit du bois où est tirée chacune des n lames de largeur l : dans une seule feuille de placage, jamais deux fois le même"""
+    rnd = random.Random(graine)
+    return [(placage(m, rnd.random(), l), rnd.random()) for _ in range(n)]
+
+
+@gen
+def parement_lames(zone, z, h, bandes, y=-0.045, ep=0.014, m="chene", jeu=0.004, reserve=None, rive=None):
+    """parement de lames verticales au nu y, dos à y=0. bandes = [(x0, x1, nombre de lames, [(bas, haut), …])] : une lame coupée par un écran ou une porte garde le même fil
+    de part et d'autre, chacune est tirée ailleurs dans le bois ; joints creux de `jeu`, fond noir ; reserve = (x0, x1, bas, haut) : place de l'écran, sombre derrière lui ;
+    rive = abscisse du bout libre, fermé par un chant plein"""
+    s = MAT[m]["scale"]
+    if reserve:
+        a, b, z0, z1 = reserve
+        rect(zone, "joint", (a - 0.03, -0.004, z + z0 - 0.03), (1, 0, 0), (0, 0, 1), b - a + 0.06, z1 - z0 + 0.06, lm=0.15)
+    for k_, (x0, x1, n, coupes) in enumerate(bandes):
+        for i, (u, v) in enumerate(_fil(m, f"lames {k_}", n, (x1 - x0) / n)):
+            a, b = x0 + (x1 - x0) * i / n + jeu / 2, x0 + (x1 - x0) * (i + 1) / n - jeu / 2
+            for z0, z1 in coupes:
+                _lame(zone, m, a, b, z + z0, z + z1, y, ep, (u, v + z0 / s), z1 < h - 0.02, z0 > 0.02)
+        for z0, z1 in coupes:
+            rect(zone, "joint", (x0, y + ep + 0.0004, z + z0), (1, 0, 0), (0, 0, 1), x1 - x0, z1 - z0, lm=0.15)
+    if rive is not None:
+        rect(zone, m, (rive, y + ep, z + 0.004), (0, 1, 0), (0, 0, 1), -y - ep, h - 0.008, lm=0.5, rot=False, off=(0.31, 0.17))
+
+
+@gen
+def porte_lames(zone, id, x0, x1, z, h, bandes, rang, coupe, mur=0.09, y=-0.045, ep=0.014, m="chene", ang=-86, open0=True):
+    """porte prise dans un parement de lames, sans encadrement de ce côté ; elle s'ouvre en poussant, charnières côté x1. Dos du parement à y=0, l'autre face du mur à y=mur, où le
+    chambranle reste. coupe = (a, b, haut) : baie laissée par les lames du mur, qui débordent sur le vantail et lui servent de butée ; bandes, rang : celles de parement_lames et
+    le rang de celle qui passe au-dessus de la porte, dont le fil descend sur le vantail. Il pivote sur sa face arrière : ouvert, il longe le tableau sans le toucher et laisse 62 cm"""
+    a, b, t_, c, e = x0 + 0.015, x1 - 0.015, y + ep, 0.05, 0.012
+    # tableau de chêne, du dos des lames au chambranle
+    for o, U in (((a, t_, z), (0, 1, 0)), ((b, mur, z), (0, -1, 0))):  # jusqu'au nu du mur : au-delà, c'est le chant du chambranle
+        rect(zone, m, o, U, (0, 0, 1), mur - t_, h - 0.015, rot=False)
+    rect(zone, m, (a, mur + e, z + h - 0.015), (1, 0, 0), (0, -1, 0), b - a, mur + e - t_, rot=True)
+    for p, q, zb, zh, sk in ((x0 - c, a, 0, h + c, "TBS"), (b, x1 + c, 0, h + c, "TBS"), (a, b, h - 0.015, h + c, "TBSEW")):
+        box(zone, m, (p, mur, z + zb), (q, mur + e, z + zh), skip=sk, lm=0.6)
+    box(zone, m, (x0 - c, mur, z + h + c - 0.0005), (x1 + c, mur + e, z + h + c), skip="BSNEW", lm=0.4)
+    g, d_, zc = coupe
+    for p, w_, zb, h_ in ((g, g - a, 0, zc), (b, b - d_, 0, zc), (b, b - a, zc, h - 0.015 - zc)):  # dos des lames qui font butée, vu de la chambre
+        rect(zone, m, (p, t_ + 0.0008, z + zb), (-1, 0, 0), (0, 0, 1), w_, h_, lm=0.5)
+    part("vantail", "vantail", "porte")
+    p, q, zh = x0 + 0.018, x1 - 0.018, z + h - 0.018
+    with dyn(id, zone, (q, t_ + 0.026, z), ang, open0):
+        rbox(zone, m, (p, t_ + 0.0016, z + 0.008), (q, t_ + 0.026, zh), 0.0015)
+        g, d_, zc = g + 0.003, d_ - 0.003, z + zc - 0.003  # 3 mm de jeu
+        J_ = [(u_, t_ + 0.0012, v_) for u_, v_ in ((g + 0.004, z + 0.010), (d_ - 0.004, z + 0.010), (d_ - 0.004, zc - 0.002), (g + 0.004, zc - 0.002))]
+        add(zone, "joint", J_, [(0, 1, 2, 3)], None, False)  # fond noir des joints, derrière les lames seulement : porte ouverte, sa feuillure reste en chêne
+        s, nz, n = MAT[m]["scale"], 10, bandes[rang][2]
+        tirage = _fil(m, f"lames {rang}", n, (bandes[rang][1] - bandes[rang][0]) / n)
+        Z_ = np.linspace(z + 0.008, zc, nz + 1)
+        for i in range(n):
+            l0, l1 = g + (d_ - g) * i / n + (0.002 if i else 0), g + (d_ - g) * (i + 1) / n - (0.002 if i < n - 1 else 0)
+            u, v = tirage[i]
+            C = [(l0, t_), (l0, y), (l1, y), (l1, t_)]
+            r_ = np.cumsum([0, ep, l1 - l0, ep]) - ep
+            vs = [(X, Y, zz) for zz in Z_ for X, Y in C]
+            fs = [(4 * k + j, 4 * k + j + 1, 4 * k + j + 5, 4 * k + j + 4) for k in range(nz) for j in range(3)]
+            uv = [(r_[j_] / s + u, (Z_[k_] - z) / s + v) for k in range(nz) for j in range(3) for j_, k_ in ((j, k), (j + 1, k), (j + 1, k + 1), (j, k + 1))]
+            f_ = [(4 * nz, 4 * nz + 1, 4 * nz + 2, 4 * nz + 3), (3, 2, 1, 0)]
+            add(zone, m, vs, fs + f_, uv + [(vs[w_][0] / s + u, vs[w_][1] / s + v) for t2 in f_ for w_ in t2], ang=30)
+        for nu, sy in ((y, -1), (t_ + 0.026, 1)):  # même béquille que les autres portes, axe à 6 cm du chant
+            bequille(zone, (p + 0.06, nu, z + 1.0), (0, sy), (1, 0))
+    part(None)
+    for zz in (z + 0.22, z + h - 0.24):
+        paumelle(zone, (q, t_ + 0.029, zz))
+    solids.append(dict(door=id, r=[x0, y, x1, t_ + 0.05, z, z + h]))
+
+
+@gen
+def placard_coulissant(zone, z, w, prof, h, m="chene"):
+    """placard à deux portes coulissantes, dos à y=0 : rien ne bat devant un lit. La porte de droite passe derrière celle de gauche ; poignées en creux"""
+    box(zone, m, (0, -prof + 0.050, z), (w, 0, z + h), skip="NBS")
+    fond(zone, 0, w, z, z + h, -prof + 0.0495)
+    for a, b, y in ((0, w / 2 + 0.012, -prof), (w / 2 - 0.012, w, -prof + 0.025)):
+        facade(zone, m, a, b, z + 0.012, z + h - 0.012, y)
+        x = a + 0.050 if a == 0 else b - 0.050
+        rbox(zone, "noir", (x - 0.013, y - 0.0012, z + 0.95), (x + 0.013, y + 0.002, z + 1.13), 0.004)
+    for zz in (z, z + h - 0.010):
+        box(zone, "noir", (0, -prof + 0.003, zz), (w, -prof + 0.049, zz + 0.010), skip="NEW", lm=0.3)  # rails
+    solid(zone, 0, -prof, w, 0, 0, h)
+
+
+@gen
+def panneau_tete(zone, z, L, h=1.05, ep=0.03, n=3, m="chene", bandeau=False):
+    """panneau de tête en chêne d'un mur à l'autre, dos à y=0, fil horizontal en n longueurs jointives ; il porte chevets, liseuses et prises. bandeau : lumière posée dans son
+    chant haut, tournée vers le plafond"""
+    for i in range(n):
+        a, b = L * i / n + (0.0008 if i else 0), L * (i + 1) / n - (0.0008 if i < n - 1 else 0)
+        rect(zone, m, (a, -ep, z), (1, 0, 0), (0, 0, 1), b - a, h, rot=True)
+        rect(zone, m, (a, -ep, z + h), (1, 0, 0), (0, 1, 0), b - a, 0.010 if bandeau else ep, rot=True, lm=0.5)
+        if i:
+            rect(zone, "joint", (a - 0.0016, -ep + 0.0015, z), (1, 0, 0), (0, 0, 1), 0.0016, h, lm=0.1)
+    if bandeau:  # le ruban est au fond d'une gorge de 12 mm, invisible depuis le lit
+        rect(zone, m, (L, -ep + 0.010, z + h - 0.012), (-1, 0, 0), (0, 0, 1), L, 0.012, rot=True, lm=0.4)
+        rect(zone, "lampe", (0, -ep + 0.010, z + h - 0.012), (1, 0, 0), (0, 1, 0), L, ep - 0.010, lm=0.2)
+
+
+@gen
+def pateres(zone, L, z, n, haut=0.07, m="chene"):
+    """rail de chêne et n patères de métal noir, dos à y=0 ; z = hauteur des patères"""
+    box(zone, m, (0, -0.022, z - haut / 2), (L, 0, z + haut / 2), skip="N")
+    for i in range(n):
+        x = L * (i + 0.5) / n
+        sweep(zone, "noir", [(x, -0.020, z), (x, -0.060, z - 0.004), *arc((x, -0.060, z - 0.004), (x, -0.075, z + 0.012), (x, -0.075, z - 0.004), 5)[1:], (x, -0.075, z + 0.030)], 0.0065, 10)
+
+
+@gen
+def banc_chaussures(zone, z, L, prof=0.35, h=0.45, m="chene"):
+    """banc d'entrée à lattes : l'eau et la neige tombent au travers ; deux niveaux ajourés dessous pour les chaussures. Dos à y=0"""
+    n = 5
+    e, l = 0.012, (prof - 0.012 * 4) / 5
+    for i in range(n):
+        rbox(zone, m, (0, -prof + i * (l + e), z + h - 0.028), (L, -prof + i * (l + e) + l, z + h), 0.004, 1)
+    for x in (0.03, L - 0.06):  # deux cadres de métal
+        for y in (-prof + 0.015, -0.040):
+            box(zone, "noir", (x, y, z), (x + 0.03, y + 0.025, z + h - 0.028), skip="TB", lm=0.5)
+        for zz in (h - 0.050, 0.200, 0.030):
+            box(zone, "noir", (x, -prof + 0.040, z + zz), (x + 0.03, -0.040, z + zz + 0.018), skip="NS", lm=0.4)
+    for zz in (0.218, 0.048):  # claies : cinq tasseaux chacune
+        for i in range(n):
+            y = -prof + 0.030 + i * (prof - 0.085) / (n - 1)
+            box(zone, m, (0.062, y, z + zz), (L - 0.062, y + 0.028, z + zz + 0.012), lm=0.5)
+    solid(zone, 0, -prof, L, 0, 0, h)
+
+
+@gen
+def tapis_brosse(zone, x0, y0, x1, y1, z):
+    """tapis-brosse encastré au nu du sol, dans un cadre de laiton de 6 mm"""
+    box(zone, "laiton", (x0, y0, z), (x1, y1, z + 0.0025), skip="B", lm=0.4)
+    box(zone, "coco", (x0 + 0.006, y0 + 0.006, z + 0.0025), (x1 - 0.006, y1 - 0.006, z + 0.006), skip="B")
+    TAPIS.append((zone, "coco", x0 + 0.008, y0 + 0.008, x1 - 0.008, y1 - 0.008, z + 0.0055))
+
+
+@gen
+def prise_sol(zone, x, y, z, c=0.12, m="laiton"):
+    """boîtier de sol fermé, deux prises sous le couvercle ; affleure à 3 mm"""
+    rbox(zone, m, (x - c / 2, y - c / 2, z), (x + c / 2, y + c / 2, z + 0.003), 0.0012, 2)
+    k = c / 2 - 0.011
+    for a, b in (((-k, -k), (k, -k + 0.0012)), ((-k, k - 0.0012), (k, k)), ((-k, -k), (-k + 0.0012, k)), ((k - 0.0012, -k), (k, k))):  # jour du couvercle
+        box(zone, "joint", (x + a[0], y + a[1], z + 0.0030), (x + b[0], y + b[1], z + 0.0033), skip="B", lm=0.2)
+    box(zone, "joint", (x - 0.014, y - k + 0.004, z + 0.0030), (x + 0.014, y - k + 0.010, z + 0.0033), skip="B", lm=0.2)  # encoche pour le doigt
+
+
+@gen
+def barriere_enroulable(zone, z, crochets=(), h=0.86, m="mur"):
+    """barrière d'escalier à toile enroulée, ouverte : on ne voit qu'un coffret mince, au ton du mur, axe x=0, dos à y=0. crochets = [(x, y, rayon)] : poteaux d'en face, dans le même
+    repère, qui reçoivent la barre de tirage ; un collier et un doigt en haut et en bas"""
+    part("coffret", "coffret", "equipement")
+    zb = z + 0.035
+    rbox(zone, m, (-0.034, -0.074, zb), (0.034, -0.004, zb + h), 0.012, 3)
+    for a in (zb + 0.05, zb + h - 0.09):
+        rbox(zone, m, (-0.026, -0.010, a), (0.026, 0, a + 0.04), 0.002, 1)  # pattes au mur
+    box(zone, "joint", (-0.004, -0.0745, zb + 0.02), (0.004, -0.0738, zb + h - 0.02), skip="N", lm=0.2)  # fente d'où sort la toile
+    rbox(zone, m, (-0.009, -0.090, zb + 0.012), (0.009, -0.0755, zb + h - 0.012), 0.004, 2)  # barre de tirage, au repos contre la fente
+    rbox(zone, "noir", (-0.006, -0.100, zb + h - 0.20), (0.006, -0.088, zb + h - 0.10), 0.003, 1)
+    if crochets:
+        part("crochets", "colliers et doigts du poteau", "equipement")
+    for x, y, r in crochets:
+        for a in (zb + 0.09, zb + h - 0.09):
+            bague(zone, "noir", (x, y, a), (0, 0, 1), r, 0.026, 0.003)
+            sweep(zone, "noir", [(x, y + r + 0.001, a), (x, y + r + 0.016, a), (x, y + r + 0.018, a + 0.016)], 0.0045, 8)
+    part(None)
+    solid(zone, -0.034, -0.09, 0.034, 0, 0, h)

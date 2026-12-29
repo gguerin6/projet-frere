@@ -29,7 +29,7 @@ export async function chargerMaison({THREE, GLTFLoader, base, placement, profil 
   return {racine, parId, couche, portes, maj: dt => mixer.update(dt),
     dispose() { racine.removeFromParent(); racine.traverse(o => { if (o.isMesh) { o.geometry.dispose(); for (const m of [].concat(o.material)) { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); m.dispose(); } } }); }};
 }
-// Lumière précalculée facultative (ambiance d'origine, figée en journée). irradiance = π × 4 × valeur linéaire.
+// Lumière précalculée facultative (ambiance d'origine, figée en journée). irradiance = π × échelle × valeur linéaire ; l'échelle de chaque carte est dans contract.json, celle des sommets reste 4.
 async function appliquerLumiere(THREE, scene, base, contrat) {
   const tl = new THREE.TextureLoader(), cartes = {}, mats = {};
   const carte = n => cartes[n] ??= tl.loadAsync(base + contrat.lumiere.cartes[n]).then(t => { t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.channel = 1; return t; });
@@ -38,7 +38,7 @@ async function appliquerLumiere(THREE, scene, base, contrat) {
     const lm = o.geometry.userData.lightmap ?? o.userData.lightmap, vl = o.geometry.getAttribute('_lumiere'); if (!lm && !vl) continue;
     const k = o.material.uuid + (lm || 'v');
     if (!mats[k]) { const m = mats[k] = o.material.clone();
-      if (lm) { m.lightMap = await carte(lm); m.lightMapIntensity = 4 * Math.PI; }
+      if (lm) { m.lightMap = await carte(lm); m.lightMapIntensity = (contrat.lumiere.echelles?.[lm] ?? 4) * Math.PI; }
       else m.onBeforeCompile = s => {
         s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 _lumiere;varying vec3 vLum;').replace('#include <project_vertex>', '#include <project_vertex>\nvLum=_lumiere.rgb;');
         s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLum;').replace('#include <lights_fragment_begin>', '#include <lights_fragment_begin>\nirradiance+=vLum*vLum*4.*PI;');

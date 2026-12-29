@@ -78,7 +78,7 @@ Toutes les entrées sont opérationnelles : le vantail existe, sa charnière et 
 
 ## 7. Interactions
 
-`data/interactions.json` définit l'axe, l'angle, l'état par défaut, la durée, la zone et le vantail lié, sans dépendre d'aucune interface. Deux façons de faire : jouer l'animation glTF `ouvrir:<objet>`, ou tourner le nœud soi-même autour de son pivot (déjà placé sur la charnière). Couper la collision de la porte à partir de 35 % d'ouverture. Au premier affichage, appliquer `etat_par_defaut`. Une porte coulissante (`n2-porte-salon`) glisse de `translation_ouverte_m` au lieu de tourner.
+`data/interactions.json` définit l'axe, l'angle, l'état par défaut, la durée, la zone et le vantail lié, sans dépendre d'aucune interface. Deux façons de faire : jouer l'animation glTF `ouvrir:<objet>`, ou tourner le nœud soi-même autour de son pivot (déjà placé sur la charnière). Couper la collision de la porte à partir de 35 % d'ouverture. Au premier affichage, appliquer `etat_par_defaut`. Une porte coulissante (`combles-porte-chambre2`) glisse de `translation_ouverte_m` au lieu de tourner.
 
 ## 8. Matières et lumière
 
@@ -86,8 +86,8 @@ Matières PBR standard (couleur, rugosité, métal, relief), textures incluses d
 
 Aucune lumière n'est dans le GLB. Le village garde la sienne. Trois possibilités :
 
-1. **Lumière du village** seule, plus des lumières intérieures placées d'après `data/lumieres.json` (86 sources ; en regrouper une ou deux par pièce).
-2. **Lumière précalculée** : très réaliste, mais figée en journée ensoleillée. Cartes dans `assets/lightmaps/`, formules dans `contract.json > lumiere`.
+1. **Lumière du village** seule, plus des lumières intérieures placées d'après `data/lumieres.json` (91 sources ; en regrouper une ou deux par pièce ; `direction` dit où vise une lampe orientée).
+2. **Lumière précalculée** : très réaliste, mais figée en journée ensoleillée. Cartes dans `assets/lightmaps/`, formules dans `contract.json > lumiere` ; l'échelle change d'une carte à l'autre (`echelles`).
 3. **Mélange** : précalculée, multipliée par un facteur jour/nuit.
 
 Avec la solution 1 et sans ombres intérieures, la lumière du soleil traverse les murs : activer les ombres ou exclure l'intérieur de la lumière directionnelle.

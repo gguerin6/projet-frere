@@ -1,6 +1,6 @@
 # Refonte de décembre 2026
 
-Reprise complète de l'aménagement à partir de la version 1.0.0. Tout l'intérieur reste une proposition : rien n'a été mesuré sur place, et ce document ne vaut ni étude de structure, ni étude thermique, ni autorisation. Les cotes sont dans `core/data/building.json`, les réseaux dans `reseaux.json`, les points à vérifier dans `validations.json` (vue « À vérifier » de l'application).
+Reprise complète de l'aménagement à partir de la version 1.0.0. Tout l'intérieur reste une proposition : rien n'a été mesuré sur place, et ce document ne vaut ni étude de structure, ni étude thermique, ni autorisation. Les cotes sont dans `core/data/building.json`, les réseaux dans `reseaux.json`, les points à vérifier dans `validations.json` (vue « À vérifier » de l'application). Pour mesurer sur place : une page à imprimer, `docs/fiche-de-releve.html`, aux mêmes numéros que la coupe `docs/plans/coupe.svg`.
 
 ## 1. Ce qui n'allait pas
 
@@ -22,12 +22,12 @@ Reprise complète de l'aménagement à partir de la version 1.0.0. Tout l'intér
 | Sens de montée | Effet | Décision |
 |---|---|---|
 | Vers l'est, pied dans le salon | on traverse le salon pour sortir des combles | écarté |
-| **Vers l'ouest, pied près de l'entrée** | des combles à la porte d'entrée sans traverser le salon ; placards sous les marches | **retenu** : 16 hauteurs de 18,25 cm, giron 21,8 cm, échappée 2,12 m |
-| Vers l'ouest, trémie couverte sur 18 cm | échappée réduite à 1,94 m pour gagner un peu de sol en haut | écarté |
+| **Vers l'ouest, pied près de l'entrée** | des combles à la porte d'entrée sans traverser le salon ; placards sous les marches | **retenu** : 16 hauteurs de 18,25 cm, giron 21,8 cm, 1,94 m de hauteur libre au-dessus des marches |
+| Vers l'ouest, trémie couverte sur 18 cm | hauteur libre réduite à 1,79 m, sous les 1,90 m recommandés, pour gagner un peu de sol en haut | écarté |
 | Départ tournant | marches en éventail au pied de l'escalier | écarté |
 | Colimaçon, en U, cage commune aux deux logements | trémie à agrandir, ou 14 m² perdus | écartés |
 
-L'escalier est ouvert sur la grande pièce, à la demande du propriétaire : une rambarde de 1 m au-dessus des marches, en barreaux verticaux tous les 11 cm, et rien jusqu'au plafond. En contrepartie, le bruit, les odeurs et l'air froid de l'entrée montent vers les combles, et la fumée aussi en cas de feu : voir le point « Sortir des combles » dans `validations.json`.
+L'escalier est ouvert sur la grande pièce, à la demande du propriétaire : une rambarde de 1 m au-dessus des marches, en barreaux verticaux tous les 11 cm, et rien jusqu'au plafond. En contrepartie, le bruit, les odeurs et l'air froid de l'entrée montent vers les combles, et la fumée aussi en cas de feu : voir le point « Sortir des combles » dans `validations.json`. En haut, les marches commencent au ras de la porte de la chambre 1 : une barrière enroulable est prévue, dessinée ouverte.
 
 **Toit.** Le relevé laser de l'IGN place le faîtage à 11,72 m, avec une pente de 43 %. En supposant 35 cm de toiture isolée, il reste 2,65 m au faîtage. C'est la première cote à mesurer sur place, avec la position des poutres : elle règle tout le dernier niveau.
 
@@ -56,11 +56,11 @@ La chambre 1 a deux lits superposés contre la cloison, du côté haut, et un gr
 | Garage | 26,5 m² sous la maison | 27 m² sous la terrasse, une voiture par porte |
 | Atelier | 13,7 m² sous la terrasse | 45,5 m² sous la maison, avec un tour à bois |
 
-**1er étage.** Même façade. La chambre 1 a un placard creusé dans la cloison et rien d'autre qu'un lit de 160 et deux chevets suspendus. La chambre 2 a deux lits de 90 côte à côte, avec 88 cm entre eux : plus de lits en hauteur ni de bureau. Le WC passe au bout du dégagement, contre la façade nord, ce qui donne à la salle de bains 6,5 m² : douche de 1,40 × 1,00 m sans marche, double vasque de 1,20 m avec 1,70 m libre devant, buanderie dans une alcôve fermée. Le séjour gagne 28 cm de profondeur.
+**1er étage.** Même façade. La chambre 1 a un placard creusé dans la cloison, à portes coulissantes, et rien d'autre qu'un lit de 160 et deux chevets suspendus. La chambre 2 a deux lits de 90 côte à côte, avec 88 cm entre eux : plus de lits en hauteur ni de bureau. Le WC passe au bout du dégagement, contre la façade nord, ce qui donne à la salle de bains 6,5 m² : douche de 1,40 × 1,00 m sans marche, double vasque de 1,20 m avec 1,70 m libre devant, buanderie dans une alcôve fermée. Le séjour gagne 28 cm de profondeur.
 
-**2e étage.** Salon, repas et cuisine ne font plus qu'une pièce de 34 m², longue de 9 m, avec une fenêtre dans l'axe de chaque partie. Le salon s'enfonce jusqu'à la façade nord : le canapé regarde l'écran, un fauteuil de lecture reste sous la fenêtre sud. La table est perpendiculaire à la façade : on s'assoit de chaque côté et l'on passe au bout. L'entrée ne fait plus que 7 m², avec un banc sous la fenêtre, un vestiaire et le placard technique ; elle s'ouvre sur la pièce.
+**2e étage.** Salon, repas et cuisine ne font plus qu'une pièce de 34 m², longue de 9 m, avec une fenêtre dans l'axe de chaque partie. Le salon s'enfonce jusqu'à la façade nord : le canapé regarde l'écran, un fauteuil de lecture reste sous la fenêtre sud. La table est perpendiculaire à la façade : on s'assoit de chaque côté et l'on passe au bout. L'entrée ne fait plus que 7 m², avec un banc sous la fenêtre, un vestiaire et le tableau électrique, caché derrière un miroir en pied ; elle s'ouvre sur la pièce.
 
-**Salles de bains et d'eau.** Trouvées trop étriquées à la revue, elles ont été redessinées ensemble. Celle du 2e quitte l'entrée pour le milieu de la façade nord, derrière l'escalier : elle y gagne une vraie fenêtre, dépolie. Dessous, un bloc de pierre va d'un mur à l'autre : il porte la baignoire et finit en banc. Il n'y a pas de douche, à la demande du propriétaire ; en face de la porte, un plan à deux vasques de 1,60 m. Le lave-linge et le linge se glissent sous les marches hautes, dans deux placards.
+**Salles de bains et d'eau.** Trouvées trop étriquées à la revue, elles ont été redessinées ensemble. Celle du 2e quitte l'entrée pour le milieu de la façade nord, derrière l'escalier : elle y gagne une vraie fenêtre, dépolie. Dessous, un bloc de pierre va d'un mur à l'autre : il porte la baignoire et finit en banc. Il n'y a pas de douche, à la demande du propriétaire ; en face de la porte, un plan à deux vasques de 1,60 m. Le lave-linge et le linge se glissent sous les marches hautes, dans deux placards. À tous les étages, le plan des vasques est à 75 cm du sol et le miroir descend à 1,05 m : un enfant s'y voit aussi.
 
 Les petits carreaux de la première proposition n'ont pas plu. Partout, de grandes dalles de pierre claire aux joints à peine visibles, et une seule plaque veinée pour les crédences des cuisines, les plans de vasque et le bloc de la baignoire.
 
@@ -80,7 +80,7 @@ Les petits carreaux de la première proposition n'ont pas plu. Partout, de grand
 
 **Atelier de bricolage.** Demandé en cours de projet pour le propriétaire, qui a déjà sa fraiseuse dans les garages. D'abord sous la terrasse, il a été échangé avec le garage le 28 décembre, à la demande du propriétaire : il prend tout le rez-de-chaussée de la maison hors local technique, 45,5 m² au lieu de 27. Le métal est à l'est (établi, perceuse, touret) et au nord (fraiseuse), le bois contre le local technique (tour, établi de menuisier, planches au mur), le rayonnage au fond, le matériel de neige et les luges près de la porte ; le milieu reste libre sur 7 m de long. La porte sur la cour est vitrée, au rythme de l'existante : c'est son seul jour. Bac à laver et batteries de vélos sont sur place. Le tour à bois est un modèle courant de 1,60 m de long, à recaler sur celui qui sera choisi. Ni scie à ruban ni raboteuse : elles prendraient la place libre.
 
-Ce que l'échange coûte : les machines passent sous le séjour et les chambres du logement 1. Prévu : un faux plafond isolant de 10 cm sous la dalle, contre le bruit, le froid et le feu, qui ramène la hauteur libre à 2,55 m ; des plots sous la fraiseuse, le tour et le compresseur ; un usage en journée. Si la fraiseuse est aujourd'hui sous la terrasse, elle change de local, par la cour et la porte de 2,15 m.
+Ce que l'échange coûte : les machines passent sous le séjour et les chambres du logement 1. Prévu : un faux plafond isolant de 10 cm sous la dalle (13 à 16 si le thermicien demande plus d'isolant), contre le bruit, le froid et le feu, qui ramène la hauteur libre à 2,55 m ; des plots sous la fraiseuse, le tour et le compresseur ; un usage en journée. Si la fraiseuse est aujourd'hui sous la terrasse, elle change de local, par la cour et la porte de 2,15 m.
 
 | Autre solution | Pourquoi non |
 |---|---|
@@ -89,7 +89,7 @@ Ce que l'échange coûte : les machines passent sous le séjour et les chambres 
 | Ancien local à skis, au fond du garage | sous une chambre, sans fenêtre, trop étroit pour la fraiseuse |
 | Aérotherme pour le chauffage | il souffle la poussière : panneaux rayonnants électriques, à la demande (l'atelier est hors du volume chauffé) |
 
-**Fraiseuse.** Ernault-Somua Z1C, dessinée d'après 28 photos d'annonces et une fiche de vendeur (§ 9) : table de 1 200 × 300 mm, courses de 710, 250 et 400 mm, 1,35 à 1,7 t selon l'annonce, 380 V. Il lui faut 2,40 m de large course de table comprise (2,00 m au repos), 1,36 m de profondeur et 1,62 m de haut, 1,85 m tête levée. Elle est placée au fond de l'atelier, dos au mur nord, opérateur du côté de la porte vitrée. À relever sur la machine : poids, encombrement, alimentation, dalle qui la porte, garage où elle se trouve.
+**Fraiseuse.** Ernault-Somua Z1C, dessinée d'après 28 photos d'annonces et une fiche de vendeur (§ 9) : table de 1 200 × 300 mm, courses de 710, 250 et 400 mm, 1,35 à 1,7 t selon l'annonce, 380 V. Il lui faut 2,40 m de large course de table comprise (2,00 m au repos) et 1,62 m de haut, 1,85 m tête levée. Elle est dessinée avec 1,36 m de profondeur ; les annonces donnent 1,5 à 2,0 m : à mesurer en premier. Elle est placée au fond de l'atelier, dos au mur nord, opérateur du côté de la porte vitrée. À relever sur la machine : poids, encombrement, alimentation, dalle qui la porte, garage où elle se trouve.
 
 **Local vélos et skis.** L'appentis existant, gardé dans sa forme d'origine, réunit tout ce qui sort de la maison pour rouler ou glisser : 20 m², une seule porte sur la cour. À droite en entrant, le long de la maison, treize vélos presque debout, un sur deux surélevé pour que les guidons ne se touchent pas ; à gauche, treize paires de skis et deux snowboards ; au fond, un banc avec patères et tablette à casques, à côté du séchoir à chaussures ; près de la porte, l'établi et la pompe à pied. L'allée fait 2 m de large. Personne n'a besoin de traverser le garage ni d'entrer dans l'atelier du propriétaire.
 
@@ -127,18 +127,18 @@ Emplacement de l'unité extérieure. Elle ne doit se voir ni de la route des Lau
 | Emplacement | Pour | Contre |
 |---|---|---|
 | Angle de l'appentis (premier dessin) | soleil, sol dégagé avec la cour | au bord de la route, très visible ; souffle dans la cour |
-| **Derrière la maison, à l'angle ouest, dans un petit abri** | invisible de la route des Launes et de la cour ; petit toit contre la neige ; murs sans fenêtre derrière elle ; 6 m de tuyaux au lieu de 11 | pas de soleil, neige poussée depuis la route du Camp, fenêtre de la chambre 2 à 3 m |
+| **Derrière la maison, à l'angle ouest, dans un petit abri** | invisible de la route des Launes et de la cour ; petit toit contre la neige ; murs sans fenêtre derrière elle ; 7 m de tuyaux au lieu de 11 | pas de soleil, neige poussée depuis la route du Camp, fenêtre de la chambre 2 à 3 m |
 | Bande ouest | cachée, contre le local technique | moins de 2 m de large, la neige du toit y tombe, véranda voisine à 2,50 m |
 | Terrasse ou talus nord-est | loin des chambres | seul extérieur du logement 1, porte du voisin à 4 m, visible par la grille |
 | Machine à l'intérieur, reliée dehors par des conduits | rien à cacher | deux gros conduits à travers les garages, une place perdue, peu de modèles |
 
-Ce que le dessin prévoit contre ces trois défauts : châssis à 85 cm du sol, air soufflé vers le nord et qui s'écoule à l'ouest, où le terrain descend ; claustra à lames inclinées au nord et à l'ouest, qui retient la neige, laisse passer l'air et coupe la vue depuis la route du Camp ; cloison entre l'air aspiré et l'air soufflé, pour que la machine ne reprenne pas son propre air froid ; écran plein, absorbant côté machine, entre elle et la fenêtre. L'abri fait 2 m de large, 2,40 m de profondeur et 2,50 m de haut au plus ; de la route du Camp, on ne voit que du bois et un petit toit. Il faudra dégager le devant après chaque gros déneigement, et choisir un modèle qui accepte un claustra à 1,40 m de sa grille.
+Ce que le dessin prévoit contre ces trois défauts : châssis à 85 cm du sol, air soufflé vers le nord et qui s'écoule à l'ouest, où le terrain descend ; claustra à lames inclinées au nord et à l'ouest, qui retient la neige, laisse passer l'air et coupe la vue depuis la route du Camp ; cloison entre l'air aspiré et l'air soufflé, pour que la machine ne reprenne pas son propre air froid ; écran plein, absorbant côté machine, entre elle et la fenêtre. L'abri fait 2 m de large, 2,30 m de profondeur et 2,50 m de haut au plus ; de la route du Camp, on ne voit que du bois et un petit toit. Il faudra dégager le devant après chaque gros déneigement, et choisir un modèle qui accepte un claustra à 1,40 m de sa grille.
 
-**Bûcher.** Il existe aujourd'hui sur 5,60 m, contre la façade nord. Il est retiré dans le projet : aucun poêle, donc plus de bois à ranger, et son toit cachait le ciel à la seule fenêtre de la chambre 2 du 1er. Part de ciel vue par ce vitrage : 1 % avec lui, 17 % sans lui (50 % au plus pour une fenêtre sans rien devant). L'abri de la pompe à chaleur, à plus de 2 m de la fenêtre, n'y change presque rien. En échange, plus rien n'arrête la neige devant cette fenêtre, à 37 cm du sol dans un creux où elle s'accumule : la dégager après chaque chute, ou poser un petit auvent vitré. L'épaisseur du mur et la hauteur de la fenêtre limitent encore la lumière : l'agrandir ferait plus d'effet, à voir avec la mairie.
+**Bûcher.** Il existe aujourd'hui sur 5,60 m, contre la façade nord. Il est retiré dans le projet : aucun poêle, donc plus de bois à ranger, et son toit cachait le ciel à la seule fenêtre de la chambre 2 du 1er. Part de ciel vue au nu du mur : 1 % avec lui, 17 % sans lui (50 % au plus pour une fenêtre sans rien devant) ; 8 % au vitrage, en retrait de 25 cm. L'abri de la pompe à chaleur, à plus de 2 m de la fenêtre, n'y change presque rien. En échange, plus rien n'arrête la neige devant cette fenêtre, à 37 cm du sol dans un creux où elle s'accumule : la dégager après chaque chute, ou poser un petit auvent vitré. L'épaisseur du mur et la hauteur de la fenêtre limitent encore la lumière : l'agrandir ferait plus d'effet, à voir avec la mairie.
 
 **Lumière du jour.** Les stores se replient au-dessus des vitres, au plafond ou contre le toit : ouverts, ils n'en cachent rien. Les deux chambres qui n'ont qu'une petite fenêtre, la chambre 2 du 1er et la chambre 1 des combles, ont leurs quatre murs clairs, qui renvoient la lumière ; ailleurs, un seul mur est de couleur.
 
-**Neige.** Aucune fenêtre de toit : à 23° de pente et 1 550 m d'altitude, elles seraient couvertes une partie de l'hiver et à la limite basse des notices. Deux fenêtres de pignon les remplacent, et la petite fenêtre existante de la chambre 1 est gardée. Arrêts de neige au-dessus des entrées, auvents, coffres de déneigement, fraise au garage. Le toit du bâtiment voisin, à l'est, descend lui aussi vers l'escalier et le passage qui mènent au logement 1 : ses arrêts de neige sont à voir avec le voisin.
+**Neige.** Aucune fenêtre de toit : à 23° de pente et 1 550 m d'altitude, elles seraient couvertes une partie de l'hiver et à la limite basse des notices. Deux fenêtres de pignon les remplacent, et la petite fenêtre existante de la chambre 1 est gardée. Arrêts de neige au-dessus des entrées, auvents, coffres de déneigement, fraise à neige dans l'atelier, près de la porte. Le toit du bâtiment voisin, à l'est, descend lui aussi vers l'escalier et le passage qui mènent au logement 1 : ses arrêts de neige sont à voir avec le voisin.
 
 **Confort.** Ce qui est prévu, et ce qui n'est pas dessiné dans le modèle.
 
@@ -148,13 +148,13 @@ Ce que le dessin prévoit contre ces trois défauts : châssis à 85 cm du sol, 
 | Bruit dans un logement | chambres du logement 2 à un autre étage que le salon, cloison de 9 cm garnie de laine entre la chambre 2 du 1er et la cuisine, et derrière l'écran du séjour, qui touche la chambre 1 | portes pleines pour les chambres ; au 2e, l'escalier ouvert laisse monter les voix vers le palier |
 | Atelier | sous le logement 1 : dalle de béton, faux plafond isolant de 10 cm, porte coupe-feu vers le garage | bruit et vibrations de la fraiseuse et du tour : plots sous les machines, usage en journée ; avis d'un acousticien |
 | Machines | local technique sous les pièces d'eau du 1er, jamais sous une chambre | la pompe à chaleur est à 3 m de la fenêtre de la chambre 2 du 1er, derrière un écran, et à 6 m de la maison voisine : eau chaude produite le jour, mode silencieux la nuit, étude acoustique avant l'achat (règle : au plus 5 dB(A) au-dessus du bruit de fond le jour, 3 la nuit) |
-| Froid | 10 cm d'isolant sur les murs (compris dans les surfaces) | isolant sous la dalle du 1er : dans le faux plafond de l'atelier ; à prévoir aussi au-dessus du local technique, non dessiné |
-| Humidité | extraction dans les pièces d'eau ; skis, chaussures et vélos mouillés restent dans l'appentis, hors de la maison | garage enterré à l'est : air pris en bas des portes et rejeté au-dessus, en façade sud |
+| Froid | 10 cm d'isolant sur les murs (compris dans les surfaces) | isolant sous la dalle du 1er : dans le faux plafond de l'atelier ; à prévoir aussi au-dessus du local technique, non dessiné ; par grand froid, vider le bac à laver de l'atelier et ses tuyaux |
+| Humidité | extraction dans les pièces d'eau ; skis, chaussures et vélos mouillés restent dans l'appentis, hors de la maison | le mur nord du 1er est contre la terre, sur 1,35 m de haut à l'ouest et toute la hauteur à l'est, comme tout le mur nord du rez-de-chaussée : relever traces d'eau, drain et étanchéité avant de le doubler, et prévoir une lame d'air, soit 15 cm au lieu de 10 ; garage enterré à l'est : air pris en bas des portes et rejeté au-dessus, en façade sud |
 | Coupure de courant | murs et dalles lourds, qui gardent la chaleur quelques heures | aucun chauffage de secours, puisqu'il n'y a ni poêle ni radiateur : prévoir au tableau un inverseur pour groupe électrogène |
 
-**Dehors.** Cour, escalier béton, passage, terrasse, route du Camp et façades voisines suivent les vues de rue et le LiDAR. Autour, le relief, les routes et 69 maisons viennent des données de l'IGN jusqu'à 115 m ; au-delà, un panorama calculé montre les vraies crêtes, forêts et pistes, avec ou sans neige.
+**Dehors.** Cour, escalier béton, passage, terrasse, route du Camp et façades voisines suivent les vues de rue et le LiDAR. Autour, le relief, les routes et 67 maisons viennent des données de l'IGN jusqu'à 115 m ; arbres, haies, sols et couleur des toits sont relevés sur sa photographie aérienne (`core/data/releve-ortho.json`) ; au-delà, un panorama calculé montre les vraies crêtes, forêts et pistes, avec ou sans neige.
 
-**Salons.** Aux deux étages, un canapé droit regarde l'écran, bien en face, avec un fauteuil et deux poufs rangés sous la console. Au 1er, écran de 140 cm (55 pouces) à 2,40 m de l'assise, canapé convertible de trois places, 1,92 m de large ; on rejoint la porte-fenêtre en passant devant lui. Au 2e, écran de 165 cm (65 pouces) à 3,30 m, canapé convertible de trois places, 2,20 m, dos à la fenêtre sud, et un fauteuil de lecture derrière lui.
+**Salons.** Aux deux étages, un canapé droit regarde l'écran, bien en face, avec un fauteuil. Au 1er, écran de 140 cm (55 pouces) pris dans un mur de lames de chêne, à 2 m du bord de l'assise, canapé convertible de trois places, 1,92 m de large ; on rejoint la porte-fenêtre en passant devant lui. Au 2e, écran de 165 cm (65 pouces) à 3,30 m, canapé convertible de trois places, 2,20 m, dos à la fenêtre sud, et derrière lui un fauteuil de lecture avec un pouf.
 
 **Images.** Le rendu devait donner l'impression de la réalité, pas d'une simulation. Quatre reprises, dans l'ordre de ce qui trahit une image de synthèse :
 
@@ -165,7 +165,7 @@ Ce que le dessin prévoit contre ces trois défauts : châssis à 85 cm du sol, 
 | Matières lisses et neuves | enduits, bois, pierre, métal et carrelage refaits, avec leur relief et leur usure ; façades vieillies |
 | Dehors en décor peint | relief réel, 65 000 conifères, prairies et maisons calculés en volume, été et hiver ; vu de l'intérieur, le dehors reste lisible derrière les vitres |
 
-Aux principaux points de vue, l'appareil se place comme pour une photo d'intérieur (de niveau, à 1,36 m du sol, champ étroit) et une image calculée rayon par rayon remplace la vue 3D tant qu'on ne bouge pas. Depuis la 2.3.0, un bouton « 360° » entoure le visiteur d'une photo du même calcul, en 23 points de la maison et de ses abords, à deux ou trois mètres les uns des autres dans les grandes pièces.
+Aux principaux points de vue, l'appareil se place comme pour une photo d'intérieur (de niveau, plus bas que le regard, champ étroit) et une image calculée rayon par rayon remplace la vue 3D tant qu'on ne bouge pas. Des photos à 360° du même calcul entourent le visiteur, en 23 points de la maison et de ses abords, à quelques pas les uns des autres dans les grandes pièces ; la visite s'ouvre sur l'une d'elles, et une visite guidée en enchaîne onze.
 
 ## 3. Avant et après
 
@@ -176,14 +176,14 @@ Aux principaux points de vue, l'appareil se place comme pour une photo d'intéri
 | Couchages au plus, appoint compris | 4 | 6 |
 | Chambres | 2 | 2 |
 | Places à table | 4 | 6 |
-| Places au salon | 3 | 6 |
+| Places au salon | 3 | 4 |
 | Douches | 1 | 1 |
 | WC | 1 | 1 |
 | Lave-vaisselle | 0 | 1 |
 | Micro-ondes | 0 | 1 |
 | Lave-linge et sèche-linge | 1 + 0 | 1 + 1 |
 | Plan de travail libre | 0,6 m | 2,2 m |
-| Rangements | 7,7 m³ | 6,7 m³ |
+| Rangements | 7,7 m³ | 6,2 m³ |
 | Surface au sol | 51,4 m² | 49,7 m² |
 
 | Logement 2 : 2e étage et combles | Avant | Après |
@@ -192,17 +192,18 @@ Aux principaux points de vue, l'appareil se place comme pour une photo d'intéri
 | Couchages au plus, appoint compris | 6 | 7 |
 | Chambres | 2 | 3 |
 | Places à table | 6 | 7 |
-| Places au salon | 4 | 6 |
+| Places au salon | 4 | 5 |
 | Baignoire | 0 | 1 |
 | Douches | 1 | 1 |
 | WC | 1 | 2 |
 | Lave-vaisselle | 0 | 1 |
 | Micro-ondes | 0 | 1 |
 | Lave-linge et sèche-linge | 1 + 0 | 1 + 1 |
-| Plan de travail libre | 1,7 m | 4,0 m |
-| Rangements | 12,4 m³ | 17,0 m³ |
+| Plan de travail libre | 1,7 m | 3,4 m |
+| Rangements | 12,4 m³ | 16,4 m³ |
 | Surface au sol | 97,1 m² | 95,3 m² |
 | dont 1,80 m de hauteur et plus | 72,8 m² | 71,5 m² |
+| Surface habitable au sens de la loi | 70,0 m² | 68,7 m² |
 | Mezzanine, puis simple palier | 21,0 m² | 4,7 m² |
 
 | Maison | Avant | Après |
@@ -214,7 +215,7 @@ Aux principaux points de vue, l'appareil se place comme pour une photo d'intéri
 | WC | 2 | 3 |
 | Lave-linge au garage | 1 | 0 |
 | Paires de skis | 6 | 13 |
-| Chaussures de ski au séchage | 0 | 16 |
+| Paires de chaussures au séchage | 0 | 16 |
 | Vélos à l’abri | 0 | 13 |
 | Places de voiture, cour comprise | 1 | 2 |
 | dont à l’abri | 1 | 2 |
@@ -224,10 +225,11 @@ Aux principaux points de vue, l'appareil se place comme pour une photo d'intéri
 | Local technique | 14,3 m² | 9,8 m² |
 | Local vélos et skis, dans l’abri existant | 0,0 m² | 20,3 m² |
 | Surface chauffée des logements | 148,5 m² | 145,1 m² |
+| Surface habitable au sens de la loi | 121,3 m² | 118,4 m² |
 | Garages, atelier et local technique | 54,9 m² | 82,3 m² |
 <!-- /indicateurs -->
 
-Capacité confortable : les couchages permanents, soit 4 et 5 personnes. Capacité occasionnelle : 6 et 7, convertibles ouverts. Rangements : volumes utiles, à 10 % près. Places au salon : une par 55 cm d'assise au moins, poufs compris. Plan de travail : hors évier et plaque.
+Capacité confortable : les couchages permanents, soit 4 et 5 personnes. Capacité occasionnelle : 6 et 7, convertibles ouverts. Rangements : volumes utiles, à 10 % près. Places au salon : une par 55 cm d'assise au moins, pouf compris. Plan de travail : hors évier et plaque.
 
 De l'air (décision 42), part du sol sans meuble, entre la 2.0.0 et la 2.1.0 : séjour du 1er 57 → 70 %, pièces de vie du 2e 54 → 74 %, combles 54 → 60 %, garage 65 → 75 %, atelier 71 → 78 %. Depuis l'échange de la 2.2.0, l'atelier est libre à 80 % sous la maison ; deux voitures prennent 60 % du garage.
 
@@ -238,16 +240,16 @@ Vérifiés sur le modèle : débattement des portes, marche simulée depuis la c
 | Situation | Réponse | Limite |
 |---|---|---|
 | Une famille, une semaine | Logement 1 : 4 couchages et 2 d'appoint, table pour 6, lave-linge et sèche-linge | la chambre 2 n'a qu'une petite fenêtre au nord |
-| Deux familles | Deux entrées, deux compteurs, aucun passage commun à l'intérieur | le local vélos et skis et le garage sont partagés |
+| Deux familles | Deux entrées, des compteurs séparés pour chaque logement, un compteur électrique commun pour la pompe à chaleur, l'atelier, le garage et la borne ; aucun passage commun à l'intérieur | le local vélos et skis et le garage sont partagés |
 | Occupation maximale, 13 personnes | 9 couchages permanents, 4 en convertible ; 2 douches, une baignoire et 3 WC | les séjours servent alors de chambres ; au 1er, six personnes partagent une douche et un WC |
 | Retour de ski à plusieurs | Entrée par la cour, skis au râtelier, banc de 3 places au fond, 16 paires de chaussures au séchoir juste à côté, patères et tablette à casques | on se relaie sur le banc ; local non chauffé ; on remonte ensuite chez soi, en chaussures, par l'escalier extérieur existant |
-| Grand repas | 6 et 7 places à table | pas de table unique pour toute la maison, sauf dehors en été |
-| Petit-déjeuner échelonné | plan de travail libre de 2,2 et 3,2 m, micro-ondes à hauteur d'yeux | |
+| Grand repas | 6 et 7 places à table, la septième en appoint | pas de table unique pour toute la maison, sauf dehors en été |
+| Petit-déjeuner échelonné | plan de travail libre dans les deux cuisines (§ 3), micro-ondes à hauteur d'yeux | |
 | Douches à la suite | 300 L à 60 °C par logement, soit environ 9 douches de 50 L à 40 °C (7 si l'eau n'est stockée qu'à 50 °C) | juste suffisant : à confirmer par le chauffagiste |
 | Soirée pendant que d'autres dorment | chambres du logement 2 à un autre étage, une porte à chacune | escalier ouvert : les voix et les odeurs montent jusqu'au palier ; au 1er, la chambre 2 touche la cuisine : cloison acoustique |
 | Arrivée avec bagages | bagagerie et rangement sous la pente dans les combles, placard creusé dans la chambre 1 du 1er | |
 | Ménage entre deux séjours | placard ménage au 1er, placards à linge et à produits sous l'escalier au 2e, aspirateur dans chaque logement | |
-| Entretien technique | compteurs, coupures et filtres au local technique, sans entrer dans les logements | |
+| Entretien technique | compteurs, coupures et ventilation du logement 1 au local technique, sans entrer dans les logements | les filtres du logement 2 sont dans son rangement des combles |
 | Remplacer un ballon de 300 L | passage de 0,92 m jusqu'à l'atelier, puis porte de 2,15 m sur la cour | |
 | Deux voitures et déneigement | deux places à l'abri, cour libre, coffres et fraise à neige | voitures compactes : la porte ouest fait 2,15 m, et il y a 76 cm entre les deux pour ouvrir les portières |
 | Bricoler sans gêner | atelier fermé à clé, coupure générale, aspiration, bac à laver sur place ; 7 m de sol libre pour les pièces longues | les machines sont sous le séjour du 1er : en journée |
@@ -260,26 +262,26 @@ Vérifiés sur le modèle : débattement des portes, marche simulée depuis la c
 | Classe | Modifications |
 |---|---|
 | Aménagement | cloisons légères, cuisines, salles d'eau, placards, mobilier, sols, râteliers à vélos et à skis, établis de l'atelier |
-| Technique | pompe à chaleur, ballons, plancher chauffant, ventilations, deux colonnes d'eau et d'évacuation, tableaux, borne de recharge, alimentation 380 V de la fraiseuse, prises du tour à bois et de l'aspirateur, prise réseau de l'atelier |
+| Technique | pompe à chaleur, ballons, plancher chauffant, ventilations, deux colonnes d'eau et d'évacuation, tableaux, borne de recharge, alimentation triphasée de la fraiseuse, prises du tour à bois et de l'aspirateur, prise réseau de l'atelier |
 | Potentiellement structurel, à faire calculer | deux fenêtres de pignon, porte entre le garage et l'atelier, percements des dalles pour les gaines, tranchée sous la dalle du rez-de-chaussée, poids des chapes, auvents en console, neige sur la terrasse et la charpente |
 
-Avant travaux : bureau d'études structure pour la dernière ligne, thermicien pour la pompe à chaleur, mairie pour les percements en façade.
+Avant travaux : bureau d'études structure pour la dernière ligne, thermicien pour la pompe à chaleur et l'isolation, électricien et plombier pour les tracés, mairie pour l'ensemble du projet (deux logements, façades, auvents, abri).
 
 ## 6. Pompe à chaleur : ce qui est dessiné, ce qui ne l'est pas
 
 - **Réservation** (dessinée) : place de l'unité, liaison, local technique, ballons, tampon, départs et compteurs par logement, collecteurs d'étage.
 - **Ordre de grandeur** (indicatif) : environ 145 m² chauffés, rien au rez-de-chaussée ; eau chaude, 250 à 280 L à 60 °C par logement plein.
-- **Surface chauffante** (à vérifier pièce par pièce) : 75 m² de boucles dessinées pour 145 m², parce que cuisines, placards et lits fixes n'en reçoivent pas. S'il en manque sous les combles, le même circuit peut alimenter des rampants chauffants ; pas de radiateur.
+- **Surface chauffante** (à vérifier pièce par pièce) : 76 m² de boucles dessinées pour 145 m², parce que cuisines, placards et lits fixes n'en reçoivent pas. S'il en manque sous les combles, le même circuit peut alimenter des rampants chauffants ; pas de radiateur.
 - **Eau de dégivrage** : recueillie dans un bac chauffé, elle rejoint l'évacuation du local technique par la même goulotte que les tuyaux, sans geler ni couler au sol.
 - **Dimensionnement** (à faire) : aucune puissance n'est fixée. Il faut l'isolation réelle des murs, du toit et des dalles, les menuiseries, l'étanchéité à l'air, la température de base à 1 550 m, l'usage (résidence principale ou séjours), la température d'eau du plancher, la puissance électrique disponible et la distance aux chambres voisines.
 
 ## 7. Règles vérifiées dans le plan
 
 - Fenêtre dont l'appui est à moins de 90 cm du sol : protection jusqu'à 1 m. C'est le cas des deux fenêtres proposées dans les pignons (75 cm), dessinées avec leurs barres d'appui.
-- Autour d'une douche, ni prise ni lave-linge à moins de 60 cm.
+- Autour d'une douche, ni prise ni lave-linge à moins de 60 cm. Au 1er, l'éclairage du miroir est à 80 cm de la pomme de douche : très basse tension, à faire confirmer par l'électricien. Les réglettes des placards des salles de bains, allumées par un contact de porte, sont aussi en très basse tension, leur alimentation hors des volumes de la douche et de la baignoire.
 - Les deux ballons font 600 L. Au-delà de 400 L, l'eau doit sortir à 55 °C au moins, ou être portée plus haut une fois par jour : à prévoir avec la pompe à chaleur et son appoint.
 - Rambarde de l'escalier : main courante à 1 m au-dessus des marches, barreaux verticaux de moins de 11 cm d'écart.
-- Garage sous logement : portes coupe-feu avec ferme-porte vers la maison.
+- Garage sous la terrasse, accolé à la maison : porte coupe-feu avec ferme-porte vers l'atelier.
 - Devant la fraiseuse et l'établi : 0,80 m libres au moins pour l'opérateur.
 
 Ces lectures ne remplacent pas l'avis de l'électricien, du chauffagiste ou du bureau de contrôle.

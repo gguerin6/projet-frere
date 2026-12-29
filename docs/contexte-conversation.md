@@ -25,10 +25,10 @@ Nouvel artefact privé, distinct de « Valberg – Beuil en 3D » qu'il ne faut 
 ## Comment la maison a été mesurée
 Trois points de vue de rue ont été recalés sur les bords du toit relevés par le LiDAR HD (erreurs de l'ordre de 10 à 30 cm), puis les baies projetées sur le plan de chaque façade. L'emprise a été recoupée avec le cadastre et les 56 m² annoncés. Calculs : `original/source-data/survey/fit.py` et `m2.py`. Le modèle a ensuite été superposé aux vues de rue : façades, toit, balcon et garages concordent.
 
-## Coûts donnés (ordres de grandeur de Claude, sans devis)
+## Coûts donnés (ordres de grandeur de Claude, sans devis, pour la version 1.0.0 ; jamais refaits)
 - Percer une fenêtre dans le mur ouest : 3 500 à 6 000 € pièce.
 - Travaux complets : environ 260 000 € TTC (fourchette 180 000 à 340 000 €), dont 95 000 € pour le logement 1 et 165 000 € pour le logement 2.
 - Avec PAC air-eau et chauffage au sol, poêle déduit : 265 000 à 270 000 €.
 
-## Capacité obtenue
+## Capacité obtenue (version 1.0.0)
 Logement 1 : 2 chambres, 4 couchages. Logement 2 : 5 couchages en chambres (lit 160, lit 140, lit 90), plus un appoint sur la mezzanine.

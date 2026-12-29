@@ -1,8 +1,8 @@
 {
- "modele": "2.3.1",
+ "modele": "2.4.0",
  "schema": "1.1.0",
  "contrat": "1.1.0",
- "date_publication": "2026-12-28",
+ "date_publication": "2026-12-29",
  "derniere_archive_source": "1.0.0",
  "derniere_archive_integration": "2.0.0"
 }

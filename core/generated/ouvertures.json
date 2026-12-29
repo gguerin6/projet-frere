@@ -296,7 +296,7 @@
    "provenance": "proposition_claude",
    "precision_m": null,
    "confiance": "projet",
-   "note": "Percement du pignon proposé : fenêtre verticale, jamais recouverte par la neige du toit, barre d’appui à 1 m car l’allège n’a que 75 cm. À valider (structure, autorisation d’urbanisme). Le terrain nord n’est qu’à 4 m environ sous cette fenêtre : la seule des combles qu’une échelle de secours atteindrait facilement, au-dessus d’un lit"
+   "note": "Percement du pignon proposé : fenêtre verticale, jamais recouverte par la neige du toit, barre d’appui à 1 m car l’allège n’a que 75 cm. À valider (structure, autorisation d’urbanisme). Le terrain nord n’est qu’à 4 m environ sous cette fenêtre : la seule des combles qu’une échelle de secours atteindrait facilement"
   },
   {
    "id": "combles-porte-chambre1",
@@ -309,8 +309,8 @@
     "hauteur": 2.011
    },
    "charniere": [
-    3.663,
-    3.04,
+    3.6635,
+    2.983,
     8.72
    ],
    "angle_ouvert_deg": 88,
@@ -318,7 +318,7 @@
   },
   {
    "id": "combles-porte-chambre2",
-   "nom": "Porte de la chambre 2 : vantail",
+   "nom": "Porte à galandage de la chambre 2 : vantail coulissant",
    "niveau": "combles",
    "type": "vantail",
    "vantail": "combles-porte-chambre2--vantail",
@@ -328,10 +328,10 @@
    },
    "charniere": [
     6.365,
-    4.773,
+    4.07,
     8.72
    ],
-   "angle_ouvert_deg": 88,
+   "angle_ouvert_deg": 0,
    "provenance": "proposition_claude"
   },
   {
@@ -345,8 +345,8 @@
     "hauteur": 1.98
    },
    "charniere": [
-    5.517,
-    4.885,
+    5.5165,
+    4.942,
     8.72
    ],
    "angle_ouvert_deg": 86,
@@ -363,8 +363,8 @@
     "hauteur": 1.98
    },
    "charniere": [
-    3.637,
-    4.885,
+    3.6365,
+    4.942,
     8.72
    ],
    "angle_ouvert_deg": 86,
@@ -381,8 +381,8 @@
     "hauteur": 1.55
    },
    "charniere": [
-    2.645,
-    4.78,
+    2.668,
+    4.7985,
     8.72
    ],
    "angle_ouvert_deg": 85,
@@ -426,7 +426,7 @@
   },
   {
    "id": "n1-porte-chambre1",
-   "nom": "Porte de la chambre 1 : vantail",
+   "nom": "Porte de la chambre 1, prise dans les lames du mur d’écran : vantail",
    "niveau": "n1",
    "type": "vantail",
    "vantail": "n1-porte-chambre1--vantail",
@@ -435,8 +435,8 @@
     "hauteur": 2.04
    },
    "charniere": [
-    3.445,
-    3.483,
+    3.495,
+    3.482,
     2.9
    ],
    "angle_ouvert_deg": -86,
@@ -453,8 +453,8 @@
     "hauteur": 2.04
    },
    "charniere": [
-    4.42,
-    5.083,
+    4.412,
+    5.0835,
     2.9
    ],
    "angle_ouvert_deg": 175,
@@ -579,8 +579,8 @@
     "hauteur": 2.04
    },
    "charniere": [
-    3.445,
-    5.093,
+    3.388,
+    5.0935,
     2.9
    ],
    "angle_ouvert_deg": -86,
@@ -597,8 +597,8 @@
     "hauteur": 2.05
    },
    "charniere": [
-    9.71,
-    3.77,
+    9.68,
+    3.7705,
     2.9
    ],
    "angle_ouvert_deg": 78,
@@ -615,8 +615,8 @@
     "hauteur": 2.04
    },
    "charniere": [
-    3.587,
-    5.215,
+    3.5865,
+    5.158,
     2.9
    ],
    "angle_ouvert_deg": -86,
@@ -629,7 +629,7 @@
    "type": "vantail",
    "vantail": "n1-salle-eau-etageres--vantail",
    "passage": {
-    "largeur": 0.625,
+    "largeur": 0.575,
     "hauteur": 2.396
    },
    "charniere": [
@@ -687,8 +687,8 @@
     "hauteur": 2.3
    },
    "charniere": [
-    8.2,
-    6.77,
+    8.1995,
+    6.74,
     5.8
    ],
    "angle_ouvert_deg": 86,
@@ -705,8 +705,8 @@
     "hauteur": 2.04
    },
    "charniere": [
-    5.815,
-    4.137,
+    5.758,
+    4.1365,
     5.8
    ],
    "angle_ouvert_deg": 86,
@@ -723,8 +723,8 @@
     "hauteur": 2.04
    },
    "charniere": [
-    5.947,
-    5.005,
+    5.9465,
+    4.948,
     5.8
    ],
    "angle_ouvert_deg": -86,
@@ -813,8 +813,8 @@
     "hauteur": 2.04
    },
    "charniere": [
-    4.35,
-    4.467,
+    4.407,
+    4.4665,
     0.0
    ],
    "angle_ouvert_deg": -86,
@@ -867,8 +867,8 @@
     "hauteur": 2.0
    },
    "charniere": [
-    9.61,
-    5.383,
+    9.553,
+    5.3835,
     0.0
    ],
    "angle_ouvert_deg": -86,

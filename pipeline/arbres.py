@@ -310,7 +310,7 @@ def plante(P: np.ndarray, nom: str, graine: int, finesse: int, collection, isole
     o.show_instancer_for_render = False
 
 
-PRE = (0.052, 0.083, 0.021)  # vert moyen d'une prairie d'été, linéaire
+PRE = (0.083, 0.133, 0.034)  # vert moyen d'un brin d'été, linéaire : les brins se font de l'ombre, un pré entier est 40 % plus sombre
 
 
 def touffes(graine: int, cote: float = 4.0, par_m2: float = 14, brins: int = 9, gros: float = 1.0):
@@ -387,30 +387,32 @@ def pose(P: np.ndarray, N_: np.ndarray, me, collection, rnd, taille: float = 1.0
     o.show_instancer_for_render = False
 
 
-def planche(hiver: bool, S: int = 288) -> None:
-    """arbres isolés vus de la maison, un par colonne, fond transparent : assets/textures/projet_arbres/<saison>.webp. Même soleil et même ciel que
-    pipeline/scene.py ; valeurs divisées par 2,07, l'échelle du panorama (LOIN dans app.js et photos.py, PAYSAGE dans sortie.py)"""
+def planche(hiver: bool, S: int = 224) -> None:
+    """quatre épicéas et quatre feuillus vus de la maison, un par colonne (IMAGES_ARBRES), fond transparent : assets/textures/projet_arbres/<saison>.webp. Vus vers le sud,
+    où est la plupart des arbres. Même soleil et même ciel que pipeline/scene.py ; valeurs divisées par 2,07, l'échelle du panorama (LOIN dans app.js et photos.py, PAYSAGE dans sortie.py)"""
+    import cv2
     import mathutils
     from PIL import Image
 
     sys.path.insert(0, RACINE + "/core/model")
     sys.path.insert(0, RACINE + "/pipeline")
-    from arbres_proches import ARBRES, CENTRE, HAUTEUR, LARGEUR
+    from arbres_proches import HAUTEUR, IMAGES_ARBRES, LARGEUR
     from sortie import PAYSAGE
 
-    sc, n = bpy.context.scene, len(ARBRES)
+    sc, n = bpy.context.scene, len(IMAGES_ARBRES)
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o)
     eclaire(sc, (0.80, 0.83, 0.88) if hiver else (0.075, 0.110, 0.030))
     out = np.zeros((2 * S, n * S, 4), "f4")
     q = sc.render
-    q.engine, sc.cycles.samples, sc.cycles.use_denoising, q.threads_mode, q.threads, q.film_transparent = "CYCLES", 96, False, "FIXED", 4, True
-    q.resolution_x, q.resolution_y, q.image_settings.file_format, q.image_settings.color_depth, q.image_settings.color_mode = S * 2, S * 4, "OPEN_EXR", "32", "RGBA"
-    for i, (x, y, h) in enumerate(ARBRES):
+    q.engine, sc.cycles.samples, sc.cycles.use_denoising, q.threads_mode, q.threads, q.film_transparent = "CYCLES", 24, True, "FIXED", int(os.environ.get("MAISON_THREADS", 4)), True
+    q.resolution_x, q.resolution_y, q.image_settings.file_format, q.image_settings.color_depth, q.image_settings.color_mode = round(S * 3 * LARGEUR / HAUTEUR), S * 3, "OPEN_EXR", "32", "RGBA"
+    for i, (essence, graine) in enumerate(IMAGES_ARBRES):
+        h = 12.0 if essence == "epicea" else 7.0
         col = bpy.data.collections.new(f"a{i}")
         sc.collection.children.link(col)
-        plante(np.array([[0, 0, 0, h]]), "epicea", 1 + i % 3, 0, col, True, np.random.default_rng(i), hiver)
-        d = mathutils.Vector((CENTRE[0] - x, CENTRE[1] - y, 0)).normalized()
+        plante(np.array([[0, 0, 0, h]]), essence, graine, 0, col, True, np.random.default_rng(i), hiver)
+        d = mathutils.Vector((0, 1, 0))
         c = bpy.data.cameras.new("c")
         o = bpy.data.objects.new("c", c)
         col.objects.link(o)
@@ -422,7 +424,7 @@ def planche(hiver: bool, S: int = 288) -> None:
         im = bpy.data.images.load(q.filepath)
         a = np.empty(im.size[0] * im.size[1] * 4, "f4")
         im.pixels.foreach_get(a)
-        a = a.reshape(4 * S, 2 * S, 4)[::-1].reshape(2 * S, 2, S, 2, 4).mean((1, 3))
+        a = cv2.resize(a.reshape(3 * S, -1, 4)[::-1], (S, 2 * S), interpolation=cv2.INTER_AREA)
         bpy.data.images.remove(im)
         os.remove(q.filepath)
         out[:, i * S : (i + 1) * S] = a
@@ -430,8 +432,6 @@ def planche(hiver: bool, S: int = 288) -> None:
     al = out[..., 3:]
     c = out[..., :3] / np.maximum(al, 1e-3) / 2.07 * PAYSAGE["hiver" if hiver else "ete"]
     # couleur prolongée sous les bords transparents : pas de liseré noir dans les réductions
-    import cv2
-
     for r in (1.5, 6, 25):
         g = cv2.GaussianBlur(al[..., 0], (0, 0), r)[..., None]
         c = np.where(al > 0.02, c, np.where(g > 1e-3, cv2.GaussianBlur(c * al, (0, 0), r) / np.maximum(g, 1e-3), c))

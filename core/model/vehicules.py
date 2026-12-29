@@ -22,6 +22,7 @@ _YT = _c([-1.9, -1.7, -1.0, -0.5, 0.0, 0.25], [0.53, 0.555, 0.60, 0.605, 0.592, 
 _ZT = _c([-1.9, -1.7, -1.0, -0.5, 0.0, 0.25], [1.425, 1.452, 1.492, 1.497, 1.485, 1.462])
 _ZC = _c([-1.9, -1.4, -0.7, -0.2, 0.36], [1.488, 1.532, 1.556, 1.549, 1.512])  # axe du pavillon
 _AUTO: dict = {}
+_PEAU: list = []  # tôle de la moitié droite, pour y poser joints et plaques
 
 
 def _rangs(x: float, roue: bool = False) -> list:
@@ -84,6 +85,32 @@ def _soude(L: list) -> tuple:
     return np.array(list(k)), fs
 
 
+def _perce(V_: list, F_: list, contour: list) -> tuple:
+    """retire d'une tôle ce que l'on voit de l'avant dans le contour [(y, z)] : chaque triangle est recoupé, le bord du trou est net"""
+    from shapely.geometry import Polygon
+
+    T, vs, fs = Polygon(contour), [tuple(map(float, p)) for p in V_], []
+    for f in F_:
+        if max(vs[i][0] for i in f) < 1.6 or not Polygon([vs[i][1:] for i in f]).buffer(0).intersects(T):
+            fs.append(tuple(f))
+            continue
+        for k in range(1, len(f) - 1):
+            p = np.array([vs[f[0]], vs[f[k]], vs[f[k + 1]]])
+            q = Polygon(p[:, 1:])
+            if q.area < 1e-9:
+                continue
+            A = np.linalg.solve(np.c_[p[:, 1:], np.ones(3)], p[:, 0])  # x = a y + b z + c
+            d, sens = q.difference(T), np.cross(p[1] - p[0], p[2] - p[0])[0]
+            for g in getattr(d, "geoms", [d]):
+                if g.geom_type != "Polygon" or g.area < 1e-8:
+                    continue
+                L = [(float(A @ (y, z, 1)), y, z) for y, z in list(g.exterior.coords)[:-1]]
+                L = L if g.exterior.is_ccw == (sens > 0) else L[::-1]
+                fs.append(tuple(range(len(vs), len(vs) + len(L))))
+                vs += L
+    return vs, fs
+
+
 def _tube(pts: list, r: float, seg: int = 5) -> tuple:
     P, vs, up = [V(p) for p in pts], [], None
     for i, p in enumerate(P):
@@ -119,7 +146,12 @@ def _carrosserie() -> dict:
     arbre = BVHTree.FromPolygons(*_soude([(V_, F_) for L in M.values() for V_, F_ in L]))
     # capot et dessus de caisse, sous le pavillon
     tour_ = [c[-1] for c in ar[::-1]] + [c[-1] for g in grilles for c in g] + [c[-1] for c in av]
-    pose("caisse", *_grille([[(x, y * k, z + float(_BOMBE(x)) * (1 - k * k)) for k in np.linspace(1, 0, 9)] for x, y, z in tour_]), lambda c: np.array([0, 0, 1.0]))
+    V_, F_ = _grille([[(x, y * k, z + float(_BOMBE(x)) * (1 - k * k)) for k in np.linspace(1, 0, 9)] for x, y, z in tour_])
+    if FIN:  # sous les vitres claires des images, une garniture sombre remplace la tôle, 6 cm plus bas
+        dedans_ = [f_ for f_ in F_ if -1.05 < np.mean([V_[i][0] for i in f_]) < 0.96 and np.mean([V_[i][1] for i in f_]) < 0.76]
+        pose("noirmat", [(x, y, z - 0.060) for x, y, z in V_], dedans_, lambda c: np.array([0, 0, 1.0]))
+        F_ = [f_ for f_ in F_ if f_ not in set(dedans_)]
+    pose("caisse", V_, F_, lambda c: np.array([0, 0, 1.0]))
     pont = lambda x, k: float(_EPAULE(x) + _BOMBE(x) * (1 - k * k))
     # pavillon : pare-brise, côté, lunette, toit
     dev, der = (lambda t: 1.00 - 0.80 * t), (lambda t: -2.03 + 0.29 * t)
@@ -134,14 +166,27 @@ def _carrosserie() -> dict:
     T_ = [0, 0.25, 0.5, 0.75, 0.94, 1.0]
     dx = lambda t: -1.77 + 0.30 * t  # limite entre le dernier vitrage et le montant arrière, de la couleur de la caisse
     G_ = [[cote(dev(t) + (dx(t) - dev(t)) * u, t) for t in T_] for u in np.linspace(0, 1, 15)]
-    pose("laquenoire", *_grille([c[:5] for c in G_]))
+    if FIN:  # images calculées : la vitre avant est claire, son fond noir n'en garde que le cadre
+        a_, b_ = (lambda t: dev(t) - 0.10 + 0.02 * t), (lambda t: -0.105)
+        t0, t1 = T_[0], T_[4]
+        bande_ = lambda u, v, p, q, n_, m_: pose("laquenoire", *_grille([[cote(u(t) + (v(t) - u(t)) * i / n_, t) for t in np.linspace(p, q, m_ + 1)] for i in range(n_ + 1)]))
+        bande_(dev, a_, t0, t1, 1, 6)
+        bande_(b_, dx, t0, t1, 10, 6)
+        bande_(a_, b_, t0, 0.07, 6, 1)
+        bande_(a_, b_, 0.92, t1, 6, 1)
+    else:
+        pose("laquenoire", *_grille([c[:5] for c in G_]))
     pose("caisse", *_grille([c[4:] for c in G_]))
     pose("caisse", *_grille([[cote(dx(t) + (der(t) - dx(t)) * u, t) for t in T_] for u in np.linspace(0, 1, 4)]))
+    for av_, x_ in ((True, dev), (False, der)):  # montants : la vitre du côté et celle du bout suivent deux courbes, une bande de tôle un peu bombée ferme l'écart
+        ligne_ = [(V(cote(x_(t), t)), V(vitre(av_, 1, t))) for t in T_]
+        pose("caisse", *_grille([[tuple(a.lerp(b, u) + V((0.4 if av_ else -0.4, 0.9, 0.2)) * (0.020 * u * (1 - u) * (b - a).length / 0.042)) for a, b in ligne_] for u in (0, 0.35, 0.7, 1)]))
     for av_ in (True, False):
-        pose("laquenoire", *_grille([[vitre(av_, u, t) for t in T_] for u in np.linspace(0, 1, 9)]))
-        pose("vitreauto", *_grille([[vitre(av_, u, t, 0.003) for t in np.linspace(0.05 if av_ else 0.10, 0.93 if av_ else 0.90, 7)] for u in np.linspace(0, 0.93 if av_ else 0.88, 9)]))
-    for a, b in ((lambda t: dev(t) - 0.10 + 0.02 * t, lambda t: -0.105), (lambda t: -0.165, lambda t: -1.02 + 0.05 * t), (lambda t: -1.085 + 0.05 * t, lambda t: dx(t) + 0.035)):
-        pose("vitreauto", *_grille([[cote(a(t) + (b(t) - a(t)) * u, t, 0.003) for t in np.linspace(0.07, 0.92, 6)] for u in np.linspace(0, 1, 7)]))
+        for p, q, n_, V_ in ((0.93, 1.0, 1, T_), (0.0, 0.93, 8, (0, 0.05)), (0.0, 0.93, 8, (0.93, 1.0))) if FIN and av_ else ((0, 1, 8, T_),):  # pare-brise clair dans les images : il reste son bord noir
+            pose("laquenoire", *_grille([[vitre(av_, u, t) for t in V_] for u in np.linspace(p, q, n_ + 1)]))
+        pose("vitreclaire" if FIN and av_ else "vitreauto", *_grille([[vitre(av_, u, t, 0.003) for t in np.linspace(0.05 if av_ else 0.10, 0.93 if av_ else 0.90, 7)] for u in np.linspace(0, 0.93 if av_ else 0.88, 9)]))
+    for k_, (a, b) in enumerate(((lambda t: dev(t) - 0.10 + 0.02 * t, lambda t: -0.105), (lambda t: -0.165, lambda t: -1.02 + 0.05 * t), (lambda t: -1.085 + 0.05 * t, lambda t: dx(t) + 0.035))):
+        pose("vitreclaire" if FIN and k_ == 0 else "vitreauto", *_grille([[cote(a(t) + (b(t) - a(t)) * u, t, 0.003) for t in np.linspace(0.07, 0.92, 6)] for u in np.linspace(0, 1, 7)]))
     tube("inox", [cote(x, 0.035, 0.004) for x in np.linspace(0.92, -1.72, 16)], 0.0055)
     K, bord = np.linspace(0, 1, 9), lambda x: float(_YT(x))
     toit = [[(x := (0.36 - 0.16 * k * k) + ((-1.86 + 0.12 * k * k) - (0.36 - 0.16 * k * k)) * u, k * (cote(0.2, 1)[1] if u == 0 else cote(-1.74, 1)[1] if u == 1 else bord(x)), float(_ZC(x)) - (float(_ZC(x)) - float(_ZT(min(0.2, max(-1.74, x))))) * k**2.4) for k in K] for u in np.linspace(0, 1, 15)]
@@ -169,10 +214,18 @@ def _carrosserie() -> dict:
         pose(m, *_grille(g))
 
     # avant : optiques, calandre, prise d'air, plaque
-    projete("laquenoire", [(0.36, 0.625), (0.815, 0.655), (0.80, 0.755), (0.38, 0.712)], 0, 12, 4, 0.0025)
-    projete("optique", [(0.385, 0.640), (0.54, 0.652), (0.54, 0.712), (0.395, 0.700)], 0, 5, 3, 0.0050)
-    projete("optique", [(0.565, 0.654), (0.70, 0.664), (0.695, 0.727), (0.565, 0.714)], 0, 5, 3, 0.0050)
-    projete("blanc", [(0.385, 0.6285), (0.80, 0.6585), (0.80, 0.6655), (0.385, 0.6355)], 0, 12, 1, 0.0055)
+    phare = [(0.36, 0.628), (0.815, 0.655), (0.80, 0.755), (0.38, 0.715)]
+    nez = lambda y, z: arbre.ray_cast(V((3.0, y, z)), V((-1, 0, 0)))[0][0]  # abscisse de la caisse, vue de l'avant
+    M["caisse"] = [_perce(V_, F_, phare) for V_, F_ in M["caisse"]]  # la tôle est ouverte au droit du phare : son logement est creux, pas dessiné
+    tour_ph = [tuple(np.add(np.multiply(a, 1 - u), np.multiply(b, u))) for a, b in zip(phare, phare[1:] + phare[:1]) for u in np.arange(8) / 8]
+    fond_ = lambda y, z: nez(y, z) - 0.062 + 0.030 * (y - 0.36) / 0.45
+    pose("laquenoire", *_grille([[(nez(y, z), y, z), (nez(y, z) - 0.012, y, z), (fond_(y, z), 0.585 + (y - 0.585) * 0.96, 0.688 + (z - 0.688) * 0.90)] for y, z in [*tour_ph, tour_ph[0]]]), lambda c: np.array([0, 0.585 - c[1], (0.688 - c[2]) * 6]))
+    pose("laquenoire", *_grille([[(fond_(y, z) + 0.001, y, z) for v in (0, 0.5, 1) for y, z in [tuple(np.add(np.multiply(a, 1 - v), np.multiply(b, v)))]] for u in np.linspace(0, 1, 11) for a, b in [(np.add(np.multiply(phare[0], 1 - u), np.multiply(phare[1], u)), np.add(np.multiply(phare[3], 1 - u), np.multiply(phare[2], u)))]]), lambda c: np.array([1.0, 0, 0]))
+    for y, z, q in ((0.452, 0.682, 0.031), (0.548, 0.690, 0.031), (0.645, 0.699, 0.030)):  # trois paraboles et leur lentille
+        x = fond_(y, z)
+        for m, prof in (("chrome", [(1.0, 0.038), (0.93, 0.037), (0.80, 0.022), (0.58, 0.010), (0.30, 0.004)]), ("optique", [(0.52, 0.010), (0.50, 0.022), (0.40, 0.030), (0.22, 0.034), (0.0, 0.035)])):
+            pose(m, *_grille([[(x + d, y + q * r_ * math.cos(a), z + q * r_ * math.sin(a)) for r_, d in prof] for a in np.linspace(0, 2 * pi, 21)]), lambda c: np.array([1.0, 0, 0]))
+    pose("blanc", *_grille([[(nez(y, z) - e, y, z) for z, e in ((zb + 0.004, 0.010), (zb + 0.013, 0.013), (zb + 0.015, 0.030))] for y in np.linspace(0.375, 0.795, 15) for zb in [0.628 + (y - 0.36) * 0.0594]]), lambda c: np.array([1.0, 0, 0.4]))  # feu de jour, au bas du phare
     projete("noirmat", [(0, 0.585), (0.345, 0.600), (0.355, 0.700), (0, 0.700)], 0, 8, 4, 0.0025)
     for z_ in (0.612, 0.642, 0.672):
         projete("laquenoire", [(0, z_), (0.345, z_ + 0.006), (0.345, z_ + 0.018), (0, z_ + 0.012)], 0, 8, 1, 0.0095)
@@ -183,29 +236,40 @@ def _carrosserie() -> dict:
     # arrière : feux, hayon, diffuseur
     projete("feuauto", [(0.40, 0.790), (0.800, 0.775), (0.785, 0.905), (0.40, 0.890)], 0, 10, 4, 0.0040, -1)
     projete("laquenoire", [(0.43, 0.806), (0.775, 0.792), (0.768, 0.818), (0.43, 0.828)], 0, 9, 1, 0.0065, -1)
+    q = [(0.40, 0.790), (0.800, 0.775), (0.785, 0.905), (0.40, 0.890)]
+    tube("joint", [tuple(arbre.ray_cast(V((-3.0, y, z)), V((1, 0, 0)))[0]) for a, b in zip(q, q[1:] + q[:1]) for u in np.arange(6) / 6 for y, z in [np.add(np.multiply(a, 1 - u), np.multiply(b, u))]], 0.0036, 4)  # jeu autour du feu
     projete("laquenoire", [(0, 0.822), (0.405, 0.818), (0.405, 0.852), (0, 0.852)], 0, 8, 1, 0.0050, -1)
     projete("noirmat", [(0, 0.400), (0.62, 0.400), (0.56, 0.500), (0, 0.500)], 0, 8, 2, 0.0025, -1)
     projete("feuauto", [(0.64, 0.455), (0.77, 0.462), (0.768, 0.482), (0.64, 0.476)], 0, 4, 1, 0.0050, -1)
     # joints d'ouvrants : portières, capot, hayon
-    flanc = lambda x, z: (x, _demi(x, z) + 0.0008, z)
+    peau = BVHTree.FromPolygons(*_soude(M["caisse"] + M["noirmat"]))  # les joints suivent le maillage, pas la courbe exacte : ils plongeraient sous les facettes
+
+    def pose_joint(m: str, pts: list, r_: float, dessus_: bool = False) -> None:
+        L_ = [V(p) for p in pts]
+        L_ = [a.lerp(b, i / k) for a, b in zip(L_, L_[1:]) for k in [max(1, math.ceil((b - a).length / 0.02))] for i in range(k)] + [L_[-1]]
+        o = [peau.ray_cast(V((p.x, p.y, 2.0)), V((0, 0, -1)))[0] if dessus_ else peau.ray_cast(V((p.x, 2.0, p.z)), V((0, -1, 0)))[0] for p in L_]
+        tube(m, [tuple(p) for p in o if p is not None], r_, 4)
+
+    flanc = lambda x, z: (x, 0, z)
     contour = [(XR * -1 + 0.47 * math.cos(a), RR + 0.47 * math.sin(a)) for a in np.linspace(0.95, 0.12, 7)]
     for pts in ([(0.86, 0.925), (0.855, 0.62), (0.825, 0.36), (0.79, 0.262), (-0.135, 0.262)], [(-0.135, 0.955), (-0.135, 0.262)], [(-0.985, 0.985), (-1.0, 0.86), *contour, (-0.80, 0.262), (-0.135, 0.262)]):
-        P = [(a[0] + (b[0] - a[0]) * i / 5, a[1] + (b[1] - a[1]) * i / 5) for a, b in zip(pts, pts[1:]) for i in range(5)] + [pts[-1]]
-        tube("joint", [flanc(*p) for p in P], 0.0032, 4)
-    tube("joint", [flanc(-1.47 + 0.075 * math.cos(a), 0.865 + 0.07 * math.sin(a)) for a in np.linspace(0, 2 * pi, 17)], 0.0024, 4)
-    dessus = lambda x, y: (x, y, pont(x, min(1, y / max(0.05, _demi(x, _EPAULE(x)) * (1 if x < X1 else 0.9)))) + 0.001)
-    tube("joint", [dessus(x, y) for x, y in ((1.02, 0.775), (1.35, 0.765), (1.65, 0.735), (1.85, 0.665), (1.97, 0.50), (2.03, 0.28), (2.05, 0.0))], 0.0030, 4)
-    tube("laquenoire", [vitre(True, u, 0.035 + 0.10 * u, 0.010) for u in np.linspace(0.05, 0.78, 8)], 0.0065, 5)  # essuie-glace
+        pose_joint("joint", [flanc(*p) for p in pts], 0.0030)
+    pose_joint("joint", [flanc(-1.47 + 0.072 * math.copysign(abs(math.cos(a)) ** 0.5, math.cos(a)), 0.865 + 0.066 * math.copysign(abs(math.sin(a)) ** 0.5, math.sin(a))) for a in np.linspace(0, 2 * pi, 25)], 0.0016)  # trappe à carburant, fermée
+    pose_joint("joint", [(1.02, 0.775, 0), (1.35, 0.765, 0), (1.65, 0.735, 0), (1.85, 0.665, 0), (1.97, 0.50, 0), (2.03, 0.28, 0), (2.05, 0.0, 0)], 0.0030, True)
+    # essuie-glaces : pivots aux deux bouts du pare-brise, balais couchés vers le milieu
+    tube("noirmat", [vitre(True, u, 0.060 + 0.055 * (0.90 - u), 0.010) for u in np.linspace(0.90, 0.06, 9)], 0.0055, 5)
+    tube("noirmat", [vitre(True, u, t, e) for u, t, e in ((0.93, 0.015, 0.006), (0.90, 0.020, 0.020), (0.70, 0.050, 0.024), (0.48, 0.083, 0.018))], 0.0075, 5)
     # passages de roue, dessous
     for s in (-1, 1):
-        a_ = [(s * XR + (RA + 0.006) * math.cos(a), RR + (RA + 0.006) * math.sin(a)) for a in np.linspace(-0.45, pi + 0.45, 19)]
+        a_ = [(s * XR + (RA + 0.006) * math.cos(a), RR + (RA + 0.006) * math.sin(a)) for a in np.linspace(-0.25, pi + 0.25, 19)]
         ax = np.array([s * XR, 0, RR])
         pose("noirmat", *_grille([[(x, y, z) for y in (0.50, 0.70, 0.888)] for x, z in a_]), lambda c, ax=ax: (ax - c) * np.array([1, 0, 1]))
         pose("noirmat", [(x, 0.50, z) for x, z in a_], [(0, i, i + 1) for i in range(1, 18)], lambda c: np.array([0, 1.0, 0]))
     pose("noirmat", *_grille([[(x, y * (1 if abs(x) < 1.6 else 0.72), 0.212) for y in (0, 0.42, 0.80)] for x in (-1.92, -1.78, -1.5, -0.9, 0, 0.9, 1.5, 1.78, 1.92)]), lambda c: np.array([0, 0, -1.0]))
-    for x0, x1, y_, z0, z1 in ((-1.85, 1.85, 0.49, 0.225, 0.86), (-1.60, 0.12, 0.48, 0.86, 1.36)):  # volume sombre derrière les jeux entre panneaux
+    for x0, x1, y_, z0, z1 in ((-1.85, 1.85, 0.49, 0.225, 0.86), (-1.60, -0.85 if FIN else 0.12, 0.48, 0.86, 1.36)):  # volume sombre derrière les jeux entre panneaux
         c_ = np.array([(x0 + x1) / 2, 0, (z0 + z1) / 2])
         pose("noirmat", [(x, y, z) for x in (x0, x1) for y in (0, y_) for z in (z0, z1)], [(2, 3, 7, 6), (0, 2, 6, 4), (1, 3, 7, 5), (0, 1, 3, 2), (4, 5, 7, 6)], lambda c, c_=c_: (c - c_) * np.array([1 / (x1 - x0), 1 / y_, 1 / (z1 - z0)]))
+    _PEAU.append(peau)
     for m, L in M.items():
         V_, F_ = _soude(L + [([(x, -y, z) for x, y, z in P], [f[::-1] for f in F2]) for P, F2 in L])
         _AUTO[m] = (V_, F_)
@@ -244,16 +308,103 @@ def _roue() -> list:
     return L
 
 
+def _housse() -> tuple:
+    """housse simulée une fois pour toutes (textile.py) : toile un peu plus grande que la voiture, tenue au bas de caisse par son élastique, qui retombe sur le capot, le toit
+    et les rétroviseurs. Rend (sommets, faces, couture du toit, ourlet), en indices de sommets"""
+    import textile
+    from scipy.spatial import ConvexHull
+
+    a, b, c, bas = 88, 36, 22, 0.285  # mailles de 5 cm : longueur, largeur, hauteur des côtés ; altitude de l'ourlet
+    ix: dict = {}
+    pt = lambda i, j, k: ix.setdefault((i, j, k), len(ix))  # couvercle de boîte : i, j sur le dessus, k rangs vers le bas
+    tour = [(i, 0) for i in range(a)] + [(a, j) for j in range(b)] + [(i, b) for i in range(a, 0, -1)] + [(0, j) for j in range(b, 0, -1)]
+    F_ = [tuple(pt(*q) for q in ((i, j, 0), (i + 1, j, 0), (i + 1, j + 1, 0), (i, j + 1, 0))) for i in range(a) for j in range(b)]
+    F_ += [tuple(pt(*q) for q in ((*p, k + 1), (*q_, k + 1), (*q_, k), (*p, k))) for p, q_ in zip(tour, tour[1:] + tour[:1]) for k in range(c)]
+    couture, ourlet = [pt(*p, 0) for p in tour], [pt(*p, c) for p in tour]
+    cle = textile.cle("housse", a, b, c, bas, "v1", 46, 0.030)
+    Q = textile.lit(cle)
+    if Q is None:
+        C_ = _carrosserie()
+        V_ = np.concatenate([C_[m][0] for m in ("caisse", "laquenoire", "noirmat")])
+        retro = np.concatenate([np.array(textile.boite_ronde(0.13, 0.20, 0.14, 0.045)[0]) + (0.76, s * 0.985, 0.975) for s in (-1, 1)])
+        nu = np.concatenate([V_[V_[:, 2] > 0.21], retro])
+        env = ConvexHull(nu)
+        enveloppe = BVHTree.FromPolygons(nu.tolist(), env.simplices.tolist())
+        # la boîte est rabattue sur l'enveloppe, vers l'axe de la voiture : la toile part tendue, sans toucher la tôle
+        G = np.array(sorted(ix, key=ix.get), float)
+        bord = np.maximum(np.abs(G[:, 0] / a * 2 - 1), np.abs(G[:, 1] / b * 2 - 1))
+        P = np.c_[(G[:, 0] / a * 2 - 1) * 2.25, (G[:, 1] / b * 2 - 1) * 1.02, np.where(G[:, 2] > 0, 1.30 - (1.30 - bas) * G[:, 2] / c, 1.30 + 0.30 * np.sqrt(np.clip(1 - bord**2, 0, 1)))]
+        ame = np.c_[np.clip(P[:, 0], -1.55, 1.45), np.zeros(len(P)), np.where(G[:, 2] > 0, P[:, 2] * 0.55 + 0.30, 0.95)]
+        ame[:, 2] = np.minimum(ame[:, 2], 0.95)
+        D_ = []
+        for p, o in zip(P, ame):
+            d = V(p - o).normalized()
+            q = enveloppe.ray_cast(V(o) + d * 4, -d)[0] or V(p)
+            D_.append(q + d * 0.012)
+        P = np.array(D_)
+        o_ = np.array(ourlet)
+        n = np.arange(len(o_))
+        P[o_, 2] = bas + 0.012 * np.sin(n * 0.9) + 0.008 * np.sin(n * 2.3)
+        P[o_, :2] *= 0.985
+        with textile.Atelier() as A:
+            for m in ("caisse", "laquenoire"):
+                A.obstacle(C_[m][0], C_[m][1], 0.006, 12)
+            pr, fr = textile.boite_ronde(0.13, 0.20, 0.14, 0.045)
+            for s in (-1, 1):
+                A.obstacle(np.array(pr) + (0.76, s * 0.985, 0.975), fr, 0.006, 12)
+            Q = A.simule(P, F_, 46, 12, 0.6, 0.35, -0.030, 5, 2, 1.0, 6, ecart=0.008, frott=12, fixe=ourlet)
+        Q = textile.range_(cle, Q)
+    return Q, F_, couture, ourlet
+
+
 @gen
-def voiture(zone, cx, cy, z, rz, L=4.40, l=1.82, h=1.56, m="auto1", devers=0.0, plies=False):
+def voiture(zone, cx, cy, z, rz, L=4.40, l=1.82, h=1.56, m="auto1", devers=0.0, plies=False, housse=""):
     """voiture de gabarit L x l x h hors rétroviseurs, avant vers +x local tourné de rz ; devers = pente du sol en travers, en radians,
-    positive si le côté gauche est plus haut ; plies = rétroviseurs rabattus"""
+    positive si le côté gauche est plus haut ; plies = rétroviseurs rabattus ; housse = matière de la toile qui la couvre : seuls le dessous et les roues restent alors construits"""
     k = np.array([L / 4.40, l / 1.82, h / 1.56])
     pose = lambda P: xf(np.asarray(P, float) * k, (cx, cy, z), rz, devers)
     f = lambda a, b, c: tuple(pose([(a, b, c)])[0])
+    if housse:
+        Q, F_, couture, ourlet = _housse()
+        if FIN:  # images calculées : zigzags d'une maille assouplis sans rétrécir la toile (filtre de Taubin), puis mailles deux fois plus serrées
+            A_ = np.array([(a, b) for g in F_ for a, b in zip(g, g[1:] + g[:1])])
+            n_ = np.bincount(A_.ravel(), minlength=len(Q))[:, None]
+            S = Q.copy()
+            for pas in (0.55, -0.58) * 5:
+                M_ = np.zeros_like(S)
+                np.add.at(M_, A_[:, 0], S[A_[:, 1]])
+                np.add.at(M_, A_[:, 1], S[A_[:, 0]])
+                S = S + pas * (M_ / n_ - S)
+            S[ourlet] = Q[ourlet]
+            Q = S
+            bm = bmesh.new()
+            v_ = [bm.verts.new(p) for p in Q]
+            for g in F_:
+                bm.faces.new([v_[i] for i in g])
+            bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=1, use_grid_fill=True, smooth=0.6)
+            bm.verts.index_update()
+            P, G = np.array([p.co for p in bm.verts]), [[p.index for p in g.verts] for g in bm.faces]
+            bm.free()
+        else:
+            P, G = Q, F_
+        add(zone, housse, pose(P), G, ang=80)
+        lisse = lambda I, dz=0.0: [f(*p) for p in [*(Q[I] + (0, 0, dz)), Q[I[0]] + (0, 0, dz)]]
+        sweep(zone, "bac", lisse(couture, 0.001), 0.0030, 5)  # couture gansée du toit
+        sweep(zone, housse, lisse(ourlet), 0.011, 6)  # ourlet, froncé par son élastique
+        for s in (-1, 1):  # sangle passée sous la voiture, au milieu, avec sa boucle
+            y = max(abs(Q[i][1]) for i in ourlet if abs(Q[i][0] + 0.1) < 0.1)
+            tole(zone, "noir", [[f(x, s * (y + d), q) for x in (-0.122, -0.078)] for d, q in ((0.012, 0.40), (0.014, 0.33), (0.006, 0.275), (-0.10, 0.205), (-0.30, 0.185))], 0.002)
+            soft(zone, "noir", f(-0.10, s * (y + 0.020), 0.350), (0.062, 0.014, 0.052), 0.005, 0, 3, rz, devers)
     for q, (P, F_) in _carrosserie().items():
+        if housse:  # sous la toile, on ne garde que ce qui dépasse par en dessous
+            if q not in ("caisse", "noirmat"):
+                continue
+            F_ = [g for g in F_ if max(P[i][2] for i in g) < 0.43]
+            u_ = sorted({i for g in F_ for i in g})
+            n_ = {i: j for j, i in enumerate(u_)}
+            P, F_ = P[u_], [tuple(n_[i] for i in g) for g in F_]
         add(zone, m if q == "caisse" else q, pose(P), F_, ang=38)
-    for s in (-1, 1):
+    for s in (-1, 1) if not housse else ():
         for x in (-0.03, -0.90):  # poignées
             soft(zone, "noirmat", f(x, s * 0.899, 0.868), (0.215, 0.016, 0.050), 0.007, 0, 3, rz, devers)
             soft(zone, m, f(x, s * 0.916, 0.872), (0.195, 0.022, 0.026), 0.009, 0, 4, rz, devers)
@@ -263,12 +414,36 @@ def voiture(zone, cx, cy, z, rz, L=4.40, l=1.82, h=1.56, m="auto1", devers=0.0, 
         barre(zone, f(u + 0.02, s * 0.84, 0.965), f(u, s * (y - 0.03), 0.985), "laquenoire", 0.018, 8)
         if not plies:
             soft(zone, "miroirauto", f(u - 0.0585, s * y, 1.045), (0.006, 0.160, 0.095), 0.003, 0, 3, rz, devers)
-    for x, zq in ((2.206, 0.548), (-2.176, 0.700)):  # plaques, sans numéro
-        d = 1 if x > 0 else -1
+    for d, zq in ((1, 0.548), (-1, 0.700)) if not housse else ():  # plaques, sans numéro : au plus près de la caisse, sur un support sombre qui rattrape son arrondi
+        x = d * (max(d * p.x for y in (0.0, 0.12, 0.24) for dz in (-0.05, 0, 0.05) for p in [_PEAU[0].ray_cast(V((d * 3.0, y, zq + dz)), V((-d, 0, 0)))[0]] if p) + 0.007)
+        soft(zone, "noirmat", f(x - d * 0.012, 0, zq), (0.016, 0.512, 0.118), 0.005, 0, 3, rz, devers)
         soft(zone, "laque", f(x, 0, zq), (0.010, 0.50, 0.108), 0.004, 0, 3, rz, devers)
         for y in (-0.232, 0.232):
             soft(zone, "bleu", f(x + d * 0.002, y, zq), (0.010, 0.036, 0.104), 0.003, 0, 2, rz, devers)
-    soft(zone, m, f(-1.52, 0, 1.553), (0.150, 0.030, 0.052), 0.014, 0, 4, rz, devers)  # antenne
+    if not housse:
+        soft(zone, m, f(-1.52, 0, 1.553), (0.150, 0.030, 0.052), 0.014, 0, 4, rz, devers)  # antenne
+    if FIN and not housse:  # habitacle, vu par les vitres claires des images : planche de bord, volant à gauche, deux sièges, rétroviseur
+        M_ = "noirmat"
+        soft(zone, M_, f(0.68, 0, 0.890), (0.56, 1.38, 0.140), 0.060, 0.010, 8, rz, devers)
+        soft(zone, M_, f(0.62, 0.37, 0.985), (0.20, 0.34, 0.070), 0.030, 0, 6, rz, devers)  # casquette des compteurs
+        soft(zone, "laquenoire", f(0.485, 0.0, 0.985), (0.018, 0.26, 0.155), 0.008, 0, 4, rz, devers, ry=-0.12)  # écran
+        for s in (-1, 1):
+            y = s * 0.37
+            soft(zone, "sofa2", f(-0.22, y, 0.90), (0.52, 0.50, 0.13), 0.050, 0.020, 8, rz, devers)
+            soft(zone, "sofa2", f(-0.47, y, 1.100), (0.130, 0.49, 0.50), 0.055, 0.022, 9, rz, devers, ry=-0.30)
+            for d in (-0.215, 0.215):
+                soft(zone, "sofa2", f(-0.445, y + d, 1.080), (0.165, 0.075, 0.40), 0.035, 0, 6, rz, devers, ry=-0.30)
+            soft(zone, "sofa2", f(-0.570, y, 1.408), (0.090, 0.260, 0.145), 0.040, 0.010, 7, rz, devers, ry=-0.20)
+            for d in (-0.055, 0.055):
+                barre(zone, f(-0.545, y + d, 1.300), f(-0.565, y + d, 1.385), "acier", 0.006, 8)
+        c_, e_, h_ = np.array((0.300, 0.37, 0.985)), np.array((0.40, 0.0, 0.917)), np.array((0.0, 1.0, 0.0))  # volant : centre, haut de sa jante, sa droite
+        jante_ = [f(*(c_ + 0.182 * (math.cos(q) * e_ + math.sin(q) * h_))) for q in np.linspace(0, 2 * pi, 41)]
+        sweep(zone, M_, [*jante_[:-1], jante_[0]], 0.0145, 10)
+        soft(zone, M_, f(*c_), (0.060, 0.150, 0.110), 0.028, 0, 6, rz, devers, ry=0.41)
+        for q in (1.45, pi, -1.45):
+            sweep(zone, M_, [f(*(c_ + r_ * (math.cos(q) * e_ + math.sin(q) * h_))) for r_ in (0.05, 0.12, 0.178)], [0.017, 0.012, 0.011], 8)
+        soft(zone, M_, f(0.335, 0, 1.385), (0.030, 0.235, 0.070), 0.012, 0, 5, rz, devers)
+        barre(zone, f(0.345, 0, 1.415), f(0.360, 0, 1.470), M_, 0.009, 8)
     for x in (-XR, XR):
         for s in (-1, 1):
             c = V(f(x, s * YR, RR / k[2]))

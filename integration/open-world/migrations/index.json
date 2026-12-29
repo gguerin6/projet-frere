@@ -82,6 +82,7 @@
     "Appentis (rdc-abri-velos, ent-rdc-abri-velos) : même porte, même seuil ; il réunit maintenant vélos, skis et chaussures. Les deux portes de l’ancien local à skis (rdc-porte-local-entree, rdc-porte-local-sortie) et leurs interactions disparaissent.",
     "Entrée ent-rdc-garages-ouest : même porte, même seuil, elle donne maintenant dans l’atelier. Une voiture en moins (rdc-voiture-1).",
     "Escalier du 2e aux combles : position et marches inchangées ; la claire-voie devient une rambarde de 1 m, collision à recharger.",
+    "Lumière précalculée, si le village s’en sert : les cartes intérieures (LG, LA, LB, LC) sont enregistrées sur une échelle de 2 au lieu de 4. Lire l’échelle de chaque carte dans contract.json, lumiere.echelles ; celle des sommets ne change pas.",
     "Mobilier, cloisons et portes intérieures redistribués : recharger colliders, interactions et pièces, ne conserver aucune position copiée depuis la 2.0.0."
    ]
   },
@@ -96,6 +97,37 @@
     "Rez-de-chaussée : garage et atelier échangés. rdc-garage est maintenant sous la terrasse, rdc-atelier-bricolage sous la maison ; identifiants et passage entre les deux (rdc-porte-passage-garages) inchangés. Recharger pièces, colliders, interactions et surfaces de navigation, ne conserver aucune position copiée depuis la 2.1.0.",
     "Façade sud : la porte rdc-porte-garage est vitrée en partie haute, la porte rdc-garage-porte-2 reprend l’aspect de l’existante. Plus de voiture dans la cour : rdc-voiture-2 est au garage.",
     "Deux portes de plus à ouvrir : placards à linge n1-lave-linge--vantail et n2-lave-linge--vantail."
+   ]
+  },
+  {
+   "de": "2.2.0",
+   "vers": "2.3.0",
+   "identifiants": {},
+   "ancres": [],
+   "repere": null,
+   "etapes": [
+    "Origine, axes, échelle, géoréférence, niveaux, entrées et enveloppe inchangés : ne pas replacer la maison.",
+    "Deux portes de plus à ouvrir : placards à ménage n1-salle-eau-etageres--vantail et n2-cellier-etageres--vantail."
+   ]
+  },
+  {
+   "de": "2.3.1",
+   "vers": "2.4.0",
+   "identifiants": {
+    "n1-ch2-lits-est--tete": ["n1-ch2-tete"],
+    "n1-ch2-lits-nord--tete": ["n1-ch2-tete"]
+   },
+   "ancres": [],
+   "repere": null,
+   "etapes": [
+    "Origine, axes, échelle, géoréférence, niveaux, entrées, ancres, couches et ouvertures de façade inchangés : ne pas replacer la maison.",
+    "Porte de la chambre 2 des combles (combles-porte-chambre2--vantail) : même identifiant, même passage, mais elle coulisse dans la cloison au lieu de tourner. Type porte-coulissante, déplacement dans translation_ouverte_m ; elle reste ouverte au départ.",
+    "Quatorze autres portes redessinées, dont celles de l’entrée des deux logements : charnières déplacées de 6 cm au plus. Relire axe_position dans interactions.json, ne conserver aucune position copiée.",
+    "Dix objets retirés sans remplaçant, statut « supprime » dans le registre : n1-pouf, n1-vase-meuble-tv, n1-plante, n1-plante-table, n1-spot-462-565, n1-spot-570-520, n2-bol, n2-tableau-repas, combles-ch1-tableau-est, combles-tableau-palier.",
+    "Dix-huit objets ajoutés : n1-mur-ecran, n1-ch1-tete, n1-ch2-tete, n1-coupe-table, n1-prise-table, n1-tapis-entree, n2-distribution--miroir, n2-table-repas--pied, combles-baguettes, combles-ch1-livre, combles-ch2-liseuses, combles-barriere-escalier et ses parties --coffret et --crochets, rdc-siphon-sol, rdc-evacuation-evier, rdc-ballon-eau-1--groupe-securite et rdc-ballon-eau-2--groupe-securite. La barrière d’escalier est ouverte et ne bloque pas le passage.",
+    "Le tableau électrique du 1er (n1-tableau-electrique) garde son identifiant, mais passe du dégagement au vestiaire de l’entrée. Un miroir de plus, n2-distribution--miroir, dans l’entrée du 2e.",
+    "Meubles, sanitaires et lampes redessinés sur place : recharger objets, colliders et navigation.",
+    "lumieres.json, si le village s’en sert : suspensions, appliques et lampadaire ont maintenant la puissance de vraies ampoules, quatre à douze fois plus faible ; un champ direction dit où vise chaque lampe orientée ; la force du soleil est corrigée, 22 au lieu de 9."
    ]
   }
  ]
